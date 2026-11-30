@@ -251,7 +251,12 @@ function makeClient(overview: Overview, options: FakeOptions) {
 async function makeApp(options: FakeOptions = {}) {
   const overview = options.overview ?? makeOverview();
   const { client, started, scheduled, savedSettings, readRuns } = makeClient(overview, options);
-  const app = new TuiApp({ client, now: () => NOW, pageLoadDelayMs: null });
+  const savedFiles = new Map<string, string>();
+  const saveFile = (name: string, content: string) => {
+    savedFiles.set(name, content);
+    return Promise.resolve(`/work/${name}`);
+  };
+  const app = new TuiApp({ client, now: () => NOW, pageLoadDelayMs: null, saveFile });
   await app.refresh();
   const screen = () => app.render(WIDTH, HEIGHT).map(plain).join('\n');
   // Each argument is one chunk from stdin, the way the terminal hands keys over.
@@ -272,6 +277,7 @@ async function makeApp(options: FakeOptions = {}) {
     scheduled,
     savedSettings,
     readRuns,
+    savedFiles,
     screen,
     press,
     pressChunk,
@@ -422,6 +428,20 @@ test('the transcript labels the before hook and the after hook', async () => {
   const after = lines.findIndex(line => /after hook {2}notify-slack {2}exit 1/.test(line));
   assert.ok(before !== -1 && result !== -1 && after !== -1, lines.join('\n'));
   assert.ok(before < result && result < after);
+});
+
+test('x saves the open run as a Markdown file and says where', async () => {
+  const { press, savedFiles, overview } = await makeApp();
+  await press('enter');
+  await press('enter');
+  const run = overview.runs[0];
+  assert.ok(run);
+  const name = `${run.routine}-${run.id}.md`;
+
+  const screen = await press('x');
+
+  assert.match(savedFiles.get(name) ?? '', new RegExp(`^# ${run.routine} · ${run.id}\n`));
+  assert.match(screen, new RegExp(`saved /work/${name}`));
 });
 
 test('the transcript shows a message sent from the dashboard before its reply', async () => {

@@ -3,6 +3,7 @@ import { isMatching, match, P } from 'ts-pattern';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineDetail } from 'domains/routine/types';
 import type { RunId } from 'domains/run/ids';
+import { buildRunExport, getRunExportFileName } from 'domains/run/export';
 import type { RunsPage, RunWithTranscript } from 'domains/run/types';
 import { checkIsRunActive } from 'domains/run/utils';
 import { getRunLaterPresets } from 'domains/scheduler/utils';
@@ -137,6 +138,8 @@ interface AppOptions {
   onChange?: () => void;
   // Debounces detail loads so holding j does not fetch every run. null leaves loading to the caller.
   pageLoadDelayMs?: number | null;
+  // Writes a file in the folder the terminal dashboard started in, and answers its path.
+  saveFile?: (name: string, content: string) => Promise<string>;
 }
 
 export class TuiApp {
@@ -144,6 +147,7 @@ export class TuiApp {
   private readonly now: () => number;
   private readonly onChange: () => void;
   private readonly pageLoadDelayMs: number | null;
+  private readonly saveFile: AppOptions['saveFile'];
 
   private focus: Focus = 'routines';
   private listFocus: ListFocus = 'routines';
@@ -170,8 +174,15 @@ export class TuiApp {
   private pageLoadTimer: NodeJS.Timeout | null = null;
   private viewport: Viewport | null = null;
 
-  constructor({ client, now = Date.now, onChange = () => {}, pageLoadDelayMs = 120 }: AppOptions) {
+  constructor({
+    client,
+    now = Date.now,
+    onChange = () => {},
+    pageLoadDelayMs = 120,
+    saveFile,
+  }: AppOptions) {
     this.client = client;
+    this.saveFile = saveFile;
     this.now = now;
     this.onChange = onChange;
     this.pageLoadDelayMs = pageLoadDelayMs;
@@ -504,6 +515,10 @@ export class TuiApp {
         this.toggleAll(runPage);
         return true;
       })
+      .with([{ kind: 'run' }, 'x', P._], ([runPage]) => {
+        void this.saveRun(runPage);
+        return true;
+      })
       .with([P._, '}', 'line'], () => {
         this.jumpItem(page, content, 1);
         return true;
@@ -660,6 +675,24 @@ export class TuiApp {
 
   private openSettings(): void {
     if (this.overview) this.overlay = { kind: 'settings', settings: this.overview.settings };
+  }
+
+  private async saveRun(page: RunPage): Promise<void> {
+    const data = this.runData.get(runKey(page.routine, page.id));
+    if (!data || !this.saveFile) return;
+    const { markdown, hiddenSecrets } = buildRunExport(
+      { run: data.run, transcript: { eventCount: data.eventCount, items: data.items } },
+      { hasToolCalls: true, hasTokens: true },
+      this.now(),
+    );
+    try {
+      const file = await this.saveFile(getRunExportFileName(data.run, 'md'), markdown);
+      const count = hiddenSecrets.reduce((sum, secret) => sum + secret.count, 0);
+      const hidden = count === 0 ? '' : `, hid ${count} ${count === 1 ? 'secret' : 'secrets'}`;
+      this.flash(`saved ${file}${hidden}`, 'ok');
+    } catch (err) {
+      this.flash(getErrorMessage(err), 'error');
+    }
   }
 
   private async updateSettings(settings: Settings): Promise<void> {

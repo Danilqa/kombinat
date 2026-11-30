@@ -2,6 +2,8 @@ import { box } from './terminal/box';
 import { S, text } from './terminal/text';
 import type { Line } from './terminal/text';
 
+const SAVE_RUN: [string, string] = ['x', 'save the open run as a Markdown file'];
+
 const HELP: Array<[string, string]> = [
   ['↑ ↓  j k', 'move'],
   ['enter  l  →', 'open, expand a tool call'],
@@ -24,7 +26,12 @@ const HELP: Array<[string, string]> = [
 
 export function helpPopup(width: number, height: number): Line[] {
   const popupWidth = Math.min(64, width - 4);
-  const keys: Line[] = HELP.map(([keys, label]) => [
+  // The line of x is the newest. The shortest terminals keep the lines they always had.
+  const help =
+    HELP.length + 3 <= height
+      ? HELP.flatMap(entry => (entry[0] === 'e' ? [entry, SAVE_RUN] : [entry]))
+      : HELP;
+  const keys: Line[] = help.map(([keys, label]) => [
     text(` ${keys.padEnd(18)}`, S.boldCyan),
     text(label),
   ]);
