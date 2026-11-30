@@ -173,17 +173,17 @@ test('hides keys, tokens and secret variables and counts them by kind', () => {
   ])
     assert.equal(markdown.includes(secret), false, secret);
   assert.match(markdown, /Used \[hidden GitHub token\] to open/);
-  assert.match(markdown, /DATABASE_PASSWORD=\[hidden secret variable\]/);
+  assert.match(markdown, /DATABASE_PASSWORD=\[hidden variable value\]/);
   assert.deepEqual(hiddenSecrets, [
     { label: 'GitHub token', count: 1 },
     { label: 'Anthropic API key', count: 1 },
-    { label: 'secret variable', count: 1 },
+    { label: 'variable value', count: 1 },
     { label: 'bearer token', count: 1 },
     { label: 'private key', count: 1 },
   ]);
   assert.equal(
     getHiddenSecretsLabel(hiddenSecrets),
-    'Hid 5 secrets: GitHub token, Anthropic API key, secret variable, bearer token, private key',
+    'Hid 5 secrets: GitHub token, Anthropic API key, variable value, bearer token, private key',
   );
 });
 
@@ -206,14 +206,25 @@ test('keeps code that only names a secret, commit hashes and variables that poin
   );
 });
 
-test('hides a secret before it cuts a long tool result, so no part of it is left', () => {
+test('hides a secret before it cuts a long tool result or hook output, so no part of it is left', () => {
   const content = `${'.'.repeat(3990)}${GITHUB_TOKEN}${'.'.repeat(5000)}`;
-  const transcript = transcriptOf([tool('Read', { file_path: 'notes.txt' }, content)]);
+  const transcript = transcriptOf([
+    tool('Read', { file_path: 'notes.txt' }, content),
+    {
+      kind: 'hook',
+      key: 'hook-before',
+      command: 'gh auth status',
+      exitCode: 0,
+      output: content,
+      phase: 'before',
+    },
+  ]);
 
-  const { markdown } = buildRunExport({ run: finishedRun(), transcript }, ALL);
+  const { markdown, hiddenSecrets } = buildRunExport({ run: finishedRun(), transcript }, ALL);
 
   assert.doesNotMatch(markdown, /ghp_/);
-  assert.match(markdown, /\n… 5,\d{3} more characters\n```/);
+  assert.equal(markdown.match(/\n… 5,\d{3} more characters\n```/g)?.length, 2);
+  assert.deepEqual(hiddenSecrets, [{ label: 'GitHub token', count: 1 }]);
 });
 
 test('fences a result that holds backticks with a longer fence, and closes a fence that agent text left open', () => {

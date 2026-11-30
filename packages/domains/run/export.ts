@@ -99,7 +99,7 @@ class SecretFilter {
     return result
       .replace(SECRET_VARIABLE, (found: string, name: string, separator: string, value: string) =>
         checkLooksLikeSecret(value)
-          ? `${name}${separator}${this.replace('secret variable', value)}`
+          ? `${name}${separator}${this.replace('variable value', value)}`
           : found,
       )
       .replace(
@@ -205,7 +205,7 @@ function buildItem(item: TranscriptItem, filter: SecretFilter, now: number): str
     .with({ kind: 'hook' }, hook =>
       [
         `**${getHookLabel(hook.phase)}** ${inlineCode(filter.hide(hook.command))} · exit ${hook.exitCode ?? '?'}`,
-        ...(hook.output ? [fence(filter.hide(cut(hook.output)))] : []),
+        ...(hook.output ? [fence(cut(filter.hide(hook.output)))] : []),
       ].join('\n\n'),
     )
     .with({ kind: 'init' }, init =>
