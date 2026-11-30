@@ -1,3 +1,6 @@
+import { writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
 import { TuiApp } from './app';
 import { createDaemonClient } from './daemon-client';
 import { Terminal } from './terminal/terminal';
@@ -14,7 +17,12 @@ export function runTui(baseUrl: string, stopSignal?: AbortSignal): Promise<void>
   const terminal = new Terminal();
   const draw = () => terminal.draw(app.render(terminal.width, terminal.height));
   const client = createDaemonClient(baseUrl);
-  const app = new TuiApp({ client, onChange: draw });
+  const saveFile = async (name: string, content: string) => {
+    const file = path.resolve(name);
+    await writeFile(file, content);
+    return file;
+  };
+  const app = new TuiApp({ client, onChange: draw, saveFile });
   const watching = new AbortController();
   let pollTimer: NodeJS.Timeout | undefined;
   let frameTimer: NodeJS.Timeout | undefined;

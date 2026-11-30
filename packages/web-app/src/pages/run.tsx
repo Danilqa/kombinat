@@ -16,6 +16,8 @@ import {
   RunChat,
   RunDetailList,
   RunOutput,
+  RunShareMenu,
+  RunSharePanel,
   RunStatusBadge,
   UsageLimitCard,
   WorktreeCard,
@@ -112,9 +114,25 @@ export function RunPage() {
   const { data, error, isPending } = useRun(routine, id, { isStarting });
   const { mutate: markRunsRead } = useMarkRunsRead();
   const isFinished = data !== undefined && !checkIsRunActive(data.run);
+  const [isSharing, setIsSharing] = useState(false);
+  const shareButtonRef = useRef<HTMLButtonElement>(null);
+  const sharePanelRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (isFinished) markRunsRead([{ routine, id }]);
   }, [isFinished, routine, id, markRunsRead]);
+  useEffect(() => {
+    if (isSharing) sharePanelRef.current?.focus();
+  }, [isSharing]);
+
+  function openSharePanel() {
+    if (isSharing) sharePanelRef.current?.focus();
+    else setIsSharing(true);
+  }
+
+  function closeSharePanel() {
+    setIsSharing(false);
+    shareButtonRef.current?.focus();
+  }
 
   return (
     <div>
@@ -123,6 +141,9 @@ export function RunPage() {
           { label: 'Runs', to: RUNS_PATH },
           { label: routine, to: getRoutinePath(routine) },
         ]}
+        aside={
+          data && <RunShareMenu ref={shareButtonRef} run={data.run} onExport={openSharePanel} />
+        }
       />
       {/* The title comes from the route, so the page has its heading while loading and on errors too. */}
       <header className="mb-6 flex max-w-full flex-wrap items-center gap-3">
@@ -132,6 +153,14 @@ export function RunPage() {
           <BlockedBadge count={data.run.blockedActions.length} />
         )}
       </header>
+      {data && isSharing && (
+        <RunSharePanel
+          ref={sharePanelRef}
+          run={data.run}
+          transcript={data.transcript}
+          onClose={closeSharePanel}
+        />
+      )}
       {error && <ErrorState message={error.message} />}
       {isPending && <LoadingState />}
       {data && data.run.usageLimit !== null && (

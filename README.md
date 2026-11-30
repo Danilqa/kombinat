@@ -20,7 +20,7 @@
 - **Chains.** Start a routine when another one finishes, with its result.
 - **Memory.** A routine can carry notes from one run to the next. Off by default.
 - **Inbox.** Unread runs, with failures and findings first, and a notification for the ones you pick.
-- **Full transcripts.** Search them, and chat to continue any run.
+- **Full transcripts.** Search them, chat to continue any run, and share one as a Markdown or HTML file.
 - **Everywhere.** Dashboard in the browser, the terminal or as a PWA on your phone and computer.
 - **Guardrails.** Timeouts, a dollar or token budget, no overlapping runs and catch-up after sleep.
 - **Small.** One command, two dependencies, no cloud, no database, no telemetry.
