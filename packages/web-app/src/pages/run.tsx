@@ -23,8 +23,8 @@ import {
   WorktreeCard,
 } from '@web-app/domains/run/components';
 import { useRun } from '@web-app/domains/run/queries';
-import { useDocumentTitle, useTabSearchParam } from '@web-app/hooks';
-import { Breadcrumbs } from '@web-app/layout';
+import { useTabSearchParam } from '@web-app/hooks';
+import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { RUNS_PATH, getRoutinePath } from '@web-app/paths';
 
 const TABS = ['information', 'transcript'] as const;
@@ -110,7 +110,6 @@ export function RunPage() {
   const id = runIdSchema.parse(params.id ?? '');
   const isStarting = isMatching({ isStarting: true }, useLocation().state);
   const [, setTab] = useTabSearchParam(TABS);
-  useDocumentTitle(`${routine} run ${id}`);
   const { data, error, isPending } = useRun(routine, id, { isStarting });
   const { mutate: markRunsRead } = useMarkRunsRead();
   const isFinished = data !== undefined && !checkIsRunActive(data.run);
@@ -136,6 +135,7 @@ export function RunPage() {
 
   return (
     <div>
+      <DocumentTitle title={`${routine} run ${id}`} />
       <Breadcrumbs
         crumbs={[
           { label: 'Runs', to: RUNS_PATH },

@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, use, type ReactNode } from 'react';
 
 export interface CustomRoute {
   path: string;
@@ -13,10 +13,8 @@ export interface Customization {
   routinesTitle?: string;
 }
 
-const CustomizationContext = createContext<Customization>({});
-
-export const CustomizationProvider = CustomizationContext.Provider;
+export const CustomizationContext = createContext<Customization>({});
 
 export function useCustomization(): Customization {
-  return useContext(CustomizationContext);
+  return use(CustomizationContext);
 }

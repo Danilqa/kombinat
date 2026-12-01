@@ -4,16 +4,16 @@ import { Button, Card, ErrorState, LoadingState, PageHeader } from 'design-syste
 import { useCustomization } from '@web-app/customization';
 import { useRoutines } from '@web-app/domains/routine/queries';
 import { RoutinesTable } from '@web-app/domains/routine/components';
-import { useDocumentTitle } from '@web-app/hooks';
+import { DocumentTitle } from '@web-app/layout';
 import { TEMPLATES_PATH } from '@web-app/paths';
 
 export function RoutinesPage() {
-  useDocumentTitle('Routines');
   const { routinesTitle = 'Routines' } = useCustomization();
   const { data, error, isPending } = useRoutines({ isPolling: true });
 
   return (
     <div>
+      <DocumentTitle title="Routines" />
       <PageHeader.Root
         title={routinesTitle}
         count={

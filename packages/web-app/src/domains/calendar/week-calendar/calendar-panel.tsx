@@ -1,4 +1,3 @@
-import { memo, useMemo } from 'react';
 import { cn } from 'design-system';
 import type { CalendarEntryId } from 'domains/calendar/ids';
 import type { CalendarEntry } from 'domains/calendar/types';
@@ -38,9 +37,9 @@ interface DayColumnProps {
 }
 
 // A day gets the time only when it is today, so the other days keep their blocks as the clock ticks.
-const DayColumn = memo(function DayColumn({ dayTime, entries, now, routinesById }: DayColumnProps) {
+function DayColumn({ dayTime, entries, now, routinesById }: DayColumnProps) {
   const day = new Date(dayTime);
-  const positioned = useMemo(() => layoutDay(entries, new Date(dayTime)), [entries, dayTime]);
+  const positioned = layoutDay(entries, day);
   return (
     <div
       className={cn('relative border-l border-line-faint', checkIsWeekend(day) && 'bg-hover')}
@@ -64,7 +63,7 @@ const DayColumn = memo(function DayColumn({ dayTime, entries, now, routinesById 
       {now && <CurrentTimeLine now={now} dayStart={day} />}
     </div>
   );
-});
+}
 
 interface CalendarPanelProps {
   days: Date[];
@@ -81,10 +80,7 @@ export function CalendarPanel({
   isCurrent,
   isHighlightingOverlaps,
 }: CalendarPanelProps) {
-  const routinesById = useMemo(
-    () => new Map(entries.map(entry => [entry.id, entry.routine])),
-    [entries],
-  );
+  const routinesById = new Map(entries.map(entry => [entry.id, entry.routine]));
   return (
     <div
       inert={!isCurrent}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { match } from 'ts-pattern';
 import { Button, ErrorState } from 'design-system';
@@ -69,7 +69,7 @@ export function WeekCalendar() {
   const currentWeek = useCalendarWeek(weekStart, true);
   const nextWeek = useCalendarWeek(addDays(weekStart, 7), false);
   const entries = currentWeek.data ?? [];
-  const overlapCount = useMemo(() => countOverlapPairs(entries), [entries]);
+  const overlapCount = countOverlapPairs(entries);
   const panelAnchors = Array.from({ length: panelRadius * 2 + 1 }, (_, index) =>
     addDays(selectedDay, (index - panelRadius) * stepDays),
   );
@@ -106,21 +106,23 @@ export function WeekCalendar() {
     else setSelectedDay(today);
   };
 
+  const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || checkIsTypingTarget(event.target)) {
+      return;
+    }
+    // Shortcuts jump at once, so pressing them again and again never waits for a slide.
+    match(event.key.toLowerCase())
+      .with('j', 'n', () => slide(1, 'instant'))
+      .with('k', 'p', () => slide(-1, 'instant'))
+      .with('t', () => showToday('instant'))
+      .otherwise(() => undefined);
+  });
+
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || checkIsTypingTarget(event.target)) {
-        return;
-      }
-      // Shortcuts jump at once, so pressing them again and again never waits for a slide.
-      match(event.key.toLowerCase())
-        .with('j', 'n', () => slide(1, 'instant'))
-        .with('k', 'p', () => slide(-1, 'instant'))
-        .with('t', () => showToday('instant'))
-        .otherwise(() => undefined);
-    };
+    const handleKeyDown = (event: KeyboardEvent) => handleShortcut(event);
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  });
+  }, []);
 
   return (
     <>

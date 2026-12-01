@@ -1,5 +1,5 @@
 import { Check, Copy, Download, FileCode, Loader, ShieldAlert, ShieldCheck, X } from 'lucide-react';
-import { useEffect, useId, useMemo, useState, type KeyboardEvent, type Ref } from 'react';
+import { useEffect, useId, useState, type KeyboardEvent, type Ref } from 'react';
 import { isMatching } from 'ts-pattern';
 
 import { Button, CodeBlock, cn } from 'design-system';
@@ -55,9 +55,9 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
   const [hasTokens, setHasTokens] = useState(true);
   const [copyState, setCopyState] = useState<CopyState>('idle');
   const [isBuildingHtml, setIsBuildingHtml] = useState(false);
-  const { markdown, sections, hiddenSecrets } = useMemo(
-    () => buildRunExport({ run, transcript }, { hasToolCalls, hasTokens }),
-    [run, transcript, hasToolCalls, hasTokens],
+  const { markdown, sections, hiddenSecrets } = buildRunExport(
+    { run, transcript },
+    { hasToolCalls, hasTokens },
   );
   const isCopied = isMatching('copied', copyState);
   const hasHiddenSecrets = hiddenSecrets.length > 0;

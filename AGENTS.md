@@ -66,7 +66,7 @@ packages/
     api.ts                        The ky client of the daemon's API.
     query-keys.ts                 The root query keys and the keys each kind of change invalidates.
     polling.ts  paths.ts  customization.ts
-    layout/                       The shell around the pages: app-header/, app-footer/, search-dialog/, breadcrumbs/, nav-items.ts.
+    layout/                       The shell around the pages: app-header/, app-footer/, search-dialog/, breadcrumbs/, document-title/, nav-items.ts.
     hooks/                        Hooks that know no domain.
     domains/<domain>/
       queries.ts                  The React Query hooks around the domain's requests.
@@ -213,5 +213,6 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 - A function or method that returns a boolean is named `check<…>`, not `get<…>` or `is<…>`: `checkIsTickStale`, `checkHasRunningRun`, `tunnel.checkIsOpen()`, type guards too. Its result goes into an `is…` or `has…` variable. A function that does work and returns whether it succeeded keeps its verb, such as `buildWebApp`.
 - A component made of parts is a namespace, as in Radix. Its file keeps full names, `TableRow` with `TableRowProps`, and ends with `export { Table as Root, TableRow as Row }`. The folder's `index.ts` re-exports it with `export * as Table from './table'`, and callers write `<Table.Root>` and `<Table.Row>`. A component of one part keeps its name: `export * from './badge'`. Domain components follow the same rule.
 - An id is a branded zod type from the `ids.ts` of the domain it names, such as `RoutineName` from `domains/routine/ids` or `RunId` from `domains/run/ids`, never a plain `string`. A string becomes an id only through its schema's `parse`, where it comes in: a file, a URL, a CLI argument, an agent's output or a test.
+- React Compiler memoizes every component and hook of `web-app`, `website`, `design-system` and `promo`, so code does not call `memo`, `useMemo` or `useCallback`. The `react-hooks` rules of ESLint flag code it cannot compile. An effect reads a value it should not re-run on through `useEffectEvent`, and a page sets its title with `<DocumentTitle>` from `layout/`.
 - Unit tests sit next to their code as `*.test.ts` and run on node:test through tsx. `pnpm test` runs the tests of every package.
 - Do not write comments by default. Write one short line only for a "why" the code cannot say.

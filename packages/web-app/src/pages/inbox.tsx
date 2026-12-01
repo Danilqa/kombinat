@@ -3,16 +3,16 @@ import { Button, Card, EmptyState, ErrorState, LoadingState, PageHeader } from '
 import { groupInboxRuns, toInboxRunKey } from 'domains/inbox/utils';
 import { InboxSection } from '@web-app/domains/inbox/components';
 import { useInbox, useMarkRunsRead } from '@web-app/domains/inbox/queries';
-import { useDocumentTitle } from '@web-app/hooks';
+import { DocumentTitle } from '@web-app/layout';
 
 export function InboxPage() {
-  useDocumentTitle('Inbox');
   const { data, error, isPending } = useInbox();
   const markRead = useMarkRunsRead();
   const runs = data?.runs ?? [];
 
   return (
     <div>
+      <DocumentTitle title="Inbox" />
       <PageHeader.Root
         title="Inbox"
         aside={

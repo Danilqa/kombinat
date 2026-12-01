@@ -1,6 +1,7 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { mergeConfig } from 'vite';
 
 const config: StorybookConfig = {
@@ -9,7 +10,10 @@ const config: StorybookConfig = {
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   staticDirs: ['./public'],
   core: { disableTelemetry: true },
-  viteFinal: viteConfig => mergeConfig(viteConfig, { plugins: [react(), tailwindcss()] }),
+  viteFinal: viteConfig =>
+    mergeConfig(viteConfig, {
+      plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
+    }),
 };
 
 export default config;

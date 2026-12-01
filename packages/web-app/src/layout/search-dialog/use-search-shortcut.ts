@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { isApplePlatform } from '@web-app/hooks';
 
 export const SEARCH_SHORTCUT_LABEL = isApplePlatform ? '⌘K' : 'Ctrl K';
@@ -10,14 +10,15 @@ function checkIsSearchShortcut(event: KeyboardEvent): boolean {
 }
 
 export function useSearchShortcut(toggle: () => void) {
+  const onToggle = useEffectEvent(toggle);
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (!checkIsSearchShortcut(event)) return;
       // Firefox and Chrome on Windows would focus their own search bar.
       event.preventDefault();
-      toggle();
+      onToggle();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  });
+  }, []);
 }

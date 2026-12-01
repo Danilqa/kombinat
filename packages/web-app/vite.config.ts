@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 const webAppRoot = import.meta.dirname;
@@ -9,7 +10,7 @@ const daemonPort = process.env['KOMBINAT_PORT'] ?? '7433';
 
 export default defineConfig({
   root: webAppRoot,
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
   resolve: {
     alias: {
       '@web-app': path.join(webAppRoot, 'src'),

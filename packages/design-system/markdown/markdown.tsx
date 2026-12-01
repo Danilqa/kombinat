@@ -1,4 +1,4 @@
-import { memo, useMemo, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import ReactMarkdown, { type Components, type Options } from 'react-markdown';
 import remarkBreaks from 'remark-breaks';
 import remarkGfm from 'remark-gfm';
@@ -56,15 +56,12 @@ interface MarkdownProps {
   className?: string;
 }
 
-export const Markdown = memo(function Markdown({
-  source,
-  minHeadingLevel,
-  className,
-}: MarkdownProps) {
-  const remarkPlugins = useMemo<Options['remarkPlugins']>(
-    () => [remarkGfm, remarkBreaks, [remarkShiftHeadings, { minHeadingLevel }]],
-    [minHeadingLevel],
-  );
+export function Markdown({ source, minHeadingLevel, className }: MarkdownProps) {
+  const remarkPlugins: Options['remarkPlugins'] = [
+    remarkGfm,
+    remarkBreaks,
+    [remarkShiftHeadings, { minHeadingLevel }],
+  ];
   return (
     <div
       className={cn(
@@ -83,4 +80,4 @@ export const Markdown = memo(function Markdown({
       </ReactMarkdown>
     </div>
   );
-});
+}
