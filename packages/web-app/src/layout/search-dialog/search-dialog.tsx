@@ -142,12 +142,13 @@ function SearchPanel({ onClose }: SearchPanelProps) {
   const runsSearch = useDebouncedValue(trimmedSearch, RUNS_SEARCH_DELAY_MS);
   const routines = useRoutines();
   const runs = useRunsSearch(runsSearch);
-  const startRun = useStartRoutineRunByName(routine => openPage(getRoutinePath(routine)));
 
   function openPage(path: string) {
     onClose();
     void navigate(path);
   }
+
+  const startRun = useStartRoutineRunByName(routine => openPage(getRoutinePath(routine)));
 
   const isSearching = trimmedSearch !== '';
   const isLoadingRuns = runs.isFetching || runsSearch !== trimmedSearch;

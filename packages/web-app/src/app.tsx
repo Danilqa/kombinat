@@ -12,7 +12,7 @@ import { AppFooter, AppHeader } from '@web-app/layout';
 const MAIN_ID = 'main';
 
 function AppLayout() {
-  const { announcement, banner, footer = <AppFooter /> } = useCustomization();
+  const { announcement, banner, footer } = useCustomization();
   useFocusMainOnNavigate(MAIN_ID);
   useLiveUpdates();
   useAppBadge(useInbox().data?.runs.length);
@@ -37,7 +37,7 @@ function AppLayout() {
           </div>
         </main>
       </div>
-      {footer}
+      {footer === undefined ? <AppFooter /> : footer}
       <UpdateCard />
     </div>
   );

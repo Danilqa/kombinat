@@ -330,6 +330,7 @@ export default defineConfig(
   {
     files: ['**/*.tsx', 'packages/{web-app,website,design-system,promo}/**/*.ts'],
     extends: [reactHooks.configs.flat['recommended-latest']],
+    rules: { 'react-hooks/todo': 'error', 'react-hooks/invariant': 'error' },
   },
   KEBAB_CASE_FILES,
   {
