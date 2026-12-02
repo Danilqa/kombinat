@@ -69,7 +69,6 @@ function scrollToMatch(match: TextMatch | undefined) {
   }
 }
 
-// What the observer and the scroll timer read between renders.
 interface SearchState {
   matches: TextMatch[];
   settleTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -101,7 +100,6 @@ export function useTextSearch(
   const [current, setCurrent] = useState(0);
   const [currentSearch, setCurrentSearch] = useState(search);
   const stateRef = useRef<SearchState>({ matches, settleTimeout: undefined });
-  // A new search starts from its first match.
   if (search !== currentSearch) {
     setCurrentSearch(search);
     setCurrent(0);

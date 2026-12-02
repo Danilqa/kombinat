@@ -44,7 +44,6 @@ export function useRunNotifications() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const previousRuns = useRef<RunRecord[] | null>(null);
-  // Opening another page is no news, so only the inbox data runs the effect.
   const notify = useEffectEvent((runs: RunRecord[]) => {
     const isPageShown = isMatching('visible', document.visibilityState);
     const unseenRuns = runs.filter(
