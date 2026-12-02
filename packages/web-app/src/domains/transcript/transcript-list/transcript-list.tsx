@@ -1,5 +1,5 @@
 import { ChevronRight, CircleAlert, CircleCheck, Loader, X } from 'lucide-react';
-import { memo, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { match } from 'ts-pattern';
 
 import { CodeBlock, Collapsible, EmptyState, Markdown, cn } from 'design-system';
@@ -154,9 +154,9 @@ interface ToolRowProps {
   search: string;
 }
 
-const ToolRow = memo(function ToolRow({ item, isPending, search }: ToolRowProps) {
+function ToolRow({ item, isPending, search }: ToolRowProps) {
   const hasError = item.result?.isError === true;
-  const searchMatchCount = useMemo(() => countToolSearchMatches(item, search), [item, search]);
+  const searchMatchCount = countToolSearchMatches(item, search);
   return (
     <Collapsible.Root>
       <Collapsible.Trigger className="group flex min-h-7 w-full items-center gap-2 rounded-sm text-left font-mono text-body-sm text-fg-muted">
@@ -218,7 +218,7 @@ const ToolRow = memo(function ToolRow({ item, isPending, search }: ToolRowProps)
       </Collapsible.Content>
     </Collapsible.Root>
   );
-});
+}
 
 interface FinishedRowProps {
   item: ResultItem;

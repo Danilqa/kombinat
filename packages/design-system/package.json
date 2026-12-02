@@ -34,11 +34,14 @@
     "utils": "workspace:*"
   },
   "devDependencies": {
+    "@babel/core": "catalog:",
+    "@rolldown/plugin-babel": "catalog:",
     "@storybook/addon-a11y": "10.6.9",
     "@storybook/addon-docs": "10.6.9",
     "@storybook/react-vite": "10.6.9",
     "@tailwindcss/vite": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "babel-plugin-react-compiler": "catalog:",
     "storybook": "10.6.9",
     "vite": "catalog:"
   }

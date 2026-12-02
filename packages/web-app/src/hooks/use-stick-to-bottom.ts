@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 const NEAR_BOTTOM_PX = 120;
 
@@ -27,7 +27,7 @@ export function useStickToBottom(contentKey: unknown): () => void {
     if (isStuckRef.current) window.scrollTo({ top: document.documentElement.scrollHeight });
   }, [contentKey]);
 
-  return useCallback(() => {
+  return () => {
     isStuckRef.current = true;
-  }, []);
+  };
 }

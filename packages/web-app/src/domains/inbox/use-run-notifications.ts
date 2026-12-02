@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { useLocation, useNavigate, type NavigateFunction } from 'react-router';
 import { isMatching } from 'ts-pattern';
 
@@ -44,19 +44,22 @@ export function useRunNotifications() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const previousRuns = useRef<RunRecord[] | null>(null);
+  const notify = useEffectEvent((runs: RunRecord[]) => {
+    const isPageShown = isMatching('visible', document.visibilityState);
+    const unseenRuns = runs.filter(
+      run => !isPageShown || pathname !== getRunPath(run.routine, run.id),
+    );
+    for (const notification of buildRunNotifications(unseenRuns)) {
+      // A browser that cannot show it here may reject, and then there is nothing to show.
+      showNotification(notification, navigate).catch(() => undefined);
+    }
+  });
 
   useEffect(() => {
     if (data === undefined) return;
     const previous = previousRuns.current;
     previousRuns.current = data.runs;
     if (previous === null || !isMatching('granted', readNotificationAccess())) return;
-    const isPageShown = isMatching('visible', document.visibilityState);
-    const runs = listRunsToNotify(previous, data).filter(
-      run => !isPageShown || pathname !== getRunPath(run.routine, run.id),
-    );
-    for (const notification of buildRunNotifications(runs)) {
-      // A browser that cannot show it here may reject, and then there is nothing to show.
-      showNotification(notification, navigate).catch(() => undefined);
-    }
-  }, [data, navigate, pathname]);
+    notify(listRunsToNotify(previous, data));
+  }, [data]);
 }

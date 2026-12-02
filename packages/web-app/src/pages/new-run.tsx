@@ -5,14 +5,12 @@ import { Button, ErrorState, LoadingState, PageHeader } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import { PromptEditor, RoutinePicker } from '@web-app/domains/routine/components';
 import { useRoutines, useStartRoutineRunWithPrompt } from '@web-app/domains/routine/queries';
-import { useDocumentTitle } from '@web-app/hooks';
-import { Breadcrumbs } from '@web-app/layout';
+import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { RUNS_PATH, getRunPath } from '@web-app/paths';
 
 const FORM_ID = 'new-run';
 
 export function NewRunPage() {
-  useDocumentTitle('New run');
   const navigate = useNavigate();
   const location = useLocation();
   const [routineName, setRoutineName] = useState<RoutineName | null>(null);
@@ -49,6 +47,7 @@ export function NewRunPage() {
 
   return (
     <div>
+      <DocumentTitle title="New run" />
       <Breadcrumbs
         crumbs={[{ label: 'Runs', to: RUNS_PATH }, { label: 'New run' }]}
         aside={

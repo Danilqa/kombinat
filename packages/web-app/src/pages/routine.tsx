@@ -33,8 +33,8 @@ import { useRuns } from '@web-app/domains/run/queries';
 import { RunsList, TokenUsageSection } from '@web-app/domains/run/components';
 import { SkipsTable } from '@web-app/domains/scheduler/components';
 import { WebhookCallsList } from '@web-app/domains/webhook/components';
-import { useDocumentTitle, useTabSearchParam } from '@web-app/hooks';
-import { Breadcrumbs } from '@web-app/layout';
+import { useTabSearchParam } from '@web-app/hooks';
+import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH } from '@web-app/paths';
 
 interface OneTimeRunsNoteProps {
@@ -181,7 +181,6 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
 
 export function RoutinePage() {
   const name = routineNameSchema.parse(useParams<'name'>().name ?? '');
-  useDocumentTitle(name);
   const runNowRef = useRef<HTMLButtonElement>(null);
   const state: unknown = useLocation().state;
   const addedFile = isMatching({ addedFile: P.string }, state) ? state.addedFile : null;
@@ -189,6 +188,7 @@ export function RoutinePage() {
 
   return (
     <div>
+      <DocumentTitle title={name} />
       <Breadcrumbs
         crumbs={[{ label: 'Routines', to: ROUTINES_PATH }]}
         aside={

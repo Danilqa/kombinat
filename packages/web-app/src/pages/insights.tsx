@@ -9,7 +9,8 @@ import {
   InsightsStats,
 } from '@web-app/domains/insights/components';
 import { useInsights } from '@web-app/domains/insights/queries';
-import { useDocumentTitle, useTabSearchParam } from '@web-app/hooks';
+import { useTabSearchParam } from '@web-app/hooks';
+import { DocumentTitle } from '@web-app/layout';
 
 const PERIOD_TABS = ['7', '30'] as const;
 
@@ -52,13 +53,13 @@ function InsightsView({ insights }: InsightsViewProps) {
 }
 
 export function InsightsPage() {
-  useDocumentTitle('Insights');
   const [tab, setTab] = useTabSearchParam(PERIOD_TABS, 'days');
   const days = insightsPeriodSchema.parse(Number(tab));
   const { data, error, isPending } = useInsights(days);
 
   return (
     <Tabs.Root value={tab} onValueChange={setTab} className="gap-0">
+      <DocumentTitle title="Insights" />
       <PageHeader.Root
         title="Insights"
         aside={

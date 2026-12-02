@@ -13,8 +13,7 @@ import {
   TemplateSettings,
 } from '@web-app/domains/routine/components';
 import { useAddRoutine, useRoutines } from '@web-app/domains/routine/queries';
-import { useDocumentTitle } from '@web-app/hooks';
-import { Breadcrumbs } from '@web-app/layout';
+import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH, TEMPLATES_PATH, getRoutinePath } from '@web-app/paths';
 
 interface TemplateViewProps {
@@ -98,10 +97,10 @@ function TemplateView({ template }: TemplateViewProps) {
 export function TemplatePage() {
   const id = routineTemplateIdSchema.parse(useParams<'id'>().id ?? '');
   const template = findRoutineTemplate(id);
-  useDocumentTitle(template?.title ?? 'Template');
 
   return (
     <div>
+      <DocumentTitle title={template?.title ?? 'Template'} />
       <Breadcrumbs
         crumbs={[
           { label: 'Routines', to: ROUTINES_PATH },

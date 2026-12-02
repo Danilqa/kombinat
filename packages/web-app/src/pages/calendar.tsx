@@ -1,11 +1,11 @@
 import { PageHeader } from 'design-system';
 import { WeekCalendar } from '@web-app/domains/calendar/components';
-import { useDocumentTitle } from '@web-app/hooks';
+import { DocumentTitle } from '@web-app/layout';
 
 export function CalendarPage() {
-  useDocumentTitle('Calendar');
   return (
     <div>
+      <DocumentTitle title="Calendar" />
       <PageHeader.Root title="Calendar" />
       <WeekCalendar />
     </div>

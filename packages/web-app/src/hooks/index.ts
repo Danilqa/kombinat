@@ -1,6 +1,5 @@
 export * from './is-apple-platform';
 export * from './use-app-badge';
-export * from './use-document-title';
 export * from './use-focus-main-on-navigate';
 export * from './use-notification-permission';
 export * from './use-row-link';

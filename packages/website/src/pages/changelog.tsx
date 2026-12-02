@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { EmptyState, ErrorState, LoadingState, PageHeader } from 'design-system';
-import { useDocumentTitle } from 'web-app/hooks';
+import { DocumentTitle } from 'web-app/layout';
 import { RELEASES_URL } from '../constants';
 import { useChangelog } from '../domains/release/queries';
 import { ReleaseEntry } from '../domains/release/components';
@@ -10,7 +10,6 @@ import { ReleaseEntry } from '../domains/release/components';
 const PAGE_SIZE = 10;
 
 export function ChangelogPage() {
-  useDocumentTitle('Changelog');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const lastReleaseRef = useRef<HTMLLIElement>(null);
   const { data, isError, isPending } = useChangelog();
@@ -34,6 +33,7 @@ export function ChangelogPage() {
 
   return (
     <div>
+      <DocumentTitle title="Changelog" />
       <PageHeader.Root
         title="Changelog"
         aside={

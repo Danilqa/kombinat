@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import pluginQuery from '@tanstack/eslint-plugin-query';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tsPattern from '@danilqa/eslint-plugin-ts-pattern';
 import unicorn from 'eslint-plugin-unicorn';
 import { defineConfig, globalIgnores } from 'eslint/config';
@@ -326,6 +327,11 @@ export default defineConfig(
   },
   js.configs.recommended,
   pluginQuery.configs['flat/recommended'],
+  {
+    files: ['**/*.tsx', 'packages/{web-app,website,design-system,promo}/**/*.ts'],
+    extends: [reactHooks.configs.flat['recommended-latest']],
+    rules: { 'react-hooks/todo': 'error', 'react-hooks/invariant': 'error' },
+  },
   KEBAB_CASE_FILES,
   {
     files: ['**/*.js'],

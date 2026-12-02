@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isMatching } from 'ts-pattern';
 
 export type NotificationAccess = NotificationPermission | 'insecure' | 'unsupported';
@@ -32,11 +32,11 @@ export function useNotificationPermission(): [NotificationAccess, () => Promise<
     };
   }, []);
 
-  const request = useCallback(async () => {
+  async function request() {
     if (!isMatching('default', readNotificationAccess())) return;
     await Notification.requestPermission();
     setAccess(readNotificationAccess());
-  }, []);
+  }
 
   return [access, request];
 }

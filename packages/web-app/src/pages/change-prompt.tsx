@@ -5,15 +5,13 @@ import { Button, ErrorState, LoadingState, PageHeader } from 'design-system';
 import { routineNameSchema } from 'domains/routine/ids';
 import { PromptEditor } from '@web-app/domains/routine/components';
 import { useRoutine, useStartRoutineRunWithPrompt } from '@web-app/domains/routine/queries';
-import { useDocumentTitle } from '@web-app/hooks';
-import { Breadcrumbs } from '@web-app/layout';
+import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH, getRoutinePath, getRunPath } from '@web-app/paths';
 
 const FORM_ID = 'change-prompt';
 
 export function ChangePromptPage() {
   const name = routineNameSchema.parse(useParams<'name'>().name ?? '');
-  useDocumentTitle(`Change prompt of ${name}`);
   const navigate = useNavigate();
   const location = useLocation();
   const [changedPrompt, setChangedPrompt] = useState<string | null>(null);
@@ -38,6 +36,7 @@ export function ChangePromptPage() {
 
   return (
     <div>
+      <DocumentTitle title={`Change prompt of ${name}`} />
       <Breadcrumbs
         crumbs={[
           { label: 'Routines', to: ROUTINES_PATH },

@@ -33,15 +33,13 @@ export function RunShareMenu({ run, onExport, ref }: RunShareMenuProps) {
   async function copyResult() {
     const result = buildRunResultExport(run);
     if (result === null) return;
+    const text =
+      result.hiddenSecrets.length === 0
+        ? 'Copied the result'
+        : `Copied the result. ${getHiddenSecretsLabel(result.hiddenSecrets)}`;
     try {
       await navigator.clipboard.writeText(result.markdown);
-      setNote({
-        text:
-          result.hiddenSecrets.length === 0
-            ? 'Copied the result'
-            : `Copied the result. ${getHiddenSecretsLabel(result.hiddenSecrets)}`,
-        isError: false,
-      });
+      setNote({ text, isError: false });
     } catch {
       setNote({ text: 'Couldn’t copy. Export the whole run to download it.', isError: true });
     }

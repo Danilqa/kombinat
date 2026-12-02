@@ -1,5 +1,5 @@
 import { Check, Copy, Download, FileCode, Loader, ShieldAlert, ShieldCheck, X } from 'lucide-react';
-import { useEffect, useId, useMemo, useState, type KeyboardEvent, type Ref } from 'react';
+import { useEffect, useId, useState, type KeyboardEvent, type Ref } from 'react';
 import { isMatching } from 'ts-pattern';
 
 import { Button, CodeBlock, cn } from 'design-system';
@@ -55,13 +55,15 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
   const [hasTokens, setHasTokens] = useState(true);
   const [copyState, setCopyState] = useState<CopyState>('idle');
   const [isBuildingHtml, setIsBuildingHtml] = useState(false);
-  const { markdown, sections, hiddenSecrets } = useMemo(
-    () => buildRunExport({ run, transcript }, { hasToolCalls, hasTokens }),
-    [run, transcript, hasToolCalls, hasTokens],
+  const { markdown, sections, hiddenSecrets } = buildRunExport(
+    { run, transcript },
+    { hasToolCalls, hasTokens },
   );
+  const isPreviewCut = markdown.length > PREVIEW_LENGTH;
+  const preview = isPreviewCut ? `${markdown.slice(0, PREVIEW_LENGTH)}…` : markdown;
+  const hiddenSecretsLabel = getHiddenSecretsLabel(hiddenSecrets);
   const isCopied = isMatching('copied', copyState);
   const hasHiddenSecrets = hiddenSecrets.length > 0;
-  const isPreviewCut = markdown.length > PREVIEW_LENGTH;
 
   useEffect(() => {
     if (!isMatching('copied', copyState)) return;
@@ -81,12 +83,11 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
   async function downloadHtml() {
     if (isBuildingHtml) return;
     setIsBuildingHtml(true);
-    try {
-      const html = await buildRunHtml(run, sections);
-      downloadFile(getRunExportFileName(run, 'html'), html, 'text/html;charset=utf-8');
-    } finally {
-      setIsBuildingHtml(false);
-    }
+    await buildRunHtml(run, sections)
+      .then(html =>
+        downloadFile(getRunExportFileName(run, 'html'), html, 'text/html;charset=utf-8'),
+      )
+      .finally(() => setIsBuildingHtml(false));
   }
 
   function closeOnEscape(event: KeyboardEvent<HTMLElement>) {
@@ -138,7 +139,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
         />
       </div>
       <CodeBlock label="Markdown preview" className="mt-3 max-h-72">
-        {isPreviewCut ? `${markdown.slice(0, PREVIEW_LENGTH)}…` : markdown}
+        {preview}
       </CodeBlock>
       {isPreviewCut && (
         <p className="mt-1.5 text-caption text-fg-muted">
@@ -156,7 +157,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
         ) : (
           <ShieldCheck aria-hidden="true" className="h-lh w-3.5 shrink-0" />
         )}
-        <span className="min-w-0">{getHiddenSecretsLabel(hiddenSecrets)}</span>
+        <span className="min-w-0">{hiddenSecretsLabel}</span>
       </p>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
         <Button

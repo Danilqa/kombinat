@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { findSearchMatches } from 'utils/search';
 
 const MATCH_HIGHLIGHT = 'search-match';
@@ -69,6 +69,22 @@ function scrollToMatch(match: TextMatch | undefined) {
   }
 }
 
+interface SearchState {
+  matches: TextMatch[];
+  settleTimeout: ReturnType<typeof setTimeout> | undefined;
+}
+
+function showMatch(state: SearchState, matchIndex: number) {
+  clearTimeout(state.settleTimeout);
+  const match = state.matches[matchIndex];
+  if (match instanceof Range) {
+    scrollToMatch(match);
+    return;
+  }
+  revealMatch(match);
+  state.settleTimeout = setTimeout(() => scrollToMatch(state.matches[matchIndex]), SETTLE_MS);
+}
+
 export interface TextSearch {
   count: number;
   current: number;
@@ -82,32 +98,22 @@ export function useTextSearch(
 ): TextSearch {
   const [matches, setMatches] = useState<TextMatch[]>([]);
   const [current, setCurrent] = useState(0);
-  const matchesRef = useRef(matches);
-  const settleTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [currentSearch, setCurrentSearch] = useState(search);
+  const stateRef = useRef<SearchState>({ matches, settleTimeout: undefined });
+  if (search !== currentSearch) {
+    setCurrentSearch(search);
+    setCurrent(0);
+  }
   const index = Math.min(current, Math.max(0, matches.length - 1));
-
-  const showMatch = useCallback((matchIndex: number) => {
-    clearTimeout(settleTimeoutRef.current);
-    const match = matchesRef.current[matchIndex];
-    if (match instanceof Range) {
-      scrollToMatch(match);
-      return;
-    }
-    revealMatch(match);
-    settleTimeoutRef.current = setTimeout(
-      () => scrollToMatch(matchesRef.current[matchIndex]),
-      SETTLE_MS,
-    );
-  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
+    const state = stateRef.current;
     const update = () => {
-      matchesRef.current = container && search !== '' ? findTextMatches(container, search) : [];
-      setMatches(matchesRef.current);
+      state.matches = container && search !== '' ? findTextMatches(container, search) : [];
+      setMatches(state.matches);
     };
     update();
-    setCurrent(0);
     if (!container || search === '') return;
     // Events arrive and tool calls open while the search stays, so it follows the text.
     const observer = new MutationObserver(update);
@@ -117,12 +123,12 @@ export function useTextSearch(
       characterData: true,
       attributeFilter: ['data-state', 'data-search-matches'],
     });
-    showMatch(0);
+    showMatch(state, 0);
     return () => {
       observer.disconnect();
-      clearTimeout(settleTimeoutRef.current);
+      clearTimeout(state.settleTimeout);
     };
-  }, [containerRef, search, showMatch]);
+  }, [containerRef, search]);
 
   useEffect(() => {
     if (!('highlights' in CSS)) return;
@@ -140,15 +146,12 @@ export function useTextSearch(
     };
   }, [matches, index]);
 
-  const move = useCallback(
-    (step: 1 | -1) => {
-      if (matches.length === 0) return;
-      const next = (index + step + matches.length) % matches.length;
-      setCurrent(next);
-      showMatch(next);
-    },
-    [matches.length, index, showMatch],
-  );
+  function move(step: 1 | -1) {
+    if (matches.length === 0) return;
+    const next = (index + step + matches.length) % matches.length;
+    setCurrent(next);
+    showMatch(stateRef.current, next);
+  }
 
   return { count: matches.length, current: index, move };
 }

@@ -4,15 +4,15 @@ import { Button, PageHeader } from 'design-system';
 import { useRuns } from '@web-app/domains/run/queries';
 import { RunsList } from '@web-app/domains/run/components';
 import { RunRetentionMenu } from '@web-app/domains/settings/components';
-import { useDocumentTitle } from '@web-app/hooks';
+import { DocumentTitle } from '@web-app/layout';
 import { NEW_RUN_PATH } from '@web-app/paths';
 
 export function RunsPage() {
-  useDocumentTitle('Runs');
   const runs = useRuns(null);
 
   return (
     <div>
+      <DocumentTitle title="Runs" />
       <PageHeader.Root
         title="Runs"
         aside={

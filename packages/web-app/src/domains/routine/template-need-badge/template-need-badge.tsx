@@ -9,14 +9,13 @@ interface TemplateNeedBadgeProps {
 }
 
 export function TemplateNeedBadge({ need }: TemplateNeedBadgeProps) {
-  const Icon = match(need)
-    .with('git-repository', () => GitBranch)
-    .with('github-cli', () => SquareTerminal)
-    .with('macos', () => Laptop)
-    .exhaustive();
   return (
     <Badge size="small" variant="info">
-      <Icon aria-hidden="true" />
+      {match(need)
+        .with('git-repository', () => <GitBranch aria-hidden="true" />)
+        .with('github-cli', () => <SquareTerminal aria-hidden="true" />)
+        .with('macos', () => <Laptop aria-hidden="true" />)
+        .exhaustive()}
       {getTemplateNeedLabel(need)}
     </Badge>
   );

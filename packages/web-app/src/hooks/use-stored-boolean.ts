@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 function readStoredBoolean(key: string, fallback: boolean): boolean {
   try {
@@ -14,16 +14,13 @@ export function useStoredBoolean(
   fallback: boolean,
 ): [boolean, (value: boolean) => void] {
   const [value, setValue] = useState(() => readStoredBoolean(key, fallback));
-  const update = useCallback(
-    (next: boolean) => {
-      setValue(next);
-      try {
-        localStorage.setItem(key, String(next));
-      } catch {
-        // Storage is blocked: the value lasts for this page only.
-      }
-    },
-    [key],
-  );
+  function update(next: boolean) {
+    setValue(next);
+    try {
+      localStorage.setItem(key, String(next));
+    } catch {
+      // Storage is blocked: the value lasts for this page only.
+    }
+  }
   return [value, update];
 }
