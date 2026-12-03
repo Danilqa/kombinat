@@ -10,8 +10,7 @@
 
 @theme {
   --animate-title-flow: title-flow 3.5s linear infinite;
-  --animate-glow-orbit: glow-orbit 35s linear infinite;
-  --animate-glow-orbit-offset: glow-orbit 35s linear -17.5s infinite;
+  --animate-backdrop-drift: backdrop-drift 60s ease-in-out infinite;
 
   @keyframes worker-peek-up {
     0% {
@@ -58,35 +57,16 @@
     }
   }
 
-  @keyframes glow-orbit {
-    0%,
-    100% {
-      translate: 100% 0;
+  @keyframes backdrop-drift {
+    33% {
+      translate: -2% 5%;
+      rotate: 1.5deg;
+      scale: 1.05;
     }
-    25% {
-      translate: 100% 100%;
+    66% {
+      translate: 2% -4%;
+      rotate: -1.5deg;
+      scale: 1.1;
     }
-    50% {
-      translate: 0 100%;
-    }
-    75% {
-      translate: 0 0;
-    }
-  }
-}
-
-@keyframes glow-orbit-wide {
-  0%,
-  100% {
-    translate: 100% 0;
-  }
-  14% {
-    translate: 100% 100%;
-  }
-  50% {
-    translate: 0 100%;
-  }
-  64% {
-    translate: 0 0;
   }
 }

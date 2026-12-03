@@ -187,6 +187,7 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 - `src/narration.ts` is the voiceover script. Its takes come from Fish Audio by hand, and `scripts/voice.ts` brings them to one pace before `record` lays them over the video.
 - The recording goes to `packages/promo/out/`, which git ignores. The video is published by hand, not from CI.
 - `pnpm --filter promo readme-gif` records `scripts/readme-tour.ts` into `.github/assets/dashboard.gif`, the GIF of the root README.
+- `pnpm --filter promo welcome-backdrops` renders `src/stills/welcome-backdrops.ts` into the images behind the website's welcome cards, which git keeps.
 
 ### design-system
 

@@ -2,6 +2,7 @@ export * from './badge';
 export * from './brand-mark';
 export * from './button';
 export * from './card';
+export * from './carousel';
 export * from './code-block';
 export * from './collapsible';
 export * from './command';
