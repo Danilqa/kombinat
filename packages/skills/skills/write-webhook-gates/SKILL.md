@@ -30,8 +30,9 @@ It runs in the folder with `routines/` and has 3 seconds. It gets the body on st
 3. Exit 78 for the events the routine doesn't need.
 4. Print only the fields the agent needs, as JSON. The prompt stays short, and less text from outside reaches the agent.
 
+A gate for new GitHub issues, `scripts/check-github.ts`:
+
 ```ts
-// scripts/check-github.ts
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { buffer } from 'node:stream/consumers';
 

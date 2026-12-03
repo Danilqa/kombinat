@@ -13,14 +13,19 @@ Start with the facts. Run `kombinat` from the folder with `routines/`, with its 
 - `kombinat list` shows how the last run of each routine ended.
 - `curl -s http://localhost:7433/api/routines` gives each routine's `tokenUsage` of the last 7 days, with its share of all routines. Start with the ones that use the most.
 - `curl -s 'http://localhost:7433/api/runs?routine=<name>'` gives a routine's last runs with their `resultText`.
+- `curl -s 'http://localhost:7433/api/insights?days=30'` gives the tokens, runs and failed runs of each routine and of each day, for 7 or 30 days.
+- `curl -s 'http://localhost:7433/api/calendar?from=<ISO date>&to=<ISO date>'` lists the runs and planned runs of up to 32 days. `overlaps` names the routines that run at the same time.
+- `curl -s http://localhost:7433/api/calendar/forecast` forecasts the weekly limit of each Claude account until its reset. `runsOutAt` is when the planned runs use it up, `waitingRunCount` how many then wait for the reset, and `routines` each routine's share, the largest first. `estimate` is `null` until the week's runs used 5% of the limit.
 
 ## Cost
 
+- The forecast has a `runsOutAt`, so runs wait for the reset. Cut the routines with the largest share first.
 - Most of its scheduled runs answer "No…" or "Nothing…", and it has no `check` to skip them.
 - The model is bigger than the job. Without `model`, Claude runs `claude-opus-5-5`. Lookups and short reports need only `claude-haiku-5-5` and `effort: low`.
 - It runs more often than its work changes.
 - A small job keeps the default `timeoutMinutes` of 55 and has no `maxBudgetTokens`.
 - It has `memory: true` where a label or an open pull request could hold the state. Every run reads the notes.
+- A home or side project runs on the work plan. Give it its own `account`.
 - One long prompt does several jobs. Split it with `startsAfter`, and give each step the model it needs.
 
 ## Safety
@@ -42,11 +47,14 @@ Start with the facts. Run `kombinat` from the folder with `routines/`, with its 
 
 ## Schedule and failures
 
-- Several routines start at the same minute. At most 3 runs work at a time, and a routine that finds no free slot loses that time.
+- Several routines start at the same minute, or their blocks in the calendar list `overlaps`. At most 3 runs work at a time, or `KOMBINAT_MAX_CONCURRENT`, and a routine that finds no free slot loses that time.
 - A run takes longer than the time to the next one, so that time is skipped.
 - `maxParallel` is above 1 without `worktree: true`, so the runs change the same checkout.
 - A `check` exits 78 when its own command fails, so a broken check looks like nothing to do.
 - A `before` that installs dependencies comes close to its 3 minutes.
+- The agent can find it can't do the job, such as on a failed login, and there is no `onAgentGiveUp: fail`, so such a run looks like a success.
+- It fails now and then on timeouts or stream errors, and has no `retries`.
+- Nobody hears of its failures. An `after` can post them, such as to Slack.
 - Its last runs are `failed` or `timed_out`, or the Inbox files them under Needs a look. Find out why with the `debug-runs` skill.
 
 ## Report
