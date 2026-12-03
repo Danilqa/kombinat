@@ -30,6 +30,7 @@ import {
 import type { Routine } from '../routine/types';
 import { appendLogEvent, readLastMessage, readRunEvents } from './event-log';
 import { getHookError, HOOK_TIMEOUT_MS, runHook } from './hooks';
+import { deleteQueuedMessages, listQueuedMessages, takeQueuedMessages } from './messages';
 import { appendPayload, takeCheckError, takePayload, takePrompt } from './payload';
 import { getRunLogFile, getRunsDir, writeRunRecord } from './storage';
 import {
@@ -55,6 +56,7 @@ const KILL_GRACE_MS = 60_000;
 const STDERR_CHUNKS = 200;
 const CONTINUE_TEXT = 'The usage limit has reset. Continue the task from where you stopped.';
 const LOGIN_STATUS_TIMEOUT_MS = 30_000;
+const MESSAGE_POLL_MS = 1000;
 
 // Only a clear "signed out" stops the run. A check that hangs or can't start lets the agent report its own error.
 function checkIsSignedIn(agent: Agent, account: AccountName): Promise<boolean> {
@@ -118,6 +120,52 @@ function toLogLine(agent: Agent, line: string, event: unknown): string {
     .with('jsonl', () => line)
     .with('text', () => JSON.stringify(event))
     .exhaustive();
+}
+
+interface AgentInput {
+  // A turn that failed, such as at a usage limit, gets no more messages: they wait for the next process.
+  endTurn: (hasFailed: boolean) => void;
+  stop: () => void;
+}
+
+// An agent that reads messages as it works gets each queued one at its next step. Once a turn ends with
+// none queued, its input ends and it exits. Later messages wait for the run to end.
+function startInput(
+  agent: Agent,
+  child: ChildProcess,
+  prompt: string,
+  record: RunRecord,
+  log: fs.WriteStream,
+): AgentInput {
+  // A command that ignores the prompt can exit before it is written. Its exit code decides the run.
+  child.stdin?.on('error', () => undefined);
+  const { messageInput } = agent;
+  if (messageInput === null || child.stdin === null) {
+    child.stdin?.end(prompt);
+    return { endTurn: () => undefined, stop: () => undefined };
+  }
+  const stdin = child.stdin;
+  stdin.write(`${messageInput.toLine(prompt)}\n`);
+  const deliver = (): number => {
+    const messages = takeQueuedMessages(record, 'while_working');
+    for (const { text, source, timing } of messages) {
+      stdin.write(`${messageInput.toLine(text)}\n`);
+      log.write(`${JSON.stringify({ type: 'message', text, source, timing })}\n`);
+    }
+    return messages.length;
+  };
+  deliver();
+  const timer = setInterval(deliver, MESSAGE_POLL_MS);
+  const stop = () => {
+    clearInterval(timer);
+    stdin.end();
+  };
+  return {
+    endTurn: hasFailed => {
+      if (hasFailed || deliver() === 0) stop();
+    },
+    stop,
+  };
 }
 
 interface AgentRun {
@@ -208,6 +256,12 @@ async function runAgent({
   let usedTokens = 0;
 
   const log = fs.createWriteStream(record.logFile, { flags: 'a' });
+  // A process that reads messages as it works takes more turns, each reporting its own turns and time.
+  let earlierTurns: Pick<RunRecord, 'numTurns' | 'durationMs'> = {
+    numTurns: null,
+    durationMs: null,
+  };
+  const input = startInput(agent, child, invocation.input, record, log);
   const stderrChunks: string[] = [];
   child.stderr.on('data', (chunk: Buffer) => {
     stderrChunks.push(String(chunk));
@@ -231,6 +285,12 @@ async function runAgent({
       record.resumeCommand = agent.getResumeCommand(update.sessionId, routine.account);
       persist(record);
     }
+    if (agent.messageInput?.checkIsTurnEnd(event)) {
+      record.numTurns = addSpend(earlierTurns.numTurns, record.numTurns);
+      record.durationMs = addSpend(earlierTurns.durationMs, record.durationMs);
+      earlierTurns = { numTurns: record.numTurns, durationMs: record.durationMs };
+      input.endTurn(update.error !== undefined && update.error !== null);
+    }
     const call = agent.readCallTokens(event);
     if (call === null) return;
     const reported = callTokens.get(call.id);
@@ -238,10 +298,6 @@ async function runAgent({
     usedTokens += getTokenTotal(call.tokens) - (reported ? getTokenTotal(reported) : 0);
     if (tokensLeft !== null && usedTokens >= tokensLeft) stopper.stop('tokens');
   });
-
-  // A command that ignores the prompt can exit before it is written. Its exit code decides the run.
-  child.stdin.on('error', () => undefined);
-  child.stdin.end(invocation.input);
 
   const exitCode = await new Promise<number | null>(resolve => {
     child.on('close', code => resolve(code));
@@ -251,6 +307,7 @@ async function runAgent({
     });
   });
   clearTimeout(timeoutTimer);
+  input.stop();
   await new Promise<void>(resolve => log.end(resolve));
   const workedMs = Date.now() - spawnedAt;
   record.tokens = takeLargerCounts(
@@ -390,6 +447,7 @@ async function runWaitingOutLimits(run: LimitedRun): Promise<AttemptEnd> {
         .exhaustive(),
     });
     if (isMatching('stop', action)) {
+      deleteQueuedMessages(record);
       return {
         outcome: {
           ...exit.outcome,
@@ -463,7 +521,10 @@ async function runRetryingErrors(run: LimitedRun): Promise<Partial<RunRecord>> {
         .with('continue', (): RetryOutcome => 'retried')
         .exhaustive(),
     });
-    if (isMatching('stop', action)) return end.outcome;
+    if (isMatching('stop', action)) {
+      deleteQueuedMessages(record);
+      return end.outcome;
+    }
 
     record.retry = retry;
     // The runner's own pid keeps the run from being reconciled as aborted until its agent starts.
@@ -592,9 +653,30 @@ export async function runRoutine(
     }
   } finally {
     if (finished.worktree !== null) finished.worktree = await settleWorktree(finished.worktree);
+    finished.replyPid = getQueuedReplyPid(finished);
     writeRunRecord(finished);
   }
   return finished;
+}
+
+// The runner goes on to the queued messages at once, so the run counts as replying in between.
+function getQueuedReplyPid(run: RunRecord): number | null {
+  return listQueuedMessages(run).length > 0 ? process.pid : null;
+}
+
+// The messages the agent did not read while it worked continue its session once the run ends, together.
+export async function replyToQueuedMessages(routine: Routine, run: RunRecord): Promise<RunRecord> {
+  let latest = run;
+  for (
+    let messages = takeQueuedMessages(latest);
+    messages.length > 0;
+    messages = takeQueuedMessages(latest)
+  ) {
+    const text = messages.map(message => message.text).join('\n\n');
+    appendLogEvent(latest, { type: 'message', text, source: 'dashboard' });
+    latest = await replyToRun(routine, latest);
+  }
+  return latest;
 }
 
 interface ReplyWorktree {
@@ -692,6 +774,7 @@ export async function replyToRun(routine: Routine, run: RunRecord): Promise<RunR
     blockedActions: isAllowing && !isSucceeded ? run.blockedActions : session.blockedActions,
     worktree: worktree === null ? null : await settleWorktree(worktree),
   };
+  finished.replyPid = getQueuedReplyPid(finished);
   writeRunRecord(finished);
   return finished;
 }

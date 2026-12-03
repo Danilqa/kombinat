@@ -23,6 +23,7 @@ import {
 import { transcriptItemSchema } from 'domains/transcript/schemas';
 import type { Skip, SkipReason } from 'domains/scheduler/types';
 import type {
+  MessageTiming,
   RetryItem,
   Transcript,
   TranscriptItem,
@@ -48,6 +49,11 @@ const CHAIN_DELAY_SECONDS = { min: 5, max: 30 };
 const REPLY_MS = 4000;
 const REPLY_TEXT =
   'This is the demo, so no agent runs here. On your machine, Kombinat resumes the session of this run with your message, and the reply streams into this transcript as the agent works.';
+// The agent's next step, which a message sent while it works waits for.
+const READ_MS = 2500;
+const ANSWER_MS = 1500;
+const ANSWER_TEXT =
+  'This is the demo, so no agent runs here. On your machine, Claude reads your message at its next step and changes course without stopping the run.';
 
 interface DemoRun {
   routine: DemoRoutine;
@@ -63,6 +69,7 @@ interface DemoRun {
 interface DemoMessage {
   text: string;
   sentAt: Date;
+  timing: MessageTiming;
   // Allow and continue sends the message that allows what the run was blocked from.
   isAllowing: boolean;
 }
@@ -104,7 +111,13 @@ export interface DemoHistory {
   getTranscript(routine: RoutineName, id: RunId, now: Date): Transcript | null;
   // A one-time run passes the time it was scheduled for.
   startRun(routine: DemoRoutine, now: Date, scheduledFor?: Date): RunId;
-  sendMessage(routine: RoutineName, id: RunId, text: string, now: Date): void;
+  sendMessage(
+    routine: RoutineName,
+    id: RunId,
+    text: string,
+    timing: MessageTiming,
+    now: Date,
+  ): void;
   allowBlockedActions(routine: RoutineName, id: RunId, text: string, now: Date): void;
   sendWaitAction(routine: RoutineName, id: RunId, action: UsageLimitWaitAction, now: Date): void;
   removeWorktree(routine: RoutineName, id: RunId): void;
@@ -306,6 +319,43 @@ function getWorktree(run: DemoRun, hasEnded: boolean, isRemoved: boolean): RunWo
   };
 }
 
+// A message sent while the run waits is read once it continues.
+function getReadAt(message: DemoMessage, pause: DemoPause | null): number {
+  const readAt = message.sentAt.getTime() + READ_MS;
+  const isInPause =
+    pause !== null && readAt >= pause.stoppedAt.getTime() && readAt < pause.endedAt.getTime();
+  return isInPause ? pause.endedAt.getTime() + READ_MS : readAt;
+}
+
+function checkIsReadWhileWorking(
+  run: DemoRun,
+  pause: DemoPause | null,
+  message: DemoMessage,
+): boolean {
+  return (
+    isMatching({ timing: 'while_working' }, message) &&
+    getReadAt(message, pause) < getEndTime(run, pause)
+  );
+}
+
+// As on your machine, the messages the agent did not read while it worked continue its session
+// together once the run ends.
+function toReplies(run: DemoRun, pause: DemoPause | null, messages: DemoMessage[]): DemoMessage[] {
+  const endTime = getEndTime(run, pause);
+  const queued = messages.filter(
+    message => message.sentAt.getTime() < endTime && !checkIsReadWhileWorking(run, pause, message),
+  );
+  const later = messages.filter(message => message.sentAt.getTime() >= endTime);
+  if (queued.length === 0) return later;
+  const merged: DemoMessage = {
+    text: queued.map(message => message.text).join('\n\n'),
+    sentAt: new Date(endTime),
+    timing: 'after_run',
+    isAllowing: false,
+  };
+  return [merged, ...later];
+}
+
 function checkIsReplying(messages: DemoMessage[], now: Date): boolean {
   const last = messages.at(-1);
   return last !== undefined && last.sentAt.getTime() + REPLY_MS > now.getTime();
@@ -324,6 +374,7 @@ function toRunRecord(
   isWorktreeRemoved = false,
 ): RunRecord {
   const { routine, outcome } = run;
+  const replies = toReplies(run, pause, messages).filter(message => message.sentAt <= now);
   const durationMs = getDurationMs(run);
   const isRunning = checkIsRunning(run, pause, now);
   const isStopped = !isRunning && isMatching({ outcome: 'stopped' }, pause);
@@ -364,13 +415,13 @@ function toRunRecord(
         ? (outcome.error ?? null)
         : null,
     logFile: `${STATE_DIR}/runs/${routine.name}/${run.id}.jsonl`,
-    replyPid: checkIsReplying(messages, now) ? run.pid + 1 : null,
+    replyPid: checkIsReplying(replies, now) ? run.pid + 1 : null,
     conversation: null,
     usageLimit: getUsageLimit(pause, now),
     retry: getRetry(run, pause, now),
     tokens: isFinished ? getTokens(run) : null,
     blockedActions:
-      isFinished && !messages.some(message => checkIsAllowed(message, now))
+      isFinished && !replies.some(message => checkIsAllowed(message, now))
         ? (outcome.blockedActions ?? [])
         : [],
     memorySentAt: null,
@@ -513,7 +564,14 @@ function getReplyItems(messages: DemoMessage[], now: Date): TranscriptItem[] {
   return messages.flatMap(({ text, sentAt }, index): TranscriptItem[] => {
     const key = `reply-${index}`;
     const elapsedMs = now.getTime() - sentAt.getTime();
-    const message: TranscriptItem = { kind: 'message', key, text, source: 'dashboard' };
+    const message: TranscriptItem = {
+      kind: 'message',
+      key,
+      text,
+      source: 'dashboard',
+      timing: 'after_run',
+      isQueued: false,
+    };
     if (elapsedMs < REPLY_MS / 2) return [message];
     const reply: TranscriptItem = {
       kind: 'text',
@@ -538,6 +596,64 @@ function getReplyItems(messages: DemoMessage[], now: Date): TranscriptItem[] {
   });
 }
 
+function countReachedSteps(run: DemoRun, pause: DemoPause | null, at: Date): number {
+  const stepCount = buildSteps(run).length;
+  const progress = getWorkedMs(run, pause, at) / getDurationMs(run);
+  return Math.min(stepCount, Math.max(1, Math.ceil(progress * stepCount)));
+}
+
+function toMessageItem(message: DemoMessage, key: string, isQueued: boolean): TranscriptItem {
+  return {
+    kind: 'message',
+    key,
+    text: message.text,
+    source: 'dashboard',
+    timing: message.timing,
+    isQueued,
+  };
+}
+
+// Each message the agent read while it worked comes after the step it had reached then, with its
+// answer. The ones it has not read yet wait at the end while the run is active.
+function withMessagesWhileWorking(
+  run: DemoRun,
+  pause: DemoPause | null,
+  items: TranscriptItem[],
+  messages: DemoMessage[],
+  now: Date,
+): TranscriptItem[] {
+  const sent = messages.filter(message => message.sentAt <= now);
+  const read = sent.filter(
+    message =>
+      checkIsReadWhileWorking(run, pause, message) && getReadAt(message, pause) <= now.getTime(),
+  );
+  const inserts = new Map<number, TranscriptItem[]>();
+  read.forEach((message, index) => {
+    const readAt = getReadAt(message, pause);
+    const afterStep = countReachedSteps(run, pause, new Date(readAt));
+    const answer: TranscriptItem[] =
+      readAt + ANSWER_MS <= now.getTime()
+        ? [{ kind: 'text', key: `steer-${index}-text`, text: ANSWER_TEXT, isSubagent: false }]
+        : [];
+    const placed = inserts.get(afterStep) ?? [];
+    inserts.set(afterStep, [...placed, toMessageItem(message, `steer-${index}`, false), ...answer]);
+  });
+  let stepCount = 0;
+  const withRead = items.flatMap(item => {
+    if (isMatching({ kind: P.union('usage-limit', 'retry', 'result', 'message') }, item)) {
+      return [item];
+    }
+    stepCount += 1;
+    return [item, ...(inserts.get(stepCount) ?? [])];
+  });
+  const queued = checkIsRunning(run, pause, now)
+    ? sent
+        .filter(message => !read.includes(message))
+        .map((message, index) => toMessageItem(message, `queued-${index}`, true))
+    : [];
+  return [...withRead, ...queued];
+}
+
 function buildTranscript(
   run: DemoRun,
   now: Date,
@@ -545,13 +661,14 @@ function buildTranscript(
   pause: DemoPause | null,
 ): Transcript {
   const record = toRunRecord(run, now, messages, pause);
-  const items = checkIsRunning(run, pause, now)
+  const replies = toReplies(run, pause, messages).filter(message => message.sentAt <= now);
+  const runItems = checkIsRunning(run, pause, now)
     ? getRunningItems(run, pause, now)
-    : [
-        ...withPause(run, buildSteps(run), pause, now),
-        ...getResultItems(record),
-        ...getReplyItems(messages, now),
-      ];
+    : [...withPause(run, buildSteps(run), pause, now), ...getResultItems(record)];
+  const items = [
+    ...withMessagesWhileWorking(run, pause, runItems, messages, now),
+    ...getReplyItems(replies, now),
+  ];
   const toolResults = items.filter(isMatching({ kind: 'tool', result: P.nonNullable }));
   return { eventCount: items.length + toolResults.length, items };
 }
@@ -752,19 +869,19 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
       startedRuns.push(run);
       return run.id;
     },
-    sendMessage(routine, id, text, now) {
+    sendMessage(routine, id, text, timing, now) {
       // A reply brings the worktree back, as it does on your machine.
       removedWorktrees.delete(`${routine}/${id}`);
       messages.set(`${routine}/${id}`, [
         ...getMessages(routine, id),
-        { text, sentAt: now, isAllowing: false },
+        { text, sentAt: now, timing, isAllowing: false },
       ]);
     },
     allowBlockedActions(routine, id, text, now) {
       removedWorktrees.delete(`${routine}/${id}`);
       messages.set(`${routine}/${id}`, [
         ...getMessages(routine, id),
-        { text, sentAt: now, isAllowing: true },
+        { text, sentAt: now, timing: 'after_run', isAllowing: true },
       ]);
     },
     sendWaitAction(routine, id, action, now) {

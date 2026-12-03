@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { accountNameSchema, sessionIdSchema } from '../agent/ids';
 import { agentNameSchema } from '../agent/schemas';
 import { routineNameSchema } from '../routine/ids';
-import { usageLimitKindSchema } from '../transcript/schemas';
+import { messageTimingSchema, usageLimitKindSchema } from '../transcript/schemas';
 import { runIdSchema } from './ids';
 
 export const runStatusSchema = z.enum([
@@ -146,7 +146,11 @@ export const tokenUsageSchema = z.object({
   share: z.number(),
 });
 
-export const runMessageSchema = z.object({ text: z.string().trim().min(1) });
+export const runMessageSchema = z.object({
+  text: z.string().trim().min(1),
+  // Only a message to an active run has a choice. A finished run continues its session at once.
+  timing: messageTimingSchema.default('while_working'),
+});
 
 export const sentRunMessageSchema = z.object({ ok: z.literal(true) });
 

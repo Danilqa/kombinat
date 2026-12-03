@@ -7,6 +7,7 @@ import type { PlanLimits, UsageLimit } from 'domains/daemon/types';
 import type { TokenCounts } from 'domains/run/types';
 import { addTokenCounts } from 'domains/run/utils';
 import type { ToolResult, TranscriptItem, UsageLimitKind } from 'domains/transcript/types';
+import { messageSourceSchema } from 'domains/transcript/schemas';
 import { toPreview } from 'domains/transcript/utils';
 
 import { config } from '../../config';
@@ -172,6 +173,14 @@ const claudeEventSchema = z.object({
   structured_output: z.unknown().optional(),
 });
 type ClaudeEvent = z.infer<typeof claudeEventSchema>;
+
+// The runner logs a message it gave claude as it worked among claude's own events.
+const workingMessageEventSchema = z.object({
+  type: z.literal('message'),
+  text: z.string(),
+  source: messageSourceSchema,
+  timing: z.literal('while_working'),
+});
 
 function toClaudeEvents(events: unknown[]): ClaudeEvent[] {
   return events.flatMap(event => {
@@ -370,6 +379,8 @@ function buildArgs(context: RunContext, note: string): string[] {
   const isFailingOnGiveUp = routine.onAgentGiveUp === 'fail';
   const args = [
     '-p',
+    '--input-format',
+    'stream-json',
     '--output-format',
     'stream-json',
     '--verbose',
@@ -395,6 +406,10 @@ function buildArgs(context: RunContext, note: string): string[] {
 export const claudeAgent: Agent = {
   name: 'claude',
   output: 'jsonl',
+  messageInput: {
+    toLine: text => JSON.stringify({ type: 'user', message: { role: 'user', content: text } }),
+    checkIsTurnEnd: event => isMatching({ type: 'result' }, event),
+  },
   binaryEnv: 'CLAUDE_BIN',
   accountHome: ACCOUNT_HOME,
 
@@ -536,9 +551,21 @@ export const claudeAgent: Agent = {
   },
 
   buildTranscript(events) {
-    const claudeEvents = toClaudeEvents(events);
-    const results = collectToolResults(claudeEvents);
-    return claudeEvents.flatMap((event, index) => toItems(event, index, results));
+    const results = collectToolResults(toClaudeEvents(events));
+    const items = events.flatMap((event, index): TranscriptItem[] => {
+      const message = workingMessageEventSchema.safeParse(event);
+      if (message.success) {
+        const { text, source, timing } = message.data;
+        return [
+          { kind: 'message', key: `message-${index}`, text, source, timing, isQueued: false },
+        ];
+      }
+      const parsed = claudeEventSchema.safeParse(event);
+      return parsed.success ? toItems(parsed.data, index, results) : [];
+    });
+    // A message that comes after a turn ends starts another turn of the same session, which reports it again.
+    const init = items.find(isMatching({ kind: 'init' }));
+    return items.filter(item => item === init || !isMatching({ kind: 'init' }, item));
   },
 
   getResumeCommand: (sessionId, account) =>

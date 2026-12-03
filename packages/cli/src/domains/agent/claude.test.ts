@@ -71,6 +71,29 @@ test('builds transcript items from the stream-json events', () => {
   assert.equal(expectResult(result).numTurns, 3);
 });
 
+test('a message claude got as it worked sits where it got it, and the tool call before it keeps its result', () => {
+  const message = {
+    type: 'message',
+    text: 'Skip the docs',
+    source: 'dashboard',
+    timing: 'while_working',
+  };
+  const items = claudeAgent.buildTranscript([...events.slice(0, 3), message, ...events.slice(3)]);
+  assert.deepEqual(
+    items.map(item => item.kind),
+    ['init', 'text', 'tool', 'message', 'tool', 'result'],
+  );
+  assert.deepEqual(expectTool(items[2]).result, { content: 'clean', isError: false });
+  assert.deepEqual(items[3], {
+    kind: 'message',
+    key: 'message-3',
+    text: 'Skip the docs',
+    source: 'dashboard',
+    timing: 'while_working',
+    isQueued: false,
+  });
+});
+
 test('tool calls without a result yet have a null result', () => {
   const bash = claudeAgent.buildTranscript(events.slice(0, 3))[2];
   assert.equal(expectTool(bash).result, null);
@@ -289,7 +312,14 @@ test('passes the routine settings to claude -p', () => {
   });
   assert.equal(input, 'Hello');
   assert.equal(env['ANTHROPIC_API_KEY'], undefined);
-  assert.deepEqual(args.slice(0, 4), ['-p', '--output-format', 'stream-json', '--verbose']);
+  assert.deepEqual(args.slice(0, 6), [
+    '-p',
+    '--input-format',
+    'stream-json',
+    '--output-format',
+    'stream-json',
+    '--verbose',
+  ]);
   assert.equal(args[args.indexOf('--model') + 1], 'claude-sonnet-5-5');
   assert.equal(args[args.indexOf('--effort') + 1], 'low');
   assert.equal(args[args.indexOf('--permission-mode') + 1], 'auto');

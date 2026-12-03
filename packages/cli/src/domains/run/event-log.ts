@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 
+import { isMatching } from 'ts-pattern';
 import { z } from 'zod';
 
 import { runRetrySchema, usageLimitWaitSchema } from 'domains/run/schemas';
 import type { RunRecord } from 'domains/run/types';
 import {
   messageSourceSchema,
+  messageTimingSchema,
   retryEndSchema,
   usageLimitEndSchema,
 } from 'domains/transcript/schemas';
@@ -25,6 +27,8 @@ export const messageEventSchema = z.object({
   text: z.string(),
   // Messages logged before webhooks could send them have no source.
   source: messageSourceSchema.default('dashboard'),
+  // A message the agent read while it worked sits among its events. Any other starts a reply.
+  timing: messageTimingSchema.default('after_run'),
   allowedTools: z.array(z.string()).optional(),
 });
 
@@ -47,9 +51,9 @@ export const retryEndEventSchema = retryEndSchema.extend({ type: z.literal('retr
 
 type MessageEvent = z.infer<typeof messageEventSchema>;
 
-export type ChatMessage = Omit<MessageEvent, 'type'>;
+export type ChatMessage = Omit<MessageEvent, 'type' | 'timing'>;
 
-type ChatEvent = MessageEvent | z.infer<typeof replyErrorEventSchema>;
+type ChatEvent = z.input<typeof messageEventSchema> | z.infer<typeof replyErrorEventSchema>;
 
 type UsageLimitEvent =
   z.infer<typeof usageLimitWaitEventSchema> | z.infer<typeof usageLimitEndEventSchema>;
@@ -82,7 +86,9 @@ export function appendLogEvent(
 export function readLastMessage(record: RunRecord): ChatMessage | null {
   for (const event of readRunEvents(record).reverse()) {
     const message = messageEventSchema.safeParse(event);
-    if (message.success) return toReplyMessage(message.data);
+    if (message.success && isMatching({ timing: 'after_run' }, message.data)) {
+      return toReplyMessage(message.data);
+    }
   }
   return null;
 }

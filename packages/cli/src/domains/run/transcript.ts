@@ -72,7 +72,15 @@ function toReplyItems(agent: AgentName, reply: Reply, index: number): Transcript
             isSubagent: false,
           },
         ];
-  return [{ kind: 'message', key, ...reply.message }, ...items, ...error];
+  const message: TranscriptItem = {
+    kind: 'message',
+    key,
+    text: reply.message.text,
+    source: reply.message.source,
+    timing: 'after_run',
+    isQueued: false,
+  };
+  return [message, ...items, ...error];
 }
 
 // A session continued after a usage limit or an error is its own agent process, like a reply. The
@@ -134,7 +142,7 @@ export function buildRunTranscript(agent: AgentName, events: unknown[]): Transcr
         .with('before', () => session.hooks.push(item))
         .with('after', () => afterHooks.push(item))
         .exhaustive();
-    } else if (message.success) {
+    } else if (message.success && isMatching({ timing: 'after_run' }, message.data)) {
       replies.push({ message: toReplyMessage(message.data), events: [], error: null });
     } else if (replyError.success && reply !== undefined) reply.error = replyError.data.error;
     else if (wait.success) {

@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Spinner, useDebouncedValue } from 'design-system';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { RunWithTranscript } from 'domains/run/types';
-import { checkCanContinueRun, checkIsRunActive } from 'domains/run/utils';
+import { checkCanMessageRun, checkIsRunActive } from 'domains/run/utils';
 import { TranscriptList, TranscriptSearch } from '@web-app/domains/transcript/components';
 import { useStickToBottom, useTextSearch } from '@web-app/hooks';
 import { RunMessageForm } from '../run-message-form';
@@ -56,7 +56,7 @@ export function RunChat({
         </div>
       )}
       <div className="sticky bottom-0 z-10 bg-linear-to-t from-page from-70% to-transparent pt-6 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
-        {checkCanContinueRun(run) ? (
+        {checkCanMessageRun(run) ? (
           <RunMessageForm run={run} onSent={stickToBottom} />
         ) : (
           <p className="text-body-sm text-fg-muted">This run has no agent session to continue.</p>

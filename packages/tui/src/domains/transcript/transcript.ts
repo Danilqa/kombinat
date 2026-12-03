@@ -4,7 +4,7 @@ import type { ToolItem, TranscriptItem } from 'domains/transcript/types';
 import {
   checkIsSubagent,
   getHookLabel,
-  getMessageSourceLabel,
+  getMessageLabel,
   getModelFallbackReasonLabel,
   getTranscriptEmptyLabel,
   getTranscriptResultLabel,
@@ -160,7 +160,7 @@ function itemLines(
     })
     .with({ kind: 'text' }, ({ text: source }) => renderMarkdown(source, width))
     .with({ kind: 'message' }, message => {
-      const sourceLabel = getMessageSourceLabel(message.source);
+      const sourceLabel = getMessageLabel(message);
       return [
         ...(sourceLabel === null ? [] : wrapLine([text(`  ${sourceLabel}`, S.dim)], width, 2)),
         ...sanitize(message.text)

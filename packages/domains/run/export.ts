@@ -6,7 +6,7 @@ import type { TranscriptItem } from '../transcript/types';
 import {
   formatToolInput,
   getHookLabel,
-  getMessageSourceLabel,
+  getMessageLabel,
   getModelFallbackReasonLabel,
   getRetryNextLabel,
   getRetryStopLabel,
@@ -223,7 +223,7 @@ function buildItem(item: TranscriptItem, filter: SecretFilter, now: number): str
       return subagent ? `_Subagent:_\n\n${body}` : body;
     })
     .with({ kind: 'message' }, message => {
-      const label = getMessageSourceLabel(message.source) ?? 'Sent from the dashboard';
+      const label = getMessageLabel(message) ?? 'Sent from the dashboard';
       return `**${label}:**\n\n${quote(filter.hide(message.text))}`;
     })
     .with({ kind: 'tool' }, tool => {

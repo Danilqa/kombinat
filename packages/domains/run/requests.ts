@@ -2,7 +2,7 @@ import type { Api } from 'utils/api';
 
 import type { RoutineName } from '../routine/ids';
 import { transcriptSchema } from '../transcript/schemas';
-import type { Transcript } from '../transcript/types';
+import type { MessageTiming, Transcript } from '../transcript/types';
 import type { RunId } from './ids';
 import {
   removedWorktreeSchema,
@@ -68,9 +68,10 @@ export async function sendRunMessage(
   routine: RoutineName,
   id: RunId,
   text: string,
+  timing: MessageTiming = 'while_working',
 ): Promise<void> {
   await api
-    .post(`${getRunApiPath(routine, id)}/messages`, { json: { text } })
+    .post(`${getRunApiPath(routine, id)}/messages`, { json: { text, timing } })
     .json(sentRunMessageSchema);
 }
 

@@ -39,11 +39,18 @@ export const textItemSchema = z.object({
 
 export const messageSourceSchema = z.enum(['dashboard', 'webhook']);
 
+// while_working: the agent reads it at its next step. after_run: it continues the session once the run ends.
+export const messageTimingSchema = z.enum(['while_working', 'after_run']);
+
 export const messageItemSchema = z.object({
   kind: z.literal('message'),
   key: z.string(),
   text: z.string(),
   source: messageSourceSchema,
+  // Messages from before runs could take them while working all came after the run.
+  timing: messageTimingSchema.default('after_run'),
+  // Sent, but the agent has not got it yet.
+  isQueued: z.boolean().default(false),
 });
 
 export const toolItemSchema = z.object({

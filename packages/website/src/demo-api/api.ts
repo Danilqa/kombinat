@@ -45,6 +45,7 @@ import {
   checkCanContinueRun,
   checkIsRunActive,
   checkIsRunWaiting,
+  getActiveRunMessageTiming,
   checkIsRunAtWork,
   createRunId,
   filterRuns,
@@ -561,13 +562,19 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
   function sendMessage(routine: DemoRoutine, run: RunRecord, body: string, now: Date): ApiResponse {
     const message = runMessageSchema.safeParse(parseJson(body));
     if (!message.success) return fail(400, 'The message needs text');
+    if (checkIsRunActive(run)) {
+      const timing = getActiveRunMessageTiming(run.agent, message.data.timing);
+      if (timing === null) return fail(409, `This ${run.agent} run has no session to continue`);
+      history.sendMessage(routine.name, run.id, message.data.text, timing, now);
+      return { status: 202, body: { ok: true } };
+    }
     if (!checkCanContinueRun(run)) {
       return fail(409, `This ${run.agent} run has no session to continue`);
     }
     if (listRoutineRuns(routine, now).some(checkIsRunActive)) {
       return fail(409, `${routine.name} is running, send the message once it is done`);
     }
-    history.sendMessage(routine.name, run.id, message.data.text, now);
+    history.sendMessage(routine.name, run.id, message.data.text, 'after_run', now);
     return { status: 202, body: { ok: true } };
   }
 
