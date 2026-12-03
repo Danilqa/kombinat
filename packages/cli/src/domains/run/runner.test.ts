@@ -846,12 +846,18 @@ test('a run that stops waiting for a usage limit fails with the limit, and the a
     trigger: 'manual',
     runId,
   });
-  requestWaitAction(await waitForStatus('limited-stop', runId, 'waiting'), 'stop');
+  const waiting = await waitForStatus('limited-stop', runId, 'waiting');
+  queueMessage(waiting, { text: 'Skip the docs', source: 'dashboard', timing: 'while_working' });
+  queueMessage(waiting, { text: 'Open a PR', source: 'dashboard', timing: 'after_run' });
+  requestWaitAction(waiting, 'stop');
 
   const finished = await finishing;
   assert.equal(finished.status, 'failed');
   assert.equal(finished.error, LIMIT_MESSAGE);
   assert.equal(finished.usageLimit, null);
+  // A stopped run does not go on to the messages that waited for it to continue.
+  assert.deepEqual(listQueuedMessages(finished), []);
+  assert.equal(finished.replyPid, null);
   const log = readLog(finished);
   assert.ok(isMatching({ type: 'usage_limit_end', outcome: 'stopped' }, log.at(-2)));
   assert.ok(isMatching({ type: 'after_hook', exitCode: 0 }, log.at(-1)));
@@ -991,12 +997,16 @@ test('a run that stops retrying fails with the error of its last attempt, and th
     makeRoutine('retry-stop', 'retries: 2\ncommand: exit 3\nafter: echo after'),
     { trigger: 'manual', runId },
   );
-  requestWaitAction(await waitForStatus('retry-stop', runId, 'retrying'), 'stop');
+  const retrying = await waitForStatus('retry-stop', runId, 'retrying');
+  queueMessage(retrying, { text: 'Open a PR', source: 'dashboard', timing: 'after_run' });
+  requestWaitAction(retrying, 'stop');
 
   const finished = await finishing;
   assert.equal(finished.status, 'failed');
   assert.equal(finished.error, 'exit code 3');
   assert.equal(finished.retry, null);
+  assert.deepEqual(listQueuedMessages(finished), []);
+  assert.equal(finished.replyPid, null);
   const log = readLog(finished);
   assert.ok(isMatching({ type: 'retry_end', outcome: 'stopped' }, log.at(-2)));
   assert.ok(isMatching({ type: 'after_hook', exitCode: 0 }, log.at(-1)));

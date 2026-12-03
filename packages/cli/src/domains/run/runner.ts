@@ -30,7 +30,7 @@ import {
 import type { Routine } from '../routine/types';
 import { appendLogEvent, readLastMessage, readRunEvents } from './event-log';
 import { getHookError, HOOK_TIMEOUT_MS, runHook } from './hooks';
-import { listQueuedMessages, takeQueuedMessages } from './messages';
+import { deleteQueuedMessages, listQueuedMessages, takeQueuedMessages } from './messages';
 import { appendPayload, takeCheckError, takePayload, takePrompt } from './payload';
 import { getRunLogFile, getRunsDir, writeRunRecord } from './storage';
 import {
@@ -447,6 +447,7 @@ async function runWaitingOutLimits(run: LimitedRun): Promise<AttemptEnd> {
         .exhaustive(),
     });
     if (isMatching('stop', action)) {
+      deleteQueuedMessages(record);
       return {
         outcome: {
           ...exit.outcome,
@@ -520,7 +521,10 @@ async function runRetryingErrors(run: LimitedRun): Promise<Partial<RunRecord>> {
         .with('continue', (): RetryOutcome => 'retried')
         .exhaustive(),
     });
-    if (isMatching('stop', action)) return end.outcome;
+    if (isMatching('stop', action)) {
+      deleteQueuedMessages(record);
+      return end.outcome;
+    }
 
     record.retry = retry;
     // The runner's own pid keeps the run from being reconciled as aborted until its agent starts.

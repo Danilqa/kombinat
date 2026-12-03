@@ -54,31 +54,11 @@ function toHookItem(event: HookEvent, index: number): HookItem {
   };
 }
 
-// A message the agent read while it worked comes after the items of the events before it.
-function buildAgentItems(agent: AgentName, events: unknown[]): TranscriptItem[] {
-  const agentTranscript = getAgent(agent);
-  const items = agentTranscript.buildTranscript(events);
-  let placed = 0;
-  const withMessages = events.flatMap((event, index): TranscriptItem[] => {
-    if (!isMatching({ type: 'message' }, event)) return [];
-    const message = messageEventSchema.safeParse(event);
-    if (!message.success) return [];
-    const before = agentTranscript.buildTranscript(events.slice(0, index)).length;
-    const earlier = items.slice(placed, before);
-    placed = Math.max(placed, before);
-    const { text, source, timing } = message.data;
-    return [
-      ...earlier,
-      { kind: 'message', key: `message-${index}`, text, source, timing, isQueued: false },
-    ];
-  });
-  return [...withMessages, ...items.slice(placed)];
-}
-
 // Each reply is its own agent process, so its events become items apart from the run's.
 function toReplyItems(agent: AgentName, reply: Reply, index: number): TranscriptItem[] {
   const key = `reply-${index}`;
-  const items = buildAgentItems(agent, reply.events)
+  const items = getAgent(agent)
+    .buildTranscript(reply.events)
     .filter(item => !isMatching({ kind: 'init' }, item))
     .map(item => ({ ...item, key: `${key}-${item.key}` }));
   const error: TranscriptItem[] =
@@ -111,7 +91,7 @@ function toSessionItems(
   index: number,
   previous: Session | undefined,
 ): TranscriptItem[] {
-  const items = buildAgentItems(agent, session.events);
+  const items = getAgent(agent).buildTranscript(session.events);
   const isStartedOver = isMatching({ kind: 'retry', continuesSession: false }, previous?.wait);
   const continued =
     index === 0
