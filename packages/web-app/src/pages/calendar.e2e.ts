@@ -77,6 +77,23 @@ test('forecasts the weekly limit on click and remembers it open', async ({
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('hourly-triage');
 });
 
+test('waits for the first Claude run of the week to forecast', async ({ page, kombinat, time }) => {
+  kombinat.addRoutine({ name: 'hourly-triage', schedule: '0 * * * *' });
+  kombinat.addPlanUsage(null, {
+    updatedAt: time.minutesAgo(1),
+    session: null,
+    week: { usedRatio: 0.4, resetsAt: time.minutesAgo(-48 * 60) },
+  });
+  await page.goto('/calendar');
+
+  await page.getByRole('button', { name: 'Plan forecast' }).click();
+  const forecast = page.getByRole('region', { name: 'Plan forecast' });
+  await expect(forecast).toContainText('Used now40%of the weekly limit');
+  await expect(forecast).toContainText(
+    'No Claude runs this week to forecast from yet. It starts after the next one.',
+  );
+});
+
 test('leaves the plan forecast out without a weekly limit', async ({ page, kombinat, time }) => {
   kombinat.addRoutine({ name: 'hourly-triage', schedule: '0 * * * *' });
   kombinat.addPlanUsage(null, {

@@ -196,8 +196,9 @@ export function AccountForecast({ forecast, label }: AccountForecastProps) {
       </dl>
       {estimate === null && (
         <p className="text-body-sm text-fg-muted">
-          Not enough runs this week to forecast yet. It starts once{' '}
-          {percentFormatter.format(MIN_FORECAST_USED_RATIO)} of the weekly limit is used.
+          {forecast.usedRatio < MIN_FORECAST_USED_RATIO
+            ? `Not enough of the weekly limit used to forecast yet. It starts once ${percentFormatter.format(MIN_FORECAST_USED_RATIO)} is used.`
+            : 'No Claude runs this week to forecast from yet. It starts after the next one.'}
         </p>
       )}
       {estimate !== null && (
