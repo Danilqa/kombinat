@@ -13,6 +13,7 @@ pnpm --filter promo record                    # record every segment and render 
 pnpm --filter promo record webhook tour       # record only these, reuse the frames of the rest
 pnpm --filter promo voice                     # turn the voiceover takes into clips at one pace
 pnpm --filter promo thumbnail                 # render the YouTube thumbnail to out/thumbnail.png
+pnpm --filter promo welcome-backdrops         # render the backgrounds of the website's welcome cards
 pnpm --filter promo readme-gif                # record the dashboard GIF of the root README
 ```
 
@@ -24,6 +25,8 @@ pnpm --filter promo readme-gif                # record the dashboard GIF of the 
 - `clips/`: each segment as its own video.
 
 `thumbnail` renders `src/stills/thumbnail-still.tsx`, which shows the same routine file as the video next to a run of it.
+
+`welcome-backdrops` renders the shapes and colour ramps of `src/stills/welcome-backdrops.ts` into WebP images and their `manifest.json` in the website's `src/layout/welcome-banner/backdrops/`, so the website only places images. Run it again after a change there, and commit the images.
 
 `readme-gif` builds the website, clicks through its dashboard with the steps in `scripts/readme-tour.ts` and writes `.github/assets/dashboard.gif`, which the root README shows under Monitoring. Run it again when the dashboard changes, and commit the GIF.
 

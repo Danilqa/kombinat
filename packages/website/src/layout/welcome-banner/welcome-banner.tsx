@@ -9,9 +9,9 @@ import {
   Play,
   type LucideIcon,
 } from 'lucide-react';
-import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Button, checkPrefersReducedMotion, cn } from 'design-system';
+import { Button, Carousel, cn } from 'design-system';
 import { routineNameSchema } from 'domains/routine/ids';
 import { CALENDAR_PATH, ROUTINES_PATH, RUNS_PATH, getRoutinePath } from 'web-app/paths';
 import { NPM_URL, REPO_URL } from '../../constants';
@@ -104,9 +104,9 @@ const REASONS: Reason[] = [
   },
 ];
 
-function getSlideElements(track: HTMLElement): HTMLElement[] {
-  return [...track.children].filter(child => child instanceof HTMLElement);
-}
+const CAROUSEL_OPTIONS: Carousel.CarouselOptions = { loop: true, duration: 20 };
+
+const INSTALL_SLIDE_INDEX = 3;
 
 interface ExternalLinkProps extends ComponentProps<'a'> {
   href: string;
@@ -211,38 +211,81 @@ function ExploreLinks() {
   );
 }
 
+function HowToInstallButton() {
+  const { scrollTo } = Carousel.useCarousel();
+  return (
+    <Button variant="secondary" size="small" isGlass onClick={() => scrollTo(INSTALL_SLIDE_INDEX)}>
+      How to install
+      <ArrowRight
+        aria-hidden="true"
+        className="transition-transform duration-200 ease-out-quint group-hover/button:translate-x-0.5"
+      />
+    </Button>
+  );
+}
+
+interface CarouselControlsProps {
+  slides: Slide[];
+}
+
+function CarouselControls({ slides }: CarouselControlsProps) {
+  const { selectedIndex, scrollTo, scrollPrev, scrollNext } = Carousel.useCarousel();
+  return (
+    <div className="mt-3 flex items-center justify-between px-4 sm:px-6">
+      <div className="flex items-center">
+        {slides.map((slide, index) => (
+          <button
+            key={slide.label}
+            type="button"
+            aria-label={`Show ${slide.label}`}
+            aria-current={index === selectedIndex || undefined}
+            onClick={() => scrollTo(index)}
+            className="group flex h-6 cursor-pointer items-center px-1"
+          >
+            <span
+              className={cn(
+                'block h-1.5 rounded-full transition-[width,background-color] duration-300 ease-out-quint',
+                index === selectedIndex ? 'w-5 bg-fg' : 'w-1.5 bg-fg-faint group-hover:bg-fg-muted',
+              )}
+            />
+          </button>
+        ))}
+      </div>
+      <div className="flex items-center gap-1">
+        <Button
+          variant="tertiary"
+          size="icon-small"
+          aria-label="Previous card"
+          onClick={scrollPrev}
+        >
+          <ChevronLeft
+            aria-hidden="true"
+            className="transition-transform duration-200 ease-out-quint group-hover/button:-translate-x-0.5"
+          />
+        </Button>
+        <span className="min-w-9 text-center text-body-sm text-fg-muted tabular-nums">
+          {selectedIndex + 1} / {slides.length}
+        </span>
+        <Button variant="tertiary" size="icon-small" aria-label="Next card" onClick={scrollNext}>
+          <ChevronRight
+            aria-hidden="true"
+            className="transition-transform duration-200 ease-out-quint group-hover/button:translate-x-0.5"
+          />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export function WelcomeBanner() {
   const { pathname } = useLocation();
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  function showSlide(index: number) {
-    const track = trackRef.current;
-    if (track === null) return;
-    const slides = getSlideElements(track);
-    const slide = slides[(index + slides.length) % slides.length];
-    if (slide === undefined) return;
-    track.scrollTo({
-      left: slide.offsetLeft,
-      behavior: checkPrefersReducedMotion() ? 'auto' : 'smooth',
-    });
-  }
-
-  function updateActiveIndex() {
-    const track = trackRef.current;
-    if (track === null) return;
-    const distances = getSlideElements(track).map(slide =>
-      Math.abs(slide.offsetLeft - track.scrollLeft),
-    );
-    setActiveIndex(distances.indexOf(Math.min(...distances)));
-  }
 
   const slides: Slide[] = [
     {
       label: 'Welcome',
       content: (
         <WelcomeCard
-          glow="lavender"
+          backdrop="ribbon"
           title="Run agents on a schedule"
           aside={
             <HidingWorkers>
@@ -255,13 +298,7 @@ export function WelcomeBanner() {
               <Button asChild size="small">
                 <ExternalLink href={REPO_URL}>View on GitHub</ExternalLink>
               </Button>
-              <Button variant="secondary" size="small" isGlass onClick={() => showSlide(3)}>
-                How to install
-                <ArrowRight
-                  aria-hidden="true"
-                  className="transition-transform duration-200 ease-out-quint group-hover/button:translate-x-0.5"
-                />
-              </Button>
+              <HowToInstallButton />
             </>
           }
         >
@@ -276,7 +313,7 @@ export function WelcomeBanner() {
     {
       label: 'Why another tool?',
       content: (
-        <WelcomeCard glow="sky" title="Why another tool?" details={<ReasonList />}>
+        <WelcomeCard backdrop="ripples" title="Why another tool?" details={<ReasonList />}>
           <p>
             A cron job, a CI workflow or a hosted agent platform can run a prompt too. Here is what
             Kombinat does differently.
@@ -288,7 +325,7 @@ export function WelcomeBanner() {
       label: 'Webhooks',
       content: (
         <WelcomeCard
-          glow="mint"
+          backdrop="thermal"
           title="Runs when something happens"
           aside={
             <AlertedWorker>
@@ -328,7 +365,7 @@ export function WelcomeBanner() {
       label: 'Install',
       content: (
         <WelcomeCard
-          glow="peach"
+          backdrop="swirl"
           title="Running in a minute"
           aside={
             <WorkersWithTools>
@@ -360,7 +397,7 @@ export function WelcomeBanner() {
       label: 'Playground',
       content: (
         <WelcomeCard
-          glow="mint"
+          backdrop="corners"
           title="Make yourself at home"
           aside={
             <UndercoverWorkers>
@@ -383,78 +420,24 @@ export function WelcomeBanner() {
   if (pathname !== ROUTINES_PATH) return null;
 
   return (
-    <section
-      aria-roledescription="carousel"
+    <Carousel.Root
       aria-label="About this demo"
+      options={CAROUSEL_OPTIONS}
       className="mx-auto mb-6 max-w-page"
     >
-      <div
-        ref={trackRef}
-        onScroll={updateActiveIndex}
-        className="scrollbar-none relative flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden"
-      >
+      <Carousel.Content>
         {slides.map((slide, index) => (
-          <div
+          <Carousel.Item
             key={slide.label}
-            role="group"
-            aria-roledescription="slide"
+            index={index}
             aria-label={`${index + 1} of ${slides.length}: ${slide.label}`}
-            inert={index !== activeIndex}
-            data-active={index === activeIndex || undefined}
-            className="group/slide w-full shrink-0 snap-start px-4 sm:px-6"
+            className="group/slide px-4 sm:px-6"
           >
             {slide.content}
-          </div>
+          </Carousel.Item>
         ))}
-      </div>
-      <div className="mt-3 flex items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center">
-          {slides.map((slide, index) => (
-            <button
-              key={slide.label}
-              type="button"
-              aria-label={`Show ${slide.label}`}
-              aria-current={index === activeIndex || undefined}
-              onClick={() => showSlide(index)}
-              className="group flex h-6 cursor-pointer items-center px-1"
-            >
-              <span
-                className={cn(
-                  'block h-1.5 rounded-full transition-[width,background-color] duration-300 ease-out-quint',
-                  index === activeIndex ? 'w-5 bg-fg' : 'w-1.5 bg-fg-faint group-hover:bg-fg-muted',
-                )}
-              />
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="tertiary"
-            size="icon-small"
-            aria-label="Previous card"
-            onClick={() => showSlide(activeIndex - 1)}
-          >
-            <ChevronLeft
-              aria-hidden="true"
-              className="transition-transform duration-200 ease-out-quint group-hover/button:-translate-x-0.5"
-            />
-          </Button>
-          <span className="min-w-9 text-center text-body-sm text-fg-muted tabular-nums">
-            {activeIndex + 1} / {slides.length}
-          </span>
-          <Button
-            variant="tertiary"
-            size="icon-small"
-            aria-label="Next card"
-            onClick={() => showSlide(activeIndex + 1)}
-          >
-            <ChevronRight
-              aria-hidden="true"
-              className="transition-transform duration-200 ease-out-quint group-hover/button:translate-x-0.5"
-            />
-          </Button>
-        </div>
-      </div>
-    </section>
+      </Carousel.Content>
+      <CarouselControls slides={slides} />
+    </Carousel.Root>
   );
 }

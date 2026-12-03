@@ -1,31 +1,11 @@
 import type { ReactNode } from 'react';
 import { cn } from 'design-system';
-
-export type WelcomeGlow = 'lavender' | 'peach' | 'mint' | 'sky';
-
-const GLOW_CLASSES: Record<WelcomeGlow, string> = {
-  lavender: 'bg-[radial-gradient(closest-side,rgba(185,168,255,0.4),transparent)]',
-  peach: 'bg-[radial-gradient(closest-side,rgba(245,169,127,0.38),transparent)]',
-  mint: 'bg-[radial-gradient(closest-side,rgba(76,195,138,0.32),transparent)]',
-  sky: 'bg-[radial-gradient(closest-side,rgba(107,156,255,0.36),transparent)]',
-};
-
-const GLOW_PARTNERS: Record<WelcomeGlow, WelcomeGlow> = {
-  lavender: 'peach',
-  peach: 'lavender',
-  mint: 'sky',
-  sky: 'lavender',
-};
-
-const ORBIT_CLASS =
-  'pointer-events-none absolute inset-0 sm:[animation-duration:48s] sm:[animation-name:glow-orbit-wide]';
-
-const GLOW_BASE_CLASS = 'absolute top-0 left-0 size-105 -translate-1/2 rounded-full sm:size-140';
+import { WelcomeBackdrop, type WelcomeBackdropKind } from './welcome-backdrop';
 
 const PLAY_WHILE_ACTIVE_CLASS = 'paused group-data-active/slide:running';
 
 interface WelcomeCardProps {
-  glow: WelcomeGlow;
+  backdrop: WelcomeBackdropKind;
   title: string;
   children: ReactNode;
   details?: ReactNode;
@@ -35,7 +15,7 @@ interface WelcomeCardProps {
 }
 
 export function WelcomeCard({
-  glow,
+  backdrop,
   title,
   children,
   details,
@@ -45,22 +25,7 @@ export function WelcomeCard({
 }: WelcomeCardProps) {
   return (
     <div className="@container relative h-full overflow-hidden rounded-2xl border border-line bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-      <div
-        aria-hidden="true"
-        className={cn(ORBIT_CLASS, 'translate-x-full animate-glow-orbit', PLAY_WHILE_ACTIVE_CLASS)}
-      >
-        <div className={cn(GLOW_BASE_CLASS, GLOW_CLASSES[glow])} />
-      </div>
-      <div
-        aria-hidden="true"
-        className={cn(
-          ORBIT_CLASS,
-          'animate-glow-orbit-offset motion-reduce:hidden sm:[animation-delay:-24s]',
-          PLAY_WHILE_ACTIVE_CLASS,
-        )}
-      >
-        <div className={cn(GLOW_BASE_CLASS, GLOW_CLASSES[GLOW_PARTNERS[glow]])} />
-      </div>
+      <WelcomeBackdrop kind={backdrop} />
       <div
         className={cn(
           'relative grid h-full gap-6 p-5 sm:p-8 lg:gap-10',
