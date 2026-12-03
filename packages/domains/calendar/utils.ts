@@ -7,13 +7,14 @@ import type { RoutineName } from '../routine/ids';
 import type { RunRecord } from '../run/types';
 import type { OneTimeRun } from '../scheduler/types';
 import { getRunStatusLabel } from '../run/utils';
-import { MAX_CALENDAR_DAYS } from './constants';
+import { ESTIMATE_RUNS, MAX_CALENDAR_DAYS } from './constants';
 import { calendarEntryIdSchema, type CalendarEntryId } from './ids';
 import type {
   CalendarEntry,
   CalendarRange,
   PlannedCalendarEntry,
   PlannedLength,
+  PlannedStarts,
   RunCalendarEntry,
   ScheduledRoutine,
 } from './types';
@@ -82,19 +83,21 @@ function median(values: number[]): number | null {
   return (lower + upper) / 2;
 }
 
+function checkIsFinishedRun(run: RunRecord, routine: RoutineName): boolean {
+  return run.routine === routine && run.endedAt !== null && !isMatching({ status: 'aborted' }, run);
+}
+
 export function estimatePlannedMinutes(
   routine: ScheduledRoutine,
   runs: RunRecord[],
 ): PlannedLength {
   const finished = runs
     .flatMap(run =>
-      run.routine === routine.name &&
-      run.endedAt !== null &&
-      !isMatching({ status: 'aborted' }, run)
+      checkIsFinishedRun(run, routine.name) && run.endedAt !== null
         ? [(new Date(run.endedAt).getTime() - new Date(run.startedAt).getTime()) / 60_000]
         : [],
     )
-    .slice(0, 5);
+    .slice(0, ESTIMATE_RUNS);
   const typical = median(finished);
   if (typical === null)
     return { minutes: Math.min(DEFAULT_PLANNED_MINUTES, routine.timeoutMinutes), estimated: false };
@@ -102,6 +105,14 @@ export function estimatePlannedMinutes(
     minutes: Math.max(MIN_BLOCK_MINUTES, Math.min(Math.ceil(typical), routine.timeoutMinutes)),
     estimated: true,
   };
+}
+
+// The typical cost of a run, from the last runs that reported one, newest first as runs come.
+export function estimateRunCost(routine: RoutineName, runs: RunRecord[]): number | null {
+  const costs = runs
+    .flatMap(run => (checkIsFinishedRun(run, routine) && run.costUsd !== null ? [run.costUsd] : []))
+    .slice(0, ESTIMATE_RUNS);
+  return median(costs);
 }
 
 function toRunEntry(run: RunRecord, now: Date): RunCalendarEntry {
@@ -155,6 +166,21 @@ function toPlannedEntry(
   };
 }
 
+export function listPlannedStarts(
+  routine: ScheduledRoutine,
+  oneTimeRuns: OneTimeRun[],
+  from: Date,
+  to: Date,
+): PlannedStarts {
+  if (!routine.enabled || from >= to) return { scheduled: [], once: [] };
+  const scheduled = routine.schedule === null ? [] : cronRunsBetween(routine.schedule, from, to);
+  const once = oneTimeRuns.flatMap(({ routine: name, at }) => {
+    const start = new Date(at);
+    return name === routine.name && start >= from && start < to ? [start] : [];
+  });
+  return { scheduled, once };
+}
+
 export function buildCalendar(
   routines: ScheduledRoutine[],
   runs: RunRecord[],
@@ -168,13 +194,7 @@ export function buildCalendar(
     .map(r => toRunEntry(r, now));
   const plannedFrom = new Date(Math.max(from.getTime(), now.getTime()));
   const plannedEntries = routines.flatMap((routine): PlannedCalendarEntry[] => {
-    if (!routine.enabled || plannedFrom >= to) return [];
-    const scheduled =
-      routine.schedule === null ? [] : cronRunsBetween(routine.schedule, plannedFrom, to);
-    const once = oneTimeRuns.flatMap(({ routine: name, at }) => {
-      const start = new Date(at);
-      return name === routine.name && start >= plannedFrom && start < to ? [start] : [];
-    });
+    const { scheduled, once } = listPlannedStarts(routine, oneTimeRuns, plannedFrom, to);
     if (scheduled.length === 0 && once.length === 0) return [];
     const length = estimatePlannedMinutes(routine, runs);
     return [

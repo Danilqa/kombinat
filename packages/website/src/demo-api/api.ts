@@ -4,6 +4,7 @@ import { CLAUDE_MODELS } from 'domains/agent/constants';
 import type { AgentOption } from 'domains/agent/types';
 import { checkHasAccount } from 'domains/agent/utils';
 import { CALENDAR_RANGE_ERROR } from 'domains/calendar/constants';
+import { buildPlanForecasts } from 'domains/calendar/forecast';
 import { buildCalendar, parseCalendarRange } from 'domains/calendar/utils';
 import type { AccountStatus, DaemonStatus, PlanUsage } from 'domains/daemon/types';
 import { NOTIFY_LEVELS } from 'domains/inbox/constants';
@@ -631,6 +632,13 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     return ok(buildCalendar(routines, listRuns(now), oneTimeRuns, range.from, range.to, now));
   }
 
+  function getPlanForecasts(now: Date): ApiResponse {
+    const accountRoutines = routines.map(routine => ({ ...routine, account: null }));
+    return ok(
+      buildPlanForecasts(accountRoutines, listRuns(now), oneTimeRuns, () => planUsage, now),
+    );
+  }
+
   function updateSettings(body: string): ApiResponse {
     const parsed = settingsSchema.safeParse(parseJson(body));
     if (!parsed.success) {
@@ -686,6 +694,7 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
         withRoutine(routineNameSchema.parse(name), routine => saveMemory(routine, body, now)),
       )
       .with(['GET', ['calendar']], () => getCalendar(url, now))
+      .with(['GET', ['calendar', 'forecast']], () => getPlanForecasts(now))
       .with(['GET', ['inbox']], () => ok({ runs: listUnreadRuns(listRuns(now), inbox), notify }))
       .with(['POST', ['inbox', 'read']], () => markRunsRead(body, now))
       .with(['GET', ['insights']], () => getInsights(url, now))

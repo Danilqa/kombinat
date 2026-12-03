@@ -5,6 +5,7 @@ import { accountNameSchema } from '../agent/ids';
 import type { DaemonStatus, PlanUsage } from './types';
 
 import {
+  checkHasWeeklyLimit,
   checkIsDiskLow,
   checkIsUsageLow,
   formatBytes,
@@ -126,5 +127,22 @@ test('an older daemon without accounts shows the plan of the primary login', () 
   assert.deepEqual(
     limits.map(({ account, limits: [limit] }) => [account, limit?.usedRatio]),
     [[null, 0.5]],
+  );
+});
+
+test('only a weekly limit that has not reset, of an account the daemon reports, has a forecast', () => {
+  const week = (resetsAt: string): PlanUsage => ({
+    updatedAt: '2026-10-06T11:00:00Z',
+    session: null,
+    week: { usedRatio: 0.5, resetsAt },
+  });
+  const withAccount = (claudeUsage: PlanUsage | null) =>
+    makeStatus({ accounts: [{ name: null, routines: 1, claudeUsage }] });
+  assert.equal(checkHasWeeklyLimit(withAccount(week('2026-10-08T12:00:00Z'))), true);
+  assert.equal(checkHasWeeklyLimit(withAccount(week('2026-10-06T11:00:00Z'))), false);
+  assert.equal(checkHasWeeklyLimit(withAccount(makeUsage(0.5, '2026-10-06T13:00:00Z'))), false);
+  assert.equal(
+    checkHasWeeklyLimit(makeStatus({ claudeUsage: week('2026-10-08T12:00:00Z') })),
+    false,
   );
 });

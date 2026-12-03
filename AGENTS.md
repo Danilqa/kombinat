@@ -142,7 +142,7 @@ Each has an order of levels. A domain imports only the domains on the levels bef
 - Shared, and the same in `web-app` and `tui`: `agent`, `transcript`, `scheduler`, `daemon`, `webhook`, `settings` and `release`, then `run`, then `routine`, `calendar`, `inbox` and `insights`. Besides, a shared domain may import the `ids.ts` of any other, which imports only zod.
 - Daemon: `agent`, `settings`, `inbox` and `release`, then `routine`, then `run`, then `webhook`, then `scheduler`.
 
-A shared domain can have `ids.ts`, `types.ts`, `schemas.ts` (zod), `requests.ts` (each request takes the `Api` of `utils/api` first), `constants.ts`, `utils.ts` and `mocks.ts`. `routine` also has `templates.ts`, the ready routines of New routine, and `run` has `export.ts`, a run as one Markdown file to share, with its secrets hidden. Inside `packages/domains`, files import each other by relative path. Other packages import them per file, such as `domains/run/utils`.
+A shared domain can have `ids.ts`, `types.ts`, `schemas.ts` (zod), `requests.ts` (each request takes the `Api` of `utils/api` first), `constants.ts`, `utils.ts` and `mocks.ts`. `routine` also has `templates.ts`, the ready routines of New routine, `run` has `export.ts`, a run as one Markdown file to share, with its secrets hidden, and `calendar` has `forecast.ts`, the forecast of each Claude account's weekly limit. Inside `packages/domains`, files import each other by relative path. Other packages import them per file, such as `domains/run/utils`.
 
 The domain map, definitions and invariants are in [packages/domains/README.md](packages/domains/README.md).
 

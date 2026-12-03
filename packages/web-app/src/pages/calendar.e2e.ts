@@ -35,6 +35,78 @@ test('plans the next runs and highlights overlaps', async ({ page, kombinat }) =
   await expect(page.getByRole('menuitemcheckbox', { name: /Highlight overlaps/ })).toBeChecked();
 });
 
+test('forecasts the weekly limit on click and remembers it open', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'hourly-triage', schedule: '0 * * * *' });
+  kombinat.addRun({
+    routine: 'hourly-triage',
+    startedAt: time.minutesAgo(600),
+    endedAt: time.minutesAgo(590),
+    status: 'succeeded',
+    costUsd: 10,
+  });
+  kombinat.addRun({
+    routine: 'hourly-triage',
+    startedAt: time.minutesAgo(300),
+    endedAt: time.minutesAgo(290),
+    status: 'succeeded',
+    costUsd: 10,
+  });
+  // $20 used 60% of the week, so each $10 run adds 30% and the second one runs out.
+  kombinat.addPlanUsage(null, {
+    updatedAt: time.minutesAgo(1),
+    session: null,
+    week: { usedRatio: 0.6, resetsAt: time.minutesAgo(-48 * 60) },
+  });
+  await page.goto('/calendar');
+
+  const toggle = page.getByRole('button', { name: 'Plan forecast' });
+  const forecast = page.getByRole('region', { name: 'Plan forecast' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(forecast).toBeHidden();
+  await toggle.click();
+  await expect(forecast).toContainText('Used now60%of the weekly limit');
+  await expect(forecast).toContainText('Runs out');
+  await expect(forecast).toContainText(/\d+ planned runs would wait for the reset/);
+  await page.reload();
+  await expect(forecast).toBeVisible();
+  await forecast.getByRole('link', { name: 'hourly-triage' }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('hourly-triage');
+});
+
+test('waits for the first Claude run of the week to forecast', async ({ page, kombinat, time }) => {
+  kombinat.addRoutine({ name: 'hourly-triage', schedule: '0 * * * *' });
+  kombinat.addPlanUsage(null, {
+    updatedAt: time.minutesAgo(1),
+    session: null,
+    week: { usedRatio: 0.4, resetsAt: time.minutesAgo(-48 * 60) },
+  });
+  await page.goto('/calendar');
+
+  await page.getByRole('button', { name: 'Plan forecast' }).click();
+  const forecast = page.getByRole('region', { name: 'Plan forecast' });
+  await expect(forecast).toContainText('Used now40%of the weekly limit');
+  await expect(forecast).toContainText(
+    'No Claude runs this week to forecast from yet. It starts after the next one.',
+  );
+});
+
+test('leaves the plan forecast out without a weekly limit', async ({ page, kombinat, time }) => {
+  kombinat.addRoutine({ name: 'hourly-triage', schedule: '0 * * * *' });
+  kombinat.addPlanUsage(null, {
+    updatedAt: time.minutesAgo(1),
+    session: { usedRatio: 0.4, resetsAt: time.minutesAgo(-120) },
+    week: null,
+  });
+  await page.goto('/calendar');
+
+  await expect(page.getByRole('button', { name: /plan usage/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Plan forecast' })).toBeHidden();
+});
+
 test('switches weeks with the keyboard', async ({ page }) => {
   await page.goto('/calendar');
   const weekRange = page.getByRole('heading', { level: 2 });
