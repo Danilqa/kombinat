@@ -21,14 +21,19 @@ In Claude Code:
 
 Then ask for what you need, such as a new routine, or type a skill's name, such as `/kombinat:write-routines`.
 
+Every commit to `main` is a new version. To get the latest skills, run this in a terminal and restart Claude Code:
+
+```bash
+claude plugin marketplace update kombinat
+claude plugin update kombinat@kombinat
+```
+
 ## Develop
 
 Run them from the repo root.
 
-```bash
-claude --plugin-dir packages/skills      # try the plugin from this checkout
-claude plugin validate packages/skills   # check the plugin and its skills
-claude plugin validate .                 # check the marketplace file
-```
+- `claude --plugin-dir packages/skills` tries the plugin from this checkout.
+- `claude plugin validate packages/skills` checks the plugin and its skills.
+- `claude plugin validate .` checks the marketplace file.
 
 A skill is a folder in `skills/` with a `SKILL.md`. The marketplace file in `.claude-plugin/` at the repo root points Claude Code to this folder.

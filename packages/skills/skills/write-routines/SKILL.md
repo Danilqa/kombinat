@@ -30,17 +30,17 @@ End with one line per pull request. If none waits for me, answer only "No pull r
 
 ## Steps
 
-1. Find the folder with `routines/`. If there is none, create it with `npx kombinat init`, which also adds example routines.
+1. Find the folder with `routines/`. If there is none, create it with `npx kombinat init`, which also adds example routines. A task that runs only once needs no routine: New run on the dashboard's Runs page runs one prompt with a routine's folder and settings.
 2. Read a routine or two that are already there, and follow their folders, models and hooks.
 3. Ask only what you can't find out: what the routine does, in which folder and when.
 4. Pick the approach and the settings, write the prompt and allow the commands the routine needs. The sections below say how.
 5. Run `kombinat validate` and fix what it reports, until it says ok. It shows the first wrong value of each file.
-6. Offer a test run with `kombinat run <name>`. It does the real work, so ask first.
+6. Offer a test run with `kombinat run <name>`. It does the real work, so ask first. It skips the `check`, so run that by hand in the `cwd` and `echo $?`. A script of `scripts/` then needs its path.
 7. If `README.md` has the `<!-- routines:start -->` marker, update its table with `kombinat readme`.
 
 Run `kombinat` from the folder with `routines/`, with its package manager: `npx kombinat`, `pnpm kombinat` or `yarn kombinat`. In another folder, `validate` finds no files and says ok.
 
-The daemon ignores a misspelled setting, and a file with a wrong value stops the schedule of every routine, so never skip `validate`. A valid file needs no restart: it goes live once the daemon pulls `main`, every 5 minutes.
+The daemon ignores a misspelled setting, and a file with a wrong value stops the schedule of every routine, so never skip `validate`. When it calls a setting of this page unknown, the installed Kombinat is older than this skill: `node_modules/kombinat/package.json` has its version. Bump `kombinat` in `package.json` to update it, and the daemon installs it and restarts. A valid file needs no restart: it goes live once the daemon pulls `main`, every 5 minutes.
 
 ## Pick the approach
 
@@ -55,17 +55,20 @@ The daemon ignores a misspelled setting, and a file with a wrong value stops the
 | Works on several items                  | `runs`, with `maxParallel` and `worktree: true` to work at once                                                             |
 | May have to stop on an error            | `onAgentGiveUp: fail`, so the run fails and the Inbox files it under Needs a look. The prompt needs no special words for it |
 | Fails now and then, such as on timeouts | `retries: 1`                                                                                                                |
+| Must not use up the work plan           | `account: personal`, after the user signs in once with `kombinat login personal`                                            |
+| Reports its outcome, such as to Slack   | `after`, a script that reads the finished run on stdin. It runs whatever the outcome                                        |
 
 Then set the limits:
 
-- **Model.** Pick the smallest one that does the job: `claude-haiku-5-5` for lookups and short reports, `claude-sonnet-5-5` for most code work, `claude-opus-5-5` for hard investigations.
+- **Model.** Pick the smallest one that does the job: `claude-haiku-5-5` for lookups and short reports, `claude-sonnet-5-5` for most code work, `claude-opus-5-5` for hard investigations. Add a `fallbackModel` for when it is overloaded.
 - **Time.** Set `timeoutMinutes` to what the job needs, not the default 55.
 - **Permissions.** Keep the default mode. For `claude`, it denies what needs approval, so allow what the routine needs, such as `Bash(git push *)`, in `permissions.allow` of `.claude/settings.json` in its `cwd`. With `worktree: true`, commit that file: a worktree holds only what git tracks. Use `bypassPermissions` only when asked to.
-- **Schedule.** Cron runs in local time. Pick a minute that no other routine has, such as `15`. At most 3 runs work at a time on the machine, and a routine that finds no free slot loses that time.
+- **Plan.** A `claude` routine adds to the weekly limit of its account. For one that runs often, check that its account keeps `runsOutAt: null` in `curl -s http://localhost:7433/api/calendar/forecast`.
+- **Schedule.** Cron runs in local time. Pick a minute that no other routine has, such as `15`. At most 3 runs work at a time on the machine, or `KOMBINAT_MAX_CONCURRENT`, and a routine that finds no free slot loses that time. `curl -s 'http://localhost:7433/api/calendar?from=<ISO date>&to=<ISO date>'` lists the week's planned runs, and `overlaps` names the ones that run at the same time. To run a routine once at another time, such as tonight, the menu next to Run now has Run once later.
 
 ## Write the prompt
 
-Nobody watches a run, and nobody can answer it. Write the prompt so the agent never has to ask.
+Nobody watches a run. A person can message one from its page, but the agent can't wait for an answer, so write the prompt so it never has to ask.
 
 - Start with the task. Give the exact commands to find the work, such as `gh issue list --label bug`.
 - Say what done looks like, and how to check the work before the agent pushes or sends anything.
@@ -96,7 +99,7 @@ The frontmatter is not full YAML: one `key: value` per line, and no lists or val
 | `command`                         | For `agent: command` only: any CLI, such as `gemini --yolo`. It gets the prompt on stdin                                                                                                                                                                                                                           |
 | `account`                         | `claude` and `codex` only. The login to run on, added with `kombinat login <name>`. Default: the machine's own login                                                                                                                                                                                               |
 | `model`                           | Default `claude-opus-5-5` for `claude`, and the one of the Codex config for `codex`                                                                                                                                                                                                                                |
-| `fallbackModel`                   | `claude` only. The model to switch to when `model` is not available                                                                                                                                                                                                                                                |
+| `fallbackModel`                   | `claude` only. The model to switch to when `model` is not available, overloaded or fails. A comma-separated list is tried in order                                                                                                                                                                                 |
 | `effort`                          | `claude`: `low`, `medium`, `high` (default), `xhigh`, `max`. `codex`: `minimal`, `low`, `medium`, `high`, `xhigh`                                                                                                                                                                                                  |
 | `permissionMode`                  | `claude`: `auto` (default), `acceptEdits`, `dontAsk`, `bypassPermissions`, `plan`, `manual`. `codex`: `read-only`, `workspace-write` (default), `danger-full-access`                                                                                                                                               |
 | `timeoutMinutes`                  | Stops the run after this time. Default 55                                                                                                                                                                                                                                                                          |
@@ -104,12 +107,12 @@ The frontmatter is not full YAML: one `key: value` per line, and no lists or val
 | `runs`, `maxParallel`             | Runs per start, and how many of them work at once. Default 1, at most 20, and `maxParallel` at most `runs`                                                                                                                                                                                                         |
 | `worktree`                        | `true` gives each run a git worktree of its own, on a new branch from the default branch of `origin`. `before` and `after` run in it                                                                                                                                                                               |
 | `check`                           | A shell command before each scheduled run, in `cwd`. Exit 0 starts the run, exit 78 skips it, any other exit fails it. Needs a `schedule`                                                                                                                                                                          |
-| `before`, `after`                 | Shell commands around the agent, 3 minutes each. A failed `before` fails the run. `after` gets the finished run as JSON on stdin                                                                                                                                                                                   |
-| `startsAfter`, `startsWhen`       | The routine whose runs start this one, and how they must end: `succeeds` (default), `fails`, `finishes` or `has-findings`, a run that succeeded with something to report                                                                                                                                           |
+| `before`, `after`                 | Shell commands around the agent, 3 minutes each. A failed `before` fails the run. `after` gets the finished run as JSON on stdin, and `KOMBINAT_RUN_STATUS` and `KOMBINAT_TRIGGER`. It never changes the run's status, and doesn't run for an `aborted` run                                                        |
+| `startsAfter`, `startsWhen`       | The routine whose runs start this one, and how they must end: `succeeds` (default), `fails`, which covers timed out and aborted too, `finishes` or `has-findings`, a run that succeeded with something to report                                                                                                   |
 | `webhook`                         | `true` lets a POST to `http://localhost:7433/api/routines/<name>/webhook` start the routine                                                                                                                                                                                                                        |
 | `webhookGate`                     | A shell command that gets each request first: the body on stdin, the headers as JSON in `KOMBINAT_WEBHOOK_HEADERS`, 3 seconds. Exit 0 starts the run, and what it prints replaces the body. Exit 78 skips the request, 79 continues a conversation, any other exit rejects it. See the `write-webhook-gates` skill |
-| `memory`                          | `true` keeps notes from one run to the next. `claude` and `codex` only                                                                                                                                                                                                                                             |
-| `maxBudgetUsd`, `maxBudgetTokens` | `claude` only. Stops the run at this cost or this many tokens, such as `2M`                                                                                                                                                                                                                                        |
+| `memory`                          | `true` keeps notes from one run to the next, up to 20,000 characters. `claude` and `codex` only. The routine's Memory tab shows and edits them                                                                                                                                                                     |
+| `maxBudgetUsd`, `maxBudgetTokens` | `claude` only. Stops the run at this cost or this many tokens, such as `500k` or `2M`. The run fails and is not retried                                                                                                                                                                                            |
 | `onUsageLimit`                    | `claude` only. `wait` (default) continues after the limit resets, `fail` fails the run                                                                                                                                                                                                                             |
 | `onAgentGiveUp`                   | `claude` only. `succeed` (default), or `fail` to fail the run when the agent gave up                                                                                                                                                                                                                               |
 | `enabled`                         | `false` keeps the file but stops its schedule, webhooks and chain starts. Run now still works                                                                                                                                                                                                                      |

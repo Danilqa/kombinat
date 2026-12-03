@@ -132,6 +132,8 @@ To have Claude Code write routines for you, add the Kombinat plugin. Its skills 
 /plugin install kombinat@kombinat
 ```
 
+To update them, see [packages/skills](packages/skills/README.md#install).
+
 - `name` must match the file name.
 - `schedule` is a 5-field cron in local time, or `manual` to run only on demand.
 - `cwd` is where the agent starts.
