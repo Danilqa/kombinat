@@ -4,7 +4,7 @@ import { routineNameSchema } from 'domains/routine/ids';
 import { runIdSchema } from 'domains/run/ids';
 
 import { getAgentOptions } from './agent';
-import { getCalendar } from './calendar';
+import { getCalendar, getPlanForecasts } from './calendar';
 import { getStatus } from './daemon';
 import { getInbox, markRunsRead, setNotifyLevel } from './inbox';
 import { getInsights } from './insights';
@@ -72,6 +72,7 @@ export function routeApi(
       withRoutine(routineNameSchema.parse(name), routine => handleWebhook(routine, context)),
     )
     .with(['GET', ['calendar']], () => getCalendar(url))
+    .with(['GET', ['calendar', 'forecast']], () => getPlanForecasts())
     .with(['GET', ['inbox']], () => getInbox())
     .with(['GET', ['insights']], () => getInsights(url))
     .with(['POST', ['inbox', 'read']], () => markRunsRead(context.request.body))

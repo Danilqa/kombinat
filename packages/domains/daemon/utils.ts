@@ -86,6 +86,15 @@ export function getAccountLimits(status: DaemonStatus): AccountLimits[] {
   });
 }
 
+// A daemon that reports accounts also forecasts their weekly limits, until each resets.
+export function checkHasWeeklyLimit(status: DaemonStatus): boolean {
+  const now = new Date(status.now).getTime();
+  return status.accounts.some(({ claudeUsage }) => {
+    const week = claudeUsage?.week ?? null;
+    return week !== null && new Date(week.resetsAt).getTime() > now;
+  });
+}
+
 export function getMostUsedLimit(limits: CurrentUsageLimit[]): CurrentUsageLimit | undefined {
   return limits.reduce<CurrentUsageLimit | undefined>(
     (most, limit) => (most === undefined || limit.usedRatio > most.usedRatio ? limit : most),

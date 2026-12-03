@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { accountNameSchema } from '../agent/ids';
 import { routineNameSchema } from '../routine/ids';
 import { runIdSchema } from '../run/ids';
 import { runStatusSchema, runTriggerSchema } from '../run/schemas';
@@ -34,3 +35,31 @@ export const calendarEntrySchema = z.discriminatedUnion('kind', [
   runCalendarEntrySchema,
   plannedCalendarEntrySchema,
 ]);
+
+export const forecastWaitingRunSchema = z.object({ routine: routineNameSchema, start: z.string() });
+
+export const routineForecastSchema = z.object({
+  routine: routineNameSchema,
+  ratio: z.number(),
+  runs: z.number(),
+});
+
+export const planEstimateSchema = z.object({
+  plannedRatio: z.number(),
+  plannedRuns: z.number(),
+  // Planned runs of routines that have no past run with a cost, left out of the estimate.
+  unestimatedRuns: z.number(),
+  runsOutAt: z.string().nullable(),
+  // The first ones, while the count covers them all.
+  waitingRuns: z.array(forecastWaitingRunSchema),
+  waitingRunCount: z.number(),
+  routines: z.array(routineForecastSchema),
+});
+
+export const planForecastSchema = z.object({
+  account: accountNameSchema.nullable(),
+  usedRatio: z.number(),
+  resetsAt: z.string(),
+  // null until this week's runs used enough of the limit to tell what a run costs.
+  estimate: planEstimateSchema.nullable(),
+});
