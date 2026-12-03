@@ -1,6 +1,6 @@
 import { ChevronRight, CircleAlert, CircleCheck, Loader, X } from 'lucide-react';
 import { useState } from 'react';
-import { match } from 'ts-pattern';
+import { isMatching, match } from 'ts-pattern';
 
 import { CodeBlock, Collapsible, EmptyState, Markdown, cn } from 'design-system';
 import type {
@@ -20,7 +20,7 @@ import {
   countToolSearchMatches,
   formatToolInput,
   getHookLabel,
-  getMessageSourceLabel,
+  getMessageLabel,
   getModelFallbackReasonLabel,
   getRetryNextLabel,
   getRetryStopLabel,
@@ -136,12 +136,17 @@ interface MessageRowProps {
 }
 
 function MessageRow({ item }: MessageRowProps) {
-  const sourceLabel = getMessageSourceLabel(item.source);
+  const label = getMessageLabel(item);
   return (
     <div className="flex flex-col items-end gap-1.5 pt-6">
-      {sourceLabel !== null && <p className="text-caption text-fg-muted">{sourceLabel}</p>}
-      <p className="max-w-[85%] rounded-2xl rounded-br-md bg-overlay px-4 py-2.5 text-body wrap-anywhere whitespace-pre-wrap text-fg">
-        {sourceLabel === null && <span className="sr-only">You wrote: </span>}
+      {label !== null && <p className="text-caption text-fg-muted">{label}</p>}
+      <p
+        className={cn(
+          'max-w-[85%] rounded-2xl rounded-br-md border border-transparent bg-overlay px-4 py-2.5 text-body wrap-anywhere whitespace-pre-wrap text-fg',
+          item.isQueued && 'border-dashed border-line-strong bg-transparent text-fg-secondary',
+        )}
+      >
+        {isMatching({ source: 'dashboard' }, item) && <span className="sr-only">You wrote: </span>}
         {item.text}
       </p>
     </div>

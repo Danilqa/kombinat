@@ -186,6 +186,20 @@ Invariants:
 - In the transcript, each message is followed by its reply's items, keyed under `reply-<n>`, after the run's after hook. A reply's session start is left out.
 - A message logged without a source came from the dashboard, since only it sent messages before webhooks could.
 
+#### Messages while a run works
+
+`POST /api/runs/<routine>/<id>/messages` to an active run, with `{ "text": "…", "timing": "while_working" }` or `"after_run"`, answers 202 at once and queues the message in `<id>.messages/`, a file each, in `messages.ts`. A `command` run answers 409.
+
+1. Claude takes it `while_working`, the default: it runs with `--input-format stream-json`, its prompt is the first line of its input, and the input stays open. Each second the runner writes the queued messages to it, and appends each to the event log as `{"type":"message","text":"…","source":"dashboard","timing":"while_working"}`. Claude reads it at its next step, such as after the tool call at work.
+2. At the end of each turn, the runner writes what is queued, which starts another turn, or ends the input, and Claude exits. A turn that failed, such as at a usage limit, gets no more messages: they wait for the next process, the one that continues the session, or for the run to end.
+3. Codex reads its prompt once, so its messages are `after_run`, like the ones sent with After this run ends. Once the run, its after hook or a reply ends, the runner continues the session with every message still queued, joined into one, as a reply, and again until none is left. It writes the record with its own pid as `replyPid` first, so the run stays active in between.
+
+Invariants:
+
+- Each turn of a process reports its own turns and time, which add up, and the cost and tokens of the whole process so far, which the last one gives.
+- In the transcript, a message read while working comes after the items of the events before it, labelled Sent while it worked, and the agent's own events go on after it. The session start that a later turn repeats is left out. While the run is active, the queued messages follow the items, as `isQueued`.
+- Retention deletes the queue of each run it deletes.
+
 ### scheduler
 
 The daemon's decision of when routines start. Every `KOMBINAT_TICK_SECONDS` (default 30) it collects each scheduled routine's cron times that came due since the later of the last tick and the routine's last scheduled time, at most 7 days back, and keeps only the latest one.

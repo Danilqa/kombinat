@@ -19,7 +19,13 @@ import {
   sendRunMessage,
   sendWaitAction,
 } from 'domains/run/requests';
-import type { RunRecord, RunsCursor, RunsPage, UsageLimitWaitAction } from 'domains/run/types';
+import type {
+  RunMessage,
+  RunRecord,
+  RunsCursor,
+  RunsPage,
+  UsageLimitWaitAction,
+} from 'domains/run/types';
 import { checkIsRunActive, compareRunsByNewest } from 'domains/run/utils';
 import { api } from '@web-app/api';
 import { getPollInterval } from '@web-app/polling';
@@ -126,7 +132,7 @@ export function useRun(routine: RoutineName, id: RunId, { isStarting }: RunQuery
 export function useSendRunMessage(routine: RoutineName, id: RunId, onSuccess: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (message: string) => sendRunMessage(api, routine, id, message),
+    mutationFn: ({ text, timing }: RunMessage) => sendRunMessage(api, routine, id, text, timing),
     onSuccess: () => {
       onSuccess();
       return invalidateQueryKeys(queryClient, QUERY_KEYS_CHANGED_BY_MESSAGE);

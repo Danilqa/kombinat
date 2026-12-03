@@ -28,6 +28,9 @@ fs.writeFileSync(
 // In a folder with limited.jsonl, it stops at a usage limit and its resumed session finishes.
 // In a folder with answer.jsonl, it keeps its prompt in prompt.txt and answers with the file.
 // In a folder with calls.jsonl, it writes the file, and with stopped.jsonl it then waits for Ctrl-C.
+// In a folder with working.jsonl, it writes the file, keeps the next message it reads in
+// message.txt, writes finished.jsonl and waits for its input to end.
+// Like claude with --input-format stream-json, it reads its prompt as the first line of its input.
 // Accounts whose name starts with signed-out are signed out, whether their folder exists or not.
 const fakeClaude = path.join(tmp, 'fake-claude');
 fs.writeFileSync(
@@ -37,12 +40,23 @@ if [ "$*" = "auth status" ]; then
   case "$CLAUDE_CONFIG_DIR" in */.claude-signed-out*) exit 1 ;; esac
   exit 0
 fi
-if [ -f calls.jsonl ]; then
+if [ -f working.jsonl ]; then
+  read -r prompt
+  cat working.jsonl
+  read -r message
+  printf '%s\\n' "$message" > message.txt
+  cat finished.jsonl
   cat > /dev/null
+  echo closed > closed.txt
+  exit 0
+fi
+if [ -f calls.jsonl ]; then
+  head -n 1 > /dev/null
   if [ -f stopped.jsonl ]; then
     trap 'kill $! 2> /dev/null; cat stopped.jsonl; exit 0' INT
   fi
-  cat calls.jsonl
+  # A builtin, not cat: a shell waiting for cat drops a Ctrl-C that cat itself outlives.
+  while IFS= read -r call; do printf '%s\\n' "$call"; done < calls.jsonl
   if [ -f stopped.jsonl ]; then
     sleep 30 > /dev/null 2>&1 &
     wait
@@ -50,11 +64,11 @@ if [ -f calls.jsonl ]; then
   exit 0
 fi
 if [ -f answer.jsonl ]; then
-  cat > prompt.txt
+  head -n 1 > prompt.txt
   cat answer.jsonl
   exit 0
 fi
-cat > /dev/null
+head -n 1 > /dev/null
 if [ -f limited.jsonl ]; then
   echo "$@" >> args.txt
   case "$*" in *--resume*) cat resumed.jsonl; exit 0 ;; esac
@@ -80,7 +94,8 @@ const { readMemory, readRoutineMemory, writeMemory } = await import('../routine/
 const { appendLogEvent, readRunEvents } = await import('./event-log');
 const { writeCheckError, writePayload, writePrompt } = await import('./payload');
 const { checkIsRunning } = await import('./launcher');
-const { replyToRun, runRoutine } = await import('./runner');
+const { listQueuedMessages, queueMessage } = await import('./messages');
+const { replyToQueuedMessages, replyToRun, runRoutine } = await import('./runner');
 const { checkIsProcessAlive, listRuns, readRunRecord, writeRunRecord } = await import('./storage');
 const { buildRunTranscript } = await import('./transcript');
 const { requestWaitAction } = await import('./usage-limit');
@@ -91,6 +106,12 @@ function makeRoutine(name: string, frontmatter: string) {
     path.join(tmp, `${name}.md`),
     `---\ncwd: ${tmp}\nagent: command\ncommand: echo Hello\n${frontmatter}\n---\nDo it.`,
   );
+}
+
+const inputLineSchema = z.object({ message: z.object({ content: z.string() }) });
+
+function readInputLine(file: string): string {
+  return inputLineSchema.parse(JSON.parse(fs.readFileSync(file, 'utf8'))).message.content;
 }
 
 const logLineSchema = z.object({ type: z.string() });
@@ -650,7 +671,7 @@ function makeAnsweringRoutine(name: string, answer: string, frontmatter = 'memor
     path.join(tmp, `${name}.md`),
     `---\ncwd: ${cwd}\n${frontmatter}\n---\nFind design bugs.`,
   );
-  return { routine, readPrompt: () => fs.readFileSync(path.join(cwd, 'prompt.txt'), 'utf8') };
+  return { routine, readPrompt: () => readInputLine(path.join(cwd, 'prompt.txt')) };
 }
 
 test('a run reads the notes of the last runs and saves the notes it ends with', async () => {
@@ -1250,4 +1271,90 @@ test('a worktree run outside a git repository fails before its agent starts', as
   assert.match(record.error ?? '', /worktree: true needs a git repository/);
   assert.equal(record.worktree, null);
   assert.ok(!fs.existsSync(path.join(folder, 'started.txt')));
+});
+
+const toJsonl = (events: unknown[]) => events.map(event => `${JSON.stringify(event)}\n`).join('');
+
+// A claude routine whose agent waits after its first tool call for a message, then finishes.
+function makeWorkingRoutine(name: string) {
+  const cwd = path.join(tmp, name);
+  fs.mkdirSync(cwd, { recursive: true });
+  const tool = { type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'npm test' } };
+  fs.writeFileSync(
+    path.join(cwd, 'working.jsonl'),
+    toJsonl([
+      { type: 'system', subtype: 'init', session_id: 's1' },
+      { type: 'assistant', message: { content: [tool] } },
+    ]),
+  );
+  fs.writeFileSync(
+    path.join(cwd, 'finished.jsonl'),
+    toJsonl([
+      {
+        type: 'user',
+        message: { content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok' }] },
+      },
+      {
+        type: 'assistant',
+        message: { content: [{ type: 'text', text: 'Only the avatar test, then.' }] },
+      },
+      { type: 'result', result: 'Fixed the avatar test', is_error: false, num_turns: 3 },
+    ]),
+  );
+  const routine = buildRoutine(
+    path.join(tmp, `${name}.md`),
+    `---\ncwd: ${cwd}\n---\nFix the flaky tests.`,
+  );
+  return { routine, cwd };
+}
+
+test('a message sent while the run works reaches the agent at its next step, in its place in the transcript', async () => {
+  const { routine, cwd } = makeWorkingRoutine('steered');
+  const runId = runIdSchema.parse('20261203T090000Z-stee');
+  const running = runRoutine(routine, { trigger: 'manual', runId });
+  const logFile = path.join(config.stateDir, 'runs', routine.name, `${runId}.jsonl`);
+  while (!fs.existsSync(logFile) || !fs.readFileSync(logFile, 'utf8').includes('tool_use')) {
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  queueMessage(
+    { routine: routine.name, id: runId },
+    { text: 'Fix only the avatar test', source: 'dashboard', timing: 'while_working' },
+  );
+  const record = await running;
+
+  assert.equal(record.status, 'succeeded');
+  assert.equal(readInputLine(path.join(cwd, 'message.txt')), 'Fix only the avatar test');
+  // Its input ended once the turn ended with nothing queued, so it exited by itself.
+  assert.ok(fs.existsSync(path.join(cwd, 'closed.txt')));
+  assert.deepEqual(listQueuedMessages(record), []);
+  const items = buildRunTranscript('claude', readRunEvents(record)).items;
+  assert.deepEqual(
+    items.map(item => item.kind),
+    ['init', 'tool', 'message', 'text', 'result'],
+  );
+  assert.ok(isMatching({ kind: 'message', timing: 'while_working', isQueued: false }, items[2]));
+});
+
+test('a message for after the run continues its session once the run ends', async () => {
+  const { routine, readPrompt } = makeAnsweringRoutine('after-run', 'Found 2 bugs.', '');
+  const runId = runIdSchema.parse('20261203T091000Z-aftr');
+  const run = { routine: routine.name, id: runId };
+  queueMessage(run, { text: 'Open them as issues', source: 'dashboard', timing: 'after_run' });
+  queueMessage(run, { text: 'Label them ui', source: 'dashboard', timing: 'after_run' });
+
+  const record = await runRoutine(routine, { trigger: 'manual', runId });
+  assert.equal(readPrompt(), 'Find design bugs.');
+  // The runner goes on to the queued messages, so the run counts as replying in between.
+  assert.equal(record.replyPid, process.pid);
+  assert.equal(readRunRecord(routine.name, runId)?.replyPid, process.pid);
+
+  const replied = await replyToQueuedMessages(routine, record);
+  assert.equal(replied.replyPid, null);
+  assert.equal(readPrompt(), 'Open them as issues\n\nLabel them ui');
+  const message = buildRunTranscript('claude', readRunEvents(replied)).items.find(
+    isMatching({ kind: 'message' }),
+  );
+  assert.ok(
+    isMatching({ timing: 'after_run', text: 'Open them as issues\n\nLabel them ui' }, message),
+  );
 });

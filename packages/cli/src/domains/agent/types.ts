@@ -87,9 +87,17 @@ export type RunUpdate = Partial<
 // jsonl: stdout is an event stream written to the log as is. text: plain output, one event per line.
 type OutputFormat = 'jsonl' | 'text';
 
+// An agent that reads more messages on its input while it works, one line each, until the input ends.
+interface MessageInput {
+  toLine(text: string): string;
+  // After each turn it waits for more input, so the runner ends the input when no message is queued.
+  checkIsTurnEnd(event: unknown): boolean;
+}
+
 export interface Agent {
   readonly name: AgentName;
   readonly output: OutputFormat;
+  readonly messageInput: MessageInput | null;
   readonly binaryEnv: string | null;
   readonly accountHome: AccountHome | null;
   resolveSettings(raw: AgentSettings): AgentSettings;

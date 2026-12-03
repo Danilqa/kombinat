@@ -370,6 +370,8 @@ function buildArgs(context: RunContext, note: string): string[] {
   const isFailingOnGiveUp = routine.onAgentGiveUp === 'fail';
   const args = [
     '-p',
+    '--input-format',
+    'stream-json',
     '--output-format',
     'stream-json',
     '--verbose',
@@ -395,6 +397,10 @@ function buildArgs(context: RunContext, note: string): string[] {
 export const claudeAgent: Agent = {
   name: 'claude',
   output: 'jsonl',
+  messageInput: {
+    toLine: text => JSON.stringify({ type: 'user', message: { role: 'user', content: text } }),
+    checkIsTurnEnd: event => isMatching({ type: 'result' }, event),
+  },
   binaryEnv: 'CLAUDE_BIN',
   accountHome: ACCOUNT_HOME,
 
@@ -538,7 +544,10 @@ export const claudeAgent: Agent = {
   buildTranscript(events) {
     const claudeEvents = toClaudeEvents(events);
     const results = collectToolResults(claudeEvents);
-    return claudeEvents.flatMap((event, index) => toItems(event, index, results));
+    const items = claudeEvents.flatMap((event, index) => toItems(event, index, results));
+    // A message that comes after a turn ends starts another turn of the same session, which reports it again.
+    const init = items.find(isMatching({ kind: 'init' }));
+    return items.filter(item => item === init || !isMatching({ kind: 'init' }, item));
   },
 
   getResumeCommand: (sessionId, account) =>

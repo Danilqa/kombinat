@@ -20,7 +20,7 @@ import {
   listChainProblems,
   listRoutineProblems,
 } from './domains/routine/utils';
-import { replyToRun, runRoutine } from './domains/run/runner';
+import { replyToQueuedMessages, replyToRun, runRoutine } from './domains/run/runner';
 import { ensureStateDirs, listRuns, readRunRecord } from './domains/run/storage';
 import { readSchedulerState } from './domains/scheduler/storage';
 import { startSchedulerLoop } from './domains/scheduler/tick';
@@ -187,12 +187,14 @@ function validateRoutines(): void {
 async function runOne(name: string | undefined, options: CliOptions): Promise<void> {
   if (name === undefined) throw new Error('run needs a routine name');
   ensureStateDirs();
-  const record = await runRoutine(getRoutine(routineNameSchema.parse(name)), {
+  const routine = getRoutine(routineNameSchema.parse(name));
+  const record = await runRoutine(routine, {
     trigger: options.trigger,
     scheduledFor: options.scheduledFor,
     runId: options.runId,
     conversation: options.conversation,
   });
+  await replyToQueuedMessages(routine, record);
   console.log(JSON.stringify(record, null, 2));
   process.exitCode = isMatching({ status: 'succeeded' }, record) ? 0 : 1;
 }
@@ -204,7 +206,7 @@ async function replyOne(name: string | undefined, runId: string | undefined): Pr
   const routine = getRoutine(routineNameSchema.parse(name));
   const run = readRunRecord(routine.name, parseRunId(runId));
   if (run === null) throw new Error(`${name} has no run ${runId}`);
-  const record = await replyToRun(routine, run);
+  const record = await replyToQueuedMessages(routine, await replyToRun(routine, run));
   console.log(JSON.stringify(record, null, 2));
 }
 

@@ -54,11 +54,31 @@ function toHookItem(event: HookEvent, index: number): HookItem {
   };
 }
 
+// A message the agent read while it worked comes after the items of the events before it.
+function buildAgentItems(agent: AgentName, events: unknown[]): TranscriptItem[] {
+  const agentTranscript = getAgent(agent);
+  const items = agentTranscript.buildTranscript(events);
+  let placed = 0;
+  const withMessages = events.flatMap((event, index): TranscriptItem[] => {
+    if (!isMatching({ type: 'message' }, event)) return [];
+    const message = messageEventSchema.safeParse(event);
+    if (!message.success) return [];
+    const before = agentTranscript.buildTranscript(events.slice(0, index)).length;
+    const earlier = items.slice(placed, before);
+    placed = Math.max(placed, before);
+    const { text, source, timing } = message.data;
+    return [
+      ...earlier,
+      { kind: 'message', key: `message-${index}`, text, source, timing, isQueued: false },
+    ];
+  });
+  return [...withMessages, ...items.slice(placed)];
+}
+
 // Each reply is its own agent process, so its events become items apart from the run's.
 function toReplyItems(agent: AgentName, reply: Reply, index: number): TranscriptItem[] {
   const key = `reply-${index}`;
-  const items = getAgent(agent)
-    .buildTranscript(reply.events)
+  const items = buildAgentItems(agent, reply.events)
     .filter(item => !isMatching({ kind: 'init' }, item))
     .map(item => ({ ...item, key: `${key}-${item.key}` }));
   const error: TranscriptItem[] =
@@ -72,7 +92,15 @@ function toReplyItems(agent: AgentName, reply: Reply, index: number): Transcript
             isSubagent: false,
           },
         ];
-  return [{ kind: 'message', key, ...reply.message }, ...items, ...error];
+  const message: TranscriptItem = {
+    kind: 'message',
+    key,
+    text: reply.message.text,
+    source: reply.message.source,
+    timing: 'after_run',
+    isQueued: false,
+  };
+  return [message, ...items, ...error];
 }
 
 // A session continued after a usage limit or an error is its own agent process, like a reply. The
@@ -83,7 +111,7 @@ function toSessionItems(
   index: number,
   previous: Session | undefined,
 ): TranscriptItem[] {
-  const items = getAgent(agent).buildTranscript(session.events);
+  const items = buildAgentItems(agent, session.events);
   const isStartedOver = isMatching({ kind: 'retry', continuesSession: false }, previous?.wait);
   const continued =
     index === 0
@@ -134,7 +162,7 @@ export function buildRunTranscript(agent: AgentName, events: unknown[]): Transcr
         .with('before', () => session.hooks.push(item))
         .with('after', () => afterHooks.push(item))
         .exhaustive();
-    } else if (message.success) {
+    } else if (message.success && isMatching({ timing: 'after_run' }, message.data)) {
       replies.push({ message: toReplyMessage(message.data), events: [], error: null });
     } else if (replyError.success && reply !== undefined) reply.error = replyError.data.error;
     else if (wait.success) {

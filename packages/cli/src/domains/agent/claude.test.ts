@@ -289,7 +289,14 @@ test('passes the routine settings to claude -p', () => {
   });
   assert.equal(input, 'Hello');
   assert.equal(env['ANTHROPIC_API_KEY'], undefined);
-  assert.deepEqual(args.slice(0, 4), ['-p', '--output-format', 'stream-json', '--verbose']);
+  assert.deepEqual(args.slice(0, 6), [
+    '-p',
+    '--input-format',
+    'stream-json',
+    '--output-format',
+    'stream-json',
+    '--verbose',
+  ]);
   assert.equal(args[args.indexOf('--model') + 1], 'claude-sonnet-5-5');
   assert.equal(args[args.indexOf('--effort') + 1], 'low');
   assert.equal(args[args.indexOf('--permission-mode') + 1], 'auto');

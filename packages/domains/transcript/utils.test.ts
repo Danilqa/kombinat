@@ -2,21 +2,23 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { ToolItem } from './types';
-import {
-  countToolSearchMatches,
-  getHookLabel,
-  getMessageSourceLabel,
-  getTurnsLabel,
-} from './utils';
+import { countToolSearchMatches, getHookLabel, getMessageLabel, getTurnsLabel } from './utils';
 
 test('a hook is labelled by its phase', () => {
   assert.equal(getHookLabel('before'), 'Before hook');
   assert.equal(getHookLabel('after'), 'After hook');
 });
 
-test('only a message from another sender than the dashboard is labelled', () => {
-  assert.equal(getMessageSourceLabel('dashboard'), null);
-  assert.equal(getMessageSourceLabel('webhook'), 'From a webhook');
+test('a message is labelled by its sender and by when the agent reads it', () => {
+  const reply = { source: 'dashboard', timing: 'after_run', isQueued: false } as const;
+  assert.equal(getMessageLabel(reply), null);
+  assert.equal(getMessageLabel({ ...reply, source: 'webhook' }), 'From a webhook');
+  assert.equal(getMessageLabel({ ...reply, isQueued: true }), 'Waits for the run to end');
+  assert.equal(getMessageLabel({ ...reply, timing: 'while_working' }), 'Sent while it worked');
+  assert.equal(
+    getMessageLabel({ ...reply, timing: 'while_working', isQueued: true }),
+    'Waits for its next step',
+  );
 });
 
 test('a tool call counts the matches in its input and result, which only opening it shows', () => {

@@ -3,12 +3,14 @@ import { isMatching, match } from 'ts-pattern';
 import { RUNS_CURSOR_ERROR } from 'domains/run/constants';
 import { runMessageSchema, usageLimitWaitActionSchema } from 'domains/run/schemas';
 import type { RunRecord } from 'domains/run/types';
+import type { TranscriptItem } from 'domains/transcript/types';
 import {
   buildAllowMessage,
   checkCanContinueRun,
   checkIsRunActive,
   checkIsRunWaiting,
   filterRuns,
+  getActiveRunMessageTiming,
   listBlockedRules,
   paginateRuns,
   parseRunsPageQuery,
@@ -17,6 +19,7 @@ import {
 import type { Routine } from '../domains/routine/types';
 import { readRunEvents } from '../domains/run/event-log';
 import { checkIsRunning, startDetachedReply } from '../domains/run/launcher';
+import { listQueuedMessages, queueMessage } from '../domains/run/messages';
 import {
   checkIsProcessAlive,
   listAllRuns,
@@ -70,6 +73,12 @@ export async function removeRunWorktree(run: RunRecord): Promise<ApiResponse> {
 export function sendMessage(routine: Routine, run: RunRecord, body: Buffer): ApiResponse {
   const message = runMessageSchema.safeParse(parseJson(body.toString('utf8')));
   if (!message.success) return fail(400, 'The message needs text');
+  if (checkIsRunActive(run)) {
+    const timing = getActiveRunMessageTiming(run.agent, message.data.timing);
+    if (timing === null) return fail(409, `This ${run.agent} run has no session to continue`);
+    queueMessage(run, { text: message.data.text, source: 'dashboard', timing });
+    return { status: 202, body: { ok: true } };
+  }
   if (!checkCanContinueRun(run)) {
     return fail(409, `This ${run.agent} run has no session to continue`);
   }
@@ -108,6 +117,19 @@ export function sendWaitAction(run: RunRecord, action: string): ApiResponse {
   return { status: 202, body: { ok: true } };
 }
 
+// The runner of a run that is gone delivers nothing, so only an active run shows what is queued.
 export function getRunTranscript(run: RunRecord): ApiResponse {
-  return ok(buildRunTranscript(run.agent, readRunEvents(run)));
+  const transcript = buildRunTranscript(run.agent, readRunEvents(run));
+  if (!checkIsRunActive(run)) return ok(transcript);
+  const queued = listQueuedMessages(run).map(
+    ({ text, source, timing, sentAt }, index): TranscriptItem => ({
+      kind: 'message',
+      key: `queued-${sentAt}-${index}`,
+      text,
+      source,
+      timing,
+      isQueued: true,
+    }),
+  );
+  return ok({ ...transcript, items: [...transcript.items, ...queued] });
 }

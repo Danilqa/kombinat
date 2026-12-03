@@ -108,12 +108,16 @@ test('each message is followed by its reply, after the after hook of the run', (
     key: 'reply-0',
     text: 'Open a PR with the fix',
     source: 'dashboard',
+    timing: 'after_run',
+    isQueued: false,
   });
   assert.deepEqual(items[6], {
     kind: 'message',
     key: 'reply-1',
     text: 'Merge it',
     source: 'webhook',
+    timing: 'after_run',
+    isQueued: false,
   });
   assert.deepEqual(items.at(-1), {
     kind: 'text',

@@ -5,7 +5,7 @@ import { countSearchMatches } from 'utils/search';
 
 import type {
   HookPhase,
-  MessageSource,
+  MessageItem,
   RetryItem,
   ToolItem,
   TranscriptItem,
@@ -74,12 +74,16 @@ export function getHookLabel(phase: HookPhase): string {
     .exhaustive();
 }
 
-// Messages from the dashboard are the reader's own, so only other senders get a label.
-export function getMessageSourceLabel(source: MessageSource): string | null {
-  return match(source)
-    .with('dashboard', () => null)
-    .with('webhook', () => 'From a webhook')
-    .exhaustive();
+// Messages from the dashboard are the reader's own, so they get a label only for when the agent reads them.
+export function getMessageLabel(
+  message: Pick<MessageItem, 'source' | 'timing' | 'isQueued'>,
+): string | null {
+  return match(message)
+    .with({ source: 'webhook' }, () => 'From a webhook')
+    .with({ isQueued: true, timing: 'while_working' }, () => 'Waits for its next step')
+    .with({ isQueued: true, timing: 'after_run' }, () => 'Waits for the run to end')
+    .with({ timing: 'while_working' }, () => 'Sent while it worked')
+    .otherwise(() => null);
 }
 
 export function getUsageLimitLabel(limit: UsageLimitKind): string {

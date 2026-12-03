@@ -450,7 +450,14 @@ test('the transcript shows a message sent from the dashboard before its reply', 
       eventCount: 7,
       items: [
         ...transcript.items,
-        { kind: 'message', key: 'reply-0', text: 'Open a PR\nwith the fix', source: 'dashboard' },
+        {
+          kind: 'message',
+          key: 'reply-0',
+          text: 'Open a PR\nwith the fix',
+          source: 'dashboard',
+          timing: 'after_run',
+          isQueued: false,
+        },
         { kind: 'text', key: 'reply-0-0-0', text: 'Opened #12', isSubagent: false },
       ],
     },
@@ -470,7 +477,14 @@ test('a message from a webhook says so above it', async () => {
       eventCount: 7,
       items: [
         ...transcript.items,
-        { kind: 'message', key: 'reply-0', text: 'Fix the flaky test too', source: 'webhook' },
+        {
+          kind: 'message',
+          key: 'reply-0',
+          text: 'Fix the flaky test too',
+          source: 'webhook',
+          timing: 'after_run',
+          isQueued: false,
+        },
       ],
     },
   });
@@ -491,7 +505,14 @@ test('an open finished run shows a message sent to it from the dashboard and its
     eventCount: 6,
     items: [
       ...transcript.items,
-      { kind: 'message', key: 'reply-0', text: 'Open a PR', source: 'dashboard' },
+      {
+        kind: 'message',
+        key: 'reply-0',
+        text: 'Open a PR',
+        source: 'dashboard',
+        timing: 'after_run',
+        isQueued: false,
+      },
       { kind: 'text', key: 'reply-0-0-0', text: 'Opened #12', isSubagent: false },
     ],
   };

@@ -8,12 +8,14 @@ import { findExpiredRuns } from 'domains/run/utils';
 import { getErrorMessage } from 'utils/error';
 
 import { readSettings } from '../settings/storage';
+import { deleteQueuedMessages } from './messages';
 import { getRunsDir, listAllRuns } from './storage';
 import { removeWorktree } from './worktree';
 
 const CLEANUP_INTERVAL_MS = 3_600_000;
 
-function deleteRun({ routine, id, worktree }: RunRecord): void {
+function deleteRun(run: RunRecord): void {
+  const { routine, id, worktree } = run;
   // The branch stays, and a worktree with changes that are not committed stays too.
   if (isMatching({ state: 'present' }, worktree)) {
     void removeWorktree(worktree).catch(() => undefined);
@@ -21,6 +23,7 @@ function deleteRun({ routine, id, worktree }: RunRecord): void {
   for (const extension of ['json', 'jsonl', 'wait']) {
     fs.rmSync(path.join(getRunsDir(routine), `${id}.${extension}`), { force: true });
   }
+  deleteQueuedMessages(run);
 }
 
 export function deleteExpiredRuns(now = new Date()): RunRecord[] {

@@ -7,6 +7,7 @@ const MAX_RESULT_CHARS = 20_000;
 export const commandAgent: Agent = {
   name: 'command',
   output: 'text',
+  messageInput: null,
   binaryEnv: null,
   accountHome: null,
 

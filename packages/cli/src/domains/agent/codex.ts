@@ -226,6 +226,7 @@ function buildExecArgs({ routine }: RunContext): string[] {
 export const codexAgent: Agent = {
   name: 'codex',
   output: 'jsonl',
+  messageInput: null,
   binaryEnv: 'CODEX_BIN',
   accountHome: ACCOUNT_HOME,
 
