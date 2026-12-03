@@ -24,7 +24,6 @@ function dropColourProfile(webp: Buffer) {
   return Buffer.concat([header, body]);
 }
 
-// Renders src/stills/welcome-backdrops.ts into the WebP images and the manifest of the website's welcome cards.
 const { browser, context } = await openSession([PROMO_SITE]);
 const page = await context.newPage();
 await page.goto(`${PROMO_SITE.origin}/?still=welcome-backdrops`);

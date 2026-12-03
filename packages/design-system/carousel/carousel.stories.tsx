@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '../button';
-import * as Card from '../card/card';
+import { Card } from '../card';
 import * as Carousel from './carousel';
 
 const SLIDES = ['Schedule', 'Webhooks', 'Transcripts', 'Budgets'];
