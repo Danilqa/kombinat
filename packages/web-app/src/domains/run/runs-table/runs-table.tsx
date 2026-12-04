@@ -98,7 +98,7 @@ export function RunsTable({ runs, total, hasRoutineColumn, onEndReached }: RunsT
           )}
           <Table.Cell>
             <span className="flex flex-col items-start gap-1">
-              <RunStatusBadge status={run.status} />
+              <RunStatusBadge run={run} />
               {run.blockedActions.length > 0 && <BlockedBadge count={run.blockedActions.length} />}
             </span>
           </Table.Cell>

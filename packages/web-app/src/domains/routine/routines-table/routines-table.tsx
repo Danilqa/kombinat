@@ -100,7 +100,7 @@ function LastRunCell({ routine }: LastRunCellProps) {
             to={getRunPath(lastRun.routine, lastRun.id)}
             className="flex flex-col items-start gap-1"
           >
-            <RunStatusBadge status={lastRun.status} />
+            <RunStatusBadge run={lastRun} />
             <span className="text-body-sm text-fg-muted tabular-nums">
               <RelativeTime iso={lastRun.startedAt} />
             </span>
