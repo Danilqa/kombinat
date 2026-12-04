@@ -97,7 +97,7 @@ function RunItem({ run, excerpt, onSelect }: RunItemProps) {
       <span className="shrink-0 text-body-sm text-fg-muted tabular-nums max-sm:hidden">
         {startedAgo}
       </span>
-      <RunStatusBadge status={run.status} />
+      <RunStatusBadge run={run} />
     </Command.Item>
   );
 }

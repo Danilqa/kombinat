@@ -41,7 +41,7 @@ export function InboxRunRow({ run, group }: InboxRunRowProps) {
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate text-body font-medium text-fg">{run.routine}</span>
-            {appearance.hasStatusBadge && <RunStatusBadge status={run.status} />}
+            {appearance.hasStatusBadge && <RunStatusBadge run={run} />}
             {blockedCount > 0 && <BlockedBadge count={blockedCount} className="max-sm:hidden" />}
             <RelativeTime
               iso={run.endedAt ?? run.startedAt}
