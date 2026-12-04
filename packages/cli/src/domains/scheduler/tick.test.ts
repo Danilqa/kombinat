@@ -148,6 +148,46 @@ test('runs past their usage limit reset continue, oldest first, only into slots 
   fs.rmSync(path.join(routinesDir, 'hooked.md'));
 });
 
+test('a run that waits for a usage limit continues once a later run of its account and model succeeds', () => {
+  const now = new Date('2026-09-30T10:02:50');
+  const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString();
+  const writeRun = (name: string, run: Partial<RunRecord>) => {
+    const record = makeRunRecord({
+      id: runIdSchema.parse(`${name}-1`),
+      routine: routineNameSchema.parse(name),
+      model: 'opus',
+      logFile: path.join(tmp, `${name}-1.jsonl`),
+      ...run,
+    });
+    writeRunRecord(record);
+    return record;
+  };
+  const waiting = writeRun('lifted-wait', {
+    status: 'waiting',
+    pid: process.pid,
+    usageLimit: { limit: 'week', stoppedAt: minutesAgo(60), continuesAt: minutesAgo(-1800) },
+  });
+  const getActionFile = (run: RunRecord) =>
+    path.join(stateDir, 'runs', run.routine, `${run.id}.wait`);
+  const before = writeRun('lifted-before', { status: 'succeeded', startedAt: minutesAgo(90) });
+  const sonnet = writeRun('lifted-sonnet', {
+    status: 'succeeded',
+    startedAt: minutesAgo(30),
+    model: 'sonnet',
+  });
+
+  assert.deepEqual(tick(now).continued, []);
+  assert.equal(fs.existsSync(getActionFile(waiting)), false);
+
+  const through = writeRun('lifted-through', { status: 'succeeded', startedAt: minutesAgo(30) });
+  assert.deepEqual(tick(now).continued, ['lifted-wait']);
+  assert.equal(fs.readFileSync(getActionFile(waiting), 'utf8'), 'continue');
+  writeRunRecord({ ...waiting, status: 'succeeded', usageLimit: null });
+  for (const run of [waiting, before, sonnet, through]) {
+    fs.rmSync(path.join(stateDir, 'runs', run.routine), { recursive: true });
+  }
+});
+
 test('a run whose retry time has come gets its next attempt, and one that waits keeps waiting', () => {
   const now = new Date('2026-09-30T10:02:45');
   const minutesFromNow = (minutes: number) =>

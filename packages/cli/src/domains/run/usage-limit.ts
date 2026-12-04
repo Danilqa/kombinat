@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { match, P } from 'ts-pattern';
+import { isMatching, match, P } from 'ts-pattern';
 
 import { usageLimitWaitActionSchema } from 'domains/run/schemas';
 import type { RunRecord, UsageLimitWait, UsageLimitWaitAction } from 'domains/run/types';
 
 import { config } from '../../config';
 import type { UsageLimitStop } from '../agent/types';
-import { getRunsDir } from './storage';
+import { getRunsDir, listAllRuns } from './storage';
 
 // A limit resets on the server's clock, so a session continued on the second could be refused again.
 const RESET_GRACE_MS = 60_000;
@@ -62,10 +62,24 @@ function getContinuesAt(run: RunRecord): string | null {
     .otherwise(() => null);
 }
 
+function checkHasLimitLifted(run: RunRecord): boolean {
+  if (!isMatching({ status: 'waiting', usageLimit: P.nonNullable }, run)) return false;
+  const stoppedAt = new Date(run.usageLimit.stoppedAt).getTime();
+  const { agent, account, model } = run;
+  return listAllRuns().some(
+    other =>
+      isMatching({ status: 'succeeded', agent, account, model }, other) &&
+      new Date(other.startedAt).getTime() > stoppedAt,
+  );
+}
+
 // Only the daemon knows the runs that started and have no record yet, so its scheduler continues a run.
 export function checkIsWaitOver(run: RunRecord, now: Date): boolean {
   const continuesAt = getContinuesAt(run);
-  return continuesAt !== null && now.getTime() >= new Date(continuesAt).getTime();
+  return (
+    continuesAt !== null &&
+    (now.getTime() >= new Date(continuesAt).getTime() || checkHasLimitLifted(run))
+  );
 }
 
 // Waits out a usage limit or the time until a retry. Without a ticking scheduler, such as for a run
