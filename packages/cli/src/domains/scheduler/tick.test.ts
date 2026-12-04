@@ -149,7 +149,7 @@ test('runs past their usage limit reset continue, oldest first, only into slots 
 });
 
 test('a run that waits for a usage limit continues once a later run of its account and model succeeds', () => {
-  const now = new Date('2026-09-30T10:02:50Z');
+  const now = new Date('2026-09-30T10:02:50');
   const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString();
   const writeRun = (name: string, run: Partial<RunRecord>) => {
     const record = makeRunRecord({
