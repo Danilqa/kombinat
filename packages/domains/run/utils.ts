@@ -5,7 +5,7 @@ import { checkMatchesSearch } from 'utils/search';
 import type { AgentName } from '../agent/types';
 import { routineNameSchema, type RoutineName } from '../routine/ids';
 import type { MessageTiming } from '../transcript/types';
-import { RETRY_DELAY_MINUTES, RUNS_PAGE_SIZE, TOKEN_USAGE_DAYS } from './constants';
+import { RETRY_DELAY_MINUTES, RUN_ID_WORDS, RUNS_PAGE_SIZE, TOKEN_USAGE_DAYS } from './constants';
 import { runIdSchema, type RunId } from './ids';
 import { runsCursorKeySchema, runsCursorSchema } from './schemas';
 import type {
@@ -40,13 +40,39 @@ const NOTHING_TO_REPORT = /^[\s#*_>`-]*(no|nothing)\b/i;
 // The scheduler, which ticks every 30 s, continues a run at its first tick after the reset.
 const CONTINUE_GRACE_MS = 60_000;
 
-export function createRunId(now = new Date()): RunId {
-  const stamp = now
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace(/\.\d+Z$/, 'Z');
-  const suffix = Math.random().toString(36).slice(2, 6);
-  return runIdSchema.parse(`${stamp}-${suffix}`);
+function toRunIdStamp(now: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  const time = `${pad(now.getHours())}${pad(now.getMinutes())}`;
+  return `${time}-${pad(now.getDate())}${pad(now.getMonth() + 1)}${now.getFullYear()}`;
+}
+
+function toRunId(word: string, round: number, stamp: string): RunId {
+  return runIdSchema.parse(`${word}${round === 1 ? '' : String(round)}-${stamp}`);
+}
+
+function findFreeRunIdWord(
+  checkIsFree: (word: string) => boolean,
+  random: () => number,
+): string | undefined {
+  const first = RUN_ID_WORDS[Math.floor(random() * RUN_ID_WORDS.length)];
+  if (first !== undefined && checkIsFree(first)) return first;
+  const free = RUN_ID_WORDS.filter(checkIsFree);
+  return free[Math.floor(random() * free.length)];
+}
+
+export function createRunId(
+  now = new Date(),
+  checkIsTaken: (id: RunId) => boolean = () => false,
+  random: () => number = Math.random,
+): RunId {
+  const stamp = toRunIdStamp(now);
+  for (let round = 1; ; round += 1) {
+    const word = findFreeRunIdWord(
+      candidate => !checkIsTaken(toRunId(candidate, round, stamp)),
+      random,
+    );
+    if (word !== undefined) return toRunId(word, round, stamp);
+  }
 }
 
 export function getRunDurationMs(

@@ -3,7 +3,7 @@ import { isMatching, match, P } from 'ts-pattern';
 import { sessionIdSchema, type SessionId } from 'domains/agent/ids';
 import type { AgentName } from 'domains/agent/types';
 import type { RoutineName } from 'domains/routine/ids';
-import { runIdSchema, type RunId } from 'domains/run/ids';
+import type { RunId } from 'domains/run/ids';
 import type {
   RunRecord,
   RunRetry,
@@ -18,6 +18,7 @@ import { RETRY_DELAY_MINUTES } from 'domains/run/constants';
 import {
   checkMeetsChainCondition,
   compareRunsByNewest,
+  createRunId,
   getWorktreeBranch,
 } from 'domains/run/utils';
 import { transcriptItemSchema } from 'domains/transcript/schemas';
@@ -34,7 +35,7 @@ import type {
 import { cronRunsBetween } from 'utils/cron';
 
 import { STATE_DIR } from './constants';
-import { createRandom, randomId, randomInt, randomUuid, type Random } from './random';
+import { createRandom, randomInt, randomUuid, type Random } from './random';
 import { check } from './sample/steps';
 import type { DemoOutcome, DemoPin, DemoRoutine, DemoStartedRun } from './sample/types';
 
@@ -129,14 +130,6 @@ function fail(message: string): never {
   throw new Error(message);
 }
 
-function toRunId(startedAt: Date, random: Random): RunId {
-  const stamp = startedAt
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace(/\.\d+Z$/, 'Z');
-  return runIdSchema.parse(`${stamp}-${randomId(random, 4)}`);
-}
-
 function pickOutcome(routine: DemoRoutine, random: Random): DemoOutcome {
   const total = routine.outcomes.reduce((sum, outcome) => sum + outcome.weight, 0);
   let left = random() * total;
@@ -161,17 +154,34 @@ function createRun(
   scheduledFor: Date | null,
   startedAt: Date,
   random: Random,
+  checkIsTaken: (id: RunId) => boolean = () => false,
 ): DemoRun {
   return {
     routine,
     outcome,
-    id: toRunId(startedAt, random),
+    id: createRunId(startedAt, checkIsTaken, random),
     trigger,
     scheduledFor,
     startedAt,
     pid: randomInt(random, 20_000, 89_999),
     sessionId: sessionIdSchema.parse(randomUuid(random)),
   };
+}
+
+function withUniqueIds(runs: DemoRun[]): DemoRun[] {
+  const taken = new Set<string>();
+  const unique = new Map<DemoRun, DemoRun>();
+  const oldestFirst = [...runs].sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime());
+  for (const run of oldestFirst) {
+    const toKey = (id: RunId) => `${run.routine.name}/${id}`;
+    const checkIsTaken = (id: RunId) => taken.has(toKey(id));
+    const id = checkIsTaken(run.id)
+      ? createRunId(run.startedAt, checkIsTaken, createRandom(toKey(run.id)))
+      : run.id;
+    taken.add(toKey(id));
+    unique.set(run, id === run.id ? run : { ...run, id });
+  }
+  return runs.map(run => unique.get(run) ?? run);
 }
 
 function getDurationMs(run: DemoRun): number {
@@ -831,7 +841,7 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
       ...routines.flatMap(routine => getScheduledEvents(routine, now).runs),
       ...startedRuns.filter(run => run.startedAt <= now),
     ];
-    return [...runs, ...listChainedRuns(runs, now)];
+    return withUniqueIds([...runs, ...listChainedRuns(runs, now)]);
   }
 
   function findDemoRun(routine: RoutineName, id: RunId, now: Date): DemoRun | undefined {
@@ -865,7 +875,14 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
       );
       const outcome = { ...pickOutcome(routine, random), minutes: RUN_NOW_MINUTES };
       const trigger = scheduledFor === undefined ? 'manual' : 'schedule';
-      const run = createRun(routine, outcome, trigger, scheduledFor ?? null, now, random);
+      const taken = new Set(
+        listDemoRuns(now)
+          .filter(started => started.routine.name === routine.name)
+          .map(started => started.id),
+      );
+      const run = createRun(routine, outcome, trigger, scheduledFor ?? null, now, random, id =>
+        taken.has(id),
+      );
       startedRuns.push(run);
       return run.id;
     },

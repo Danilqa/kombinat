@@ -31,7 +31,3 @@ function randomHex(random: Random, length: number): string {
 export function randomUuid(random: Random): string {
   return [8, 4, 4, 4, 12].map(length => randomHex(random, length)).join('-');
 }
-
-export function randomId(random: Random, length: number): string {
-  return Array.from({ length }, () => randomInt(random, 0, 35).toString(36)).join('');
-}

@@ -1,10 +1,10 @@
 import { match } from 'ts-pattern';
 
 import type { RunId } from 'domains/run/ids';
-import { createRunId } from 'domains/run/utils';
 
 import type { Routine } from '../routine/types';
 import { checkIsRunning } from '../run/launcher';
+import { createUniqueRunId } from '../run/unique-run-id';
 import { decideWebhook } from './gate';
 import type { WebhookRequest } from './gate';
 import { countQueuedWebhooks, enqueueWebhook } from './queue';
@@ -42,7 +42,7 @@ function startOrQueueRun(
   conversation: string | null,
 ): WebhookOutcome {
   if (!routine.enabled) return { outcome: 'disabled' };
-  const webhook = { runId: createRunId(), payload, conversation };
+  const webhook = { runId: createUniqueRunId(routine.name), payload, conversation };
   if (checkIsRunning(routine.name) || countQueuedWebhooks(routine.name) > 0) {
     const runId = getQueuedWebhookRunId(routine.name, webhook);
     return enqueueWebhook(routine.name, webhook)

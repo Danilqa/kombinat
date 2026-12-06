@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
 import type { RunRecord } from 'domains/run/types';
-import { checkIsRunActive, createRunId } from 'domains/run/utils';
+import { checkIsRunActive } from 'domains/run/utils';
 
 import { config, getCliArgs } from '../../config';
 import type { ChatMessage } from './event-log';
@@ -13,6 +13,7 @@ import { writePrompt } from './payload';
 import { checkHasQueuedRuns, readQueuedRuns, writeQueuedRuns } from './queued-runs';
 import type { RunOptions } from './runner';
 import { listRuns, readRunRecord, writeRunRecord } from './storage';
+import { createUniqueRunId } from './unique-run-id';
 
 const PENDING_START_MS = HOOK_TIMEOUT_MS + 60_000;
 
@@ -66,7 +67,7 @@ export function checkIsRunning(routineName: RoutineName): boolean {
 }
 
 export function startDetachedRun(routineName: RoutineName, options: RunOptions): RunId {
-  const runId = options.runId ?? createRunId();
+  const runId = options.runId ?? createUniqueRunId(routineName);
   const args = getCliArgs('run', routineName, '--trigger', options.trigger, '--run-id', runId);
   if (options.scheduledFor) args.push('--scheduled-for', options.scheduledFor);
   // With =, a key that starts with a dash is still the value.
@@ -97,8 +98,8 @@ export function startDetachedRuns(
   options: RunOptions,
   { count, maxParallel, prompt = null }: RunBatch,
 ): RunId {
-  const firstId = options.runId ?? createRunId();
-  const queuedIds = Array.from({ length: count - 1 }, () => createRunId());
+  const firstId = options.runId ?? createUniqueRunId(routineName);
+  const queuedIds = Array.from({ length: count - 1 }, () => createUniqueRunId(routineName));
   if (prompt !== null) {
     for (const runId of [firstId, ...queuedIds]) writePrompt(routineName, runId, prompt);
   }
