@@ -26,12 +26,16 @@ function FooterLink({ href, children }: FooterLinkProps) {
   );
 }
 
-function KombinatCopyright() {
+interface CopyrightProps {
+  owner: string;
+}
+
+function Copyright({ owner }: CopyrightProps) {
   const { data } = useDaemonStatus();
   return (
     <>
       {data?.version !== undefined && `v${data.version} · `}© {new Date().getFullYear()}{' '}
-      <span className="text-fg">Kombinat</span> ·{' '}
+      <span className="text-fg">{owner}</span> ·{' '}
       <FooterLink href={CHANGELOG_URL}>Changelog</FooterLink> ·{' '}
       <FooterLink href={GITHUB_REPO_URL}>GitHub</FooterLink>
     </>
@@ -39,17 +43,19 @@ function KombinatCopyright() {
 }
 
 interface AppFooterProps {
-  children?: ReactNode;
+  owner?: string;
 }
 
-export function AppFooter({ children }: AppFooterProps) {
+export function AppFooter({ owner = 'Kombinat' }: AppFooterProps) {
   return (
     <footer className="mx-auto flex w-full max-w-page flex-col items-center gap-5 px-4 pb-10 sm:px-6">
       <span
         aria-hidden="true"
         className="h-px w-full max-w-md bg-linear-to-r from-transparent via-line-strong to-transparent"
       />
-      <p className="text-caption font-normal text-fg-muted">{children ?? <KombinatCopyright />}</p>
+      <p className="text-caption font-normal text-fg-muted">
+        <Copyright owner={owner} />
+      </p>
     </footer>
   );
 }
