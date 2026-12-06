@@ -40,21 +40,13 @@ function Roller() {
 export function Conveyor({ label, items, className }: ConveyorProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
-  const rollersRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
     const copy = copyRef.current;
-    const roller = rollersRef.current?.firstElementChild;
-    if (!root || !copy || !(roller instanceof SVGElement)) return;
-    const update = () => {
-      const rollerWidth = parseFloat(getComputedStyle(roller).width);
+    if (!root || !copy) return;
+    const update = () =>
       root.style.setProperty('--conveyor-duration', `${copy.offsetWidth / SPEED_PX_PER_S}s`);
-      root.style.setProperty(
-        '--conveyor-roller-duration',
-        `${(Math.PI * rollerWidth) / SPEED_PX_PER_S}s`,
-      );
-    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(copy);
@@ -90,7 +82,7 @@ export function Conveyor({ label, items, className }: ConveyorProps) {
           </div>
         ))}
       </div>
-      <div ref={rollersRef} aria-hidden="true" className="flex gap-5 px-3 pt-0.5">
+      <div aria-hidden="true" className="flex gap-5 px-3 pt-0.5">
         {ROLLERS.map(roller => (
           <Roller key={roller} />
         ))}

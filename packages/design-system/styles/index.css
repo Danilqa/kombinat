@@ -285,7 +285,7 @@
 
   --animate-status-pop: status-pop 0.45s var(--ease-out-quint);
   --animate-conveyor-belt: conveyor-belt var(--conveyor-duration, 60s) linear infinite;
-  --animate-conveyor-roller: conveyor-roller var(--conveyor-roller-duration, 1s) linear infinite;
+  --animate-conveyor-roller: conveyor-roller 1.22s linear infinite;
 }
 
 @layer base {

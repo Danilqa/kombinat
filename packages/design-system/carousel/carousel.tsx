@@ -20,11 +20,6 @@ interface DragSample {
   time: number;
 }
 
-interface PendingFlick {
-  startIndex: number;
-  direction: number;
-}
-
 interface CarouselContextValue {
   selectedIndex: number;
   activeIndex: number;
@@ -86,7 +81,7 @@ function Carousel({
   const rootRef = useRef<HTMLElement>(null);
   const splideRef = useRef<Splide | null>(null);
   const startIndex = options?.startIndex ?? 0;
-  const shouldRewind = options?.rewind ?? true;
+  const isRewinding = options?.rewind ?? true;
   const [selectedIndex, setSelectedIndex] = useState(startIndex);
   const [activeIndex, setActiveIndex] = useState(startIndex);
   const [isDragging, setIsDragging] = useState(false);
@@ -96,8 +91,8 @@ function Carousel({
     if (root === null) return;
     const splide = new Splide(root, {
       start: startIndex,
-      rewind: shouldRewind,
-      rewindByDrag: shouldRewind,
+      rewind: isRewinding,
+      rewindByDrag: isRewinding,
       speed: 400,
       rewindSpeed: 600,
       easing: 'var(--ease-out-quint)',
@@ -119,7 +114,7 @@ function Carousel({
     let wheelTimer = 0;
     let dragSamples: DragSample[] = [];
     let dragStartIndex = startIndex;
-    let pendingFlick: PendingFlick | null = null;
+    let flickDirection = 0;
 
     const recordDragSample = () => {
       dragSamples.push({ position: splide.Components.Move.getPosition(), time: performance.now() });
@@ -183,20 +178,19 @@ function Carousel({
     splide.on('dragged', () => {
       if (isPointerDragging) {
         const width = splide.Components.Elements.track.clientWidth;
-        const direction = getFlickDirection(dragSamples, width, performance.now());
-        pendingFlick = { startIndex: dragStartIndex, direction };
+        flickDirection = getFlickDirection(dragSamples, width, performance.now());
         queueMicrotask(() => {
-          pendingFlick = null;
+          flickDirection = 0;
         });
       }
       isPointerDragging = false;
       setIsDragging(false);
     });
     splide.on('move', index => {
-      const flick = pendingFlick;
-      pendingFlick = null;
-      if (flick !== null && flick.direction !== 0 && index === flick.startIndex) {
-        queueMicrotask(() => splide.go(flick.direction > 0 ? '>' : '<'));
+      const direction = flickDirection;
+      flickDirection = 0;
+      if (direction !== 0 && index === dragStartIndex) {
+        queueMicrotask(() => splide.go(direction > 0 ? '>' : '<'));
       }
       isMoving = true;
       setSelectedIndex(index);
@@ -215,8 +209,10 @@ function Carousel({
       root.removeEventListener('wheel', handleWheel);
       splideRef.current = null;
       splide.destroy(false);
+      // A partial destroy keeps the reduced-motion listener, which would mount this instance again.
+      splide.Components.Media.destroy?.(true);
     };
-  }, [startIndex, shouldRewind, label]);
+  }, [startIndex, isRewinding, label]);
 
   function scrollTo(index: number) {
     const splide = splideRef.current;
