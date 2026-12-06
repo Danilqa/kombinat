@@ -28,11 +28,11 @@ const burst = routineNameSchema.parse('burst');
 
 test('webhooks leave the queue oldest first, with their run id and payload', () => {
   assert.equal(takeQueuedWebhook(triage), null);
-  enqueueWebhook(triage, makeWebhook('20261109T120000Z-zzzz', '{"n":1}'));
-  enqueueWebhook(triage, makeWebhook('20261109T120000Z-aaaa', ''));
+  enqueueWebhook(triage, makeWebhook('hammer-1200-09112026', '{"n":1}'));
+  enqueueWebhook(triage, makeWebhook('anvil-1200-09112026', ''));
   assert.deepEqual(listQueuedRoutines(), ['triage']);
-  assert.deepEqual(takeQueuedWebhook(triage), makeWebhook('20261109T120000Z-zzzz', '{"n":1}'));
-  assert.deepEqual(takeQueuedWebhook(triage), makeWebhook('20261109T120000Z-aaaa', ''));
+  assert.deepEqual(takeQueuedWebhook(triage), makeWebhook('hammer-1200-09112026', '{"n":1}'));
+  assert.deepEqual(takeQueuedWebhook(triage), makeWebhook('anvil-1200-09112026', ''));
   assert.equal(countQueuedWebhooks(triage), 0);
   assert.deepEqual(listQueuedRoutines(), []);
 });
@@ -47,37 +47,24 @@ test('a full queue takes no more webhooks', () => {
 });
 
 test('a queued webhook keeps its conversation, and the first one queued for it is found', () => {
-  enqueueWebhook(chat, makeWebhook('20261118T120000Z-aaaa', 'Plain'));
-  enqueueWebhook(chat, makeWebhook('20261118T120000Z-bbbb', 'Start', 'session-1'));
-  enqueueWebhook(chat, makeWebhook('20261118T120000Z-cccc', 'Follow up', 'session-1'));
+  enqueueWebhook(chat, makeWebhook('acorn-1200-18112026', 'Plain'));
+  enqueueWebhook(chat, makeWebhook('badger-1200-18112026', 'Start', 'session-1'));
+  enqueueWebhook(chat, makeWebhook('cabin-1200-18112026', 'Follow up', 'session-1'));
   assert.equal(countQueuedWebhooks(chat), 3);
   assert.deepEqual(
     listQueuedWebhooks(chat).map(webhook => webhook.preview),
     ['Plain', 'Start', 'Follow up'],
   );
-  assert.equal(findQueuedConversation(chat, 'session-1'), '20261118T120000Z-bbbb');
+  assert.equal(findQueuedConversation(chat, 'session-1'), 'badger-1200-18112026');
   assert.equal(findQueuedConversation(chat, 'session-2'), null);
-  assert.deepEqual(takeQueuedWebhook(chat), makeWebhook('20261118T120000Z-aaaa', 'Plain'));
+  assert.deepEqual(takeQueuedWebhook(chat), makeWebhook('acorn-1200-18112026', 'Plain'));
   assert.deepEqual(
     takeQueuedWebhook(chat),
-    makeWebhook('20261118T120000Z-bbbb', 'Start', 'session-1'),
+    makeWebhook('badger-1200-18112026', 'Start', 'session-1'),
   );
-  assert.equal(findQueuedConversation(chat, 'session-1'), '20261118T120000Z-cccc');
+  assert.equal(findQueuedConversation(chat, 'session-1'), 'cabin-1200-18112026');
   takeQueuedWebhook(chat);
   assert.deepEqual(fs.readdirSync(path.join(tmp, 'state', 'queue', 'chat')), []);
-});
-
-test('a run id with dashes comes out of the queue as it went in', () => {
-  enqueueWebhook(triage, makeWebhook('hammer-1215-03122026', 'Body', 'session-1'));
-  assert.deepEqual(
-    listQueuedWebhooks(triage).map(webhook => webhook.runId),
-    ['hammer-1215-03122026'],
-  );
-  assert.equal(findQueuedConversation(triage, 'session-1'), 'hammer-1215-03122026');
-  assert.deepEqual(
-    takeQueuedWebhook(triage),
-    makeWebhook('hammer-1215-03122026', 'Body', 'session-1'),
-  );
 });
 
 test('a new run id is never the id of a queued webhook', () => {

@@ -1,13 +1,11 @@
 import fs from 'node:fs';
-import path from 'node:path';
 
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
 import { createRunId } from 'domains/run/utils';
 
-import { config } from '../../config';
 import { listRoutineQueuedRuns } from './queued-runs';
-import { getRunsDir } from './storage';
+import { getQueuedWebhookRunId, getRunsDir, getWebhookQueueDir } from './storage';
 
 const MINUTE_MS = 60_000;
 
@@ -24,9 +22,9 @@ function toStem(name: string): string {
 
 function collectTakenRunIds(routine: RoutineName): Set<string> {
   const runFiles = readEntries(getRunsDir(routine)).map(toStem);
-  const queuedWebhooks = readEntries(path.join(config.stateDir, 'queue', routine)).map(entry =>
-    toStem(entry.slice(entry.indexOf('-') + 1)),
-  );
+  const queuedWebhooks = readEntries(getWebhookQueueDir(routine))
+    .filter(entry => entry.endsWith('.payload'))
+    .map(getQueuedWebhookRunId);
   const queuedRuns = listRoutineQueuedRuns(routine).map(run => run.id);
   return new Set([...runFiles, ...queuedWebhooks, ...queuedRuns]);
 }

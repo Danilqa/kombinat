@@ -56,10 +56,8 @@ function findFreeRunIdWord(
 ): string | undefined {
   const first = RUN_ID_WORDS[Math.floor(random() * RUN_ID_WORDS.length)];
   if (first !== undefined && checkIsFree(first)) return first;
-  return RUN_ID_WORDS.map(word => ({ word, order: random() }))
-    .sort((a, b) => a.order - b.order)
-    .map(({ word }) => word)
-    .find(checkIsFree);
+  const free = RUN_ID_WORDS.filter(checkIsFree);
+  return free[Math.floor(random() * free.length)];
 }
 
 export function createRunId(

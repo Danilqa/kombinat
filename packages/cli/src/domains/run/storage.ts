@@ -4,7 +4,7 @@ import path from 'node:path';
 import { isMatching } from 'ts-pattern';
 
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
-import type { RunId } from 'domains/run/ids';
+import { runIdSchema, type RunId } from 'domains/run/ids';
 import { runRecordSchema } from 'domains/run/schemas';
 import type { RunRecord } from 'domains/run/types';
 import { checkIsRunActive, checkIsRunWaiting, compareRunsByNewest } from 'domains/run/utils';
@@ -15,6 +15,18 @@ import { appendLogEvent } from './event-log';
 
 export function getRunsDir(routine: RoutineName): string {
   return path.join(config.stateDir, 'runs', routine);
+}
+
+export function getWebhookQueueDir(routine: RoutineName): string {
+  return path.join(config.stateDir, 'queue', routine);
+}
+
+export function toQueuedWebhookEntry(queuedAt: number, runId: RunId): string {
+  return `${String(queuedAt).padStart(15, '0')}-${runId}.payload`;
+}
+
+export function getQueuedWebhookRunId(entry: string): RunId {
+  return runIdSchema.parse(entry.slice(entry.indexOf('-') + 1, -'.payload'.length));
 }
 
 export function getRunLogFile(routine: RoutineName, id: RunId): string {

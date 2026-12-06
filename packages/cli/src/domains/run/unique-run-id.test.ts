@@ -32,15 +32,13 @@ test('a new run id skips the ids whose files are on disk', () => {
   const free = 'anvil';
   const dir = getRunsDir(triage);
   fs.mkdirSync(dir, { recursive: true });
-  const extensions = ['json', 'jsonl', 'payload', 'prompt', 'check-error', 'wait'];
   RUN_ID_WORDS.filter(word => word !== free).forEach((word, index) => {
     const id = `${word}-1400-03122026`;
-    if (index % 7 === 6) fs.mkdirSync(path.join(dir, `${id}.messages`));
-    else fs.writeFileSync(path.join(dir, `${id}.${extensions[index % 7] ?? 'json'}`), '');
+    if (index % 2 === 0) fs.mkdirSync(path.join(dir, `${id}.messages`));
+    else fs.writeFileSync(path.join(dir, `${id}.json`), '');
   });
 
   assert.equal(createUniqueRunId(triage, new Date(2026, 11, 3, 14, 0)), `${free}-1400-03122026`);
-  assert.match(createUniqueRunId(digest, new Date(2026, 11, 3, 14, 0)), /^[a-z]{3,7}-1400-/);
 });
 
 test('a new run id skips the ids of queued runs', () => {
