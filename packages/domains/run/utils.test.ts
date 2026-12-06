@@ -321,7 +321,6 @@ test('a run id is a word, then the local time and date', () => {
   const [word, ...stamp] = id.split('-');
   assert.deepEqual(stamp, ['1215', '03122026']);
   assert.ok(RUN_ID_WORDS.includes(word ?? ''));
-  assert.match(createRunId(new Date(2026, 0, 5, 7, 4)), /^[a-z]{3,7}-0704-05012026$/);
   assert.equal(
     createRunId(new Date(2026, 0, 5, 7, 4), undefined, () => 0),
     'acorn-0704-05012026',

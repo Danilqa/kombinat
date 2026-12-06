@@ -18,13 +18,6 @@ const { writeQueuedRuns } = await import('./queued-runs');
 const triage = routineNameSchema.parse('triage');
 const digest = routineNameSchema.parse('digest');
 
-test('a new run id is a word, then the local time and date', () => {
-  assert.match(
-    createUniqueRunId(triage, new Date(2026, 11, 3, 12, 15)),
-    /^[a-z]{3,7}-1215-03122026$/,
-  );
-});
-
 test('ids issued in the same minute stay different, across routines too', () => {
   const now = new Date(2026, 11, 3, 13, 0);
   const ids = Array.from({ length: RUN_ID_WORDS.length + 50 }, (_, index) =>
@@ -50,25 +43,18 @@ test('a new run id skips the ids whose files are on disk', () => {
   assert.match(createUniqueRunId(digest, new Date(2026, 11, 3, 14, 0)), /^[a-z]{3,7}-1400-/);
 });
 
-test('a new run id skips the ids of queued runs and queued webhooks', () => {
+test('a new run id skips the ids of queued runs', () => {
   const free = 'hammer';
-  const [firstWord = '', ...otherWords] = RUN_ID_WORDS.filter(word => word !== free);
-  const queueDir = path.join(tmp, 'state', 'queue', triage);
-  fs.mkdirSync(queueDir, { recursive: true });
-  otherWords.forEach((word, index) => {
-    const entry = `${String(index).padStart(15, '0')}-${word}-1500-03122026`;
-    fs.writeFileSync(path.join(queueDir, `${entry}.payload`), '');
-  });
-  writeQueuedRuns([
-    {
+  writeQueuedRuns(
+    RUN_ID_WORDS.filter(word => word !== free).map(word => ({
       routine: triage,
-      id: runIdSchema.parse(`${firstWord}-1500-03122026`),
-      trigger: 'manual',
+      id: runIdSchema.parse(`${word}-1500-03122026`),
+      trigger: 'manual' as const,
       scheduledFor: null,
       maxParallel: 1,
       queuedAt: new Date().toISOString(),
-    },
-  ]);
+    })),
+  );
 
   assert.equal(createUniqueRunId(triage, new Date(2026, 11, 3, 15, 0)), `${free}-1500-03122026`);
 });

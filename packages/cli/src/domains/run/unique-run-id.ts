@@ -6,7 +6,7 @@ import type { RunId } from 'domains/run/ids';
 import { createRunId } from 'domains/run/utils';
 
 import { config } from '../../config';
-import { readQueuedRuns } from './queued-runs';
+import { listRoutineQueuedRuns } from './queued-runs';
 import { getRunsDir } from './storage';
 
 const MINUTE_MS = 60_000;
@@ -18,16 +18,16 @@ function readEntries(dir: string): string[] {
   return fs.existsSync(dir) ? fs.readdirSync(dir) : [];
 }
 
-const toStem = (name: string) => name.split('.', 1)[0] ?? name;
+function toStem(name: string): string {
+  return name.split('.', 1)[0] ?? name;
+}
 
 function collectTakenRunIds(routine: RoutineName): Set<string> {
   const runFiles = readEntries(getRunsDir(routine)).map(toStem);
   const queuedWebhooks = readEntries(path.join(config.stateDir, 'queue', routine)).map(entry =>
     toStem(entry.slice(entry.indexOf('-') + 1)),
   );
-  const queuedRuns = readQueuedRuns()
-    .filter(run => run.routine === routine)
-    .map(run => run.id);
+  const queuedRuns = listRoutineQueuedRuns(routine).map(run => run.id);
   return new Set([...runFiles, ...queuedWebhooks, ...queuedRuns]);
 }
 

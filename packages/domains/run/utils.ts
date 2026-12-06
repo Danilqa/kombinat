@@ -50,19 +50,16 @@ function toRunId(word: string, round: number, stamp: string): RunId {
   return runIdSchema.parse(`${word}${round === 1 ? '' : String(round)}-${stamp}`);
 }
 
-function shuffleRunIdWords(random: () => number): string[] {
-  return RUN_ID_WORDS.map(word => ({ word, order: random() }))
-    .sort((a, b) => a.order - b.order)
-    .map(({ word }) => word);
-}
-
 function findFreeRunIdWord(
   checkIsFree: (word: string) => boolean,
   random: () => number,
 ): string | undefined {
   const first = RUN_ID_WORDS[Math.floor(random() * RUN_ID_WORDS.length)];
   if (first !== undefined && checkIsFree(first)) return first;
-  return shuffleRunIdWords(random).find(checkIsFree);
+  return RUN_ID_WORDS.map(word => ({ word, order: random() }))
+    .sort((a, b) => a.order - b.order)
+    .map(({ word }) => word)
+    .find(checkIsFree);
 }
 
 export function createRunId(
