@@ -20,9 +20,12 @@ function PageHeaderBar({ children }: PageHeaderBarProps) {
   const ref = useRef<HTMLDivElement>(null);
   useHeightProperty(ref, '--page-header-height');
   return (
-    <div ref={ref} className="sticky top-[var(--app-header-height,0px)] z-30 mb-3 bg-page pb-3">
-      {children}
-    </div>
+    <>
+      <div aria-hidden="true" className="scroll-fade top-below-page-header" />
+      <div ref={ref} className="sticky top-[var(--app-header-height,0px)] z-30 mb-3 bg-page pb-3">
+        {children}
+      </div>
+    </>
   );
 }
 
