@@ -100,7 +100,11 @@ export function SlidingPill({ activeSelector }: SlidingPillProps) {
         isAfterFirstPaint && 'transition-[transform,opacity] duration-300 ease-out-quint',
         !box.isVisible && 'opacity-0',
       )}
-      style={{ height: box.height, transform: `translate(${box.x}px, ${box.y}px)` }}
+      style={{
+        width: box.width,
+        height: box.height,
+        transform: `translate(${box.x}px, ${box.y}px)`,
+      }}
     >
       <span
         className="absolute inset-y-0 left-0 rounded-l-full bg-overlay"
