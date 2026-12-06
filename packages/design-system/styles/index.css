@@ -296,7 +296,9 @@
   html {
     font-size: 14px;
     min-height: 100%;
-    scroll-padding-top: calc(var(--app-header-height, 0px) + var(--page-header-height, 0px));
+    scroll-padding-top: calc(
+      var(--app-header-height, 0px) + var(--page-header-height, 0px) + --spacing(6)
+    );
     background-color: var(--page);
   }
   body {
@@ -434,12 +436,13 @@
   );
 }
 
-/* A touch target on phones is 44px. The ::after reaches 8px past a 28px control on every side, so
-   the control answers taps there while its row stays as short as on desktop. */
+/* As tall as the app header's bottom margin, so it shows only once the page scrolls. */
 @utility scroll-fade {
-  @apply pointer-events-none sticky z-1 after:absolute after:inset-x-0 after:top-0 after:h-6 after:bg-linear-to-b after:from-page after:to-transparent;
+  @apply pointer-events-none sticky z-1 after:absolute after:inset-x-0 after:top-0 after:h-6 after:bg-linear-to-b after:from-page;
 }
 
+/* A touch target on phones is 44px. The ::after reaches 8px past a 28px control on every side, so
+   the control answers taps there while its row stays as short as on desktop. */
 @utility tap-area {
   @apply relative max-sm:after:absolute max-sm:after:-inset-2;
 }
