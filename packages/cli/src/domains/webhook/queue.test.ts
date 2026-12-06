@@ -5,6 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { routineNameSchema } from 'domains/routine/ids';
+import { RUN_ID_WORDS } from 'domains/run/constants';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kombinat-test-'));
 process.env['KOMBINAT_STATE_DIR'] = path.join(tmp, 'state');
@@ -18,10 +19,12 @@ const {
   takeQueuedWebhook,
 } = await import('./queue');
 const { makeWebhook } = await import('./mocks');
+const { createUniqueRunId } = await import('../run/unique-run-id');
 
 const triage = routineNameSchema.parse('triage');
 const busy = routineNameSchema.parse('busy');
 const chat = routineNameSchema.parse('chat');
+const burst = routineNameSchema.parse('burst');
 
 test('webhooks leave the queue oldest first, with their run id and payload', () => {
   assert.equal(takeQueuedWebhook(triage), null);
@@ -62,4 +65,27 @@ test('a queued webhook keeps its conversation, and the first one queued for it i
   assert.equal(findQueuedConversation(chat, 'session-1'), '20261118T120000Z-cccc');
   takeQueuedWebhook(chat);
   assert.deepEqual(fs.readdirSync(path.join(tmp, 'state', 'queue', 'chat')), []);
+});
+
+test('a run id with dashes comes out of the queue as it went in', () => {
+  enqueueWebhook(triage, makeWebhook('hammer-1215-03122026', 'Body', 'session-1'));
+  assert.deepEqual(
+    listQueuedWebhooks(triage).map(webhook => webhook.runId),
+    ['hammer-1215-03122026'],
+  );
+  assert.equal(findQueuedConversation(triage, 'session-1'), 'hammer-1215-03122026');
+  assert.deepEqual(
+    takeQueuedWebhook(triage),
+    makeWebhook('hammer-1215-03122026', 'Body', 'session-1'),
+  );
+});
+
+test('a new run id is never the id of a queued webhook', () => {
+  const now = new Date(2026, 11, 3, 12, 15);
+  const queued = RUN_ID_WORDS.slice(0, 100).map(word => `${word}-1215-03122026`);
+  for (const id of queued) assert.equal(enqueueWebhook(burst, makeWebhook(id, '')), true);
+  const ids = Array.from({ length: RUN_ID_WORDS.length - queued.length }, () =>
+    createUniqueRunId(burst, now),
+  );
+  assert.ok(ids.every(id => !queued.includes(id) && /^[a-z]{3,7}-1215-03122026$/.test(id)));
 });

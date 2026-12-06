@@ -9,7 +9,7 @@ import type { AccountName } from 'domains/agent/ids';
 import { getAccountLabel, getAgentLabel } from 'domains/agent/utils';
 import type { RunId } from 'domains/run/ids';
 import type { RunRecord, RunTrigger, RunWorktree, TokenCounts } from 'domains/run/types';
-import { addTokenCounts, createRunId, getTokenTotal, mergeBlockedActions } from 'domains/run/utils';
+import { addTokenCounts, getTokenTotal, mergeBlockedActions } from 'domains/run/utils';
 import type { RetryOutcome, UsageLimitOutcome } from 'domains/transcript/types';
 import { getUsageLimitLabel } from 'domains/transcript/utils';
 import { getErrorMessage } from 'utils/error';
@@ -42,6 +42,7 @@ import {
   spendTokens,
 } from './retry';
 import type { AttemptEnd } from './retry';
+import { createUniqueRunId } from './unique-run-id';
 import { planUsageLimitWait, waitForAction } from './usage-limit';
 import { createWorktree, refreshWorktree, restoreWorktree, settleWorktree } from './worktree';
 
@@ -565,7 +566,7 @@ export async function runRoutine(
   hookTimeoutMs = HOOK_TIMEOUT_MS,
 ): Promise<RunRecord> {
   const agent = getAgent(routine.agent);
-  const id = options.runId ?? createRunId();
+  const id = options.runId ?? createUniqueRunId(routine.name);
   fs.mkdirSync(getRunsDir(routine.name), { recursive: true });
   const record: RunRecord = {
     id,

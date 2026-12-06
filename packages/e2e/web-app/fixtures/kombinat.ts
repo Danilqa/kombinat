@@ -154,8 +154,12 @@ export function createKombinat(root: string, daemonUrl: string): Kombinat {
     },
     addRun: ({ events = [], routine, sessionId, ...run }) => {
       const startedAt = run.startedAt ?? minutesAgo(60);
-      const id = run.id ?? createRunId(new Date(startedAt));
       const runsDir = path.join(stateDir, 'runs', routine);
+      const id =
+        run.id ??
+        createRunId(new Date(startedAt), candidate =>
+          fs.existsSync(path.join(runsDir, `${candidate}.json`)),
+        );
       const record = makeRunRecord({
         status: 'succeeded',
         trigger: 'schedule',
@@ -192,8 +196,12 @@ export function createKombinat(root: string, daemonUrl: string): Kombinat {
     addQueuedWebhook: ({ routine, payload, minutesAgo: minutes }) => {
       const queuedAt = new Date(minutesAgo(minutes));
       const queueDir = path.join(stateDir, 'queue', routine);
-      const file = `${String(queuedAt.getTime()).padStart(15, '0')}-${createRunId(queuedAt)}.payload`;
       fs.mkdirSync(queueDir, { recursive: true });
+      const queued = fs.readdirSync(queueDir);
+      const id = createRunId(queuedAt, candidate =>
+        queued.some(entry => entry.endsWith(`-${candidate}.payload`)),
+      );
+      const file = `${String(queuedAt.getTime()).padStart(15, '0')}-${id}.payload`;
       fs.writeFileSync(path.join(queueDir, file), payload);
     },
     addMemory: (routine, text, change) => {

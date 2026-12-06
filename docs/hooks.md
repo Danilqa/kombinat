@@ -41,7 +41,7 @@ It runs in the routine's `cwd`, or in the folder with `routines/` when `cwd` doe
 | Variable              | Value                                                  |
 | --------------------- | ------------------------------------------------------ |
 | `KOMBINAT_ROUTINE`    | The routine's name                                     |
-| `KOMBINAT_RUN_ID`     | The run's id                                           |
+| `KOMBINAT_RUN_ID`     | The run's id, such as `hammer-1215-03122026`           |
 | `KOMBINAT_TRIGGER`    | `schedule`, `catch_up`, `manual`, `webhook` or `chain` |
 | `KOMBINAT_RUN_STATUS` | `succeeded`, `failed` or `timed_out`                   |
 | `KOMBINAT_REPO`       | The folder with `routines/`                            |

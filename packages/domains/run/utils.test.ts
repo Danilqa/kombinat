@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { routineNameSchema } from '../routine/ids';
+import { RUN_ID_WORDS } from './constants';
 import { runIdSchema } from './ids';
 import { makeRunRecord } from './mocks';
 import type { ChainCondition, RunRecord, RunsPage } from './types';
@@ -11,6 +12,7 @@ import {
   checkIsRunActive,
   checkIsRunAtWork,
   checkMeetsChainCondition,
+  createRunId,
   decodeRunsCursor,
   encodeRunsCursor,
   filterRuns,
@@ -306,4 +308,45 @@ test('the routine after a run starts only when the run ended as its condition as
   assert.deepEqual(meeting('succeeds'), [true, true, true, false, false, false]);
   assert.deepEqual(meeting('fails'), [false, false, false, true, true, false]);
   assert.deepEqual(meeting('has-findings'), [true, false, false, false, false, false]);
+});
+
+test('the words of run ids are short, plain and all different', () => {
+  assert.ok(RUN_ID_WORDS.length >= 250);
+  assert.equal(new Set(RUN_ID_WORDS).size, RUN_ID_WORDS.length);
+  for (const word of RUN_ID_WORDS) assert.match(word, /^[a-z]{3,7}$/);
+});
+
+test('a run id is a word, then the local time and date', () => {
+  const id = createRunId(new Date(2026, 11, 3, 12, 15, 42));
+  const [word, ...stamp] = id.split('-');
+  assert.deepEqual(stamp, ['1215', '03122026']);
+  assert.ok(RUN_ID_WORDS.includes(word ?? ''));
+  assert.match(createRunId(new Date(2026, 0, 5, 7, 4)), /^[a-z]{3,7}-0704-05012026$/);
+  assert.equal(
+    createRunId(new Date(2026, 0, 5, 7, 4), undefined, () => 0),
+    'acorn-0704-05012026',
+  );
+});
+
+test('a run id takes a word that is not taken yet', () => {
+  const now = new Date(2026, 11, 3, 12, 15);
+  const free = 'hammer-1215-03122026';
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    assert.equal(
+      createRunId(now, id => id !== free),
+      free,
+    );
+  }
+});
+
+test('once every word of the minute is taken, a run id adds a number to the word', () => {
+  const now = new Date(2026, 11, 3, 12, 15);
+  const taken = new Set(RUN_ID_WORDS.map(word => `${word}-1215-03122026`));
+  const second = createRunId(now, id => taken.has(id));
+  assert.match(second, /^[a-z]{3,7}2-1215-03122026$/);
+  for (const word of RUN_ID_WORDS) taken.add(`${word}2-1215-03122026`);
+  assert.match(
+    createRunId(now, id => taken.has(id)),
+    /^[a-z]{3,7}3-1215-03122026$/,
+  );
 });

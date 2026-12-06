@@ -15,7 +15,7 @@ Run `kombinat` from the folder with `routines/`, with its package manager: `npx 
 2. `kombinat list`. Each routine with its next run and how its last run ended.
 3. `kombinat status`. Whether the installed daemon runs, when it last checked the routines, and the times each routine skipped, with the reason: `disabled`, `already_running` or `nothing_to_do`.
 4. The routine: `curl -s http://localhost:7433/api/routines/<name>`. It has the last `skips` with their reason, the runs that wait in `queuedRuns` and `oneTimeRuns`, the last `webhookCalls` and `memoryNotes`.
-5. The run's record, `~/.kombinat/runs/<routine>/<id>.json`. The newest id sorts last. Read `status`, `error`, `resultText`, `trigger` and `blockedActions`.
+5. The run's record, `~/.kombinat/runs/<routine>/<id>.json`. An id is a word, then the local time and date it was made, such as `hammer-1215-03122026` for 12:15 on 3 December 2026. Read `status`, `error`, `resultText`, `trigger` and `blockedActions`.
 6. What the agent did: `curl -s http://localhost:7433/api/runs/<routine>/<id>/transcript`. It holds the check, the hooks and the messages a person sent, too. A message marked Sent while it worked may have changed what the agent did.
 7. The daemon's log, `~/.kombinat/daemon.log` and `daemon.err`. A `tick failed` line means that no routine starts. With `kombinat serve` in a terminal, the log is in that terminal. On Linux, `journalctl --user -u kombinat.service` shows when systemd started or stopped the daemon.
 

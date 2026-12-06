@@ -119,13 +119,20 @@ const RELEASE_UPDATE: ReleaseUpdate = {
 const ok = (body: unknown): ApiResponse => ({ status: 200, body });
 const fail = (status: number, error: string): ApiResponse => ({ status, body: { error } });
 
+function createFreeRunId(at: Date, taken: Set<RunId>): RunId {
+  const id = createRunId(at, candidate => taken.has(candidate));
+  taken.add(id);
+  return id;
+}
+
 function toQueuedWebhook(
   { minutesAgo, payload }: DemoQueuedWebhook,
   loadedAt: Date,
+  taken: Set<RunId>,
 ): QueuedWebhook {
   const queuedAt = new Date(loadedAt.getTime() - minutesAgo * 60_000);
   return {
-    runId: createRunId(queuedAt),
+    runId: createFreeRunId(queuedAt, taken),
     queuedAt: queuedAt.toISOString(),
     bytes: new TextEncoder().encode(payload).length,
     preview: payload,
@@ -254,10 +261,15 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     routines.map(routine => [routine.name, toDemoMemory(routine, runsAtLoad)]),
   );
   const queues = new Map(
-    routines.map(routine => [
-      routine.name,
-      (routine.queuedWebhooks ?? []).map(webhook => toQueuedWebhook(webhook, loadedAt)),
-    ]),
+    routines.map(routine => {
+      const taken = new Set(
+        runsAtLoad.filter(run => run.routine === routine.name).map(run => run.id),
+      );
+      const queue = (routine.queuedWebhooks ?? []).map(webhook =>
+        toQueuedWebhook(webhook, loadedAt, taken),
+      );
+      return [routine.name, queue];
+    }),
   );
 
   function listRuns(now: Date): RunRecord[] {
@@ -540,11 +552,12 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
       return fail(409, `${routine.name} is already running`);
     }
     const runId = history.startRun(routine, now);
+    const taken = new Set([runId, ...listRoutineRuns(routine, now).map(run => run.id)]);
     queuedRuns = [
       ...queuedRuns,
       ...Array.from({ length: runs - 1 }, () => ({
         routine: routine.name,
-        id: createRunId(now),
+        id: createFreeRunId(now, taken),
         trigger: 'manual' as const,
         scheduledFor: null,
         maxParallel,
