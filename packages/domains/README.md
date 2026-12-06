@@ -361,7 +361,7 @@ Each routine can notify of the runs that come into the inbox: `failures_and_find
 
 ### calendar
 
-The week view's read model, `GET /api/calendar?from&to` for a range of at most 32 days.
+The read model of the Calendar's week and day views, `GET /api/calendar?from&to` for a range of at most 32 days.
 
 - Run blocks are the runs that overlap the range. A block is at least 10 minutes long, and a running run extends to now.
 - Planned blocks are the future cron times and [one-time runs](#one-time-runs) of enabled routines, from the later of `from` and now.

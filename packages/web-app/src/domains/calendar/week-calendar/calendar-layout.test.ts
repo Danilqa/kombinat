@@ -4,6 +4,11 @@ import { test } from 'node:test';
 import {
   MINUTES_PER_DAY,
   MIN_BLOCK_MINUTES,
+  countViewSteps,
+  formatTimeRange,
+  formatViewHeading,
+  getViewDays,
+  getViewStart,
   getWeekStart,
   getWeekdayIndex,
   layoutDay,
@@ -128,4 +133,53 @@ test('starts the week on Monday', () => {
   assert.deepEqual(getWeekStart(new Date(2026, 8, 30, 18)), new Date(2026, 8, 28));
   assert.deepEqual(getWeekStart(new Date(2026, 9, 4, 23)), new Date(2026, 8, 28));
   assert.deepEqual(getWeekStart(new Date(2026, 9, 5, 0, 5)), new Date(2026, 9, 5));
+});
+
+test('gives each of many entries at the same hour a lane of its own', () => {
+  const ids = Array.from({ length: 10 }, (_, index) => `routine-${index}`);
+  const boxes = getBoxes(ids.map(id => makeEntry(id, at(9), at(9, 30))));
+  const lefts = ids.map(id => boxes(id).left).sort((a, b) => a - b);
+  assert.deepEqual(
+    lefts,
+    ids.map((_, index) => index / 10),
+  );
+  assert.ok(ids.every(id => boxes(id).width === 1 / 10));
+});
+
+test('starts a day view at midnight and a week view on Monday', () => {
+  const evening = new Date(2026, 8, 30, 18);
+  assert.deepEqual(getViewStart(evening, 'day'), new Date(2026, 8, 30));
+  assert.deepEqual(getViewStart(evening, 'week'), new Date(2026, 8, 28));
+});
+
+test('lists the days a view shows', () => {
+  assert.deepEqual(getViewDays(new Date(2026, 8, 30, 18), 'day'), [new Date(2026, 8, 30)]);
+  const week = getViewDays(new Date(2026, 8, 30, 18), 'week');
+  assert.equal(week.length, 7);
+  assert.deepEqual(week[0], new Date(2026, 8, 28));
+  assert.deepEqual(week[6], new Date(2026, 9, 4));
+});
+
+test('counts the steps of a view between two days, across a week boundary', () => {
+  const sunday = new Date(2026, 9, 4, 23);
+  const monday = new Date(2026, 9, 5, 0, 5);
+  assert.equal(countViewSteps(sunday, monday, 'day'), 1);
+  assert.equal(countViewSteps(sunday, monday, 'week'), 1);
+  assert.equal(countViewSteps(monday, sunday, 'day'), -1);
+  assert.equal(countViewSteps(new Date(2026, 8, 28), sunday, 'week'), 0);
+  assert.equal(countViewSteps(new Date(2026, 8, 28), new Date(2026, 9, 19), 'week'), 3);
+});
+
+test('counts whole days across a clock change', () => {
+  assert.equal(countViewSteps(new Date(2026, 2, 28, 12), new Date(2026, 2, 30, 12), 'day'), 2);
+  assert.equal(countViewSteps(new Date(2026, 9, 24, 12), new Date(2026, 9, 26, 12), 'day'), 2);
+});
+
+test('heads a day view with the day and a week view with its range', () => {
+  assert.equal(formatViewHeading(new Date(2026, 8, 30, 18), 'day'), 'Wed 30 Sep');
+  assert.equal(formatViewHeading(new Date(2026, 8, 30, 18), 'week'), '28 Sep – 4 Oct');
+});
+
+test('formats the time range of an entry', () => {
+  assert.equal(formatTimeRange(makeEntry('a', at(9), at(9, 20))), '09:00–09:20');
 });

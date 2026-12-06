@@ -118,6 +118,86 @@ test('switches weeks with the keyboard', async ({ page }) => {
   await expect(weekRange).toHaveText(thisWeek);
 });
 
+test('shows one day across the grid and remembers the Day view', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  const routines = [
+    'inbox-triage',
+    'pr-review',
+    'news-scan',
+    'lint-sweep',
+    'cost-report',
+    'dep-updates',
+    'backup-check',
+    'issue-sorter',
+  ];
+  for (const routine of routines) {
+    kombinat.addRoutine({ name: routine });
+    kombinat.addRun({ routine, startedAt: time.todayAt(9), endedAt: time.todayAt(9, 30) });
+  }
+  const today = new Date(time.todayAt(12));
+  const tomorrow = new Date(today.getTime() + DAY_MS);
+  await page.goto('/calendar');
+  const heading = page.getByRole('heading', { level: 2 });
+  const dayView = page.getByRole('button', { name: 'Day', exact: true });
+
+  await page.getByRole('button', { name: 'Next week' }).click();
+  await dayView.click();
+
+  await expect(dayView).toHaveAttribute('aria-pressed', 'true');
+  await expect(heading).toHaveText(new RegExp(`^${time.formatDay(today)} `));
+  for (const routine of routines) {
+    const name = page
+      .getByRole('link', { name: new RegExp(`^${routine}, .*, 09:00–09:30, succeeded$`) })
+      .getByText(routine, { exact: true });
+    await expect(name).toBeVisible();
+    expect(await name.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+  }
+
+  await page.getByRole('button', { name: 'Next day' }).click();
+  await expect(heading).toHaveText(new RegExp(`^${time.formatDay(tomorrow)} `));
+  await expect(page.getByRole('link', { name: /^inbox-triage/ })).toBeHidden();
+  await page.getByRole('button', { name: 'Today' }).click();
+  await expect(heading).toHaveText(new RegExp(`^${time.formatDay(today)} `));
+
+  await page.reload();
+  await expect(dayView).toHaveAttribute('aria-pressed', 'true');
+  await expect(heading).toHaveText(new RegExp(`^${time.formatDay(today)} `));
+  await page.keyboard.press('w');
+  await expect(page.getByRole('button', { name: 'Week', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(heading).toHaveText(/ – /);
+});
+
+test('steps a day at a time into the next week', async ({ page, kombinat, time }) => {
+  const today = new Date(time.todayAt(12));
+  const daysToMonday = 7 - ((today.getUTCDay() + 6) % 7);
+  const nextMonday = new Date(today.getTime() + daysToMonday * DAY_MS);
+  kombinat.addRoutine({ name: 'weekly-planning', schedule: '0 9 * * 1' });
+  await page.goto('/calendar');
+  const heading = page.getByRole('heading', { level: 2 });
+  await expect(heading).toHaveText(/ – /);
+
+  await page.keyboard.press('d');
+  await expect(heading).toHaveText(new RegExp(`^${time.formatDay(today)} `));
+  for (let day = 1; day <= daysToMonday; day++) {
+    await page.keyboard.press('j');
+    await expect(heading).toHaveText(
+      new RegExp(`^${time.formatDay(new Date(today.getTime() + day * DAY_MS))} `),
+    );
+  }
+
+  await expect(heading).toHaveText(new RegExp(`^${time.formatDay(nextMonday)} `));
+  await expect(
+    page.getByRole('link', { name: /^weekly-planning, .*, 09:00–09:20, planned/ }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Previous day' })).toBeVisible();
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
@@ -130,6 +210,7 @@ test.describe('on a phone', () => {
     kombinat.addRun({ routine: 'weekly-cleanup', startedAt: otherDay.toISOString() });
     await page.goto('/calendar');
 
+    await expect(page.getByRole('group', { name: 'Calendar view' })).toBeHidden();
     const todayRun = page.getByRole('link', { name: /^morning-digest/ });
     const otherDayRun = page.getByRole('link', { name: /^weekly-cleanup/ });
     await expect(todayRun).toBeVisible();

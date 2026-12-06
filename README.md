@@ -65,7 +65,7 @@ You need Node 24 and Claude Code or Codex, logged in. On Linux, see [docs/linux.
 The daemon serves a dashboard at http://localhost:7433.
 
 - Routines
-- Calendar, with a forecast of the weekly plan limit
+- Calendar by week or by day, with a forecast of the weekly plan limit
 - Runs
 - Insights
 - Inbox

@@ -34,10 +34,11 @@ interface DayColumnProps {
   entries: CalendarEntry[];
   now: Date | null;
   routinesById: Map<CalendarEntryId, RoutineName> | null;
+  isDetailed: boolean;
 }
 
 // A day gets the time only when it is today, so the other days keep their blocks as the clock ticks.
-function DayColumn({ dayTime, entries, now, routinesById }: DayColumnProps) {
+function DayColumn({ dayTime, entries, now, routinesById, isDetailed }: DayColumnProps) {
   const day = new Date(dayTime);
   const positioned = layoutDay(entries, day);
   return (
@@ -56,6 +57,7 @@ function DayColumn({ dayTime, entries, now, routinesById }: DayColumnProps) {
               key={item.entry.id}
               positioned={item}
               overlapLabel={routinesById && getCalendarEntryOverlapLabel(item.entry, routinesById)}
+              isDetailed={isDetailed}
             />
           ))}
         </div>
@@ -71,6 +73,7 @@ interface CalendarPanelProps {
   now: Date;
   isCurrent: boolean;
   isHighlightingOverlaps: boolean;
+  isDetailed: boolean;
 }
 
 export function CalendarPanel({
@@ -79,6 +82,7 @@ export function CalendarPanel({
   now,
   isCurrent,
   isHighlightingOverlaps,
+  isDetailed,
 }: CalendarPanelProps) {
   const routinesById = new Map(entries.map(entry => [entry.id, entry.routine]));
   return (
@@ -97,6 +101,7 @@ export function CalendarPanel({
           entries={entries}
           now={checkIsSameDay(day, now) ? now : null}
           routinesById={isHighlightingOverlaps ? routinesById : null}
+          isDetailed={isDetailed}
         />
       ))}
     </div>
