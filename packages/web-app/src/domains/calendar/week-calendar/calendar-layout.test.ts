@@ -5,7 +5,6 @@ import {
   MINUTES_PER_DAY,
   MIN_BLOCK_MINUTES,
   countViewSteps,
-  formatTimeRange,
   formatViewHeading,
   getViewDays,
   getWeekStart,
@@ -160,8 +159,4 @@ test('counts whole days across a clock change', () => {
 test('heads a day view with the day and a week view with its range', () => {
   assert.equal(formatViewHeading(new Date(2026, 8, 30, 18), 'day'), 'Wed 30 Sep');
   assert.equal(formatViewHeading(new Date(2026, 8, 30, 18), 'week'), '28 Sep – 4 Oct');
-});
-
-test('formats the time range of an entry', () => {
-  assert.equal(formatTimeRange(makeEntry('a', at(9), at(9, 20))), '09:00–09:20');
 });

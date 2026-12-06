@@ -62,6 +62,7 @@ export function WeekCalendar() {
   );
   const [isDayView, setIsDayView] = useStoredBoolean(DAY_VIEW_KEY, false);
   const view: CalendarView = isPhone || isDayView ? 'day' : 'week';
+  const isDetailed = isDayView && !isPhone;
   const headingView: CalendarView = isPhone ? 'week' : view;
   const weekStart = getWeekStart(selectedDay);
   const stepDays = VIEW_DAYS[view];
@@ -144,7 +145,7 @@ export function WeekCalendar() {
       <div
         className={cn(
           'text-fg [--hour-height:48px] max-sm:[--hour-height:60px]',
-          isDayView && !isPhone && '[--hour-height:120px]',
+          isDetailed && '[--hour-height:120px]',
         )}
       >
         <div className="sticky top-below-headers z-40 bg-page">
@@ -261,7 +262,7 @@ export function WeekCalendar() {
                     entries={getWeekEntries(anchor)}
                     now={now}
                     isCurrent={index === panelRadius}
-                    isDetailed={isDayView && !isPhone}
+                    isDetailed={isDetailed}
                     isHighlightingOverlaps={isHighlightingOverlaps}
                   />
                 ))}
