@@ -18,6 +18,8 @@ const twMerge = extendTailwindMerge({
         'worker-pop',
         'title-flow',
         'backdrop-drift',
+        'conveyor-belt',
+        'conveyor-roller',
       ],
       container: ['page'],
       ease: ['out-quint'],

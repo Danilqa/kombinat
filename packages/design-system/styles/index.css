@@ -143,6 +143,18 @@
     }
   }
 
+  @keyframes conveyor-belt {
+    100% {
+      translate: -50% 0;
+    }
+  }
+
+  @keyframes conveyor-roller {
+    100% {
+      rotate: -360deg;
+    }
+  }
+
   @keyframes soft-pulse {
     0%,
     100% {
@@ -272,6 +284,8 @@
   --text-caption--font-weight: 500;
 
   --animate-status-pop: status-pop 0.45s var(--ease-out-quint);
+  --animate-conveyor-belt: conveyor-belt var(--conveyor-duration, 60s) linear infinite;
+  --animate-conveyor-roller: conveyor-roller 1.22s linear infinite;
 }
 
 @layer base {

@@ -6,6 +6,7 @@ export * from './carousel';
 export * from './code-block';
 export * from './collapsible';
 export * from './command';
+export * from './conveyor';
 export * from './day-bar';
 export * from './detail-list';
 export * from './dropdown-menu';

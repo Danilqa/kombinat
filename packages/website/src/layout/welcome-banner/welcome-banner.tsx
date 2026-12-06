@@ -1,17 +1,43 @@
 import {
   ArrowRight,
   ArrowUpRight,
+  Bot,
+  Brain,
+  CalendarClock,
   CalendarDays,
+  ChartColumn,
   ChevronLeft,
   ChevronRight,
+  CloudOff,
+  EyeOff,
+  Gauge,
+  GitMerge,
   History,
+  Hourglass,
+  Inbox,
+  Layers,
+  Link as LinkIcon,
+  MessageSquare,
   MoonStar,
   Play,
+  Plug,
+  RotateCcw,
+  Shapes,
+  ScrollText,
+  SkipForward,
+  Smartphone,
+  SquareTerminal,
+  Terminal,
+  Timer,
+  Users,
+  Wallet,
+  Webhook,
+  Zap,
   type LucideIcon,
 } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Button, Carousel, cn } from 'design-system';
+import { Button, Carousel, Conveyor, cn, type ConveyorItem } from 'design-system';
 import { routineNameSchema } from 'domains/routine/ids';
 import { CALENDAR_PATH, ROUTINES_PATH, RUNS_PATH, getRoutinePath } from 'web-app/paths';
 import { NPM_URL, REPO_URL } from '../../constants';
@@ -104,7 +130,35 @@ const REASONS: Reason[] = [
   },
 ];
 
-const CAROUSEL_OPTIONS: Carousel.CarouselOptions = { loop: true, duration: 20 };
+const FEATURES: ConveyorItem[] = [
+  { icon: GitMerge, label: 'Routines in git' },
+  { icon: Zap, label: 'Low-effort automations' },
+  { icon: Shapes, label: 'Not opinionated' },
+  { icon: CalendarClock, label: 'Cron schedules' },
+  { icon: Webhook, label: 'Webhooks' },
+  { icon: Bot, label: 'Claude Code and Codex' },
+  { icon: SquareTerminal, label: 'Any CLI' },
+  { icon: Plug, label: 'Your MCP servers' },
+  { icon: Wallet, label: 'No API bill' },
+  { icon: Users, label: 'Several subscriptions' },
+  { icon: ChartColumn, label: 'Token insights' },
+  { icon: Hourglass, label: 'Waits out usage limits' },
+  { icon: RotateCcw, label: 'Retries' },
+  { icon: SkipForward, label: 'Skips idle runs' },
+  { icon: Layers, label: 'Parallel runs' },
+  { icon: LinkIcon, label: 'Chains' },
+  { icon: Brain, label: 'Memory' },
+  { icon: Inbox, label: 'Inbox' },
+  { icon: ScrollText, label: 'Full transcripts' },
+  { icon: MessageSquare, label: 'Chat with a run' },
+  { icon: Terminal, label: 'Terminal dashboard' },
+  { icon: Smartphone, label: 'On your phone' },
+  { icon: Timer, label: 'Timeouts' },
+  { icon: Gauge, label: 'Budgets' },
+  { icon: MoonStar, label: 'Catch-up after sleep' },
+  { icon: CloudOff, label: 'No cloud, no database' },
+  { icon: EyeOff, label: 'No telemetry' },
+];
 
 const INSTALL_SLIDE_INDEX = 3;
 
@@ -420,24 +474,23 @@ export function WelcomeBanner() {
   if (pathname !== ROUTINES_PATH) return null;
 
   return (
-    <Carousel.Root
-      aria-label="About this demo"
-      options={CAROUSEL_OPTIONS}
-      className="mx-auto mb-6 max-w-page"
-    >
-      <Carousel.Content>
-        {slides.map((slide, index) => (
-          <Carousel.Item
-            key={slide.label}
-            index={index}
-            aria-label={`${index + 1} of ${slides.length}: ${slide.label}`}
-            className="group/slide px-4 sm:px-6"
-          >
-            {slide.content}
-          </Carousel.Item>
-        ))}
-      </Carousel.Content>
-      <CarouselControls slides={slides} />
-    </Carousel.Root>
+    <div className="mx-auto mb-6 max-w-page">
+      <Carousel.Root aria-label="About this demo">
+        <Carousel.Content>
+          {slides.map((slide, index) => (
+            <Carousel.Item
+              key={slide.label}
+              index={index}
+              aria-label={`${index + 1} of ${slides.length}: ${slide.label}`}
+              className="group/slide px-4 sm:px-6"
+            >
+              {slide.content}
+            </Carousel.Item>
+          ))}
+        </Carousel.Content>
+        <CarouselControls slides={slides} />
+      </Carousel.Root>
+      <Conveyor label="Features" items={FEATURES} className="mx-4 mt-4 sm:mx-6" />
+    </div>
   );
 }

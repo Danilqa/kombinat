@@ -30,7 +30,7 @@ const meta = {
     'Carousel.Content': Carousel.Content,
     'Carousel.Item': Carousel.Item,
   },
-  args: { 'aria-label': 'Features', options: { loop: true } },
+  args: { 'aria-label': 'Features' },
 } satisfies Meta<typeof Carousel.Root>;
 
 export default meta;
@@ -59,7 +59,7 @@ export const Default: Story = {
   ),
 };
 
-export const WithoutLoop: Story = {
+export const WithoutRewind: Story = {
   ...Default,
-  args: { options: { loop: false } },
+  args: { options: { rewind: false } },
 };
