@@ -61,7 +61,7 @@ export function getViewDays(anchor: Date, view: CalendarView): Date[] {
 }
 
 // Rounded, so a day that is 23 or 25 hours long around a clock change still counts as one.
-export function countWholeDays(from: Date, to: Date): number {
+function countWholeDays(from: Date, to: Date): number {
   return Math.round((to.getTime() - from.getTime()) / DAY_MS);
 }
 

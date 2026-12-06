@@ -10,7 +10,6 @@ import { getBlockStyle, getBlockVariant } from './block-styles';
 import { formatTimeRange, getLengthForMinutes, type PositionedEntry } from './calendar-layout';
 
 const MIN_TIME_LABEL_MINUTES = 45;
-const MIN_DETAILED_TIME_LABEL_MINUTES = 25;
 
 function getEntryHref(entry: CalendarEntry): string {
   return match(entry)
@@ -35,10 +34,7 @@ interface CalendarBlockProps {
 export function CalendarBlock({ positioned, overlapLabel, isDetailed }: CalendarBlockProps) {
   const { entry, top, height, left, width } = positioned;
   const style = getBlockStyle(getBlockVariant(entry));
-  const hasTimeLabel =
-    height >= (isDetailed ? MIN_DETAILED_TIME_LABEL_MINUTES : MIN_TIME_LABEL_MINUTES);
-  const timeLabel = isDetailed ? formatTimeRange(entry) : formatClock(new Date(entry.start));
-  const statusLabel = getEntryStatusLabel(entry);
+  const hasTimeLabel = isDetailed || height >= MIN_TIME_LABEL_MINUTES;
   const title = getCalendarEntryTitle(entry, overlapLabel);
   const Icon = style.icon?.component;
   return (
@@ -86,12 +82,6 @@ export function CalendarBlock({ positioned, overlapLabel, isDetailed }: Calendar
         >
           {entry.routine}
         </span>
-        {isDetailed && !hasTimeLabel && (
-          <span className="ml-1 hidden shrink-0 gap-2 text-caption leading-4 font-normal text-fg-secondary tabular-nums @3xs:flex">
-            <span>{timeLabel}</span>
-            <span className="hidden @sm:inline">{statusLabel}</span>
-          </span>
-        )}
         {overlapLabel && (
           <span
             aria-hidden="true"
@@ -99,19 +89,19 @@ export function CalendarBlock({ positioned, overlapLabel, isDetailed }: Calendar
           />
         )}
       </span>
-      {hasTimeLabel && isDetailed && (
+      {isDetailed && (
         <>
           <span className="w-full truncate text-caption leading-4 font-normal text-fg-secondary tabular-nums">
-            {timeLabel}
+            {formatTimeRange(entry)}
           </span>
           <span className="w-full truncate text-caption leading-4 font-normal text-fg-secondary">
-            {statusLabel}
+            {getEntryStatusLabel(entry)}
           </span>
         </>
       )}
       {hasTimeLabel && !isDetailed && (
         <span className="truncate text-caption leading-4 font-normal text-fg-secondary tabular-nums @max-[34px]:hidden">
-          {timeLabel}
+          {formatClock(new Date(entry.start))}
         </span>
       )}
     </Link>
