@@ -33,9 +33,6 @@ interface CarouselContextValue {
   scrollNext: () => void;
 }
 
-const SPEED_MS = 400;
-const REWIND_SPEED_MS = 600;
-const EASING = 'var(--ease-out-quint)';
 const WHEEL_THRESHOLD_PX = 30;
 const WHEEL_GESTURE_GAP_MS = 250;
 const WHEEL_NEW_GESTURE_MIN_PX = 15;
@@ -58,14 +55,7 @@ function getSlideInView(splide: Splide): number {
   return distances.indexOf(Math.min(...distances));
 }
 
-function checkIsNewWheelGesture(delta: number, previousDelta: number): boolean {
-  return (
-    Math.abs(delta) > WHEEL_NEW_GESTURE_MIN_PX && Math.abs(delta) > Math.abs(previousDelta) * 2
-  );
-}
-
-// Splide reads the speed from samples it saves every 200 ms, so a flick that ends on a save reads as
-// standing still and snaps back.
+// Splide measures a flick from a point it saves every 200 ms, so one ending on a save snaps back.
 function getFlickDirection(samples: DragSample[], width: number, now: number): number {
   const first = samples[0];
   const last = samples.at(-1);
@@ -108,9 +98,9 @@ function Carousel({
       start: startIndex,
       rewind: shouldRewind,
       rewindByDrag: shouldRewind,
-      speed: SPEED_MS,
-      rewindSpeed: REWIND_SPEED_MS,
-      easing: EASING,
+      speed: 400,
+      rewindSpeed: 600,
+      easing: 'var(--ease-out-quint)',
       dragMinThreshold: { mouse: 4, touch: 10 },
       arrows: false,
       pagination: false,
@@ -162,7 +152,10 @@ function Carousel({
         isWheelLocked = false;
         wheelDelta = 0;
       }, WHEEL_GESTURE_GAP_MS);
-      if (isWheelLocked && checkIsNewWheelGesture(event.deltaX, previousWheelDelta)) {
+      const isNewGesture =
+        Math.abs(event.deltaX) > WHEEL_NEW_GESTURE_MIN_PX &&
+        Math.abs(event.deltaX) > Math.abs(previousWheelDelta) * 2;
+      if (isWheelLocked && isNewGesture) {
         isWheelLocked = false;
         wheelDelta = 0;
       }
