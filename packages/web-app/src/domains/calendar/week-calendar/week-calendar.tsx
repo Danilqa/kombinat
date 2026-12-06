@@ -1,23 +1,29 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { match } from 'ts-pattern';
-import { Button, ErrorState } from 'design-system';
+import { Button, ErrorState, cn } from 'design-system';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { countOverlapPairs } from 'domains/calendar/utils';
-import { formatDayMonth } from 'utils/date-time';
 import { useStoredBoolean } from '@web-app/hooks';
 import { useCalendarWeek } from '../queries';
 import {
+  VIEW_DAYS,
   addDays,
   checkIsSameDay,
+  countViewSteps,
+  formatViewHeading,
   getDayStart,
   getLengthForMinutes,
+  getViewDays,
+  getViewStart,
   getWeekStart,
   getWeekdayIndex,
+  type CalendarView,
 } from './calendar-layout';
 import { CalendarLegend } from './calendar-legend';
 import { CalendarOptions } from './calendar-options';
 import { CalendarPanel } from './calendar-panel';
+import { CalendarViewSwitch } from './calendar-view-switch';
 import { DayHeader } from './day-header';
 import { DayPicker } from './day-picker';
 import { useIsPhone } from './use-is-phone';
@@ -26,25 +32,17 @@ import { useSwipePanels, type StepDirection } from './use-swipe-panels';
 
 const NOW_TICK_MS = 60_000;
 const HIGHLIGHT_OVERLAPS_KEY = 'kombinat:calendar:highlight-overlaps';
+const DAY_VIEW_KEY = 'kombinat:calendar:day-view';
+const VIEW_GRID_CLASS_NAMES: Record<CalendarView, string> = {
+  week: 'grid-cols-7',
+  day: 'grid-cols-1',
+};
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 // Room for quick swipes in a row on a phone before the scroller recentres.
 const PHONE_PANEL_RADIUS = 3;
 
-function formatWeekRange(weekStart: Date): string {
-  return `${formatDayMonth(weekStart)} – ${formatDayMonth(addDays(weekStart, 6))}`;
-}
-
 function formatHour(hour: number): string {
   return `${String(hour).padStart(2, '0')}:00`;
-}
-
-// Rounded, so a day that is 23 or 25 hours long around a clock change still counts as one.
-function countWholeDays(from: Date, to: Date): number {
-  return Math.round((to.getTime() - from.getTime()) / 86_400_000);
-}
-
-function getWeekDays(weekStart: Date): Date[] {
-  return Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
 }
 
 function checkIsTypingTarget(target: EventTarget | null): boolean {
@@ -62,8 +60,12 @@ export function WeekCalendar() {
     HIGHLIGHT_OVERLAPS_KEY,
     false,
   );
+  const [isDayView, setIsDayView] = useStoredBoolean(DAY_VIEW_KEY, false);
+  const view: CalendarView = isPhone || isDayView ? 'day' : 'week';
+  const isDetailed = isDayView && !isPhone;
+  const headingView: CalendarView = isPhone ? 'week' : view;
   const weekStart = getWeekStart(selectedDay);
-  const stepDays = isPhone ? 1 : 7;
+  const stepDays = VIEW_DAYS[view];
   const panelRadius = isPhone ? PHONE_PANEL_RADIUS : 1;
   const previousWeek = useCalendarWeek(addDays(weekStart, -7), false);
   const currentWeek = useCalendarWeek(weekStart, true);
@@ -75,7 +77,7 @@ export function WeekCalendar() {
   );
 
   const getWeekEntries = (day: Date): CalendarEntry[] => {
-    const offset = countWholeDays(weekStart, getWeekStart(day)) / 7;
+    const offset = countViewSteps(weekStart, day, 'week');
     const week = match(offset)
       .with(-1, () => previousWeek)
       .with(1, () => nextWeek)
@@ -90,20 +92,31 @@ export function WeekCalendar() {
   );
   const visibleDay = addDays(selectedDay, preview * stepDays);
   const visibleWeekStart = getWeekStart(visibleDay);
-  const isCurrentWeek = checkIsSameDay(visibleWeekStart, getWeekStart(now));
+  const visiblePeriodStart = getViewStart(visibleDay, headingView);
+  const isShowingToday = checkIsSameDay(visiblePeriodStart, getViewStart(now, headingView));
 
-  const showWeek = (direction: StepDirection) => {
+  const showAdjacentPeriod = (direction: StepDirection) => {
     if (isPhone) setSelectedDay(day => addDays(day, direction * 7));
     else slide(direction);
   };
 
   const showToday = (behavior?: ScrollBehavior) => {
     const today = getDayStart(new Date());
-    const steps = isPhone
-      ? countWholeDays(selectedDay, today)
-      : countWholeDays(weekStart, getWeekStart(today)) / 7;
+    const steps = countViewSteps(selectedDay, today, view);
     if (steps === 1 || steps === -1) slide(steps, behavior);
     else setSelectedDay(today);
+  };
+
+  const showView = (next: CalendarView) => {
+    if (isPhone) return;
+    match(next)
+      .with('day', () => {
+        if (isDayView) return;
+        setSelectedDay(getDayStart(new Date()));
+        setIsDayView(true);
+      })
+      .with('week', () => setIsDayView(false))
+      .exhaustive();
   };
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
@@ -115,6 +128,8 @@ export function WeekCalendar() {
       .with('j', 'n', () => slide(1, 'instant'))
       .with('k', 'p', () => slide(-1, 'instant'))
       .with('t', () => showToday('instant'))
+      .with('d', () => showView('day'))
+      .with('w', () => showView('week'))
       .otherwise(() => undefined);
   });
 
@@ -127,32 +142,43 @@ export function WeekCalendar() {
   return (
     <>
       {currentWeek.error && <ErrorState message={currentWeek.error.message} />}
-      <div className="text-fg [--hour-height:48px] max-sm:[--hour-height:60px]">
+      <div
+        className={cn(
+          'text-fg [--hour-height:48px] max-sm:[--hour-height:60px]',
+          isDetailed && '[--hour-height:120px]',
+        )}
+      >
         <div className="sticky top-below-headers z-40 bg-page">
           <div className="rounded-t-xl border-x border-t border-line bg-surface">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
               <h2 aria-live="polite" className="text-title-md text-fg tabular-nums">
                 <span
-                  key={visibleWeekStart.toISOString()}
+                  key={visiblePeriodStart.toISOString()}
                   className="inline-block animate-in duration-200 fade-in"
                 >
-                  {formatWeekRange(visibleWeekStart)}
+                  {formatViewHeading(visibleDay, headingView)}
                 </span>
               </h2>
               <div className="flex items-center gap-1">
+                {!isPhone && (
+                  <>
+                    <CalendarViewSwitch view={view} onViewChange={showView} />
+                    <span aria-hidden="true" className="mx-1 h-4 w-px bg-line-strong" />
+                  </>
+                )}
                 <Button
                   variant="tertiary"
                   size="icon-small"
-                  aria-label="Previous week"
+                  aria-label={`Previous ${headingView}`}
                   aria-keyshortcuts="K"
-                  onClick={() => showWeek(-1)}
+                  onClick={() => showAdjacentPeriod(-1)}
                 >
                   <ChevronLeft className="transition-transform duration-200 ease-out-quint group-hover/button:-translate-x-0.5" />
                 </Button>
                 <Button
                   variant="tertiary"
                   size="small"
-                  isActive={isCurrentWeek}
+                  isActive={isShowingToday}
                   aria-keyshortcuts="T"
                   className="text-nav-sm"
                   onClick={() => showToday()}
@@ -162,9 +188,9 @@ export function WeekCalendar() {
                 <Button
                   variant="tertiary"
                   size="icon-small"
-                  aria-label="Next week"
+                  aria-label={`Next ${headingView}`}
                   aria-keyshortcuts="J"
-                  onClick={() => showWeek(1)}
+                  onClick={() => showAdjacentPeriod(1)}
                 >
                   <ChevronRight className="transition-transform duration-200 ease-out-quint group-hover/button:translate-x-0.5" />
                 </Button>
@@ -185,9 +211,9 @@ export function WeekCalendar() {
                         <div
                           key={anchor.toISOString()}
                           aria-hidden={index !== panelRadius || undefined}
-                          className="grid w-full shrink-0 grid-cols-7"
+                          className={cn('grid w-full shrink-0', VIEW_GRID_CLASS_NAMES[view])}
                         >
-                          {getWeekDays(getWeekStart(anchor)).map(day => (
+                          {getViewDays(anchor, view).map(day => (
                             <DayHeader
                               key={day.toISOString()}
                               day={day}
@@ -202,7 +228,7 @@ export function WeekCalendar() {
               )}
               {isPhone && (
                 <DayPicker
-                  days={getWeekDays(visibleWeekStart)}
+                  days={getViewDays(visibleWeekStart, 'week')}
                   selectedIndex={getWeekdayIndex(visibleDay)}
                   now={now}
                   onSelect={index => setSelectedDay(addDays(visibleWeekStart, index))}
@@ -232,10 +258,11 @@ export function WeekCalendar() {
                 {panelAnchors.map((anchor, index) => (
                   <CalendarPanel
                     key={anchor.toISOString()}
-                    days={isPhone ? [anchor] : getWeekDays(getWeekStart(anchor))}
+                    days={getViewDays(anchor, view)}
                     entries={getWeekEntries(anchor)}
                     now={now}
                     isCurrent={index === panelRadius}
+                    isDetailed={isDetailed}
                     isHighlightingOverlaps={isHighlightingOverlaps}
                   />
                 ))}
