@@ -436,6 +436,10 @@
 
 /* A touch target on phones is 44px. The ::after reaches 8px past a 28px control on every side, so
    the control answers taps there while its row stays as short as on desktop. */
+@utility scroll-fade {
+  @apply pointer-events-none sticky z-1 after:absolute after:inset-x-0 after:top-0 after:h-6 after:bg-linear-to-b after:from-page after:to-transparent;
+}
+
 @utility tap-area {
   @apply relative max-sm:after:absolute max-sm:after:-inset-2;
 }
