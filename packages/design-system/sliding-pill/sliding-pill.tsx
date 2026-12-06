@@ -87,18 +87,46 @@ export function SlidingPill({ activeSelector, className }: SlidingPillProps) {
     };
   }, [activeSelector]);
 
+  const radius = box.height / 2;
+  const partClassName = cn(
+    'absolute top-0 left-0 bg-overlay will-change-transform',
+    isAfterFirstPaint && 'transition-transform duration-300 ease-out-quint',
+  );
   return (
     <span
       ref={pillRef}
       aria-hidden="true"
       className={cn(
-        'pointer-events-none absolute top-0 left-0 rounded-full bg-overlay',
-        isAfterFirstPaint &&
-          'transition-[translate,width,height,opacity] duration-300 ease-out-quint',
+        'pointer-events-none absolute top-0 left-0',
+        isAfterFirstPaint && 'transition-opacity duration-300 ease-out-quint',
         !box.isVisible && 'opacity-0',
         className,
       )}
-      style={{ width: box.width, height: box.height, translate: `${box.x}px ${box.y}px` }}
-    />
+    >
+      <span
+        className={cn(partClassName, 'rounded-l-full')}
+        style={{
+          width: radius + 1,
+          height: box.height,
+          transform: `translate(${box.x}px, ${box.y}px)`,
+        }}
+      />
+      <span
+        className={cn(partClassName, 'origin-left')}
+        style={{
+          width: 1,
+          height: box.height,
+          transform: `translate(${box.x + radius}px, ${box.y}px) scaleX(${Math.max(box.width - box.height, 0)})`,
+        }}
+      />
+      <span
+        className={cn(partClassName, 'rounded-r-full')}
+        style={{
+          width: radius + 1,
+          height: box.height,
+          transform: `translate(${box.x + box.width - radius - 1}px, ${box.y}px)`,
+        }}
+      />
+    </span>
   );
 }
