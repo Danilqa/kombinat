@@ -22,6 +22,7 @@ import {
   Play,
   Plug,
   RotateCcw,
+  Shapes,
   ScrollText,
   SkipForward,
   Smartphone,
@@ -31,6 +32,7 @@ import {
   Users,
   Wallet,
   Webhook,
+  Zap,
   type LucideIcon,
 } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
@@ -130,6 +132,8 @@ const REASONS: Reason[] = [
 
 const FEATURES: ConveyorItem[] = [
   { icon: GitMerge, label: 'Routines in git' },
+  { icon: Zap, label: 'Low-effort automations' },
+  { icon: Shapes, label: 'Not opinionated' },
   { icon: CalendarClock, label: 'Cron schedules' },
   { icon: Webhook, label: 'Webhooks' },
   { icon: Bot, label: 'Claude Code and Codex' },
