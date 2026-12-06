@@ -31,7 +31,6 @@ const TOKEN_KINDS: [keyof TokenCounts, string][] = [
 ];
 
 const OPEN_KEY = 'kombinat:routine:token-usage-open';
-
 const PANEL_ID = 'token-usage';
 
 interface TokenUsageSectionProps {
@@ -42,13 +41,13 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
   const [isOpen, setIsOpen] = useStoredBoolean(OPEN_KEY, false);
   const total = getTokenTotal(usage.counts);
   const maxDayTotal = Math.max(...usage.days.map(day => day.total));
-  const runCount = `${usage.runs} ${usage.runs === 1 ? 'run' : 'runs'}`;
+  const runsLabel = `${usage.runs} ${usage.runs === 1 ? 'run' : 'runs'}`;
   return (
     <section>
       <SectionHeader.Root
         aside={
           <SectionHeader.Aside>
-            {isOpen ? 'Includes cache reads' : `${formatTokens(total)} in ${runCount}`}
+            {isOpen ? 'Includes cache reads' : `${formatTokens(total)} in ${runsLabel}`}
           </SectionHeader.Aside>
         }
       >
@@ -73,7 +72,7 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
         <Card.Root id={PANEL_ID} className="animate-in duration-200 fade-in">
           <div className="flex flex-col gap-6 p-4 md:flex-row md:items-end md:gap-10">
             <dl className="grid shrink-0 grid-cols-3 gap-6 md:w-96">
-              <Stat label="Used" value={formatTokens(total)} note={runCount} />
+              <Stat label="Used" value={formatTokens(total)} note={runsLabel} />
               <Stat
                 label="Per run"
                 value={formatTokens(Math.round(total / usage.runs))}
