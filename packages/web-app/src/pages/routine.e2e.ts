@@ -135,11 +135,22 @@ test('shows the tokens each routine used in the last 7 days', async ({ page, kom
   await page.getByRole('link', { name: 'night-agent-tasks' }).click();
 
   const usage = page.locator('section', { hasText: 'Tokens, last 7 days' });
+  const toggle = usage.getByRole('button', { name: 'Tokens, last 7 days' });
+  await expect(usage).toContainText('3M in 2 runs');
+  await expect(usage.getByRole('list', { name: 'Tokens per day' })).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(usage).toContainText('Used3M2 runs');
   await expect(usage).toContainText('Per run1.5Mon average');
   await expect(usage).toContainText('Share75%of all routines');
   await expect(usage).toContainText('Input3KOutput27KCache write270KCache read2.7M');
   await expect(page.getByRole('row', { name: /2M$/ })).toHaveCount(1);
+
+  await page.reload();
+  await expect(usage.getByRole('list', { name: 'Tokens per day' })).toBeVisible();
+  await toggle.click();
+  await expect(usage).toContainText('3M in 2 runs');
+  await expect(usage.getByRole('list', { name: 'Tokens per day' })).toBeHidden();
 });
 
 test('keeps the open tab in the URL', async ({ page, kombinat }) => {
@@ -622,6 +633,7 @@ test.describe('on a phone', () => {
       tokens: { input: 1000, output: 9000, cacheWrite: 90_000, cacheRead: 900_000 },
     });
     await page.goto('/routines/night-agent-tasks');
+    await page.getByRole('button', { name: 'Tokens, last 7 days' }).tap();
 
     const bar = page.getByRole('img', { name: /: 1M tokens$/ });
     // A tap's focus opens Radix's tooltip and its click closes it. Check it after the click.
@@ -632,7 +644,7 @@ test.describe('on a phone', () => {
     await clicked;
     await expect(bar).toHaveAttribute('data-state', /open/);
     await expect(page.getByRole('tooltip')).toContainText('1M tokens');
-    await page.getByRole('heading', { name: 'Tokens, last 7 days' }).tap();
+    await page.getByRole('heading', { level: 1 }).tap();
     await expect(page.getByRole('tooltip')).toHaveCount(0);
   });
 });
