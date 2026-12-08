@@ -17,7 +17,7 @@ import type {
   RoutineTemplateNeed,
 } from './types';
 
-type WebhookSettings = Pick<RoutineSummary, 'webhook' | 'webhookPoll'>;
+type WebhookSettings = Pick<RoutineSummary, 'webhook' | 'poll'>;
 
 interface ChangedLines {
   added: number;
@@ -26,7 +26,7 @@ interface ChangedLines {
 
 // A routine that polls has a queue and a call log too, though no request reaches it.
 export function checkHasWebhookOrPoll(routine: WebhookSettings): boolean {
-  return routine.webhook || routine.webhookPoll !== null;
+  return routine.webhook || routine.poll !== null;
 }
 
 export function getMemoryChangeVerb(memory: RoutineMemory): string {

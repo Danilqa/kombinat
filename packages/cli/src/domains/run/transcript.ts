@@ -48,7 +48,7 @@ function toHookItem(event: HookEvent, index: number): HookItem {
     output: event.output,
     phase: match(event.type)
       .with('check', (): HookPhase => 'check')
-      .with('webhook_poll', (): HookPhase => 'poll')
+      .with('poll', (): HookPhase => 'poll')
       .with('before_hook', (): HookPhase => 'before')
       .with('after_hook', (): HookPhase => 'after')
       .exhaustive(),

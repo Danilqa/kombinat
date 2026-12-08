@@ -427,22 +427,22 @@ test('logs the webhook calls of a routine with what each of them did', async ({
   });
 });
 
-test('shows the command a routine polls for webhooks with and how often', async ({
+test('shows the command a routine polls with and how often', async ({
   page,
   kombinat,
 }) => {
   kombinat.addRoutine({
     name: 'review-requests',
-    webhookPoll: 'node scripts/list-review-requests.mjs',
-    webhookPollMinutes: 2,
+    poll: 'node scripts/list-review-requests.mjs',
+    pollMinutes: 2,
   });
   await page.goto('/');
 
   const row = page.getByRole('row', { name: /review-requests/ });
-  await expect(row.getByRole('img', { name: 'Polls for webhooks' })).toBeVisible();
+  await expect(row.getByRole('img', { name: 'Polls for new items' })).toBeVisible();
   await row.getByRole('link', { name: 'review-requests' }).click();
   await expect(page.getByRole('main')).toMatchAriaSnapshot(`
-    - term: Webhook poll
+    - term: Poll
     - definition: node scripts/list-review-requests.mjs
     - term: Polled
     - definition: Every 2 minutes

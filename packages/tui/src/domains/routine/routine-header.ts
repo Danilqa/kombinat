@@ -88,14 +88,14 @@ export function routineHeaderLines(
     ...(routine.check === null
       ? []
       : [{ label: 'check', value: [text(routine.check, S.cyan)], isWide: true }]),
-    ...(routine.webhookPoll === null || routine.webhookPollMinutes === null
+    ...(routine.poll === null || routine.pollMinutes === null
       ? []
       : [
           {
             label: 'poll',
             value: [
-              text(routine.webhookPoll, S.cyan),
-              text(` · ${getPollIntervalLabel(routine.webhookPollMinutes).toLowerCase()}`, S.dim),
+              text(routine.poll, S.cyan),
+              text(` · ${getPollIntervalLabel(routine.pollMinutes).toLowerCase()}`, S.dim),
             ],
             isWide: true,
           },

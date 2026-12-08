@@ -14,7 +14,6 @@ import { checkIsRunning, startDetachedRun } from '../run/launcher';
 import { logWebhookCall } from './call-log';
 import { startOrQueueRun } from './receive';
 
-// How many ids of items that are no longer listed stay known, in case they are listed again.
 export const UNLISTED_SEEN_LIMIT = 1000;
 const LINE_PREVIEW_CHARS = 200;
 
@@ -86,7 +85,7 @@ export function parsePollOutput(stdout: string): PollOutput {
     if (!parsed.success) {
       return {
         outcome: 'invalid',
-        error: `webhookPoll must print one JSON object with an id per line, got: ${line.slice(0, LINE_PREVIEW_CHARS)}`,
+        error: `poll must print one JSON object with an id per line, got: ${line.slice(0, LINE_PREVIEW_CHARS)}`,
       };
     }
     const { id, body, conversation = null } = parsed.data;
@@ -107,10 +106,10 @@ export function mergeSeenIds(seen: string[], listed: string[], handled: Set<stri
 
 // A tick may come a moment early, so half a tick counts as on time.
 export function checkIsPollDue(routine: Routine, now: Date): boolean {
-  if (routine.webhookPollMinutes === null || pollingRoutines.has(routine.name)) return false;
+  if (routine.pollMinutes === null || pollingRoutines.has(routine.name)) return false;
   const state = readPollState(routine.name);
   if (state === null) return true;
-  const waitMs = routine.webhookPollMinutes * 60_000 - config.tickSeconds * 500;
+  const waitMs = routine.pollMinutes * 60_000 - config.tickSeconds * 500;
   return now.getTime() - new Date(state.polledAt).getTime() >= waitMs;
 }
 
@@ -143,7 +142,7 @@ function startNewItems(routine: Routine, items: PolledItem[]): Set<string> {
 }
 
 // Resolves to a line for the daemon's log, or null when the poll found nothing new.
-export async function pollWebhooks(
+export async function runPoll(
   routine: Routine,
   command: string,
   now = new Date(),
@@ -152,14 +151,14 @@ export async function pollWebhooks(
   pollingRoutines.add(routine.name);
   try {
     const result = await runHookCommand({
-      type: 'webhook_poll',
+      type: 'poll',
       command,
       cwd: config.projectRoot,
       env: { ...process.env, KOMBINAT_ROUTINE: routine.name },
       input: '',
       timeoutMs,
     });
-    const hookError = getHookError('webhookPoll', result, timeoutMs);
+    const hookError = getHookError('poll', result, timeoutMs);
     const output: PollOutput =
       hookError === null
         ? parsePollOutput(result.stdout)
@@ -176,7 +175,7 @@ export async function pollWebhooks(
           seen: state?.seen ?? null,
           isFailureReported: isReported || canReport,
         });
-        return `webhookPoll of ${routine.name} failed: ${error}`;
+        return `poll of ${routine.name} failed: ${error}`;
       })
       .with({ outcome: 'listed' }, ({ items }) => {
         const listed = items.map(item => item.id);

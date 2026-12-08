@@ -21,7 +21,7 @@ interface ScheduleCellProps {
 
 function getWebhookLabel(routine: RoutineSummary): string {
   if (routine.webhook) return routine.schedule ? 'Also runs on webhook' : 'Runs on webhook';
-  return routine.schedule ? 'Also polls for webhooks' : 'Polls for webhooks';
+  return routine.schedule ? 'Also polls for new items' : 'Polls for new items';
 }
 
 function ScheduleCell({ routine }: ScheduleCellProps) {

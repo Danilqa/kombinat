@@ -7,7 +7,7 @@
 ## ✨ Features
 
 - **Routines in git.** One markdown file each, live within 5 minutes of the merge. Start from a template on the dashboard.
-- **Schedule or webhook.** Cron, once at a time you pick, or a request from Linear, GitHub or any other app. If those apps cannot send requests to your machine, a command that lists their items, such as the open pull requests, runs every few minutes, and each new item starts a run.
+- **Schedule, polling or webhook.** Cron, once at a time you pick, or a request from Linear, GitHub or any other app.
 - **Any agent.** Claude Code, Codex or any other CLI.
 - **Your setup.** Your logins, skills, MCP servers, browser and `CLAUDE.md`.
 - **No API bill.** Runs on your subscription.
@@ -150,7 +150,7 @@ To update them, see [packages/skills](packages/skills/README.md#install).
 - `startsAfter` is another routine whose runs start this one, with their result, see [Chains](#chains).
 - `enabled: false` keeps the file but stops the schedule.
 - `webhook: true` lets other apps start the routine with a request, see [docs/webhook.md](docs/webhook.md).
-- `webhookPoll` is an optional shell command that lists items, such as the open pull requests, every `webhookPollMinutes`, and each new item starts a run, for apps that cannot reach your machine with a request, see [docs/webhook.md](docs/webhook.md#polling).
+- `poll` is an optional shell command that lists items, such as the open pull requests, every `pollMinutes`, and each new item starts a run, for apps that cannot reach your machine with a request, see [docs/webhook.md](docs/webhook.md#polling).
 - `memory: true` keeps notes that carry over between runs, see below. Off by default.
 
 `kombinat validate` checks every routine file and `routines/defaults.yaml`. It reports settings it does not know, such as `scheduel`, settings set twice, the first wrong value in each file, and a `startsAfter` that names a missing routine or makes a loop. The daemon doesn't warn about unknown or repeated settings. Run `validate` after you edit a routine.
@@ -245,7 +245,7 @@ A setting the agent does not support fails validation.
 
 ## 🪝 Webhooks
 
-A routine with `webhook: true` also runs when another app, such as Linear or GitHub, sends it a request. The request body goes into the prompt, an optional `webhookGate` command checks and filters requests, and requests that arrive while the routine runs wait in a queue. The gate can also tie requests to a conversation, so that follow-ups, such as messages to a Linear agent, continue the run that the first request started. When the app cannot reach your machine, a `webhookPoll` command fetches the requests instead: it lists items, and each new one starts a run. See [docs/webhook.md](docs/webhook.md).
+A routine with `webhook: true` also runs when another app, such as Linear or GitHub, sends it a request. The request body goes into the prompt, an optional `webhookGate` command checks and filters requests, and requests that arrive while the routine runs wait in a queue. The gate can also tie requests to a conversation, so that follow-ups, such as messages to a Linear agent, continue the run that the first request started. When the app cannot reach your machine, a `poll` command fetches the requests instead: it lists items, and each new one starts a run. See [docs/webhook.md](docs/webhook.md).
 
 ## 🎉 Updating
 

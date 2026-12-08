@@ -22,7 +22,7 @@ Start with the facts. Run `kombinat` from the folder with `routines/`, with its 
 - The forecast has a `runsOutAt`, so runs wait for the reset. Cut the routines with the largest share first.
 - Most of its scheduled runs answer "No…" or "Nothing…", and it has no `check` to skip them.
 - The model is bigger than the job. Without `model`, Claude runs `claude-opus-5-5`. Lookups and short reports need only `claude-haiku-5-5` and `effort: low`.
-- It runs more often than its work changes, or its `webhookPollMinutes` is shorter than the job needs.
+- It runs more often than its work changes, or its `pollMinutes` is shorter than the job needs.
 - A small job keeps the default `timeoutMinutes` of 55 and has no `maxBudgetTokens`.
 - It has `memory: true` where a label or an open pull request could hold the state. Every run reads the notes.
 - A home or side project runs on the work plan. Give it its own `account`.
@@ -31,7 +31,7 @@ Start with the facts. Run `kombinat` from the folder with `routines/`, with its 
 ## Safety
 
 - `permissionMode` is `bypassPermissions` or `danger-full-access`.
-- It reads text from outside, such as issues, chats, webhook bodies or what a `webhookPoll` prints, and the prompt doesn't call that text data, or its permissions are wider than the job.
+- It reads text from outside, such as issues, chats, webhook bodies or what a `poll` prints, and the prompt doesn't call that text data, or its permissions are wider than the job.
 - It has `webhook: true` and no `webhookGate`. Anyone who can reach the URL then starts a run with their own text.
 - The prompt doesn't forbid what must not happen, such as merge, deploy, delete or close.
 - It edits code without `worktree: true`, so it works in the checkout a person may use.

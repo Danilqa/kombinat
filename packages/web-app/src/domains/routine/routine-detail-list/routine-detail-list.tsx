@@ -117,16 +117,16 @@ function getStatEntries(
             span: 'wide' as const,
           },
         ]),
-    ...(routine.webhookPoll === null || routine.webhookPollMinutes === null
+    ...(routine.poll === null || routine.pollMinutes === null
       ? []
       : [
           {
-            label: 'Webhook poll',
-            value: routine.webhookPoll,
+            label: 'Poll',
+            value: routine.poll,
             isMono: true,
             span: 'wide' as const,
           },
-          { label: 'Polled', value: getPollIntervalLabel(routine.webhookPollMinutes) },
+          { label: 'Polled', value: getPollIntervalLabel(routine.pollMinutes) },
         ]),
     ...(routine.command === null
       ? []

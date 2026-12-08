@@ -704,9 +704,9 @@ test('a routine waits while it runs to start after a run, and loops start nothin
   }
 });
 
-test('a routine with webhookPoll is polled each time its minutes have passed, unless it is disabled', async () => {
-  writeRoutine('polled', 'webhookPoll: "true"\nwebhookPollMinutes: 2');
-  writeRoutine('polled-off', 'webhookPoll: "true"\nenabled: false');
+test('a routine with a poll is polled each time its minutes have passed, unless it is disabled', async () => {
+  writeRoutine('polled', 'poll: "true"\npollMinutes: 2');
+  writeRoutine('polled-off', 'poll: "true"\nenabled: false');
   const first = tick(new Date('2026-10-04T04:00:30'));
   assert.deepEqual(await Promise.all(first.polls), [
     'polled polled: noted 0 items, new ones start runs',
@@ -718,7 +718,7 @@ test('a routine with webhookPoll is polled each time its minutes have passed, un
 });
 
 test('the queue of a routine that only polls starts its items, as that of a webhook does', async () => {
-  writeRoutine('polled-queue', 'webhookPoll: "true"\nagent: command\ncommand: "true"');
+  writeRoutine('polled-queue', 'poll: "true"\nagent: command\ncommand: "true"');
   const polledQueue = routineNameSchema.parse('polled-queue');
   enqueueWebhook(polledQueue, makeWebhook('20261204T040000Z-aaaa', '{"n":1}'));
   await waitUntilIdle();

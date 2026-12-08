@@ -15,7 +15,7 @@ import {
 import { parseJson } from '../../utils/json';
 
 export const hookEventSchema = z.object({
-  type: z.enum(['check', 'webhook_poll', 'before_hook', 'after_hook']),
+  type: z.enum(['check', 'poll', 'before_hook', 'after_hook']),
   command: z.string(),
   exitCode: z.number().nullable(),
   output: z.string(),

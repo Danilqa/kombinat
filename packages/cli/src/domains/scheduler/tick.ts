@@ -32,7 +32,7 @@ import { dropQueuedRun, readQueuedRuns, writeQueuedRuns } from '../run/queued-ru
 import type { RunOptions } from '../run/runner';
 import { getRunningRuns, listRuns } from '../run/storage';
 import { checkIsWaitOver, requestWaitAction } from '../run/usage-limit';
-import { checkIsPollDue, pollWebhooks } from '../webhook/poll';
+import { checkIsPollDue, runPoll } from '../webhook/poll';
 import { listQueuedRoutines, takeQueuedWebhook } from '../webhook/queue';
 import { startWebhook } from '../webhook/start';
 import { findChainStart } from './chain';
@@ -405,11 +405,11 @@ export function tick(now = new Date()): TickResult {
 
   // A poll takes no slot: it starts no agent, and what it finds waits in the queue.
   for (const routine of routines) {
-    const { name, webhookPoll } = routine;
-    if (webhookPoll === null || !routine.enabled || !checkIsPollDue(routine, now)) continue;
+    const { name, poll } = routine;
+    if (poll === null || !routine.enabled || !checkIsPollDue(routine, now)) continue;
     polls.push(
-      pollWebhooks(routine, webhookPoll, now).catch(
-        (err: unknown) => `webhookPoll of ${name} failed: ${getErrorMessage(err)}`,
+      runPoll(routine, poll, now).catch(
+        (err: unknown) => `poll of ${name} failed: ${getErrorMessage(err)}`,
       ),
     );
   }

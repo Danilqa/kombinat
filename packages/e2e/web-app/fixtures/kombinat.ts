@@ -33,8 +33,8 @@ export interface RoutineFile {
   enabled?: boolean;
   webhook?: boolean;
   webhookGate?: string;
-  webhookPoll?: string;
-  webhookPollMinutes?: number;
+  poll?: string;
+  pollMinutes?: number;
   check?: string;
   timeoutMinutes?: number;
   runs?: number;

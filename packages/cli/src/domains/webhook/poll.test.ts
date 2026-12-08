@@ -19,7 +19,7 @@ const {
   checkIsPollDue,
   mergeSeenIds,
   parsePollOutput,
-  pollWebhooks,
+  runPoll,
   readPollState,
   UNLISTED_SEEN_LIMIT,
 } = await import('./poll');
@@ -34,15 +34,15 @@ const { makeRunRecord } = await import('domains/run/mocks');
 function addRoutine(name: string, poll = `cat ${itemsFile}`): RoutineName {
   fs.writeFileSync(
     path.join(routinesDir, `${name}.md`),
-    `---\nname: ${name}\ncwd: /tmp\nagent: command\ncommand: "true"\nwebhookPoll: ${poll}\n---\nHello`,
+    `---\nname: ${name}\ncwd: /tmp\nagent: command\ncommand: "true"\npoll: ${poll}\n---\nHello`,
   );
   return routineNameSchema.parse(name);
 }
 
 function poll(name: RoutineName, now = new Date()): Promise<string | null> {
   const routine = getRoutine(name);
-  assert.ok(routine.webhookPoll);
-  return pollWebhooks(routine, routine.webhookPoll, now);
+  assert.ok(routine.poll);
+  return runPoll(routine, routine.poll, now);
 }
 
 function listItems(...items: unknown[]): void {
@@ -90,7 +90,7 @@ test('a line that is not an object with an id makes the whole output invalid', (
   for (const line of ['not json', '["pr-1"]', '{"body":"No id"}', '{"id":" "}']) {
     assert.deepEqual(parsePollOutput(`{"id":"pr-1"}\n${line}`), {
       outcome: 'invalid',
-      error: `webhookPoll must print one JSON object with an id per line, got: ${line}`,
+      error: `poll must print one JSON object with an id per line, got: ${line}`,
     });
   }
 });
@@ -166,7 +166,7 @@ test('a poll that fails starts one failed run for several failures in a row', as
   const broken = addRoutine('broken', 'echo no token >&2; exit 3');
   assert.equal(
     await poll(broken),
-    'webhookPoll of broken failed: webhookPoll exited with 3: no token',
+    'poll of broken failed: poll exited with 3: no token',
   );
   assert.equal(countRunLogs(broken), 1);
   const [log] = fs
@@ -175,7 +175,7 @@ test('a poll that fails starts one failed run for several failures in a row', as
   assert.ok(log);
   const [event] = fs.readFileSync(path.join(stateDir, 'runs', broken, log), 'utf8').split('\n');
   assert.deepEqual(JSON.parse(event ?? ''), {
-    type: 'webhook_poll',
+    type: 'poll',
     command: 'echo no token >&2; exit 3',
     exitCode: 3,
     output: 'no token',
@@ -192,7 +192,7 @@ test('a failure while the routine runs is reported by a later poll, and a good p
   keepRunning(flaky);
   assert.match(
     (await poll(flaky)) ?? '',
-    /^webhookPoll of flaky failed: webhookPoll exited with 1/,
+    /^poll of flaky failed: poll exited with 1/,
   );
   assert.equal(countRunLogs(flaky), 0);
   assert.equal(readPollState(flaky)?.isFailureReported, false);
@@ -200,7 +200,7 @@ test('a failure while the routine runs is reported by a later poll, and a good p
   fs.writeFileSync(path.join(tmp, 'flaky.jsonl'), 'not an item');
   assert.equal(
     await poll(flaky),
-    'webhookPoll of flaky failed: webhookPoll must print one JSON object with an id per line, got: not an item',
+    'poll of flaky failed: poll must print one JSON object with an id per line, got: not an item',
   );
   assert.equal(countRunLogs(flaky), 0);
 
@@ -210,14 +210,14 @@ test('a failure while the routine runs is reported by a later poll, and a good p
 });
 
 test('a routine is polled again once its minutes have passed', async () => {
-  const paced = addRoutine('paced', 'true\nwebhookPollMinutes: 10');
+  const paced = addRoutine('paced', 'true\npollMinutes: 10');
   const routine = getRoutine(paced);
   const polledAt = new Date('2026-12-07T10:00:00Z');
   assert.equal(checkIsPollDue(routine, polledAt), true);
   await poll(paced, polledAt);
   assert.equal(checkIsPollDue(routine, new Date('2026-12-07T10:09:00Z')), false);
   assert.equal(checkIsPollDue(routine, new Date('2026-12-07T10:10:00Z')), true);
-  const unpolled = { ...routine, webhookPoll: null, webhookPollMinutes: null };
+  const unpolled = { ...routine, poll: null, pollMinutes: null };
   assert.equal(checkIsPollDue(unpolled, new Date('2026-12-07T11:00:00Z')), false);
 });
 
@@ -226,8 +226,8 @@ test('a poll that runs past its limit is killed and fails a run, and the ids sta
   listItems({ id: 'pr-1' });
   await poll(slow);
 
-  const line = await pollWebhooks(getRoutine(slow), 'sleep 5', new Date(), 100);
-  assert.match(line ?? '', /^webhookPoll of slow failed: webhookPoll was killed after /);
+  const line = await runPoll(getRoutine(slow), 'sleep 5', new Date(), 100);
+  assert.match(line ?? '', /^poll of slow failed: poll was killed after /);
   assert.equal(countRunLogs(slow), 1);
   assert.deepEqual(readPollState(slow)?.seen, ['pr-1']);
 });

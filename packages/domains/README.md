@@ -208,8 +208,8 @@ The daemon's decision of when routines start. Every `KOMBINAT_TICK_SECONDS` (def
 - A disabled routine, or one that is already running, gets a skip.
 - At the concurrency limit (`KOMBINAT_MAX_CONCURRENT`, default 3) the routine does not start and no skip is recorded. The limit counts runs at work, not routines. A `waiting` or `retrying` run takes no part of the limit.
 - A routine with `runs` above 1 starts a batch, see [Several runs](#several-runs).
-- After the scheduled times, each enabled routine with `webhook: true` or a `webhookPoll` that is idle starts its oldest queued webhook, within the same limit.
-- Last, each enabled routine whose `webhookPoll` is due is [polled](#polling), which takes no part of the limit.
+- After the scheduled times, each enabled routine with `webhook: true` or a `poll` that is idle starts its oldest queued webhook, within the same limit.
+- Last, each enabled routine whose `poll` is due is [polled](#polling), which takes no part of the limit.
 - `scheduler.json` holds `lastTickAt` and, for each routine, its last scheduled time and its last 50 skips.
 
 #### Several runs
@@ -263,18 +263,18 @@ A routine can also run once at a time the user picks, such as tonight at 02:00, 
 
 ### routine
 
-A named, version-controlled unit of recurring agent work: one markdown file, `routines/<name>.md`. Its frontmatter holds scalar values only and sets `name`, `description`, `schedule`, `cwd`, `agent` and its settings, among them the [`account`](#accounts), `enabled`, `webhook` with an optional `webhookGate`, an optional [`webhookPoll`](#polling) with its `webhookPollMinutes`, `worktree`, `timeoutMinutes`, `retries`, `runs`, `maxParallel`, an optional [`check`](#checks), optional `before` and `after` hooks, and an optional [`startsAfter`](#chains) with its `startsWhen`. The body is the prompt. `routines/defaults.yaml`, in the same `key: value` lines, can set an `after` for every routine of the folder: a routine without its own gets it when it loads, and `after: false` gives it none.
+A named, version-controlled unit of recurring agent work: one markdown file, `routines/<name>.md`. Its frontmatter holds scalar values only and sets `name`, `description`, `schedule`, `cwd`, `agent` and its settings, among them the [`account`](#accounts), `enabled`, `webhook` with an optional `webhookGate`, an optional [`poll`](#polling) with its `pollMinutes`, `worktree`, `timeoutMinutes`, `retries`, `runs`, `maxParallel`, an optional [`check`](#checks), optional `before` and `after` hooks, and an optional [`startsAfter`](#chains) with its `startsWhen`. The body is the prompt. `routines/defaults.yaml`, in the same `key: value` lines, can set an `after` for every routine of the folder: a routine without its own gets it when it loads, and `after: false` gives it none.
 
 - `name` equals the file name and is lowercase kebab-case.
 - `schedule` is a 5-field cron in local time, or `manual`, which is stored as `null`.
 - `cwd` is required, and a leading `~` is expanded.
 - The prompt is not empty.
-- `agent` defaults to `claude`, `enabled` to `true`, `webhook` and `worktree` to `false`, `timeoutMinutes` to 55 and `retries` to 0. `webhook` and `worktree` must be `true` or `false`, `webhookGate` needs `webhook: true` and `check` needs a schedule. `webhookPollMinutes` needs `webhookPoll`, is a whole number from 1 and defaults to 5. `runs` and `maxParallel` default to 1, and `maxParallel` is at most `runs`. `startsAfter` is a routine name, `startsWhen` needs it and defaults to `succeeds`.
+- `agent` defaults to `claude`, `enabled` to `true`, `webhook` and `worktree` to `false`, `timeoutMinutes` to 55 and `retries` to 0. `webhook` and `worktree` must be `true` or `false`, `webhookGate` needs `webhook: true` and `check` needs a schedule. `pollMinutes` needs `poll`, is a whole number from 1 and defaults to 5. `runs` and `maxParallel` default to 1, and `maxParallel` is at most `runs`. `startsAfter` is a routine name, `startsWhen` needs it and defaults to `succeeds`.
 - The schedule gives the routine its next run, `null` when it is manual or disabled, and its label: `Manual` or the cron in words.
 
 Clients see a routine as a summary (its definition plus next run, running, last run, last skip and [tokens](#tokens) of the last 7 days) or a detail (plus the prompt, skips, queued webhooks, webhook calls, [one-time runs](#one-time-runs) and [memory](#memory) notes). Its runs come page by page from `/api/runs`. They can start it with Run now, which answers 409 while the routine is running, and can give that run a changed prompt, which only that run gets. The dashboard's New run on the Runs page starts such a run with a prompt written from scratch, in the routine the user picks.
 
-A routine with `webhook: true` also starts from a [webhook](#webhook). A routine with `webhookPoll` also starts from each new item its command [lists](#polling).
+A routine with `webhook: true` also starts from a [webhook](#webhook). A routine with `poll` also starts from each new item its command [lists](#polling).
 
 #### Templates
 
@@ -323,13 +323,13 @@ A gate that exits with 79 prints `{"conversation":"<key>","message":"…"}`, wit
 
 #### Polling
 
-A routine's `webhookPoll`, a shell command, lists the items of an app that cannot reach the machine, in `poll.ts`. The tick starts it every `webhookPollMinutes`, at most half a tick early, for each enabled routine that has one, and does not wait for it. It runs in the project folder with the before hook's `KOMBINAT_REPO`, `PATH` and 3-minute limit, plus `KOMBINAT_ROUTINE`. A routine has one poll at a time.
+A routine's `poll`, a shell command, lists the items of an app that cannot reach the machine, in `poll.ts`. The tick starts it every `pollMinutes`, at most half a tick early, for each enabled routine that has one, and does not wait for it. It runs in the project folder with the before hook's `KOMBINAT_REPO`, `PATH` and 3-minute limit, plus `KOMBINAT_ROUTINE`. A routine has one poll at a time.
 
 1. It prints one JSON object per line, an item: `{"id":"…","body":…,"conversation":"…"}`. The `id`, a string or a number, tells items apart, and one printed twice counts once. The `body` becomes the payload, as it is when it is text and as JSON otherwise, and the whole line when there is none. The optional `conversation` is the key of a [conversation](#conversations).
 2. `<state dir>/polls/<routine>.json` holds when the routine was last polled and the ids it has seen. The first poll that succeeds only notes the ids. After it, each item with a new id starts, continues or queues a run as an accepted request does, without the gate and whether or not the routine has `webhook: true`, and is [logged](#call-log) as a call with the source `poll`.
 3. An item that finds the queue full or the routine disabled stays new, and so do the items after it, so a later poll takes them.
 4. The id of every item the command still prints is kept. Of the items it no longer prints, the newest 1,000 ids are kept. The ids are written after the runs start, so a daemon that stops in between starts those items again on the next poll.
-5. A poll that fails to start, exits with another code than 0, runs past its limit or prints a line that is not a JSON object with an `id` starts nothing and leaves the ids as they are. When the routine is idle, the poll's line, `{"type":"webhook_poll",…}`, goes first into the event log of a new run with the trigger `webhook`, which fails with the error before its agent starts, as after a failed [check](#checks). Of several failures in a row only the first does so, until a poll succeeds.
+5. A poll that fails to start, exits with another code than 0, runs past its limit or prints a line that is not a JSON object with an `id` starts nothing and leaves the ids as they are. When the routine is idle, the poll's line, `{"type":"poll",…}`, goes first into the event log of a new run with the trigger `webhook`, which fails with the error before its agent starts, as after a failed [check](#checks). Of several failures in a row only the first does so, until a poll succeeds.
 
 #### Call log
 
