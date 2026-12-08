@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 
 import type { AgentName } from '../agent/types';
+import type { RunRecord } from '../run/types';
 import type { RoutineName, RoutineTemplateId } from './ids';
 import type {
   addRoutineRequestSchema,
@@ -57,4 +58,24 @@ export interface RoutineTemplate {
 export interface ChainedRoutine {
   name: RoutineName;
   startsAfter: RoutineName | null;
+}
+
+// A chain from its first routine, step by step: each step holds the routines that start after
+// the routines of the step before.
+export interface Flow<T extends ChainedRoutine> {
+  start: RoutineName;
+  steps: T[][];
+}
+
+export type FlowCardState = 'working' | 'needs_you' | 'done';
+
+// A run that entered a flow on its own, with the runs it started down the chain. The card shows
+// the run that needs the user, the one at work, or else the furthest one.
+export interface FlowCard {
+  start: RunRecord;
+  runs: RunRecord[];
+  run: RunRecord;
+  startStep: number;
+  step: number;
+  state: FlowCardState;
 }

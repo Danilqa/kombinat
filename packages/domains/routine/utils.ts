@@ -1,14 +1,22 @@
-import { match } from 'ts-pattern';
+import { isMatching, match } from 'ts-pattern';
 
 import { describeCron, parseCron } from 'utils/cron';
 
 import type { AgentName } from '../agent/types';
 import type { RunId } from '../run/ids';
 import type { RunRecord } from '../run/types';
-import { getRunStatusLabel, getShownRunStatus } from '../run/utils';
+import {
+  checkIsRunActive,
+  compareRunsByNewest,
+  getRunStatusLabel,
+  getShownRunStatus,
+} from '../run/utils';
 import type { RoutineName } from './ids';
 import type {
   ChainedRoutine,
+  Flow,
+  FlowCard,
+  FlowCardState,
   MemoryChange,
   RoutineMemory,
   RoutineTemplate,
@@ -154,4 +162,122 @@ export function formatChainRunsSummary(chain: ChainRunLink[]): string {
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
   return [...counts].map(([label, count]) => `${count} ${label}`).join(' · ');
+}
+
+// Each chain from its first routine. A routine in a loop and the routines after it are in none.
+export function listFlows<T extends ChainedRoutine>(routines: T[]): Flow<T>[] {
+  const looped = new Set(listChainLoops(routines).flat());
+  const names = new Set(routines.map(routine => routine.name));
+  const listNext = (name: RoutineName) =>
+    routines.filter(routine => routine.startsAfter === name && !looped.has(routine.name));
+  return routines.flatMap(routine => {
+    const isStart =
+      !looped.has(routine.name) &&
+      (routine.startsAfter === null || !names.has(routine.startsAfter));
+    if (!isStart) return [];
+    const steps: T[][] = [];
+    for (let step = [routine]; step.length > 0; step = step.flatMap(({ name }) => listNext(name))) {
+      steps.push(step);
+    }
+    return steps.length > 1 ? [{ start: routine.name, steps }] : [];
+  });
+}
+
+function toTime(iso: string): number {
+  return Date.parse(iso);
+}
+
+// The daemon starts a routine once for the runs before it that ended since its last look, so a
+// chained run belongs to the last run before it that ended before it started.
+function findChainedRun(
+  before: RunRecord,
+  routine: RoutineName,
+  runs: RunRecord[],
+): RunRecord | undefined {
+  if (before.endedAt === null) return undefined;
+  const endedAt = toTime(before.endedAt);
+  const nextEndedAt = Math.min(
+    ...runs.flatMap(run =>
+      run.routine === before.routine && run.endedAt !== null && toTime(run.endedAt) > endedAt
+        ? [toTime(run.endedAt)]
+        : [],
+    ),
+  );
+  return runs
+    .filter(
+      run =>
+        run.routine === routine &&
+        isMatching({ trigger: 'chain' }, run) &&
+        toTime(run.startedAt) >= endedAt &&
+        toTime(run.startedAt) < nextEndedAt,
+    )
+    .toSorted((a, b) => toTime(a.startedAt) - toTime(b.startedAt))[0];
+}
+
+function checkNeedsUser(run: RunRecord): boolean {
+  const hasSucceeded = isMatching({ status: 'succeeded' }, run);
+  return !checkIsRunActive(run) && (!hasSucceeded || run.blockedActions.length > 0);
+}
+
+function getFlowCardState(runs: RunRecord[]): FlowCardState {
+  if (runs.some(checkNeedsUser)) return 'needs_you';
+  return runs.some(checkIsRunActive) ? 'working' : 'done';
+}
+
+// One card for each run that entered the flow on its own, by schedule, by hand or through a
+// webhook, among the runs given, the newest first. A later routine's own run gets a card only
+// when it started the chain or needs the user, so its quiet checks stay off the board.
+export function listFlowCards<T extends ChainedRoutine>(
+  flow: Flow<T>,
+  runs: RunRecord[],
+): FlowCard[] {
+  const steps = new Map(
+    flow.steps.flatMap((step, index) => step.map(({ name }) => [name, index] as const)),
+  );
+  const getStep = (run: RunRecord) => steps.get(run.routine) ?? 0;
+  const routines = flow.steps.flat();
+  const cards = runs
+    .filter(run => steps.has(run.routine) && !isMatching({ trigger: 'chain' }, run))
+    .toSorted(compareRunsByNewest)
+    .map(start => {
+      const cardRuns = [start];
+      for (const before of cardRuns) {
+        for (const next of routines.filter(({ startsAfter }) => startsAfter === before.routine)) {
+          const run = findChainedRun(before, next.name, runs);
+          if (run !== undefined) cardRuns.push(run);
+        }
+      }
+      const state = getFlowCardState(cardRuns);
+      const furthest = cardRuns.toSorted(
+        (a, b) => getStep(b) - getStep(a) || toTime(b.startedAt) - toTime(a.startedAt),
+      )[0];
+      const shown =
+        match(state)
+          .with('needs_you', () => cardRuns.find(checkNeedsUser))
+          .with('working', () => cardRuns.find(checkIsRunActive))
+          .with('done', () => furthest)
+          .exhaustive() ?? start;
+      return {
+        start,
+        runs: cardRuns,
+        run: shown,
+        startStep: getStep(start),
+        step: getStep(shown),
+        state,
+      };
+    });
+  return cards.filter(
+    card =>
+      card.start.routine === flow.start ||
+      card.runs.length > 1 ||
+      !isMatching({ state: 'done' }, card),
+  );
+}
+
+export function getFlowCardStateLabel(state: FlowCardState): string {
+  return match(state)
+    .with('working', () => 'Working')
+    .with('needs_you', () => 'Needs you')
+    .with('done', () => 'Done')
+    .exhaustive();
 }

@@ -5,7 +5,7 @@ import { Button, Kbd, SlidingPill, BrandMark, cn, useHeightProperty } from 'desi
 import { DaemonStatusIndicator, PlanUsageIndicator } from '@web-app/domains/daemon/components';
 import { InboxIconLink, UnreadBadge } from '@web-app/domains/inbox/components';
 import { useInbox } from '@web-app/domains/inbox/queries';
-import { INBOX_PATH, INSIGHTS_PATH, ROUTINES_PATH } from '@web-app/paths';
+import { FLOWS_PATH, INBOX_PATH, INSIGHTS_PATH, ROUTINES_PATH } from '@web-app/paths';
 import { navItems, type NavItem } from '../nav-items';
 import {
   SEARCH_SHORTCUT_ARIA,
@@ -21,6 +21,9 @@ function getNavCurrent(item: NavItem, pathname: string): NavCurrent | undefined 
   if (pathname === item.to) return 'page';
   return item.checkIsActive(pathname) ? 'true' : undefined;
 }
+
+// A phone fits the main nav in one row only with these as icons.
+const PHONE_ICON_PATHS = [FLOWS_PATH, INSIGHTS_PATH];
 
 interface NavLinkItemProps {
   item: NavItem;
@@ -42,7 +45,9 @@ function NavLinkItem({ item, pathname, unreadCount }: NavLinkItemProps) {
       )}
     >
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-      <span className={cn(item.to === INSIGHTS_PATH && 'max-sm:sr-only')}>{item.label}</span>
+      <span className={cn(PHONE_ICON_PATHS.includes(item.to) && 'max-sm:sr-only')}>
+        {item.label}
+      </span>
       {unreadCount > 0 && <UnreadBadge count={unreadCount} className="ml-0.5" />}
     </Link>
   );

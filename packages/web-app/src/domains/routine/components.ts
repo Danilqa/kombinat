@@ -2,6 +2,8 @@ export * from './add-routine-form';
 export * from './added-routine-notice';
 export * from './chain-section';
 export * from './change-prompt-menu-item';
+export * from './flow-board';
+export * from './flow-map';
 export * from './memory-panel';
 export * from './one-time-runs-table';
 export * from './prompt-editor';

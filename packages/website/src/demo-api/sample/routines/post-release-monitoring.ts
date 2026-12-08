@@ -9,6 +9,7 @@ export const postReleaseMonitoring: DemoRoutine = {
   description: 'Watches what shipped in the last 3 days and fixes regressions',
   schedule: '0 10,16 * * *',
   enabled: true,
+  startsAfter: routineNameSchema.parse('write-release-notes'),
   agent: 'claude',
   model: OPUS,
   effort: 'high',

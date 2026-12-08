@@ -7,6 +7,7 @@ export const ROUTINE_RUN_PATH = '/routines/:name/run';
 // Not under /routines, where a routine named templates would hide the page.
 export const TEMPLATES_PATH = '/templates';
 export const TEMPLATE_PATH = '/templates/:id';
+export const FLOWS_PATH = '/flows';
 export const CALENDAR_PATH = '/calendar';
 export const RUNS_PATH = '/runs';
 export const NEW_RUN_PATH = '/runs/new';
