@@ -41,7 +41,7 @@ test('lists each routine with its schedule, agent and last run', async ({
   await expect(page.getByRole('button', { name: /daemon status/ })).toHaveText(/0 of 3 running/);
 });
 
-test('shows the routines of a group alone, with how the group is doing', async ({
+test('shows the routines of a group alone, and how each group is doing in the filter', async ({
   page,
   kombinat,
   time,
@@ -55,29 +55,29 @@ test('shows the routines of a group alone, with how the group is doing', async (
   await page.goto('/');
 
   await expect(page.getByRole('row')).toHaveCount(5);
-  await page.getByRole('tab', { name: 'skill-loop 2' }).click();
+  await page.getByRole('button', { name: 'Group: All' }).click();
+  const skillLoop = page.getByRole('menuitemradio', { name: /skill-loop/ });
+  await expect(skillLoop).toContainText('2 routines · 1 failed last · 0 tokens in 7 days');
+  await skillLoop.click();
   await expect(page).toHaveURL(/\?group=skill-loop$/);
   await expect(page.getByRole('row')).toHaveCount(3);
   await expect(page.getByRole('row', { name: /skill-audit/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /review-retro/ })).toBeVisible();
-  await expect(page.getByText('2 routines · 1 failed last · 0 tokens in 7 days')).toBeVisible();
 
   await page
     .getByRole('row', { name: /skill-audit/ })
     .getByRole('link', { name: 'skill-audit' })
     .click();
   await page.getByRole('definition').getByRole('link', { name: 'skill-loop' }).click();
-  await expect(page.getByRole('tab', { name: 'skill-loop 2' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  await expect(page.getByRole('button', { name: 'Group: skill-loop' })).toBeVisible();
+  await expect(page.getByRole('row')).toHaveCount(3);
 });
 
-test('routines without groups show no group tabs', async ({ page, kombinat }) => {
+test('routines without groups show no group filter', async ({ page, kombinat }) => {
   kombinat.addRoutine({ name: 'say-hello' });
   await page.goto('/');
   await expect(page.getByRole('row', { name: /say-hello/ })).toBeVisible();
-  await expect(page.getByRole('tablist')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Group:/ })).toHaveCount(0);
 });
 
 test('names the account of each routine once routines run on more than one', async ({
