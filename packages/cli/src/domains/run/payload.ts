@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { match } from 'ts-pattern';
+
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
-import type { RunRecord } from 'domains/run/types';
+import type { RunRecord, RunTrigger } from 'domains/run/types';
 import { getRunStatusLabel } from 'domains/run/utils';
 
 import { getRunsDir } from './storage';
@@ -58,8 +60,11 @@ function fence(text: string): string {
   return `${marks}\n${text.endsWith('\n') ? text : `${text}\n`}${marks}\n`;
 }
 
-export function appendPayload(prompt: string, payload: string): string {
-  return `${prompt}\n\nThis run was started by a webhook. Its request body:\n\n${fence(payload)}`;
+export function appendPayload(prompt: string, payload: string, trigger: RunTrigger): string {
+  const intro = match(trigger)
+    .with('poll', () => 'This run was started by a poll. Its new item:')
+    .otherwise(() => 'This run was started by a webhook. Its request body:');
+  return `${prompt}\n\n${intro}\n\n${fence(payload)}`;
 }
 
 export function appendChainedRun(prompt: string, run: RunRecord): string {

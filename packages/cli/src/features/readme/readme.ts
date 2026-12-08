@@ -1,8 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { checkHasWebhookOrPoll } from 'domains/routine/utils';
-
 import { config } from '../../config';
 import { loadRoutines } from '../../domains/routine/storage';
 import type { Routine } from '../../domains/routine/types';
@@ -26,8 +24,14 @@ export function renderRoutinesTable(
 }
 
 function describeWhen(routine: Routine): string {
-  if (!checkHasWebhookOrPoll(routine)) return describeSchedule(routine);
-  return routine.schedule === null ? 'On webhook' : `${describeSchedule(routine)} and on webhook`;
+  const events = [
+    ...(routine.webhook ? ['webhook'] : []),
+    ...(routine.poll === null ? [] : ['poll']),
+  ].join(' and ');
+  if (events === '') return describeSchedule(routine);
+  return routine.schedule === null
+    ? `On ${events}`
+    : `${describeSchedule(routine)} and on ${events}`;
 }
 
 export const renderRoutinesSection = (routinesDir = config.routinesDir): string =>

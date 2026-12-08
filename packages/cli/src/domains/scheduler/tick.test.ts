@@ -727,3 +727,62 @@ test('the queue of a routine that only polls starts its items, as that of a webh
   assert.ok(result.started.includes(polledQueue));
   assert.equal(countQueuedWebhooks(polledQueue), 0);
 });
+
+test('a new item of a poll starts a run with the trigger poll, and the item follows the prompt', async () => {
+  const itemsFile = path.join(tmp, 'polled-items.jsonl');
+  fs.writeFileSync(itemsFile, '');
+  writeRoutine(
+    'polled-items',
+    `poll: cat ${itemsFile}\npollMinutes: 1\nagent: command\ncommand: cat`,
+  );
+  const polledItems = routineNameSchema.parse('polled-items');
+  await waitUntilIdle();
+  await Promise.all(tick(new Date('2026-10-04T04:10:30')).polls);
+  fs.writeFileSync(itemsFile, JSON.stringify({ id: 'pr-7', body: 'Review PR 7' }));
+  await Promise.all(tick(new Date('2026-10-04T04:11:30')).polls);
+  await waitUntilIdle();
+  const run = listRuns(polledItems)[0];
+  assert.equal(run?.trigger, 'poll');
+  assert.match(
+    run.resultText ?? '',
+    /This run was started by a poll\. Its new item:\n\n```\nReview PR 7\n```/,
+  );
+});
+
+test('a poll that fails starts a failed run with the trigger poll', async () => {
+  writeRoutine('polled-broken', 'poll: "exit 3"\nagent: command\ncommand: "true"');
+  const polledBroken = routineNameSchema.parse('polled-broken');
+  await waitUntilIdle();
+  await Promise.all(tick(new Date('2026-10-04T04:12:30')).polls);
+  await waitUntilIdle();
+  const run = listRuns(polledBroken)[0];
+  assert.equal(run?.trigger, 'poll');
+  assert.equal(run.status, 'failed');
+});
+
+test('a queued item of a poll continues the run of its conversation as a message from the poll', async () => {
+  writeRoutine('polled-chat', 'poll: "true"');
+  const polledChat = routineNameSchema.parse('polled-chat');
+  const runsDir = path.join(stateDir, 'runs', 'polled-chat');
+  fs.mkdirSync(runsDir, { recursive: true });
+  const earlier = makeRunRecord({
+    id: runIdSchema.parse('p1'),
+    routine: polledChat,
+    status: 'succeeded',
+    sessionId: sessionIdSchema.parse('session-p1'),
+    resumeCommand: 'claude --resume session-p1',
+    logFile: path.join(runsDir, 'p1.jsonl'),
+    conversation: 'pr-7',
+  });
+  writeRunRecord(earlier);
+  enqueueWebhook(polledChat, makeWebhook('20261204T041300Z-aaaa', 'A new comment', 'pr-7', 'poll'));
+  await waitUntilIdle();
+  const result = tick(new Date('2026-10-04T04:13:30'));
+  await Promise.all(result.polls);
+  assert.ok(result.started.includes(polledChat));
+  assert.deepEqual(readLog(earlier.logFile)[0], {
+    type: 'message',
+    text: 'A new comment',
+    source: 'poll',
+  });
+});

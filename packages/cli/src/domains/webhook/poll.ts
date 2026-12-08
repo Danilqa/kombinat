@@ -116,7 +116,7 @@ export function checkIsPollDue(routine: Routine, now: Date): boolean {
 // As a failed check does, so a broken poll shows in the Inbox and reaches the after hook.
 function startFailedRun(routine: RoutineName, event: HookEvent, error: string): void {
   const runId = prepareRunAfterHook(routine, event, error);
-  startDetachedRun(routine, { trigger: 'webhook', runId });
+  startDetachedRun(routine, { trigger: 'poll', runId });
 }
 
 // An item that finds the queue full or the routine disabled stays new for the next poll.
@@ -124,7 +124,7 @@ function startNewItems(routine: Routine, items: PolledItem[]): Set<string> {
   const handled = new Set<string>();
   for (const item of items) {
     const receivedAt = new Date();
-    const outcome = startOrQueueRun(routine, item.body, item.conversation);
+    const outcome = startOrQueueRun(routine, item.body, item.conversation, 'poll');
     const isHandled = match(outcome)
       .with({ outcome: P.union('started', 'continued', 'queued') }, () => true)
       .otherwise(() => false);

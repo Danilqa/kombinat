@@ -82,6 +82,7 @@ Nobody watches a run. A person can message one from its page, but the agent can'
 What Kombinat adds to the prompt:
 
 - **Webhook.** The request body, at the end. Say what is in it.
+- **Poll.** The new item, at the end. Say what is in it.
 - **Chain.** The result of the run before, at the end. After a routine with `runs`, the next one can start once per run, so have it skip what it already handled.
 - **Memory.** The notes of the runs before. The agent ends its answer with the updated notes, so say what to keep.
 - **Several runs.** Nothing: every run gets the same prompt, and runs that work at once see the same list. Have each one claim its item first: leave a comment on it, then take it only if that comment is the first claim.
