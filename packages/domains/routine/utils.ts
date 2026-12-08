@@ -4,6 +4,8 @@ import { describeCron, parseCron } from 'utils/cron';
 
 import type { AgentName } from '../agent/types';
 import type { RunId } from '../run/ids';
+import type { RunRecord } from '../run/types';
+import { getRunStatusLabel, getShownRunStatus } from '../run/utils';
 import type { RoutineName } from './ids';
 import type {
   ChainedRoutine,
@@ -136,4 +138,20 @@ export function listChainLoops(routines: ChainedRoutine[]): RoutineName[][] {
     loops.push(loop);
   }
   return loops;
+}
+
+interface ChainRunLink {
+  lastRun: Pick<RunRecord, 'status' | 'replyPid'> | null;
+}
+
+export function formatChainRunsSummary(chain: ChainRunLink[]): string {
+  const counts = new Map<string, number>();
+  for (const { lastRun } of chain) {
+    const label =
+      lastRun === null
+        ? 'not run yet'
+        : getRunStatusLabel(getShownRunStatus(lastRun)).toLowerCase();
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return [...counts].map(([label, count]) => `${count} ${label}`).join(' · ');
 }

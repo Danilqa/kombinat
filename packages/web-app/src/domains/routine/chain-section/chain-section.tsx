@@ -1,14 +1,17 @@
 import { useId } from 'react';
-import { ArrowDown, ArrowRight } from 'lucide-react';
-import { Card, SectionHeader } from 'design-system';
+import { ArrowDown, ArrowRight, ChevronDown } from 'lucide-react';
+import { Card, SectionHeader, cn } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainLink } from 'domains/routine/types';
-import { listChainLoops } from 'domains/routine/utils';
+import { formatChainRunsSummary, listChainLoops } from 'domains/routine/utils';
 import { getChainConditionLabel } from 'domains/run/utils';
+import { useStoredBoolean } from '@web-app/hooks';
 import { ChainNode } from './chain-node';
 import { ChainRunRow } from './chain-run-row';
 
 const namesFormatter = new Intl.ListFormat('en', { type: 'conjunction' });
+
+const LAST_RUNS_OPEN_KEY = 'kombinat:routine:chain-runs-open';
 
 interface ChainStepProps {
   link: ChainLink;
@@ -36,6 +39,8 @@ interface ChainSectionProps {
 
 export function ChainSection({ routine, chain }: ChainSectionProps) {
   const lastRunsId = useId();
+  const lastRunsPanelId = useId();
+  const [isLastRunsOpen, setIsLastRunsOpen] = useStoredBoolean(LAST_RUNS_OPEN_KEY, false);
   const [loop] = listChainLoops(chain);
   return (
     <section>
@@ -57,22 +62,52 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
           ))}
         </ol>
         <div className="border-t border-line-faint">
-          <h3 id={lastRunsId} className="px-4 pt-3 text-body-sm text-fg-muted">
-            Last runs
-          </h3>
-          <ul aria-labelledby={lastRunsId}>
-            {chain.map(link => (
-              <ChainRunRow key={link.name} link={link} />
-            ))}
-          </ul>
-          {loop ? (
+          <div
+            className={cn(
+              'flex min-w-0 items-center gap-2 px-4 text-body-sm text-fg-muted',
+              isLastRunsOpen ? 'pt-3' : 'py-3',
+            )}
+          >
+            <h3 id={lastRunsId} className="shrink-0">
+              <button
+                type="button"
+                aria-expanded={isLastRunsOpen}
+                aria-controls={lastRunsPanelId}
+                onClick={() => setIsLastRunsOpen(!isLastRunsOpen)}
+                className="group tap-area flex cursor-pointer items-center gap-1.5 rounded-sm transition-colors hover:text-fg"
+              >
+                Last runs
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn(
+                    'size-4 transition-[rotate,color] duration-200 ease-out-quint group-hover:text-fg',
+                    isLastRunsOpen && 'rotate-180',
+                  )}
+                />
+              </button>
+            </h3>
+            {!isLastRunsOpen && (
+              <span className="ml-auto truncate pl-2">{formatChainRunsSummary(chain)}</span>
+            )}
+          </div>
+          {isLastRunsOpen && (
+            <div id={lastRunsPanelId} className="animate-in duration-200 fade-in">
+              <ul aria-labelledby={lastRunsId}>
+                {chain.map(link => (
+                  <ChainRunRow key={link.name} link={link} />
+                ))}
+              </ul>
+              {!loop && (
+                <p className="px-4 pb-3 text-body-sm text-fg-muted">
+                  Each run gets the result of the run before it, below its prompt.
+                </p>
+              )}
+            </div>
+          )}
+          {loop && (
             <p className="px-4 pb-3 text-body-sm text-negative">
               {namesFormatter.format(loop)} start after each other in a loop. None of them starts
               this way until you remove startsAfter from one of them.
-            </p>
-          ) : (
-            <p className="px-4 pb-3 text-body-sm text-fg-muted">
-              Each run gets the result of the run before it, below its prompt.
             </p>
           )}
         </div>

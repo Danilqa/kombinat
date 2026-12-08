@@ -205,6 +205,10 @@ export function buildAllowMessage(rules: string[]): string {
   return `These are allowed now: ${rules.join(', ')}. Try the actions that were blocked again, then finish the task.`;
 }
 
+export function getShownRunStatus(run: Pick<RunRecord, 'status' | 'replyPid'>): RunStatus {
+  return run.replyPid === null ? run.status : 'running';
+}
+
 export function getRunStatusLabel(status: RunStatus): string {
   return match(status)
     .with('running', () => 'Running')
