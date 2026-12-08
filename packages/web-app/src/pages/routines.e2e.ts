@@ -52,7 +52,7 @@ test('shows the routines of a group alone, picked from the group filter', async 
   await page.goto('/');
 
   await expect(page.getByRole('row')).toHaveCount(5);
-  await page.getByRole('button', { name: 'Group: All' }).click();
+  await page.getByRole('button', { name: 'Group', exact: true }).click();
   const skillLoop = page.getByRole('menuitemradio', { name: /Skill loop/ });
   await expect(skillLoop).toHaveText(/Skill loop\s*2/);
   await skillLoop.click();
@@ -74,7 +74,7 @@ test('routines without groups show no group filter', async ({ page, kombinat }) 
   kombinat.addRoutine({ name: 'say-hello' });
   await page.goto('/');
   await expect(page.getByRole('row', { name: /say-hello/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Group:/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Group/ })).toHaveCount(0);
 });
 
 test('names the account of each routine once routines run on more than one', async ({

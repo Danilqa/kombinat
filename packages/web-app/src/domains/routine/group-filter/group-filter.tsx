@@ -31,8 +31,14 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <Button variant="secondary" size="small" className="max-w-full">
-          <span className="text-fg-muted">Group: </span>
-          <span className="truncate">{group === ALL_GROUPS ? 'All' : getGroupLabel(group)}</span>
+          {group === ALL_GROUPS ? (
+            'Group'
+          ) : (
+            <>
+              <span className="text-fg-muted">Group: </span>
+              <span className="truncate">{getGroupLabel(group)}</span>
+            </>
+          )}
           <ChevronDown
             aria-hidden="true"
             className="text-fg-muted transition-transform duration-200 ease-out-quint group-data-[state=open]/button:rotate-180"
