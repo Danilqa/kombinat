@@ -121,7 +121,7 @@ test('the first poll only notes the items, and a later one starts a run for each
   assert.equal(await poll(reviews), 'polled reviews: 1 item new');
   const [call] = listWebhookCalls(reviews);
   assert.equal(call?.outcome, 'started');
-  assert.equal(call.status, 200);
+  assert.equal(call.source, 'poll');
   assert.equal(call.preview, 'Review PR 2');
 
   assert.equal(await poll(reviews), null);

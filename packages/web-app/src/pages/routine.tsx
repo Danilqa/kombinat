@@ -172,7 +172,11 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
         {hasWebhookOrPoll && (
           <Tabs.Content value="webhooks">
             <Card.Root>
-              <WebhookCallsList routine={routine.name} calls={routine.webhookCalls} />
+              <WebhookCallsList
+                routine={routine.name}
+                calls={routine.webhookCalls}
+                hasWebhook={routine.webhook}
+              />
             </Card.Root>
           </Tabs.Content>
         )}

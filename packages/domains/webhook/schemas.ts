@@ -21,11 +21,15 @@ export const webhookCallOutcomeSchema = z.enum([
   'queue_full',
 ]);
 
+export const webhookCallSourceSchema = z.enum(['request', 'poll']);
+
 export const webhookCallSchema = z.object({
   id: webhookCallIdSchema,
   receivedAt: z.string(),
   outcome: webhookCallOutcomeSchema,
   status: z.number(),
+  // Older daemons do not send it.
+  source: webhookCallSourceSchema.default('request'),
   runId: runIdSchema.nullable(),
   reason: z.string().nullable(),
   bytes: z.number(),

@@ -149,6 +149,7 @@ function toWebhookCall(
     receivedAt: receivedAt.toISOString(),
     outcome: call.outcome,
     status: call.status,
+    source: 'request',
     runId,
     reason: call.reason ?? null,
     bytes: new TextEncoder().encode(call.payload).length,

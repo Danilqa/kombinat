@@ -128,7 +128,10 @@ export function routinePage({
     }))
     .with('webhooks', (): PageContent => ({
       mode: 'scroll',
-      lines: [...header, ...buildWebhookCallsTable(routine.name, detail.webhookCalls, width, now)],
+      lines: [
+        ...header,
+        ...buildWebhookCallsTable(routine.name, routine.webhook, detail.webhookCalls, width, now),
+      ],
     }))
     .exhaustive();
 }

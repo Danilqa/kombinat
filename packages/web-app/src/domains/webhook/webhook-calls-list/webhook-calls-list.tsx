@@ -6,6 +6,7 @@ import type { WebhookCall, WebhookCallOutcome } from 'domains/webhook/types';
 import {
   formatPayloadSize,
   getWebhookCallOutcomeLabel,
+  getWebhookCallStatusLabel,
   getWebhookPath,
 } from 'domains/webhook/utils';
 import { getRunPath } from '@web-app/paths';
@@ -34,7 +35,7 @@ function WebhookCallRow({ routine, call }: WebhookCallRowProps) {
     <li className="space-y-1.5 px-4 py-3">
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <Badge variant={getStatusVariant(call.outcome)} size="small" className="tabular-nums">
-          {call.status}
+          {getWebhookCallStatusLabel(call)}
         </Badge>
         {runId !== null ? (
           <Link
@@ -67,13 +68,20 @@ function WebhookCallRow({ routine, call }: WebhookCallRowProps) {
 interface WebhookCallsListProps {
   routine: RoutineName;
   calls: WebhookCall[];
+  hasWebhook: boolean;
 }
 
-export function WebhookCallsList({ routine, calls }: WebhookCallsListProps) {
+export function WebhookCallsList({ routine, calls, hasWebhook }: WebhookCallsListProps) {
   if (calls.length === 0) {
     return (
       <EmptyState>
-        Calls to <code className="font-mono">POST {getWebhookPath(routine)}</code> show up here.
+        {hasWebhook ? (
+          <>
+            Calls to <code className="font-mono">POST {getWebhookPath(routine)}</code> show up here.
+          </>
+        ) : (
+          'The new items of its poll show up here.'
+        )}
       </EmptyState>
     );
   }

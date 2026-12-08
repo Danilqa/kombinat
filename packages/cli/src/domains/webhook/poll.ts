@@ -142,6 +142,7 @@ function startNewItems(routine: Routine, items: PolledItem[]): Set<string> {
       receivedAt,
       outcome,
       status: 200,
+      source: 'poll',
       body: Buffer.from(item.body),
     });
   }

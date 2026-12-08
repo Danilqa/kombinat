@@ -32,6 +32,14 @@ export function getWebhookCallOutcomeLabel(outcome: WebhookCallOutcome): string 
     .exhaustive();
 }
 
+// A polled item got no answer, so it has no status to show.
+export function getWebhookCallStatusLabel(call: Pick<WebhookCall, 'source' | 'status'>): string {
+  return match(call.source)
+    .with('poll', () => 'Polled')
+    .with('request', () => String(call.status))
+    .exhaustive();
+}
+
 export function findExpiredWebhookCalls<T extends Pick<WebhookCall, 'receivedAt'>>(
   calls: T[],
   retentionDays: number,

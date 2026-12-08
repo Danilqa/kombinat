@@ -791,6 +791,7 @@ test('the webhooks tab lists the calls of a routine with what each did', async (
     receivedAt: '2026-10-06T11:55:00Z',
     outcome: 'started' as const,
     status: 200,
+    source: 'request' as const,
     runId: runIdSchema.parse('20261006T115500Z-wh01'),
     reason: null,
     bytes: 23,
@@ -811,16 +812,25 @@ test('the webhooks tab lists the calls of a routine with what each did', async (
         preview: '',
       },
       call,
+      {
+        ...call,
+        id: webhookCallIdSchema.parse('001791280000001'),
+        receivedAt: '2026-10-06T11:50:00Z',
+        source: 'poll',
+        bytes: 8,
+        preview: '{"pr":7}',
+      },
     ],
   });
   await press('j', 'enter');
   const tab = await press('[');
-  assert.match(tab, /Webhooks 2/);
+  assert.match(tab, /Webhooks 3/);
   assert.match(
     tab,
     /2m ago\s+401\s+Rejected by the gate\s+0 B\s+▌\s+exited with 1: bad signature\s+▌\s+empty body/,
   );
   assert.match(tab, /5m ago\s+200\s+Started a run\s+23 B\s+▌\s+\{"alert":"api is slow"\}/);
+  assert.match(tab, /10m ago\s+Polled\s+Started a run\s+8 B\s+▌\s+\{"pr":7\}/);
 });
 
 test('the memory tab shows the notes of a routine and the run that changed them', async () => {

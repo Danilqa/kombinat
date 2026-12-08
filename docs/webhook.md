@@ -20,7 +20,7 @@ While the routine runs, new requests wait in a queue and start one by one, oldes
 
 ## Call log
 
-The Webhooks tab of the routine, in the dashboard and in the terminal dashboard, lists its latest calls and [polled](#polling) items, newest first: when each came, the status of the answer, what it did, such as the run it started or why the gate rejected it, and the start of its body. The daemon keeps the last 100 calls of each routine, with their whole body, in `webhooks/<routine>/` of its state folder, and deletes the older ones with the runs when the settings menu of the Runs page keeps runs for a limited time. Requests to a routine without `webhook: true` and bodies over 256 KB are not logged.
+The Webhooks tab of the routine, in the dashboard and in the terminal dashboard, lists its latest calls and [polled](#polling) items, newest first: when each came, the status of the answer or "Polled" for a polled item, what it did, such as the run it started or why the gate rejected it, and the start of its body. The daemon keeps the last 100 calls of each routine, with their whole body, in `webhooks/<routine>/` of its state folder, and deletes the older ones with the runs when the settings menu of the Runs page keeps runs for a limited time. Requests to a routine without `webhook: true` and bodies over 256 KB are not logged.
 
 ## Gate
 
@@ -124,7 +124,7 @@ The command should print the whole current list each time, such as every open pu
 The command runs every `webhookPollMinutes`, 5 by default, in the folder with `routines/`, with `/bin/sh -c`, `KOMBINAT_REPO`, `PATH` and `KOMBINAT_ROUTINE` as a [check](hooks.md#check) does, and has 3 minutes. `webhookGate` does not run for polled items, since no request comes in. Do its work in the command: print only the items that should start a run, with the `body` and the `conversation` you want. The routine needs no `webhook: true`, and without it no request from outside starts it.
 
 - The first poll only notes the items that are there. Runs start for the items that appear after it.
-- New items wait in the queue with the webhooks, start one by one, oldest first, and show in the [call log](#call-log) with the status `200`.
+- New items wait in the queue with the webhooks, start one by one, oldest first, and show in the [call log](#call-log) as "Polled", where a request shows the status of its answer.
 - When the queue is full, the items that do not fit stay new, and a later poll takes them.
 - Kombinat remembers the id of every item the command still prints. Of the items it no longer prints, such as closed pull requests, it remembers the newest 1,000. So an item that disappears and comes back starts no second run, unless more than 1,000 others disappeared after it.
 - A disabled routine is not polled, and the items that appear meanwhile start runs once it is enabled.
