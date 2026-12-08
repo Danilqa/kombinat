@@ -427,10 +427,7 @@ test('logs the webhook calls of a routine with what each of them did', async ({
   });
 });
 
-test('shows the command a routine polls with and how often', async ({
-  page,
-  kombinat,
-}) => {
+test('shows the command a routine polls with and how often', async ({ page, kombinat }) => {
   kombinat.addRoutine({
     name: 'review-requests',
     poll: 'node scripts/list-review-requests.mjs',

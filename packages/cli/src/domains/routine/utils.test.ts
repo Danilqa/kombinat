@@ -185,11 +185,7 @@ test('a poll needs no webhook, and its minutes need the poll', () => {
   );
   for (const minutes of ['0', '1.5', '-2', 'often']) {
     assert.throws(
-      () =>
-        buildRoutine(
-          '/tmp/demo.md',
-          routineFile(`poll: list.mjs\npollMinutes: ${minutes}`),
-        ),
+      () => buildRoutine('/tmp/demo.md', routineFile(`poll: list.mjs\npollMinutes: ${minutes}`)),
       /\/tmp\/demo\.md: pollMinutes must be a (whole )?number/,
     );
   }

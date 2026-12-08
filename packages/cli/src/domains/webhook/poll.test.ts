@@ -164,10 +164,7 @@ test('an item that finds the queue full stays new for the next poll', async () =
 
 test('a poll that fails starts one failed run for several failures in a row', async () => {
   const broken = addRoutine('broken', 'echo no token >&2; exit 3');
-  assert.equal(
-    await poll(broken),
-    'poll of broken failed: poll exited with 3: no token',
-  );
+  assert.equal(await poll(broken), 'poll of broken failed: poll exited with 3: no token');
   assert.equal(countRunLogs(broken), 1);
   const [log] = fs
     .readdirSync(path.join(stateDir, 'runs', broken))
@@ -190,10 +187,7 @@ test('a poll that fails starts one failed run for several failures in a row', as
 test('a failure while the routine runs is reported by a later poll, and a good poll ends it', async () => {
   const flaky = addRoutine('flaky', `cat ${path.join(tmp, 'flaky.jsonl')}`);
   keepRunning(flaky);
-  assert.match(
-    (await poll(flaky)) ?? '',
-    /^poll of flaky failed: poll exited with 1/,
-  );
+  assert.match((await poll(flaky)) ?? '', /^poll of flaky failed: poll exited with 1/);
   assert.equal(countRunLogs(flaky), 0);
   assert.equal(readPollState(flaky)?.isFailureReported, false);
 
