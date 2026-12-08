@@ -262,7 +262,7 @@ A routine can also run once at a time the user picks, such as tonight at 02:00, 
 
 ### routine
 
-A named, version-controlled unit of recurring agent work: one markdown file, `routines/<name>.md`. Its frontmatter holds scalar values only and sets `name`, `description`, `schedule`, `cwd`, `agent` and its settings, among them the [`account`](#accounts), `enabled`, `webhook` with an optional `webhookGate`, `worktree`, `timeoutMinutes`, `retries`, `runs`, `maxParallel`, an optional [`check`](#checks), optional `before` and `after` hooks, and an optional [`startsAfter`](#chains) with its `startsWhen`. The body is the prompt.
+A named, version-controlled unit of recurring agent work: one markdown file, `routines/<name>.md`. Its frontmatter holds scalar values only and sets `name`, `description`, `schedule`, `cwd`, `agent` and its settings, among them the [`account`](#accounts), `enabled`, `webhook` with an optional `webhookGate`, `worktree`, `timeoutMinutes`, `retries`, `runs`, `maxParallel`, an optional [`check`](#checks), optional `before` and `after` hooks, and an optional [`startsAfter`](#chains) with its `startsWhen`. The body is the prompt. `routines/defaults.yaml`, in the same `key: value` lines, can set an `after` for every routine of the folder: a routine without its own gets it when it loads, and `after: false` gives it none.
 
 - `name` equals the file name and is lowercase kebab-case.
 - `schedule` is a 5-field cron in local time, or `manual`, which is stored as `null`.

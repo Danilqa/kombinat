@@ -146,13 +146,13 @@ To update them, see [packages/skills](packages/skills/README.md#install).
 - `maxParallel` is how many of those runs work at once. Default 1, one after another.
 - `check` is an optional shell command that runs before each scheduled run and skips it when there is nothing to do, so the agent spends no tokens then. Exit 0 starts the run and exit 78 skips it, see [docs/hooks.md](docs/hooks.md#check).
 - `before` is an optional shell command that runs first. If it fails or takes more than 3 minutes, the run fails.
-- `after` is an optional shell command that runs last, whatever the outcome, for example to post failures to Slack. It gets the finished run on stdin and cannot change it, see [docs/hooks.md](docs/hooks.md).
+- `after` is an optional shell command that runs last, whatever the outcome, for example to post failures to Slack. It gets the finished run on stdin and cannot change it, see [docs/hooks.md](docs/hooks.md). `routines/defaults.yaml` can give every routine the same one, and `after: false` turns that off, see [Default after hook](docs/hooks.md#default-after-hook).
 - `startsAfter` is another routine whose runs start this one, with their result, see [Chains](#chains).
 - `enabled: false` keeps the file but stops the schedule.
 - `webhook: true` lets other apps start the routine with a request, see [docs/webhook.md](docs/webhook.md).
 - `memory: true` keeps notes that carry over between runs, see below. Off by default.
 
-`kombinat validate` checks every routine file. It reports settings it does not know, such as `scheduel`, settings set twice, the first wrong value in each file, and a `startsAfter` that names a missing routine or makes a loop. The daemon doesn't warn about unknown or repeated settings. Run `validate` after you edit a routine.
+`kombinat validate` checks every routine file and `routines/defaults.yaml`. It reports settings it does not know, such as `scheduel`, settings set twice, the first wrong value in each file, and a `startsAfter` that names a missing routine or makes a loop. The daemon doesn't warn about unknown or repeated settings. Run `validate` after you edit a routine.
 
 Changes apply on the next check, no restart needed. Write the prompt so the agent never has to ask a question: nobody will answer. When there is nothing to do, have it start its answer with "No" or "Nothing", such as "No open incidents.", so the dashboard's Inbox files the run under Nothing to report. When the agent may have to stop on an error, add [`onAgentGiveUp: fail`](#agents), so such a run fails instead of succeeding.
 

@@ -44,19 +44,19 @@ The daemon ignores a misspelled setting, and a file with a wrong value stops the
 
 ## Pick the approach
 
-| The routine                             | Use                                                                                                                         |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Runs at set times                       | `schedule`                                                                                                                  |
-| Reacts to an event in another app       | `webhook: true`, with a `webhookGate` that checks the sender and skips the events it doesn't need                           |
-| Is one step of a longer job             | `startsAfter`. One routine per step works better than one long prompt                                                       |
-| Often finds nothing to do               | `check`, a cheap command that skips the run, so the agent spends no tokens                                                  |
-| Edits code                              | `worktree: true`, with a `before` that installs the dependencies. Have it open draft pull requests, never merge             |
-| Has to know what it already did         | A mark where the work is, such as a label or an open pull request. `memory: true` only when there is no such place          |
-| Works on several items                  | `runs`, with `maxParallel` and `worktree: true` to work at once                                                             |
-| May have to stop on an error            | `onAgentGiveUp: fail`, so the run fails and the Inbox files it under Needs a look. The prompt needs no special words for it |
-| Fails now and then, such as on timeouts | `retries: 1`                                                                                                                |
-| Must not use up the work plan           | `account: personal`, after the user signs in once with `kombinat login personal`                                            |
-| Reports its outcome, such as to Slack   | `after`, a script that reads the finished run on stdin. It runs whatever the outcome                                        |
+| The routine                             | Use                                                                                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runs at set times                       | `schedule`                                                                                                                                  |
+| Reacts to an event in another app       | `webhook: true`, with a `webhookGate` that checks the sender and skips the events it doesn't need                                           |
+| Is one step of a longer job             | `startsAfter`. One routine per step works better than one long prompt                                                                       |
+| Often finds nothing to do               | `check`, a cheap command that skips the run, so the agent spends no tokens                                                                  |
+| Edits code                              | `worktree: true`, with a `before` that installs the dependencies. Have it open draft pull requests, never merge                             |
+| Has to know what it already did         | A mark where the work is, such as a label or an open pull request. `memory: true` only when there is no such place                          |
+| Works on several items                  | `runs`, with `maxParallel` and `worktree: true` to work at once                                                                             |
+| May have to stop on an error            | `onAgentGiveUp: fail`, so the run fails and the Inbox files it under Needs a look. The prompt needs no special words for it                 |
+| Fails now and then, such as on timeouts | `retries: 1`                                                                                                                                |
+| Must not use up the work plan           | `account: personal`, after the user signs in once with `kombinat login personal`                                                            |
+| Reports its outcome, such as to Slack   | `after`, a script that reads the finished run on stdin. It runs whatever the outcome. For every routine, put it in `routines/defaults.yaml` |
 
 Then set the limits:
 

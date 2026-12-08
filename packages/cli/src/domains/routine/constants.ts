@@ -29,3 +29,8 @@ export const ROUTINE_SETTINGS = [
   'startsAfter',
   'startsWhen',
 ] as const;
+
+export const ROUTINE_DEFAULTS_FILE = 'defaults.yaml';
+
+// The settings that defaults.yaml can give every routine of its folder.
+export const ROUTINE_DEFAULT_SETTINGS = ['after'] as const;

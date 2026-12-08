@@ -9,8 +9,10 @@ import {
   describeSchedule,
   getNextRun,
   listChainProblems,
+  listRoutineDefaultsProblems,
   listRoutineProblems,
   parseFrontmatter,
+  parseRoutineDefaults,
 } from './utils';
 
 const routineFile = (frontmatter: string): string =>
@@ -59,6 +61,55 @@ test('after hook is optional', () => {
     'scripts/notify.sh',
   );
   assert.equal(buildRoutine('/tmp/demo.md', routineFile('schedule: manual')).after, null);
+});
+
+test('a routine without its own after hook gets the default, and after: false turns it off', () => {
+  const defaults = { after: 'notify-slack.mjs' };
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile(''), defaults).after, 'notify-slack.mjs');
+  assert.equal(
+    buildRoutine('/tmp/demo.md', routineFile('after:'), defaults).after,
+    'notify-slack.mjs',
+  );
+  assert.equal(
+    buildRoutine('/tmp/demo.md', routineFile('after: own.sh'), defaults).after,
+    'own.sh',
+  );
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile('after: false'), defaults).after, null);
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile('after: false')).after, null);
+});
+
+test('defaults.yaml holds key: value lines with comments', () => {
+  assert.deepEqual(
+    parseRoutineDefaults(
+      '/tmp/defaults.yaml',
+      '# Every routine posts its failures\nafter: "slack-run-failed.py C0CMBGZG4P7"\n',
+    ),
+    { after: 'slack-run-failed.py C0CMBGZG4P7' },
+  );
+  assert.deepEqual(parseRoutineDefaults('/tmp/defaults.yaml', ''), { after: null });
+  assert.deepEqual(parseRoutineDefaults('/tmp/defaults.yaml', 'after: false'), { after: null });
+  assert.throws(
+    () => parseRoutineDefaults('/tmp/defaults.yaml', 'slack-run-failed.py'),
+    /^Error: \/tmp\/defaults\.yaml: line "slack-run-failed\.py" must look like key: value$/,
+  );
+});
+
+test('defaults.yaml problems are unknown settings, settings without a default and repeated ones', () => {
+  assert.deepEqual(listRoutineDefaultsProblems('/tmp/defaults.yaml', 'after: notify.sh'), []);
+  assert.deepEqual(
+    listRoutineDefaultsProblems(
+      '/tmp/defaults.yaml',
+      'aftr: notify.sh\ntimeoutMinutes: 20\nafter: a.sh\nafter: b.sh',
+    ),
+    [
+      '/tmp/defaults.yaml: unknown setting aftr, did you mean after?',
+      '/tmp/defaults.yaml: timeoutMinutes cannot have a default, only after can',
+      '/tmp/defaults.yaml: after is set more than once, the last one wins',
+    ],
+  );
+  assert.deepEqual(listRoutineDefaultsProblems('/tmp/defaults.yaml', ': notify.sh'), [
+    '/tmp/defaults.yaml: line ": notify.sh" must look like key: value',
+  ]);
 });
 
 test('webhooks are off unless the frontmatter turns them on', () => {
