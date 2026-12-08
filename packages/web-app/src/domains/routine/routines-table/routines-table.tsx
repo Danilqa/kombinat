@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { Badge, EmptyState, RelativeTime, Table, Tooltip, cn } from 'design-system';
 import { checkHasAccount, getAccountLabel, listAccounts } from 'domains/agent/utils';
 import type { RoutineSummary } from 'domains/routine/types';
-import { checkTakesWebhooks } from 'domains/routine/utils';
+import { checkHasWebhookOrPoll } from 'domains/routine/utils';
 import type { TokenUsage } from 'domains/run/types';
 import { formatTokens, getTokenTotal } from 'domains/run/utils';
 import { getSkipReasonLabel } from 'domains/scheduler/utils';
@@ -38,7 +38,7 @@ function ScheduleCell({ routine }: ScheduleCellProps) {
       ) : (
         routine.scheduleHuman
       )}
-      {checkTakesWebhooks(routine) && (
+      {checkHasWebhookOrPoll(routine) && (
         <Tooltip.Root>
           <Tooltip.Trigger asChild>
             <span

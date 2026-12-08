@@ -24,8 +24,8 @@ interface ChangedLines {
   removed: number;
 }
 
-// A routine that polls has a queue and calls too, though no request reaches it.
-export function checkTakesWebhooks(routine: WebhookSettings): boolean {
+// A routine that polls has a queue and a call log too, though no request reaches it.
+export function checkHasWebhookOrPoll(routine: WebhookSettings): boolean {
   return routine.webhook || routine.webhookPoll !== null;
 }
 

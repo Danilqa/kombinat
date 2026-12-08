@@ -7,7 +7,7 @@
 ## ✨ Features
 
 - **Routines in git.** One markdown file each, live within 5 minutes of the merge. Start from a template on the dashboard.
-- **Schedule or webhook.** Cron, once at a time you pick, or a request from Linear, GitHub or any other app. Without a public URL, a poll command fetches the requests instead.
+- **Schedule or webhook.** Cron, once at a time you pick, or a request from Linear, GitHub or any other app. If those apps cannot send requests to your machine, a command that lists their items, such as the open pull requests, runs every few minutes, and each new item starts a run.
 - **Any agent.** Claude Code, Codex or any other CLI.
 - **Your setup.** Your logins, skills, MCP servers, browser and `CLAUDE.md`.
 - **No API bill.** Runs on your subscription.

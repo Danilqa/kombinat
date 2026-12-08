@@ -713,7 +713,8 @@ test('a routine with webhookPoll is polled each time its minutes have passed, un
   ]);
   assert.deepEqual(tick(new Date('2026-10-04T04:01:30')).polls, []);
   const second = tick(new Date('2026-10-04T04:02:30'));
-  assert.deepEqual(await Promise.all(second.polls), [null]);
+  assert.equal(second.polls.length, 1);
+  assert.equal(await second.polls[0], null);
 });
 
 test('the queue of a routine that only polls starts its items, as that of a webhook does', async () => {

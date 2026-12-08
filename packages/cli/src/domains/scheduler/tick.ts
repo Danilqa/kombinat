@@ -3,7 +3,7 @@ import { isMatching, match, P } from 'ts-pattern';
 import type { AccountName } from 'domains/agent/ids';
 import { getCurrentUsageLimits } from 'domains/daemon/utils';
 import type { RoutineName } from 'domains/routine/ids';
-import { checkTakesWebhooks, listChainLoops } from 'domains/routine/utils';
+import { checkHasWebhookOrPoll, listChainLoops } from 'domains/routine/utils';
 import type { QueuedRun, RunRecord } from 'domains/run/types';
 import { checkIsRunAtWork } from 'domains/run/utils';
 import type {
@@ -393,7 +393,7 @@ export function tick(now = new Date()): TickResult {
   // After the schedules, so the queue never makes one skip.
   for (const name of listQueuedRoutines()) {
     const routine = routines.find(candidate => candidate.name === name);
-    if (routine === undefined || !routine.enabled || !checkTakesWebhooks(routine)) continue;
+    if (routine === undefined || !routine.enabled || !checkHasWebhookOrPoll(routine)) continue;
     if (runningNames.has(name) || runningCount >= config.maxConcurrentRuns) continue;
     const queued = takeQueuedWebhook(name);
     if (queued === null) continue;

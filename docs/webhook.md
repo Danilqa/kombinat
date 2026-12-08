@@ -102,7 +102,7 @@ The session's first event starts a run with the issue's context, and each messag
 
 ## Polling
 
-A webhook needs the other app to reach your machine. When it cannot, such as behind a firewall and without a tunnel, `webhookPoll` fetches the requests instead:
+A webhook needs the other app to reach your machine. When it cannot, such as behind a firewall and without a tunnel, `webhookPoll` turns it around: Kombinat runs a command that lists the app's items, and each new item starts a run as a request would:
 
 ```yaml
 webhookPoll: gh pr list --search review-requested:@me --json number,title,url --jq '.[] | {id: .url, body: .}'
@@ -117,17 +117,17 @@ webhookPollMinutes: 2
 
 - `id` tells the items apart, as text or a number. Kombinat remembers the ids it has seen, and each new one starts a run, as a request does.
 - `body` is the request body that goes into the prompt, as text or any JSON. Without it, the agent gets the whole line.
-- `conversation` is optional: the key of a [conversation](#conversations), so that an item with the key of an earlier run continues that run.
+- `conversation` is optional. Items with the same `conversation` go to one run, as the requests of a [conversation](#conversations) do: the first starts it, and each later one is sent to it as a follow-up message. For example, with the pull request as the `conversation`, every new comment on it continues the same run.
 
-Print every item that still counts each time, not only the new ones: Kombinat tells which are new.
+The command should print the whole current list each time, such as every open pull request, not only the new ones. Kombinat remembers the ids it has seen and starts a run only for a new one.
 
-The command runs every `webhookPollMinutes`, 5 by default, in the folder with `routines/`, with `/bin/sh -c`, `KOMBINAT_REPO`, `PATH` and `KOMBINAT_ROUTINE` as a [check](hooks.md#check) does, and has 3 minutes. It is your own code, so the gate does not run for what it prints. The routine needs no `webhook: true`, and without it no request from outside starts it.
+The command runs every `webhookPollMinutes`, 5 by default, in the folder with `routines/`, with `/bin/sh -c`, `KOMBINAT_REPO`, `PATH` and `KOMBINAT_ROUTINE` as a [check](hooks.md#check) does, and has 3 minutes. `webhookGate` does not run for polled items, since no request comes in. Do its work in the command: print only the items that should start a run, with the `body` and the `conversation` you want. The routine needs no `webhook: true`, and without it no request from outside starts it.
 
 - The first poll only notes the items that are there. Runs start for the items that appear after it.
 - New items wait in the queue with the webhooks, start one by one, oldest first, and show in the [call log](#call-log) with the status `200`.
 - When the queue is full, the items that do not fit stay new, and a later poll takes them.
-- An item that is no longer printed and comes back starts no second run: Kombinat keeps the ids of all the items still printed, and the newest 1,000 of the others.
+- Kombinat remembers the id of every item the command still prints. Of the items it no longer prints, such as closed pull requests, it remembers the newest 1,000. So an item that disappears and comes back starts no second run, unless more than 1,000 others disappeared after it.
 - A disabled routine is not polled, and the items that appear meanwhile start runs once it is enabled.
-- A command that exits with another code than 0, takes more than 3 minutes or prints a line that is not such an object starts nothing. Instead, a run fails before its agent starts, with the command's output as "Webhook poll" in its transcript, so a broken poll shows in the Inbox and reaches `after`. Of several failures in a row, only the first fails a run.
+- A command that exits with another code than 0, takes more than 3 minutes or prints a line that is not a JSON object with an `id` starts nothing. Instead, a run fails before its agent starts, with the command's output as "Webhook poll" in its transcript, so a broken poll shows in the Inbox and reaches `after`. Of several failures in a row, only the first fails a run.
 
 The ids are kept on this machine in `polls/<routine>.json` of the state folder. Delete the file to start over: the next poll notes the items again.

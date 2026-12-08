@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { checkTakesWebhooks } from 'domains/routine/utils';
+import { checkHasWebhookOrPoll } from 'domains/routine/utils';
 
 import { config } from '../../config';
 import { loadRoutines } from '../../domains/routine/storage';
@@ -26,7 +26,7 @@ export function renderRoutinesTable(
 }
 
 function describeWhen(routine: Routine): string {
-  if (!checkTakesWebhooks(routine)) return describeSchedule(routine);
+  if (!checkHasWebhookOrPoll(routine)) return describeSchedule(routine);
   return routine.schedule === null ? 'On webhook' : `${describeSchedule(routine)} and on webhook`;
 }
 

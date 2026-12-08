@@ -1,7 +1,7 @@
 import { match } from 'ts-pattern';
 
 import type { RoutineDetail, RoutineSummary } from 'domains/routine/types';
-import { checkTakesWebhooks } from 'domains/routine/utils';
+import { checkHasWebhookOrPoll } from 'domains/routine/utils';
 import type { RunsPage } from 'domains/run/types';
 
 import { memoryNotes } from '../domains/routine/memory-notes';
@@ -29,7 +29,7 @@ export function getRoutineTabs(routine: RoutineSummary): RoutineTab[] {
     'prompt',
     ...(routine.memory ? (['memory'] as const) : []),
     'skips',
-    ...(checkTakesWebhooks(routine) ? (['queue', 'webhooks'] as const) : []),
+    ...(checkHasWebhookOrPoll(routine) ? (['queue', 'webhooks'] as const) : []),
   ];
 }
 
