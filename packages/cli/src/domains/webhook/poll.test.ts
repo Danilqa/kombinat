@@ -24,6 +24,7 @@ const {
   UNLISTED_SEEN_LIMIT,
 } = await import('./poll');
 const { listWebhookCalls } = await import('./call-log');
+const { receiveWebhook } = await import('./receive');
 const { countQueuedWebhooks, enqueueWebhook, WEBHOOK_QUEUE_LIMIT } = await import('./queue');
 const { makeWebhook } = await import('./mocks');
 const { getRoutine } = await import('../routine/storage');
@@ -218,4 +219,40 @@ test('a routine is polled again once its minutes have passed', async () => {
   assert.equal(checkIsPollDue(routine, new Date('2026-12-07T10:10:00Z')), true);
   const unpolled = { ...routine, webhookPoll: null, webhookPollMinutes: null };
   assert.equal(checkIsPollDue(unpolled, new Date('2026-12-07T11:00:00Z')), false);
+});
+
+test('a poll that runs past its limit is killed and fails a run, and the ids stay as they were', async () => {
+  const slow = addRoutine('slow');
+  listItems({ id: 'pr-1' });
+  await poll(slow);
+
+  const line = await pollWebhooks(getRoutine(slow), 'sleep 5', new Date(), 100);
+  assert.match(line ?? '', /^webhookPoll of slow failed: webhookPoll was killed after /);
+  assert.equal(countRunLogs(slow), 1);
+  assert.deepEqual(readPollState(slow)?.seen, ['pr-1']);
+});
+
+test('a routine is not polled again while its poll still runs', async () => {
+  const lasting = addRoutine('lasting', 'sleep 0.3');
+  const routine = getRoutine(lasting);
+  const startedAt = new Date('2026-12-07T10:00:00Z');
+  const running = poll(lasting, startedAt);
+  assert.equal(checkIsPollDue(routine, new Date('2026-12-07T10:05:00Z')), false);
+  await running;
+  assert.equal(checkIsPollDue(routine, new Date('2026-12-07T10:05:00Z')), true);
+});
+
+test('the gate of a routine that also takes requests does not run for polled items', async () => {
+  const gated = addRoutine('gated', `cat ${itemsFile}\nwebhook: true\nwebhookGate: exit 1`);
+  listItems();
+  await poll(gated);
+  const request = { body: Buffer.from('{}'), headers: {} };
+  assert.equal((await receiveWebhook(getRoutine(gated), request)).outcome, 'rejected');
+
+  listItems({ id: 'pr-9', body: 'Review PR 9' });
+  assert.equal(await poll(gated), 'polled gated: 1 item new');
+  assert.deepEqual(
+    listWebhookCalls(gated).map(call => [call.source, call.outcome]),
+    [['poll', 'started']],
+  );
 });

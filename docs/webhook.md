@@ -127,6 +127,7 @@ The command runs every `webhookPollMinutes`, 5 by default, in the folder with `r
 - New items wait in the queue with the webhooks, start one by one, oldest first, and show in the [call log](#call-log) as "Polled", where a request shows the status of its answer.
 - When the queue is full, the items that do not fit stay new, and a later poll takes them.
 - Kombinat remembers the id of every item the command still prints. Of the items it no longer prints, such as closed pull requests, it remembers the newest 1,000. So an item that disappears and comes back starts no second run, unless more than 1,000 others disappeared after it.
+- The ids are saved after the runs start. If the daemon stops in between, the next poll starts those items again, so an item can start a run twice but is never lost.
 - A disabled routine is not polled, and the items that appear meanwhile start runs once it is enabled.
 - A command that exits with another code than 0, takes more than 3 minutes or prints a line that is not a JSON object with an `id` starts nothing. Instead, a run fails before its agent starts, with the command's output as "Webhook poll" in its transcript, so a broken poll shows in the Inbox and reaches `after`. Of several failures in a row, only the first fails a run.
 
