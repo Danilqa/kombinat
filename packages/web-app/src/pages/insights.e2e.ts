@@ -127,3 +127,46 @@ test.describe('on a phone', () => {
     ).toBeVisible();
   });
 });
+
+test('adds up the numbers that the runs of a routine reported, and each run shows its own', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'night-agent-tasks', metrics: 'pullRequests, issuesFiled' });
+  kombinat.addRoutine({ name: 'release-notes' });
+  const latest = kombinat.addRun({
+    routine: 'night-agent-tasks',
+    startedAt: time.minutesAgo(5),
+    metrics: { pullRequests: 2, issuesFiled: 0 },
+  });
+  kombinat.addRun({
+    routine: 'night-agent-tasks',
+    startedAt: time.minutesAgo(DAY_MINUTES),
+    metrics: { pullRequests: 1 },
+  });
+  kombinat.addRun({
+    routine: 'night-agent-tasks',
+    startedAt: time.minutesAgo(8 * DAY_MINUTES),
+    metrics: { pullRequests: 2 },
+  });
+  kombinat.addRun({ routine: 'release-notes', startedAt: time.minutesAgo(3) });
+  await page.goto('/insights');
+
+  const metrics = page.getByRole('table').filter({ hasText: 'Metric' });
+  await expect(metrics.getByRole('row')).toHaveText([
+    'RoutineMetricTotalRunsChange',
+    'night-agent-taskspullRequests32+50% vs prior 7 days',
+    'night-agent-tasksissuesFiled01None in prior 7 days',
+  ]);
+  await page.goto(`/runs/night-agent-tasks/${latest.id}`);
+  await expect(page.getByRole('main')).toMatchAriaSnapshot(`
+    - term: Metrics
+    - definition: pullRequests 2 · issuesFiled 0
+  `);
+  await page.goto('/routines/night-agent-tasks');
+  await expect(page.getByRole('main')).toMatchAriaSnapshot(`
+    - term: Metrics
+    - definition: pullRequests, issuesFiled
+  `);
+});

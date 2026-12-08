@@ -13,6 +13,7 @@ import type {
 import { checkIsRecord } from '../../utils/json';
 import { getAgent } from '../agent/registry';
 import { splitMemoryBlock } from '../routine/memory';
+import { splitMetricsBlock } from './metrics';
 import {
   hookEventSchema,
   messageEventSchema,
@@ -104,12 +105,16 @@ function toSessionItems(
   return [...withHooks.filter(item => !isMatching({ kind: 'result' }, item)), session.wait];
 }
 
-// Kombinat saves the notes at the end of the agent's message, so the message shows without them.
-function withoutMemoryBlock(item: TranscriptItem): TranscriptItem[] {
+function dropSavedBlocks(text: string): string {
+  return splitMetricsBlock(splitMemoryBlock(text).text).text;
+}
+
+// Kombinat saves the notes and the metrics at the end of the agent's message, so the message shows without them.
+function withoutSavedBlocks(item: TranscriptItem): TranscriptItem[] {
   return match(item)
-    .with({ kind: 'result' }, result => [{ ...result, text: splitMemoryBlock(result.text).text }])
+    .with({ kind: 'result' }, result => [{ ...result, text: dropSavedBlocks(result.text) }])
     .with({ kind: 'text' }, text => {
-      const rest = splitMemoryBlock(text.text).text;
+      const rest = dropSavedBlocks(text.text);
       return rest === '' ? [] : [{ ...text, text: rest }];
     })
     .otherwise(() => [item]);
@@ -181,6 +186,6 @@ export function buildRunTranscript(agent: AgentName, events: unknown[]): Transcr
       ),
       ...afterHooks,
       ...replies.flatMap((reply, index) => toReplyItems(agent, reply, index)),
-    ].flatMap(withoutMemoryBlock),
+    ].flatMap(withoutSavedBlocks),
   };
 }

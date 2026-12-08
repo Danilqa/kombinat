@@ -5,6 +5,7 @@ import {
   getRunBars,
   getTokenBars,
   DayChartSection,
+  InsightsMetricsSection,
   InsightsRoutinesSection,
   InsightsStats,
 } from '@web-app/domains/insights/components';
@@ -48,6 +49,7 @@ function InsightsView({ insights }: InsightsViewProps) {
         />
       </div>
       <InsightsRoutinesSection insights={insights} />
+      <InsightsMetricsSection insights={insights} />
     </div>
   );
 }

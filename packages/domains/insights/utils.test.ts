@@ -199,3 +199,27 @@ test('tells the share of finished runs that failed', () => {
   assert.equal(formatFailedShare({ ...totals, finished: 4, failed: 1 }), '25% of finished runs');
   assert.equal(formatFailedShare({ ...totals, finished: 400, failed: 1 }), '<1% of finished runs');
 });
+
+test('sums the numbers the runs of each routine reported, next to the days before', () => {
+  const reported = (routine: string, daysAgo: number, metrics: RunRecord['metrics']) => ({
+    ...run(routine, daysAgo, 'succeeded', 10),
+    metrics,
+  });
+  const runs = [
+    reported('triage', 0, { issuesFiled: 2, pullRequests: 1 }),
+    reported('triage', 3, { issuesFiled: 1 }),
+    reported('triage', 4, null),
+    reported('triage', 8, { issuesFiled: 4, closed: 9 }),
+    reported('audit', 1, { mismatches: 0.5 }),
+    reported('silent', 1, null),
+  ];
+  assert.deepEqual(buildInsights(runs, 7, NOW, null).metrics, [
+    { routine: 'audit', name: 'mismatches', total: 0.5, runs: 1, previous: 0 },
+    { routine: 'triage', name: 'issuesFiled', total: 3, runs: 2, previous: 4 },
+    { routine: 'triage', name: 'pullRequests', total: 1, runs: 1, previous: 0 },
+  ]);
+  assert.deepEqual(
+    buildInsights(runs, 7, NOW, 7).metrics.map(metric => metric.previous),
+    [null, null, null],
+  );
+});

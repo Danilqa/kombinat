@@ -1,6 +1,6 @@
 import { DetailList, RelativeTime, type DetailEntry } from 'design-system';
 import type { RunRecord } from 'domains/run/types';
-import { formatTokens, getTokenTotal, getTriggerLabel } from 'domains/run/utils';
+import { formatTokens, getMetricsLabel, getTokenTotal, getTriggerLabel } from 'domains/run/utils';
 import { formatShort } from 'utils/date-time';
 import { RunDuration } from '../run-duration';
 
@@ -29,6 +29,9 @@ function getSummaryEntries(run: RunRecord): DetailEntry[] {
       label: 'Tokens',
       value: run.tokens === null ? '-' : formatTokens(getTokenTotal(run.tokens)),
     },
+    ...(run.metrics === null
+      ? []
+      : [{ label: 'Metrics', value: getMetricsLabel(run.metrics), span: 'wide' as const }]),
     { label: 'Agent', value: run.agent, isMono: true },
     { label: 'Model', value: run.model ?? '-', isMono: true },
     { label: 'Session', value: run.sessionId ?? '-', isMono: true, span: 'wide' },

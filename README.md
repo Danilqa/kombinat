@@ -12,7 +12,7 @@
 - **Your setup.** Your logins, skills, MCP servers, browser and `CLAUDE.md`.
 - **No API bill.** Runs on your subscription.
 - **Several subscriptions.** Run routines on more than one Claude or Codex login at once, such as work and personal.
-- **Insights.** Monitor your token spending.
+- **Insights.** Monitor your token spending, and the numbers your routines report, such as pull requests opened.
 - **Waits out limits.** A run that hits a Claude usage limit continues after the reset.
 - **Retries errors.** A run that stops with an error can try again a few minutes later, right where it stopped.
 - **Skips idle runs.** A check command skips a scheduled run when there is nothing to do, so you spend no tokens.
@@ -151,6 +151,7 @@ To update them, see [packages/skills](packages/skills/README.md#install).
 - `enabled: false` keeps the file but stops the schedule.
 - `webhook: true` lets other apps start the routine with a request, see [docs/webhook.md](docs/webhook.md).
 - `memory: true` keeps notes that carry over between runs, see below. Off by default.
+- `metrics` names the numbers each run reports, such as `pullRequests, issuesFiled`, which Insights adds up, see [Metrics](#metrics).
 
 `kombinat validate` checks every routine file and `routines/defaults.yaml`. It reports settings it does not know, such as `scheduel`, settings set twice, the first wrong value in each file, and a `startsAfter` that names a missing routine or makes a loop. The daemon doesn't warn about unknown or repeated settings. Run `validate` after you edit a routine.
 
@@ -208,6 +209,22 @@ Each account has its own plan. The dashboard's header shows how much of each is 
 With `memory: true`, a `claude` or `codex` routine keeps notes for its next runs, such as the issues it filed, how to sign in to the app and where to start next time. Kombinat adds the notes to the prompt of each run, and the agent ends its last message with the updated notes, which Kombinat saves. Replies to a run get the notes as they are now and can update them too.
 
 The routine's Memory tab in the dashboard shows the notes and the run that changed them last. Edit them to tell the next run something, or Clear them to start fresh. If you save notes while a run is at work, your notes win over the ones that run ends with. The notes stay on this machine in `~/.kombinat/memory/<routine>.md`, not in git, and can be up to 20,000 characters.
+
+### Metrics
+
+A run's status says whether the agent finished, not what it got done. With `metrics`, each run also reports numbers that you name:
+
+```yaml
+metrics: pullRequests, issuesFiled
+```
+
+Kombinat asks the agent to end its last message with those numbers, saves them with the run and takes them out of the message. Say in the prompt what each one counts when its name does not.
+
+- The run's page shows them, and the Insights page adds them up for each routine over the last 7 or 30 days, next to the days before.
+- The `after` hook and `kombinat run` get them as `metrics` in the run's JSON, and `GET /api/insights` the sums.
+- A name holds letters, digits and `_` and starts with a letter. A routine has at most 12.
+- A number that the agent left out, or a value that is not a number, is not saved. A run that failed before its last message has none.
+- Replies to a run do not change its numbers.
 
 ### Agents
 

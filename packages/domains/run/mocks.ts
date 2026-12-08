@@ -32,6 +32,7 @@ export function makeRunRecord(overrides: Partial<RunRecord> = {}): RunRecord {
     blockedActions: [],
     memorySentAt: null,
     worktree: null,
+    metrics: null,
     ...overrides,
   };
 }

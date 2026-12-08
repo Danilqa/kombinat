@@ -87,6 +87,9 @@ export function routineHeaderLines(
     ...(routine.check === null
       ? []
       : [{ label: 'check', value: [text(routine.check, S.cyan)], isWide: true }]),
+    ...(routine.metrics.length === 0
+      ? []
+      : [{ label: 'metrics', value: [text(routine.metrics.join(', '))], isWide: true }]),
     { label: 'next run', value: timeValue(routine.nextRunAt, now), isWide: true },
     ...chainPairs(routine, detail),
     ...(detail === undefined || detail.oneTimeRuns.length === 0

@@ -436,6 +436,7 @@ function toRunRecord(
         : [],
     memorySentAt: null,
     worktree: routine.worktree === true ? getWorktree(run, !isRunning, isWorktreeRemoved) : null,
+    metrics: null,
   };
 }
 

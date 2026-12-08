@@ -4,6 +4,7 @@ import type { BlockedAction, RunRecord, RunRetry, RunWorktree } from 'domains/ru
 import {
   checkIsWaitingForSlot,
   formatTokens,
+  getMetricsLabel,
   getBlockedLabel,
   getRunDurationMs,
   getTokenTotal,
@@ -166,6 +167,9 @@ export function runHeaderLines(
       label: 'tokens',
       value: [text(run.tokens === null ? '-' : formatTokens(getTokenTotal(run.tokens)))],
     },
+    ...(run.metrics === null
+      ? []
+      : [{ label: 'metrics', value: [text(getMetricsLabel(run.metrics))], isWide: true }]),
     { label: 'agent', value: [text(run.agent, S.cyan)] },
     { label: 'model', value: [text(run.model ?? '-', S.blue)] },
     { label: 'exit code', value: [text(String(run.exitCode ?? '-'))] },

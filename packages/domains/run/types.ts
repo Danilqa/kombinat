@@ -8,6 +8,7 @@ import type {
   changedFileSchema,
   queuedRunSchema,
   runMessageSchema,
+  runMetricsSchema,
   runRecordSchema,
   runRetrySchema,
   runsCursorKeySchema,
@@ -32,6 +33,7 @@ export type RunStatus = z.infer<typeof runStatusSchema>;
 export type RunStatusTone = 'positive' | 'negative' | 'warning' | 'info' | 'ghost';
 export type RunTrigger = z.infer<typeof runTriggerSchema>;
 export type RunMessage = z.infer<typeof runMessageSchema>;
+export type RunMetrics = z.infer<typeof runMetricsSchema>;
 export type RunRecord = z.infer<typeof runRecordSchema>;
 export type RunRetry = z.infer<typeof runRetrySchema>;
 export type RunsCursor = z.infer<typeof runsCursorSchema>;

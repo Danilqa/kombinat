@@ -7,7 +7,7 @@ import { checkCanKeepMemory } from 'domains/agent/utils';
 import { ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import { listChainLoops } from 'domains/routine/utils';
-import { MAX_RETRIES, MAX_RUNS } from 'domains/run/constants';
+import { MAX_METRICS, MAX_RETRIES, MAX_RUNS, METRIC_NAME_PATTERN } from 'domains/run/constants';
 import { chainConditionSchema } from 'domains/run/schemas';
 import type { ChainCondition } from 'domains/run/types';
 import { parseTokenCount } from 'domains/run/utils';
@@ -156,6 +156,23 @@ function readChain(data: Frontmatter): ChainSettings {
   return { startsAfter: routineNameSchema.parse(startsAfter), startsWhen: condition.data };
 }
 
+function readMetrics(data: Frontmatter): string[] {
+  const names = (readString(data, 'metrics') ?? '')
+    .split(',')
+    .map(name => name.trim())
+    .filter(name => name !== '');
+  const wrong = names.find(name => !METRIC_NAME_PATTERN.test(name));
+  if (wrong !== undefined) {
+    throw new Error(
+      `metrics must be names of letters, digits and _ that start with a letter, separated by commas, got ${wrong}`,
+    );
+  }
+  const repeated = names.find((name, index) => names.indexOf(name) !== index);
+  if (repeated !== undefined) throw new Error(`metrics names ${repeated} more than once`);
+  if (names.length > MAX_METRICS) throw new Error(`metrics holds at most ${MAX_METRICS} names`);
+  return names;
+}
+
 function withFile<T>(file: string, read: () => T): T {
   try {
     return read();
@@ -241,6 +258,7 @@ export function buildRoutine(
     runs,
     maxParallel,
     memory: memory ?? false,
+    metrics: withFile(file, () => readMetrics(data)),
     worktree: withFile(file, () => readBoolean(data, 'worktree')) ?? false,
     check,
     before: readString(data, 'before'),

@@ -13,7 +13,13 @@ import {
 import { getRunRetentionLabel } from '../settings/utils';
 import { INSIGHTS_PERIODS } from './constants';
 import { insightsPeriodSchema } from './schemas';
-import type { Insights, InsightsPeriod, InsightsRoutine, InsightsTotals } from './types';
+import type {
+  Insights,
+  InsightsMetric,
+  InsightsPeriod,
+  InsightsRoutine,
+  InsightsTotals,
+} from './types';
 
 const changeFormatter = new Intl.NumberFormat('en', {
   style: 'percent',
@@ -93,6 +99,31 @@ function listRoutines(runs: RunRecord[], allTokens: number): InsightsRoutine[] {
     .sort(compareRoutines);
 }
 
+function sumMetric(runs: RunRecord[], name: string): number {
+  return runs.reduce((sum, run) => sum + (run.metrics?.[name] ?? 0), 0);
+}
+
+// By routine, then in the order its runs name them. A metric that no run of the period reported is left out.
+function listMetrics(
+  runs: RunRecord[],
+  previousRuns: RunRecord[],
+  isPreviousDeleted: boolean,
+): InsightsMetric[] {
+  const previousGroups = groupByRoutine(previousRuns);
+  return [...groupByRoutine(runs)]
+    .toSorted(([a], [b]) => a.localeCompare(b))
+    .flatMap(([routine, group]) => {
+      const names = new Set(group.flatMap(run => Object.keys(run.metrics ?? {})));
+      return [...names].map((name): InsightsMetric => ({
+        routine,
+        name,
+        total: sumMetric(group, name),
+        runs: group.filter(run => run.metrics?.[name] !== undefined).length,
+        previous: isPreviousDeleted ? null : sumMetric(previousGroups.get(routine) ?? [], name),
+      }));
+    });
+}
+
 function shiftDays(date: Date, days: number): Date {
   const shifted = new Date(date);
   shifted.setDate(shifted.getDate() - days);
@@ -136,6 +167,7 @@ export function buildInsights(
     previous: isPreviousDeleted ? null : sumRuns(previous),
     daily,
     routines: listRoutines(current, currentTotals.tokens),
+    metrics: listMetrics(current, previous, isPreviousDeleted),
   };
 }
 

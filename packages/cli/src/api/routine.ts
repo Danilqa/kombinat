@@ -86,6 +86,7 @@ function toRoutineSummary(
     lastSkip: getSkips(routine.name).at(-1) ?? null,
     tokenUsage,
     memory: routine.memory,
+    metrics: routine.metrics,
     startsAfter: routine.startsAfter,
     startsWhen: routine.startsWhen,
   };

@@ -181,6 +181,27 @@ test('a check needs a schedule', () => {
   );
 });
 
+test('metrics are the names of the numbers a run reports, separated by commas', () => {
+  assert.deepEqual(buildRoutine('/tmp/demo.md', routineFile('schedule: manual')).metrics, []);
+  assert.deepEqual(
+    buildRoutine('/tmp/demo.md', routineFile('metrics: pullRequests, issues_filed,tests2')).metrics,
+    ['pullRequests', 'issues_filed', 'tests2'],
+  );
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('metrics: pullRequests, issues filed')),
+    /\/tmp\/demo\.md: metrics must be names of letters, digits and _ that start with a letter, separated by commas, got issues filed/,
+  );
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('metrics: fixed, fixed')),
+    /metrics names fixed more than once/,
+  );
+  const many = Array.from({ length: 13 }, (_, index) => `metric${index}`).join(', ');
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile(`metrics: ${many}`)),
+    /metrics holds at most 12 names/,
+  );
+});
+
 test('memory is off unless the frontmatter turns it on for an agent', () => {
   assert.equal(buildRoutine('/tmp/demo.md', routineFile('agent: codex')).memory, false);
   assert.equal(buildRoutine('/tmp/demo.md', routineFile('memory: true')).memory, true);

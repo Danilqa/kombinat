@@ -747,6 +747,55 @@ test('a routine without memory: true gets no notes and keeps its whole message',
   assert.equal(readMemory(routine.name), '');
 });
 
+test('a run saves the numbers it ends with, by the names its routine sets, and takes them out of its message', async () => {
+  const { routine, readPrompt } = makeAnsweringRoutine(
+    'counts',
+    'Filed #512.\n\n<run-metrics>\n{"issuesFiled": 1, "pullRequests": 0, "other": 7}\n</run-metrics>',
+    'metrics: issuesFiled, pullRequests',
+  );
+  const finished = await runRoutine(routine, { trigger: 'manual' });
+  assert.match(
+    readPrompt(),
+    /^Find design bugs\.\n\n## Metrics\n[\s\S]*issuesFiled, pullRequests\./,
+  );
+  assert.equal(finished.resultText, 'Filed #512.');
+  assert.deepEqual(finished.metrics, { issuesFiled: 1, pullRequests: 0 });
+  assert.deepEqual(readRunRecord(routine.name, finished.id)?.metrics, {
+    issuesFiled: 1,
+    pullRequests: 0,
+  });
+  const texts = buildRunTranscript('claude', readRunEvents(finished)).items.flatMap(item =>
+    isMatching({ kind: P.union('text', 'result') }, item) ? [item.text] : [],
+  );
+  assert.deepEqual(texts, ['Filed #512.', 'Filed #512.']);
+});
+
+test('a run saves its notes and its numbers when it ends with both', async () => {
+  const { routine } = makeAnsweringRoutine(
+    'counts-and-remembers',
+    'Filed #512.\n<routine-memory>\n- #512 filed\n</routine-memory>\n<run-metrics>{"issuesFiled": 1}</run-metrics>',
+    'memory: true\nmetrics: issuesFiled',
+  );
+  const finished = await runRoutine(routine, { trigger: 'manual' });
+  assert.equal(finished.resultText, 'Filed #512.');
+  assert.deepEqual(finished.metrics, { issuesFiled: 1 });
+  assert.equal(readMemory(routine.name), '- #512 filed');
+});
+
+test('a run that reports no numbers has none, and a routine without metrics keeps its whole message', async () => {
+  const silent = makeAnsweringRoutine('counts-nothing', 'No design bugs.', 'metrics: issuesFiled');
+  const quiet = await runRoutine(silent.routine, { trigger: 'manual' });
+  assert.equal(quiet.resultText, 'No design bugs.');
+  assert.equal(quiet.metrics, null);
+
+  const answer = 'Done\n<run-metrics>{"issuesFiled": 1}</run-metrics>';
+  const plain = makeAnsweringRoutine('counts-off', answer, '');
+  const finished = await runRoutine(plain.routine, { trigger: 'manual' });
+  assert.equal(plain.readPrompt(), 'Find design bugs.');
+  assert.equal(finished.resultText, answer);
+  assert.equal(finished.metrics, null);
+});
+
 const LIMIT_MESSAGE = "You've hit your limit · resets 8pm";
 
 // A routine whose claude stops at the 5-hour limit, which resets in an hour.

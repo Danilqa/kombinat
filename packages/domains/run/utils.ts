@@ -11,6 +11,7 @@ import { runsCursorKeySchema, runsCursorSchema } from './schemas';
 import type {
   BlockedAction,
   ChainCondition,
+  RunMetrics,
   RunRecord,
   RunRetry,
   RunsCursor,
@@ -383,6 +384,19 @@ export function findExpiredRuns(runs: RunRecord[], retentionDays: number, now: D
 
 export function formatTokens(tokens: number): string {
   return tokenFormatter.format(tokens);
+}
+
+const metricFormatter = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
+
+export function formatMetric(value: number): string {
+  return metricFormatter.format(value);
+}
+
+// In the order the run reported them, such as "pullRequests 2 · issuesFiled 0".
+export function getMetricsLabel(metrics: RunMetrics): string {
+  return Object.entries(metrics)
+    .map(([name, value]) => `${name} ${formatMetric(value)}`)
+    .join(' · ');
 }
 
 export function formatTokenShare(share: number): string {

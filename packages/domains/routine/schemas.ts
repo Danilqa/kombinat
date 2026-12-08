@@ -56,6 +56,8 @@ export const routineSummarySchema = z.object({
   tokenUsage: tokenUsageSchema.nullable().default(null),
   // Older daemons do not send it, and tui --url may talk to one.
   memory: z.boolean().default(false),
+  // The names of the numbers each run reports. Older daemons do not send them.
+  metrics: z.array(z.string()).default([]),
   // The routine whose runs start this one, and how such a run must end. Older daemons do not send them.
   startsAfter: routineNameSchema.nullable().default(null),
   startsWhen: chainConditionSchema.nullable().default(null),

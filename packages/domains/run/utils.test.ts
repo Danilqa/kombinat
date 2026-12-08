@@ -29,6 +29,7 @@ import {
   paginateRuns,
   parseRunsPageQuery,
   parseTokenCount,
+  getMetricsLabel,
 } from './utils';
 
 const run = (routine: string, minute: number, id = `run-${minute}`): RunRecord =>
@@ -342,5 +343,12 @@ test('once every word of the minute is taken, a run id adds a number to the word
   assert.match(
     createRunId(now, id => taken.has(id)),
     /^[a-z]{3,7}3-1215-03122026$/,
+  );
+});
+
+test('metrics show as their names with their numbers, in the order the run reported them', () => {
+  assert.equal(
+    getMetricsLabel({ pullRequests: 2, issuesFiled: 0, hours: 1.2345, lines: 12000 }),
+    'pullRequests 2 · issuesFiled 0 · hours 1.23 · lines 12,000',
   );
 });
