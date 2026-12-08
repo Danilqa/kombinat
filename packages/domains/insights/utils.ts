@@ -3,6 +3,7 @@ import { isMatching, P } from 'ts-pattern';
 import type { RoutineName } from '../routine/ids';
 import type { RunRecord } from '../run/types';
 import {
+  checkIsRunFailed,
   formatTokenShare,
   getRunDurationMs,
   getTokenTotal,
@@ -23,10 +24,6 @@ const changeFormatter = new Intl.NumberFormat('en', {
 
 export function checkIsRunFinished(run: Pick<RunRecord, 'status'>): boolean {
   return isMatching({ status: P.union('succeeded', 'failed', 'timed_out', 'aborted') }, run);
-}
-
-export function checkIsRunFailed(run: Pick<RunRecord, 'status'>): boolean {
-  return isMatching({ status: P.union('failed', 'timed_out', 'aborted') }, run);
 }
 
 // Without days the period is the first one. Anything else is not a period.

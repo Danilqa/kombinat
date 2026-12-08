@@ -22,6 +22,8 @@ export const routineSummarySchema = z.object({
   scheduleHuman: z.string(),
   nextRunAt: z.string().nullable(),
   enabled: z.boolean(),
+  // The routines it shows with in the dashboards, null for none. Older daemons do not send it.
+  group: z.string().nullable().default(null),
   webhook: z.boolean(),
   webhookGate: z.string().nullable(),
   // Older daemons do not send it, and tui --url may talk to one.

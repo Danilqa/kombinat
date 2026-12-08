@@ -85,6 +85,10 @@ export function getRunDurationMs(
 }
 
 // A run that waits out a usage limit or for its next attempt has a runner that waits with it.
+export function checkIsRunFailed(run: Pick<RunRecord, 'status'>): boolean {
+  return isMatching({ status: P.union('failed', 'timed_out', 'aborted') }, run);
+}
+
 export function checkIsRunWaiting(run: Pick<RunRecord, 'status'>): boolean {
   return isMatching({ status: P.union('waiting', 'retrying') }, run);
 }

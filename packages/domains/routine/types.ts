@@ -58,3 +58,13 @@ export interface ChainedRoutine {
   name: RoutineName;
   startsAfter: RoutineName | null;
 }
+
+// How the routines of a group are doing, from their summaries.
+export interface GroupSummary {
+  routines: number;
+  running: number;
+  // The routines whose last run failed, timed out or was aborted.
+  failed: number;
+  // The tokens of their runs of the last 7 days.
+  tokens: number;
+}

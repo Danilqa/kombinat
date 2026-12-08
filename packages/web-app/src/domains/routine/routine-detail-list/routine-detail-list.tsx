@@ -12,7 +12,7 @@ import {
 } from 'domains/run/utils';
 import type { ChainCondition } from 'domains/run/types';
 import { getWebhookPath } from 'domains/webhook/utils';
-import { getRoutinePath } from '@web-app/paths';
+import { getGroupPath, getRoutinePath } from '@web-app/paths';
 
 interface ChainedRoutineProps {
   name: RoutineName;
@@ -65,6 +65,18 @@ function getStatEntries(
   nextRoutines: ChainLink[],
 ): DetailEntry[] {
   return [
+    ...(routine.group === null
+      ? []
+      : [
+          {
+            label: 'Group',
+            value: (
+              <Link to={getGroupPath(routine.group)} className="underline-offset-4 hover:underline">
+                {routine.group}
+              </Link>
+            ),
+          },
+        ]),
     ...(hasAccount ? [{ label: 'Account', value: getAccountLabel(routine.account) }] : []),
     { label: 'Next run', value: <RelativeTime iso={routine.nextRunAt} isFocusable /> },
     ...getChainEntries(routine, nextRoutines),

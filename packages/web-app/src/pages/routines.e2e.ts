@@ -41,6 +41,45 @@ test('lists each routine with its schedule, agent and last run', async ({
   await expect(page.getByRole('button', { name: /daemon status/ })).toHaveText(/0 of 3 running/);
 });
 
+test('shows the routines of a group alone, with how the group is doing', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'skill-audit', group: 'skill-loop' });
+  kombinat.addRoutine({ name: 'review-retro', group: 'skill-loop' });
+  kombinat.addRoutine({ name: 'on-call-triage', group: 'on-call' });
+  kombinat.addRoutine({ name: 'say-hello' });
+  kombinat.addRun({ routine: 'skill-audit', status: 'failed', startedAt: time.minutesAgo(90) });
+  kombinat.addRun({ routine: 'review-retro', startedAt: time.minutesAgo(30) });
+  await page.goto('/');
+
+  await expect(page.getByRole('row')).toHaveCount(5);
+  await page.getByRole('tab', { name: 'skill-loop 2' }).click();
+  await expect(page).toHaveURL(/\?group=skill-loop$/);
+  await expect(page.getByRole('row')).toHaveCount(3);
+  await expect(page.getByRole('row', { name: /skill-audit/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /review-retro/ })).toBeVisible();
+  await expect(page.getByText('2 routines · 1 failed last · 0 tokens in 7 days')).toBeVisible();
+
+  await page
+    .getByRole('row', { name: /skill-audit/ })
+    .getByRole('link', { name: 'skill-audit' })
+    .click();
+  await page.getByRole('definition').getByRole('link', { name: 'skill-loop' }).click();
+  await expect(page.getByRole('tab', { name: 'skill-loop 2' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+});
+
+test('routines without groups show no group tabs', async ({ page, kombinat }) => {
+  kombinat.addRoutine({ name: 'say-hello' });
+  await page.goto('/');
+  await expect(page.getByRole('row', { name: /say-hello/ })).toBeVisible();
+  await expect(page.getByRole('tablist')).toHaveCount(0);
+});
+
 test('names the account of each routine once routines run on more than one', async ({
   page,
   kombinat,
