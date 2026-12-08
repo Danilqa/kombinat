@@ -81,7 +81,12 @@ test('shows the routines that start before and after a routine, in a chain with 
       - text: when it has findings
       - link "write-release-notes After pr-review-sweep"
   `);
+  const lastRunsToggle = page.getByRole('button', { name: 'Last runs' });
   const lastRuns = page.getByRole('list', { name: 'Last runs' });
+  await expect(page.getByRole('main')).toContainText('1 succeeded · 2 not run yet');
+  await expect(lastRuns).toBeHidden();
+  await lastRunsToggle.click();
+  await expect(lastRunsToggle).toHaveAttribute('aria-expanded', 'true');
   await expect(lastRuns.getByRole('link', { name: /night-agent-tasks Succeeded/ })).toContainText(
     'Opened 3 pull requests.',
   );

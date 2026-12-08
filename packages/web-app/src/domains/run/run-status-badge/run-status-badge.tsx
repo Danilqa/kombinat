@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { isMatching } from 'ts-pattern';
 
 import { Badge, PingingStatusDot, cn } from 'design-system';
-import type { RunRecord, RunStatus } from 'domains/run/types';
-import { getRunStatusLabel, getRunStatusTone } from 'domains/run/utils';
+import type { RunRecord } from 'domains/run/types';
+import { getRunStatusLabel, getRunStatusTone, getShownRunStatus } from 'domains/run/utils';
 
 interface RunStatusBadgeProps {
   run: Pick<RunRecord, 'status' | 'replyPid'>;
 }
 
 export function RunStatusBadge({ run }: RunStatusBadgeProps) {
-  const status: RunStatus = run.replyPid === null ? run.status : 'running';
+  const status = getShownRunStatus(run);
   const tone = getRunStatusTone(status);
   const [initialStatus] = useState(status);
   return (

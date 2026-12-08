@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { routineNameSchema, type RoutineName } from './ids';
 import type { ChainedRoutine } from './types';
-import { listChain, listChainLoops } from './utils';
+import { formatChainRunsSummary, listChain, listChainLoops } from './utils';
 
 const name = (value: string): RoutineName => routineNameSchema.parse(value);
 
@@ -55,4 +55,18 @@ test('loops are found once each, and a chain in a loop still lists each routine 
 
   assert.deepEqual(listChainLoops(routines), [[name('b'), name('a')], [name('self')]]);
   assert.deepEqual(names(listChain(routines, name('c'))), ['b', 'a', 'c']);
+});
+
+test('the chain runs summary counts the last runs by status, in the order the chain lists them', () => {
+  const chain = [
+    { lastRun: { status: 'succeeded' as const, replyPid: null } },
+    { lastRun: { status: 'succeeded' as const, replyPid: 4321 } },
+    { lastRun: null },
+    { lastRun: { status: 'timed_out' as const, replyPid: null } },
+    { lastRun: { status: 'succeeded' as const, replyPid: null } },
+  ];
+  assert.equal(
+    formatChainRunsSummary(chain),
+    '2 succeeded · 1 running · 1 not run yet · 1 timed out',
+  );
 });

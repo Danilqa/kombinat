@@ -76,7 +76,10 @@ test('shows the plan left of each account by name, and its limits in the popover
   await expect(details).toContainText('primary · 1 routine');
   await expect(details).toContainText('personal · 2 routines');
   await expect(details).toContainText(/5-hour limit78% left/);
-  await expect(details).toContainText('kombinat login <name>');
+  await expect(details).not.toContainText('kombinat login <name>');
+  await expect(page.getByRole('tooltip')).toBeHidden();
+  await details.getByRole('button', { name: 'Run on another account' }).hover();
+  await expect(page.getByRole('tooltip')).toContainText('kombinat login <name>');
 });
 
 test('shows the Claude plan in the daemon status on phones', async ({ page, kombinat }) => {
@@ -90,4 +93,7 @@ test('shows the Claude plan in the daemon status on phones', async ({ page, komb
 
   await expect(page.getByRole('dialog')).toContainText(/Weekly limit80% left/, { timeout: 25_000 });
   await expect(page.getByRole('button', { name: /plan usage/ })).toBeHidden();
+  await page.getByRole('button', { name: 'Run on another account' }).dispatchEvent('click');
+  await expect(page.getByRole('tooltip')).toContainText('kombinat login <name>');
+  await expect(page.getByRole('dialog')).toBeVisible();
 });

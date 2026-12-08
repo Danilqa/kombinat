@@ -1,6 +1,7 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
+import { CircleHelp } from 'lucide-react';
 
-import { cn } from 'design-system';
+import { Tooltip, cn } from 'design-system';
 import type { AccountLimits, DaemonStatus } from 'domains/daemon/types';
 import {
   checkHasSeveralAccounts,
@@ -50,6 +51,31 @@ function AccountLimitList({ account }: AccountLimitListProps) {
   );
 }
 
+function AccountHint() {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <Tooltip.Root open={isOpen} onOpenChange={setIsOpen}>
+      <Tooltip.Trigger
+        aria-label="Run on another account"
+        // A phone has no hover, and Radix opens a tooltip only on hover or keyboard focus.
+        onClick={() => setIsOpen(true)}
+        // The popover focuses the hint as it opens, which would open the tooltip with it.
+        onFocus={event => {
+          if (!event.currentTarget.matches(':focus-visible')) event.preventDefault();
+        }}
+        className="tap-area ml-1.5 inline-flex cursor-default rounded-full align-[-2px] text-fg-muted transition-colors hover:text-fg data-[state=delayed-open]:text-fg data-[state=instant-open]:text-fg"
+      >
+        <CircleHelp aria-hidden="true" className="size-3.5" />
+      </Tooltip.Trigger>
+      <Tooltip.Content className="max-w-64">
+        To run a routine on another account, add{' '}
+        <code className="font-mono whitespace-nowrap">account: &lt;name&gt;</code> to it and run{' '}
+        <code className="font-mono whitespace-nowrap">kombinat login &lt;name&gt;</code>.
+      </Tooltip.Content>
+    </Tooltip.Root>
+  );
+}
+
 interface PlanUsageDetailsProps {
   status: DaemonStatus;
   className?: string;
@@ -61,7 +87,7 @@ export function PlanUsageDetails({ status, className }: PlanUsageDetailsProps) {
   const hasSeveralAccounts = checkHasSeveralAccounts(status);
   return (
     <div className={cn('space-y-3', className)}>
-      {accounts.map(account => (
+      {accounts.map((account, index) => (
         <div key={account.label}>
           <p className="mb-1.5 font-medium">
             {hasSeveralAccounts ? (
@@ -75,15 +101,11 @@ export function PlanUsageDetails({ status, className }: PlanUsageDetailsProps) {
             ) : (
               'Claude plan'
             )}
+            {index === 0 && <AccountHint />}
           </p>
           <AccountLimitList account={account} />
         </div>
       ))}
-      <p className="text-fg-muted">
-        To run a routine on another account, add{' '}
-        <code className="font-mono whitespace-nowrap">account: &lt;name&gt;</code> to it and run{' '}
-        <code className="font-mono whitespace-nowrap">kombinat login &lt;name&gt;</code>.
-      </p>
     </div>
   );
 }
