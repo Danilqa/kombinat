@@ -61,6 +61,7 @@ function toRoutineSummary(
     scheduleHuman: describeSchedule(routine),
     nextRunAt: getNextRunAt(getNextRun(routine), routine.enabled ? oneTimeRuns : []),
     enabled: routine.enabled,
+    group: routine.group,
     webhook: routine.webhook,
     webhookGate: routine.webhookGate,
     check: routine.check,

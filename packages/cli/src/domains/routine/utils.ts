@@ -4,7 +4,7 @@ import path from 'node:path';
 import { PRIMARY_ACCOUNT } from 'domains/agent/ids';
 import type { AgentName } from 'domains/agent/types';
 import { checkCanKeepMemory } from 'domains/agent/utils';
-import { ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
+import { ALL_GROUPS, ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import { listChainLoops } from 'domains/routine/utils';
 import { MAX_RETRIES, MAX_RUNS } from 'domains/run/constants';
@@ -156,6 +156,16 @@ function readChain(data: Frontmatter): ChainSettings {
   return { startsAfter: routineNameSchema.parse(startsAfter), startsWhen: condition.data };
 }
 
+function readGroup(data: Frontmatter): string | null {
+  const group = readString(data, 'group');
+  if (group === null) return null;
+  if (!ROUTINE_NAME_PATTERN.test(group)) throw new Error('group must be lowercase kebab-case');
+  if (group === ALL_GROUPS) {
+    throw new Error(`group cannot be ${ALL_GROUPS}, which shows every routine`);
+  }
+  return group;
+}
+
 function withFile<T>(file: string, read: () => T): T {
   try {
     return read();
@@ -228,6 +238,7 @@ export function buildRoutine(
   return {
     name: routineNameSchema.parse(name),
     description: readString(data, 'description') ?? '',
+    group: withFile(file, () => readGroup(data)),
     schedule,
     cwd: cwd.replace(/^~(?=\/|$)/, os.homedir()),
     agent,

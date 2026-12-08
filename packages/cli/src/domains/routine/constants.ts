@@ -1,6 +1,7 @@
 export const ROUTINE_SETTINGS = [
   'name',
   'description',
+  'group',
   'schedule',
   'cwd',
   'agent',
