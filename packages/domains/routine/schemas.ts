@@ -22,6 +22,7 @@ export const routineSummarySchema = z.object({
   scheduleHuman: z.string(),
   nextRunAt: z.string().nullable(),
   enabled: z.boolean(),
+  group: z.string().nullable().default(null),
   webhook: z.boolean(),
   webhookGate: z.string().nullable(),
   // The command that fetches requests, and how often. Older daemons do not send them.

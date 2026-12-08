@@ -22,6 +22,7 @@ import { minutesAgo } from './time';
 export interface RoutineFile {
   name: string;
   description?: string;
+  group?: string;
   schedule?: string;
   agent?: AgentName;
   account?: string;

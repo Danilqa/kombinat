@@ -77,6 +77,9 @@ export function routineHeaderLines(
     ...(routine.account === null
       ? []
       : [{ label: 'account', value: [text(routine.account, S.cyan)], isWide: true }]),
+    ...(routine.group === null
+      ? []
+      : [{ label: 'group', value: [text(routine.group)], isWide: true }]),
     { label: 'cwd', value: [text(routine.cwd)], isWide: true },
     ...(routine.worktree
       ? [{ label: 'worktree', value: [text('each run gets its own')], isWide: true }]

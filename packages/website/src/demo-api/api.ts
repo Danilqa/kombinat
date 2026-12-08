@@ -183,6 +183,7 @@ function toRoutineSummary(
     scheduleHuman: schedule === null ? 'Manual' : describeCron(schedule),
     nextRunAt: enabled ? getNextRunAt(nextCronRunAt, oneTimeRuns) : null,
     enabled,
+    group: null,
     webhook: routine.webhook ?? false,
     webhookGate: routine.webhookGate ?? null,
     poll: null,

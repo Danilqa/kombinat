@@ -8,6 +8,7 @@ import type { ROUTINE_DEFAULT_SETTINGS, ROUTINE_SETTINGS } from './constants';
 export interface Routine extends AgentSettings {
   name: RoutineName;
   description: string;
+  group: string | null;
   schedule: string | null;
   cwd: string;
   agent: AgentName;

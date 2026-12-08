@@ -29,6 +29,16 @@ export function checkHasWebhookOrPoll(routine: WebhookSettings): boolean {
   return routine.webhook || routine.poll !== null;
 }
 
+export function listGroups(routines: Pick<RoutineSummary, 'group'>[]): string[] {
+  const groups = routines.flatMap(({ group }) => (group === null ? [] : [group]));
+  return [...new Set(groups)].toSorted((a, b) => a.localeCompare(b));
+}
+
+export function getGroupLabel(group: string): string {
+  const words = group.replaceAll('-', ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export function getMemoryChangeVerb(memory: RoutineMemory): string {
   return memory.text === '' ? 'Cleared' : 'Updated';
 }

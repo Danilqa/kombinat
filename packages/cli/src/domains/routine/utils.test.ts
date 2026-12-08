@@ -203,6 +203,19 @@ test('a check needs a schedule', () => {
   );
 });
 
+test('a group is a lowercase kebab-case name, and not the one that shows every routine', () => {
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile('schedule: manual')).group, null);
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile('group: skill-loop')).group, 'skill-loop');
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('group: Skill loop')),
+    /\/tmp\/demo\.md: group must be lowercase kebab-case/,
+  );
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('group: all')),
+    /group cannot be all, which shows every routine/,
+  );
+});
+
 test('memory is off unless the frontmatter turns it on for an agent', () => {
   assert.equal(buildRoutine('/tmp/demo.md', routineFile('agent: codex')).memory, false);
   assert.equal(buildRoutine('/tmp/demo.md', routineFile('memory: true')).memory, true);
