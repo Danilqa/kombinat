@@ -12,6 +12,7 @@ import {
   getTokenTotal,
 } from 'domains/run/utils';
 import { getSkipReasonLabel } from 'domains/scheduler/utils';
+import { getPollIntervalLabel } from 'domains/webhook/utils';
 import { formatDayTime, formatRelativeCompact } from 'utils/date-time';
 
 import { detailRows, timeValue } from '../../terminal/detail-rows';
@@ -87,6 +88,18 @@ export function routineHeaderLines(
     ...(routine.check === null
       ? []
       : [{ label: 'check', value: [text(routine.check, S.cyan)], isWide: true }]),
+    ...(routine.webhookPoll === null || routine.webhookPollMinutes === null
+      ? []
+      : [
+          {
+            label: 'poll',
+            value: [
+              text(routine.webhookPoll, S.cyan),
+              text(` · ${getPollIntervalLabel(routine.webhookPollMinutes).toLowerCase()}`, S.dim),
+            ],
+            isWide: true,
+          },
+        ]),
     { label: 'next run', value: timeValue(routine.nextRunAt, now), isWide: true },
     ...chainPairs(routine, detail),
     ...(detail === undefined || detail.oneTimeRuns.length === 0

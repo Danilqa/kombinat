@@ -36,7 +36,7 @@ interface FailedOutcome {
 export type WebhookOutcome =
   NoWebhookOutcome | StartedOutcome | IgnoredOutcome | RejectedOutcome | FailedOutcome;
 
-function startOrQueueRun(
+export function startOrQueueRun(
   routine: Routine,
   payload: string,
   conversation: string | null,

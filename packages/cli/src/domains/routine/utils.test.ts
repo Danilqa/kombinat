@@ -169,6 +169,32 @@ test('a webhook gate needs the webhook', () => {
   );
 });
 
+test('a webhook poll needs no webhook, and its minutes need the poll', () => {
+  const polled = buildRoutine('/tmp/demo.md', routineFile('webhookPoll: node scripts/list.mjs'));
+  assert.equal(polled.webhookPoll, 'node scripts/list.mjs');
+  assert.equal(polled.webhookPollMinutes, 5);
+  assert.equal(polled.webhook, false);
+  const paced = routineFile('webhookPoll: list.mjs\nwebhookPollMinutes: 1');
+  assert.equal(buildRoutine('/tmp/demo.md', paced).webhookPollMinutes, 1);
+  const unpolled = buildRoutine('/tmp/demo.md', routineFile('webhook: true'));
+  assert.equal(unpolled.webhookPoll, null);
+  assert.equal(unpolled.webhookPollMinutes, null);
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('webhookPollMinutes: 5')),
+    /webhookPollMinutes needs webhookPoll/,
+  );
+  for (const minutes of ['0', '1.5', '-2', 'often']) {
+    assert.throws(
+      () =>
+        buildRoutine(
+          '/tmp/demo.md',
+          routineFile(`webhookPoll: list.mjs\nwebhookPollMinutes: ${minutes}`),
+        ),
+      /\/tmp\/demo\.md: webhookPollMinutes must be a (whole )?number/,
+    );
+  }
+});
+
 test('a check needs a schedule', () => {
   const checked = buildRoutine(
     '/tmp/demo.md',

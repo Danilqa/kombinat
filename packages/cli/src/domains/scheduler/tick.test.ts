@@ -55,7 +55,7 @@ test('first tick only records the tick time', () => {
   writeRoutine('every-minute', 'schedule: "* * * * *"\nenabled: false');
   const now = new Date('2026-09-30T10:00:30');
   const result = tick(now);
-  assert.deepEqual(result, { started: [], continued: [], skipped: [], checks: [] });
+  assert.deepEqual(result, { started: [], continued: [], skipped: [], checks: [], polls: [] });
   assert.equal(readSchedulerState()?.lastTickAt, now.toISOString());
 });
 
@@ -702,4 +702,27 @@ test('a routine waits while it runs to start after a run, and loops start nothin
   for (const name of ['night-tasks', 'review', 'loop-a', 'loop-b']) {
     fs.rmSync(path.join(routinesDir, `${name}.md`));
   }
+});
+
+test('a routine with webhookPoll is polled each time its minutes have passed, unless it is disabled', async () => {
+  writeRoutine('polled', 'webhookPoll: "true"\nwebhookPollMinutes: 2');
+  writeRoutine('polled-off', 'webhookPoll: "true"\nenabled: false');
+  const first = tick(new Date('2026-10-04T04:00:30'));
+  assert.deepEqual(await Promise.all(first.polls), [
+    'polled polled: noted 0 items, new ones start runs',
+  ]);
+  assert.deepEqual(tick(new Date('2026-10-04T04:01:30')).polls, []);
+  const second = tick(new Date('2026-10-04T04:02:30'));
+  assert.deepEqual(await Promise.all(second.polls), [null]);
+});
+
+test('the queue of a routine that only polls starts its items, as that of a webhook does', async () => {
+  writeRoutine('polled-queue', 'webhookPoll: "true"\nagent: command\ncommand: "true"');
+  const polledQueue = routineNameSchema.parse('polled-queue');
+  enqueueWebhook(polledQueue, makeWebhook('20261204T040000Z-aaaa', '{"n":1}'));
+  await waitUntilIdle();
+  const result = tick(new Date('2026-10-04T04:03:30'));
+  await Promise.all(result.polls);
+  assert.ok(result.started.includes(polledQueue));
+  assert.equal(countQueuedWebhooks(polledQueue), 0);
 });

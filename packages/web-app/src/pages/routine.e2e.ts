@@ -427,6 +427,29 @@ test('logs the webhook calls of a routine with what each of them did', async ({
   });
 });
 
+test('shows the command a routine polls for webhooks with and how often', async ({
+  page,
+  kombinat,
+}) => {
+  kombinat.addRoutine({
+    name: 'review-requests',
+    webhookPoll: 'node scripts/list-review-requests.mjs',
+    webhookPollMinutes: 2,
+  });
+  await page.goto('/');
+
+  const row = page.getByRole('row', { name: /review-requests/ });
+  await expect(row.getByRole('img', { name: 'Polls for webhooks' })).toBeVisible();
+  await row.getByRole('link', { name: 'review-requests' }).click();
+  await expect(page.getByRole('main')).toMatchAriaSnapshot(`
+    - term: Webhook poll
+    - definition: node scripts/list-review-requests.mjs
+    - term: Polled
+    - definition: Every 2 minutes
+  `);
+  await expect(page.getByRole('tab', { name: 'Webhooks 0' })).toBeVisible();
+});
+
 test('loads older runs page by page as you scroll a long history', async ({
   page,
   kombinat,

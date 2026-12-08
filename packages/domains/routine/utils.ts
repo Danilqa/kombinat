@@ -11,14 +11,22 @@ import type {
   ChainedRoutine,
   MemoryChange,
   RoutineMemory,
+  RoutineSummary,
   RoutineTemplate,
   RoutineTemplateCategory,
   RoutineTemplateNeed,
 } from './types';
 
+type WebhookSettings = Pick<RoutineSummary, 'webhook' | 'webhookPoll'>;
+
 interface ChangedLines {
   added: number;
   removed: number;
+}
+
+// A routine that polls has a queue and calls too, though no request reaches it.
+export function checkTakesWebhooks(routine: WebhookSettings): boolean {
+  return routine.webhook || routine.webhookPoll !== null;
 }
 
 export function getMemoryChangeVerb(memory: RoutineMemory): string {

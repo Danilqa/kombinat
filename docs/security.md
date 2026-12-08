@@ -20,7 +20,7 @@ A routine that reads outside text, such as issues, support chats or a webhook bo
 
 - Give it the narrowest permissions.
 - Let it open pull requests, but not merge them.
-- Check webhook requests with a [`webhookGate`](webhook.md#gate).
+- Check webhook requests with a [`webhookGate`](webhook.md#gate). A routine that only [polls](webhook.md#polling) accepts no requests, but what its command prints is outside text too.
 
 ## Updates from git
 

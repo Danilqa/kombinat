@@ -14,6 +14,7 @@ import { checkHasAccount } from 'domains/agent/utils';
 import { checkHasSeveralAccounts } from 'domains/daemon/utils';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import type { RoutineDetail } from 'domains/routine/types';
+import { checkTakesWebhooks } from 'domains/routine/utils';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
 import { NotifyMenu } from '@web-app/domains/inbox/components';
 import {
@@ -84,11 +85,12 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
     checkHasAccount(routine.agent) &&
     (routine.account !== null || (status !== undefined && checkHasSeveralAccounts(status)));
   const memory = routine.memoryNotes;
+  const hasWebhooks = checkTakesWebhooks(routine);
   const [tab, setTab] = useTabSearchParam([
     'runs',
     'prompt',
     ...(memory === null ? [] : ['memory' as const]),
-    ...(routine.webhook ? ['webhooks' as const] : []),
+    ...(hasWebhooks ? ['webhooks' as const] : []),
   ]);
   return (
     <div className="space-y-10">
@@ -110,7 +112,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
           </Tabs.Trigger>
           <Tabs.Trigger value="prompt">Prompt</Tabs.Trigger>
           {memory !== null && <Tabs.Trigger value="memory">Memory</Tabs.Trigger>}
-          {routine.webhook && (
+          {hasWebhooks && (
             <Tabs.Trigger value="webhooks">
               Webhooks
               <span className="text-fg-secondary tabular-nums">{routine.webhookCalls.length}</span>
@@ -167,7 +169,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
             />
           </Tabs.Content>
         )}
-        {routine.webhook && (
+        {hasWebhooks && (
           <Tabs.Content value="webhooks">
             <Card.Root>
               <WebhookCallsList routine={routine.name} calls={routine.webhookCalls} />

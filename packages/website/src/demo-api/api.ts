@@ -184,6 +184,8 @@ function toRoutineSummary(
     enabled,
     webhook: routine.webhook ?? false,
     webhookGate: routine.webhookGate ?? null,
+    webhookPoll: null,
+    webhookPollMinutes: null,
     check: routine.check?.command ?? null,
     queuedWebhooks: queue.length,
     agent: routine.agent,

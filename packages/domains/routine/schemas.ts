@@ -24,6 +24,9 @@ export const routineSummarySchema = z.object({
   enabled: z.boolean(),
   webhook: z.boolean(),
   webhookGate: z.string().nullable(),
+  // The command that fetches requests, and how often. Older daemons do not send them.
+  webhookPoll: z.string().nullable().default(null),
+  webhookPollMinutes: z.number().nullable().default(null),
   // Older daemons do not send it, and tui --url may talk to one.
   check: z.string().nullable().default(null),
   queuedWebhooks: z.number(),

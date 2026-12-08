@@ -64,6 +64,8 @@ function makeRoutine(name: string, overrides: Partial<RoutineSummary> = {}): Rou
     enabled: true,
     webhook: false,
     webhookGate: null,
+    webhookPoll: null,
+    webhookPollMinutes: null,
     check: null,
     queuedWebhooks: 0,
     agent: 'claude',
