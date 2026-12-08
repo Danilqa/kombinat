@@ -5,9 +5,7 @@ import type { RunId } from 'domains/run/ids';
 
 import type { Routine } from '../routine/types';
 import type { HookEvent } from '../run/event-log';
-import { appendHookEvent, getHookError, HOOK_TIMEOUT_MS, runHookCommand } from '../run/hooks';
-import { writeCheckError } from '../run/payload';
-import { getRunLogFile, getRunsDir } from '../run/storage';
+import { getHookError, HOOK_TIMEOUT_MS, prepareRunAfterHook, runHookCommand } from '../run/hooks';
 import { createUniqueRunId } from '../run/unique-run-id';
 
 // EX_CONFIG, as for the webhook gate: crashes exit with 1 or 2, never with this.
@@ -63,12 +61,7 @@ export async function runCheck(
   }
 }
 
-// The check goes first in the run's log, and a failed one fails the run before its agent starts.
 export function prepareCheckedRun(routineName: RoutineName, decision: StartDecision): RunId {
-  const runId = createUniqueRunId(routineName);
-  if (decision.event === null) return runId;
-  fs.mkdirSync(getRunsDir(routineName), { recursive: true });
-  appendHookEvent(getRunLogFile(routineName, runId), decision.event);
-  if (decision.error !== null) writeCheckError(routineName, runId, decision.error);
-  return runId;
+  if (decision.event === null) return createUniqueRunId(routineName);
+  return prepareRunAfterHook(routineName, decision.event, decision.error);
 }

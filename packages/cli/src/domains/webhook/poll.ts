@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import path from 'node:path';
 
 import { match, P } from 'ts-pattern';
@@ -10,11 +9,8 @@ import { config } from '../../config';
 import { parseJson, readJsonFile, writeJsonFile } from '../../utils/json';
 import type { Routine } from '../routine/types';
 import type { HookEvent } from '../run/event-log';
-import { appendHookEvent, getHookError, HOOK_TIMEOUT_MS, runHookCommand } from '../run/hooks';
+import { getHookError, HOOK_TIMEOUT_MS, prepareRunAfterHook, runHookCommand } from '../run/hooks';
 import { checkIsRunning, startDetachedRun } from '../run/launcher';
-import { writeCheckError } from '../run/payload';
-import { getRunLogFile, getRunsDir } from '../run/storage';
-import { createUniqueRunId } from '../run/unique-run-id';
 import { logWebhookCall } from './call-log';
 import { startOrQueueRun } from './receive';
 
@@ -120,10 +116,7 @@ export function checkIsPollDue(routine: Routine, now: Date): boolean {
 
 // As a failed check does, so a broken poll shows in the Inbox and reaches the after hook.
 function startFailedRun(routine: RoutineName, event: HookEvent, error: string): void {
-  const runId = createUniqueRunId(routine);
-  fs.mkdirSync(getRunsDir(routine), { recursive: true });
-  appendHookEvent(getRunLogFile(routine, runId), event);
-  writeCheckError(routine, runId, error);
+  const runId = prepareRunAfterHook(routine, event, error);
   startDetachedRun(routine, { trigger: 'webhook', runId });
 }
 
