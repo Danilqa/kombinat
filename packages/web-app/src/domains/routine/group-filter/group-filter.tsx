@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react';
 import { Button, DropdownMenu } from 'design-system';
 import { ALL_GROUPS } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
+import { getGroupLabel } from 'domains/routine/utils';
 
 interface GroupOptionProps {
   value: string;
@@ -31,7 +32,7 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
       <DropdownMenu.Trigger asChild>
         <Button variant="secondary" size="small" className="max-w-full">
           <span className="text-fg-muted">Group: </span>
-          <span className="truncate">{group === ALL_GROUPS ? 'All' : group}</span>
+          <span className="truncate">{group === ALL_GROUPS ? 'All' : getGroupLabel(group)}</span>
           <ChevronDown
             aria-hidden="true"
             className="text-fg-muted transition-transform duration-200 ease-out-quint group-data-[state=open]/button:rotate-180"
@@ -50,7 +51,7 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
             <GroupOption
               key={name}
               value={name}
-              label={name}
+              label={getGroupLabel(name)}
               count={routines.filter(routine => routine.group === name).length}
             />
           ))}

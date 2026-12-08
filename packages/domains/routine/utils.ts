@@ -27,6 +27,11 @@ export function listGroups(routines: Pick<RoutineSummary, 'group'>[]): string[] 
   return [...new Set(groups)].toSorted((a, b) => a.localeCompare(b));
 }
 
+export function getGroupLabel(group: string): string {
+  const words = group.replaceAll('-', ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export function getMemoryChangeVerb(memory: RoutineMemory): string {
   return memory.text === '' ? 'Cleared' : 'Updated';
 }

@@ -53,8 +53,8 @@ test('shows the routines of a group alone, picked from the group filter', async 
 
   await expect(page.getByRole('row')).toHaveCount(5);
   await page.getByRole('button', { name: 'Group: All' }).click();
-  const skillLoop = page.getByRole('menuitemradio', { name: /skill-loop/ });
-  await expect(skillLoop).toHaveText(/skill-loop\s*2/);
+  const skillLoop = page.getByRole('menuitemradio', { name: /Skill loop/ });
+  await expect(skillLoop).toHaveText(/Skill loop\s*2/);
   await skillLoop.click();
   await expect(page).toHaveURL(/\?group=skill-loop$/);
   await expect(page.getByRole('row')).toHaveCount(3);
@@ -66,7 +66,7 @@ test('shows the routines of a group alone, picked from the group filter', async 
     .getByRole('link', { name: 'skill-audit' })
     .click();
   await page.getByRole('definition').getByRole('link', { name: 'skill-loop' }).click();
-  await expect(page.getByRole('button', { name: 'Group: skill-loop' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Group: Skill loop' })).toBeVisible();
   await expect(page.getByRole('row')).toHaveCount(3);
 });
 
