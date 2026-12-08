@@ -49,7 +49,6 @@ function parseScalar(raw: string): FrontmatterValue {
   return value;
 }
 
-// Reads key: value lines, as in a routine's frontmatter and in defaults.yaml.
 function parseSettings(text: string, lineName: string): ParsedSettings {
   const data: Frontmatter = {};
   const repeatedKeys: string[] = [];
@@ -84,7 +83,6 @@ function readString(data: Frontmatter, key: RoutineSetting): string | null {
   return value === undefined || value === '' ? null : String(value);
 }
 
-// after: false turns off the after hook that defaults.yaml gives the routine.
 function readAfter(data: Frontmatter, defaults: RoutineDefaults): string | null {
   if (readValue(data, 'after') === false) return null;
   return readString(data, 'after') ?? defaults.after;
@@ -311,7 +309,6 @@ function checkIsRoutineDefaultSetting(key: string): key is RoutineDefaultSetting
   return ROUTINE_DEFAULT_SETTINGS.some(setting => setting === key);
 }
 
-// The daemon ignores the settings that cannot have a default, so only validate reports them.
 export function listRoutineDefaultsProblems(file: string, source: string): string[] {
   try {
     const { data, repeatedKeys } = withFile(file, () => parseSettings(source, 'line'));
