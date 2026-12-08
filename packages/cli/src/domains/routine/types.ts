@@ -3,7 +3,7 @@ import type { RoutineName } from 'domains/routine/ids';
 import type { ChainCondition } from 'domains/run/types';
 
 import type { AgentSettings } from '../agent/types';
-import type { ROUTINE_SETTINGS } from './constants';
+import type { ROUTINE_DEFAULT_SETTINGS, ROUTINE_SETTINGS } from './constants';
 
 export interface Routine extends AgentSettings {
   name: RoutineName;
@@ -31,3 +31,9 @@ export interface Routine extends AgentSettings {
 }
 
 export type RoutineSetting = (typeof ROUTINE_SETTINGS)[number];
+
+export type RoutineDefaultSetting = (typeof ROUTINE_DEFAULT_SETTINGS)[number];
+
+export interface RoutineDefaults {
+  after: string | null;
+}

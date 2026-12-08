@@ -29,3 +29,7 @@ export const ROUTINE_SETTINGS = [
   'startsAfter',
   'startsWhen',
 ] as const;
+
+export const ROUTINE_DEFAULTS_FILE = 'defaults.yaml';
+
+export const ROUTINE_DEFAULT_SETTINGS = ['after'] as const;

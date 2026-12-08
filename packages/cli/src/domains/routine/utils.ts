@@ -16,17 +16,22 @@ import { getErrorMessage } from 'utils/error';
 
 import { getAgent, parseAccountName, parseAgentName } from '../agent/registry';
 import type { AgentSettings } from '../agent/types';
-import { ROUTINE_SETTINGS } from './constants';
-import type { Routine, RoutineSetting } from './types';
+import { ROUTINE_DEFAULT_SETTINGS, ROUTINE_SETTINGS } from './constants';
+import type { Routine, RoutineDefaults, RoutineDefaultSetting, RoutineSetting } from './types';
 
 type FrontmatterValue = string | number | boolean;
 type Frontmatter = Record<string, FrontmatterValue>;
 
-interface ParsedFrontmatter {
+interface ParsedSettings {
   data: Frontmatter;
-  body: string;
   repeatedKeys: string[];
 }
+
+interface ParsedFrontmatter extends ParsedSettings {
+  body: string;
+}
+
+export const NO_ROUTINE_DEFAULTS: RoutineDefaults = { after: null };
 
 const DEFAULT_TIMEOUT_MINUTES = 55;
 
@@ -44,22 +49,29 @@ function parseScalar(raw: string): FrontmatterValue {
   return value;
 }
 
-export function parseFrontmatter(source: string): ParsedFrontmatter {
-  const found = /^---\r?\n(?<head>[\s\S]*?)\r?\n---\r?\n?(?<body>[\s\S]*)$/.exec(source);
-  if (!found?.groups) throw new Error('must start with a frontmatter block between --- lines');
+function parseSettings(text: string, lineName: string): ParsedSettings {
   const data: Frontmatter = {};
   const repeatedKeys: string[] = [];
-  for (const line of (found.groups['head'] ?? '').split(/\r?\n/)) {
+  for (const line of text.split(/\r?\n/)) {
     if (!line.trim() || line.trim().startsWith('#')) continue;
     const separator = line.indexOf(':');
     const key = line.slice(0, separator).trim();
     if (separator === -1 || !key) {
-      throw new Error(`frontmatter line "${line}" must look like key: value`);
+      throw new Error(`${lineName} "${line}" must look like key: value`);
     }
     if (Object.hasOwn(data, key) && !repeatedKeys.includes(key)) repeatedKeys.push(key);
     data[key] = parseScalar(line.slice(separator + 1));
   }
-  return { data, body: (found.groups['body'] ?? '').trim(), repeatedKeys };
+  return { data, repeatedKeys };
+}
+
+export function parseFrontmatter(source: string): ParsedFrontmatter {
+  const found = /^---\r?\n(?<head>[\s\S]*?)\r?\n---\r?\n?(?<body>[\s\S]*)$/.exec(source);
+  if (!found?.groups) throw new Error('must start with a frontmatter block between --- lines');
+  return {
+    ...parseSettings(found.groups['head'] ?? '', 'frontmatter line'),
+    body: (found.groups['body'] ?? '').trim(),
+  };
 }
 
 function readValue(data: Frontmatter, key: RoutineSetting): FrontmatterValue | undefined {
@@ -69,6 +81,11 @@ function readValue(data: Frontmatter, key: RoutineSetting): FrontmatterValue | u
 function readString(data: Frontmatter, key: RoutineSetting): string | null {
   const value = readValue(data, key);
   return value === undefined || value === '' ? null : String(value);
+}
+
+function readAfter(data: Frontmatter, defaults: RoutineDefaults): string | null {
+  if (readValue(data, 'after') === false) return null;
+  return readString(data, 'after') ?? defaults.after;
 }
 
 function readNumber(data: Frontmatter, key: RoutineSetting): number | null {
@@ -162,7 +179,16 @@ function readAgentSettings(data: Frontmatter, agent: AgentName): AgentSettings {
   });
 }
 
-export function buildRoutine(file: string, source: string): Routine {
+export function parseRoutineDefaults(file: string, source: string): RoutineDefaults {
+  const { data } = withFile(file, () => parseSettings(source, 'line'));
+  return { after: readAfter(data, NO_ROUTINE_DEFAULTS) };
+}
+
+export function buildRoutine(
+  file: string,
+  source: string,
+  defaults: RoutineDefaults = NO_ROUTINE_DEFAULTS,
+): Routine {
   const { data, body } = withFile(file, () => parseFrontmatter(source));
   const fileName = path.basename(file, '.md');
   const name = readString(data, 'name') ?? fileName;
@@ -218,7 +244,7 @@ export function buildRoutine(file: string, source: string): Routine {
     worktree: withFile(file, () => readBoolean(data, 'worktree')) ?? false,
     check,
     before: readString(data, 'before'),
-    after: readString(data, 'after'),
+    after: readAfter(data, defaults),
     ...withFile(file, () => readChain(data)),
     prompt: body,
     file,
@@ -277,6 +303,28 @@ export function listRoutineProblems(file: string, source: string): string[] {
     problems.push(getErrorMessage(error));
   }
   return problems;
+}
+
+function checkIsRoutineDefaultSetting(key: string): key is RoutineDefaultSetting {
+  return ROUTINE_DEFAULT_SETTINGS.some(setting => setting === key);
+}
+
+export function listRoutineDefaultsProblems(file: string, source: string): string[] {
+  try {
+    const { data, repeatedKeys } = withFile(file, () => parseSettings(source, 'line'));
+    return [
+      ...Object.keys(data)
+        .filter(key => !checkIsRoutineDefaultSetting(key))
+        .map(key =>
+          checkIsRoutineSetting(key)
+            ? `${file}: ${key} cannot have a default, only ${ROUTINE_DEFAULT_SETTINGS.join(', ')} can`
+            : describeUnknownSetting(file, key),
+        ),
+      ...repeatedKeys.map(key => `${file}: ${key} is set more than once, the last one wins`),
+    ];
+  } catch (error) {
+    return [getErrorMessage(error)];
+  }
 }
 
 // Files that do not load are left out of routines, but a routine may still start after one of them.
