@@ -58,10 +58,3 @@ export interface ChainedRoutine {
   name: RoutineName;
   startsAfter: RoutineName | null;
 }
-
-export interface GroupSummary {
-  routines: number;
-  running: number;
-  failed: number;
-  tokens: number;
-}

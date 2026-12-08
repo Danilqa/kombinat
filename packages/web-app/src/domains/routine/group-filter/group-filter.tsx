@@ -1,37 +1,19 @@
 import { ChevronDown } from 'lucide-react';
-import { Button, DropdownMenu, PingingStatusDot, StatusDot } from 'design-system';
+import { Button, DropdownMenu } from 'design-system';
 import { ALL_GROUPS } from 'domains/routine/constants';
-import type { GroupSummary, RoutineSummary } from 'domains/routine/types';
-import { buildGroupSummary, getGroupSummaryLabel } from 'domains/routine/utils';
-import { getRunStatusTone } from 'domains/run/utils';
-
-interface GroupDotProps {
-  summary: GroupSummary;
-}
-
-function GroupDot({ summary }: GroupDotProps) {
-  if (summary.failed > 0) return <StatusDot aria-hidden="true" tone={getRunStatusTone('failed')} />;
-  if (summary.running > 0)
-    return <PingingStatusDot aria-hidden="true" tone={getRunStatusTone('running')} isPinging />;
-  return null;
-}
+import type { RoutineSummary } from 'domains/routine/types';
 
 interface GroupOptionProps {
   value: string;
   label: string;
-  summary: GroupSummary;
+  count: number;
 }
 
-function GroupOption({ value, label, summary }: GroupOptionProps) {
+function GroupOption({ value, label, count }: GroupOptionProps) {
   return (
-    <DropdownMenu.RadioItem value={value} className="h-auto items-start py-2 max-sm:h-auto">
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="flex items-center gap-1.5">
-          {label}
-          <GroupDot summary={summary} />
-        </span>
-        <span className="text-fg-muted tabular-nums">{getGroupSummaryLabel(summary)}</span>
-      </span>
+    <DropdownMenu.RadioItem value={value} className="gap-6">
+      <span className="min-w-0 truncate">{label}</span>
+      <span className="ml-auto text-fg-muted tabular-nums">{count}</span>
     </DropdownMenu.RadioItem>
   );
 }
@@ -44,15 +26,12 @@ interface GroupFilterProps {
 }
 
 export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFilterProps) {
-  const listGroupRoutines = (name: string) => routines.filter(routine => routine.group === name);
-  const isAll = group === ALL_GROUPS;
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <Button variant="secondary" size="small" className="max-w-full">
-          <span className="text-fg-muted">Group:</span>{' '}
-          <span className="truncate">{isAll ? 'All' : group}</span>
-          <GroupDot summary={buildGroupSummary(isAll ? routines : listGroupRoutines(group))} />
+          <span className="text-fg-muted">Group: </span>
+          <span className="truncate">{group === ALL_GROUPS ? 'All' : group}</span>
           <ChevronDown
             aria-hidden="true"
             className="text-fg-muted transition-transform duration-200 ease-out-quint group-data-[state=open]/button:rotate-180"
@@ -62,21 +41,17 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
       <DropdownMenu.Content
         align="start"
         collisionPadding={16}
-        className="w-96 max-w-[calc(100vw-2rem)]"
+        className="max-w-[calc(100vw-2rem)]"
       >
+        <DropdownMenu.Label>Groups</DropdownMenu.Label>
         <DropdownMenu.RadioGroup value={group} onValueChange={onGroupChange}>
-          <GroupOption
-            value={ALL_GROUPS}
-            label="All routines"
-            summary={buildGroupSummary(routines)}
-          />
-          <DropdownMenu.Separator />
+          <GroupOption value={ALL_GROUPS} label="All routines" count={routines.length} />
           {groups.map(name => (
             <GroupOption
               key={name}
               value={name}
               label={name}
-              summary={buildGroupSummary(listGroupRoutines(name))}
+              count={routines.filter(routine => routine.group === name).length}
             />
           ))}
         </DropdownMenu.RadioGroup>

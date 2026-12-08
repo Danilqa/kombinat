@@ -41,23 +41,20 @@ test('lists each routine with its schedule, agent and last run', async ({
   await expect(page.getByRole('button', { name: /daemon status/ })).toHaveText(/0 of 3 running/);
 });
 
-test('shows the routines of a group alone, and how each group is doing in the filter', async ({
+test('shows the routines of a group alone, picked from the group filter', async ({
   page,
   kombinat,
-  time,
 }) => {
   kombinat.addRoutine({ name: 'skill-audit', group: 'skill-loop' });
   kombinat.addRoutine({ name: 'review-retro', group: 'skill-loop' });
   kombinat.addRoutine({ name: 'on-call-triage', group: 'on-call' });
   kombinat.addRoutine({ name: 'say-hello' });
-  kombinat.addRun({ routine: 'skill-audit', status: 'failed', startedAt: time.minutesAgo(90) });
-  kombinat.addRun({ routine: 'review-retro', startedAt: time.minutesAgo(30) });
   await page.goto('/');
 
   await expect(page.getByRole('row')).toHaveCount(5);
   await page.getByRole('button', { name: 'Group: All' }).click();
   const skillLoop = page.getByRole('menuitemradio', { name: /skill-loop/ });
-  await expect(skillLoop).toContainText('2 routines · 1 failed last · 0 tokens in 7 days');
+  await expect(skillLoop).toHaveText(/skill-loop\s*2/);
   await skillLoop.click();
   await expect(page).toHaveURL(/\?group=skill-loop$/);
   await expect(page.getByRole('row')).toHaveCount(3);

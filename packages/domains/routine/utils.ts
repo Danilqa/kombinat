@@ -5,17 +5,10 @@ import { describeCron, parseCron } from 'utils/cron';
 import type { AgentName } from '../agent/types';
 import type { RunId } from '../run/ids';
 import type { RunRecord } from '../run/types';
-import {
-  checkIsRunFailed,
-  formatTokens,
-  getRunStatusLabel,
-  getShownRunStatus,
-  getTokenTotal,
-} from '../run/utils';
+import { getRunStatusLabel, getShownRunStatus } from '../run/utils';
 import type { RoutineName } from './ids';
 import type {
   ChainedRoutine,
-  GroupSummary,
   MemoryChange,
   RoutineMemory,
   RoutineSummary,
@@ -29,32 +22,9 @@ interface ChangedLines {
   removed: number;
 }
 
-type GroupedRoutine = Pick<RoutineSummary, 'group' | 'running' | 'lastRun' | 'tokenUsage'>;
-
 export function listGroups(routines: Pick<RoutineSummary, 'group'>[]): string[] {
   const groups = routines.flatMap(({ group }) => (group === null ? [] : [group]));
   return [...new Set(groups)].toSorted((a, b) => a.localeCompare(b));
-}
-
-export function buildGroupSummary(routines: GroupedRoutine[]): GroupSummary {
-  return {
-    routines: routines.length,
-    running: routines.filter(routine => routine.running).length,
-    failed: routines.filter(({ lastRun }) => lastRun !== null && checkIsRunFailed(lastRun)).length,
-    tokens: routines.reduce(
-      (sum, { tokenUsage }) => sum + (tokenUsage === null ? 0 : getTokenTotal(tokenUsage.counts)),
-      0,
-    ),
-  };
-}
-
-export function getGroupSummaryLabel({ routines, running, failed, tokens }: GroupSummary): string {
-  return [
-    `${routines} ${routines === 1 ? 'routine' : 'routines'}`,
-    ...(running === 0 ? [] : [`${running} running`]),
-    ...(failed === 0 ? [] : [`${failed} failed last`]),
-    `${formatTokens(tokens)} tokens in 7 days`,
-  ].join(' · ');
 }
 
 export function getMemoryChangeVerb(memory: RoutineMemory): string {

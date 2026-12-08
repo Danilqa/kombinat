@@ -2,16 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { routineNameSchema, type RoutineName } from './ids';
-import { makeRunRecord } from '../run/mocks';
 import type { ChainedRoutine } from './types';
-import {
-  buildGroupSummary,
-  formatChainRunsSummary,
-  getGroupSummaryLabel,
-  listChain,
-  listChainLoops,
-  listGroups,
-} from './utils';
+import { formatChainRunsSummary, listChain, listChainLoops, listGroups } from './utils';
 
 const name = (value: string): RoutineName => routineNameSchema.parse(value);
 
@@ -88,37 +80,4 @@ test('groups are listed once each, by name', () => {
   ];
   assert.deepEqual(listGroups(groups), ['on-call', 'skill-loop']);
   assert.deepEqual(listGroups([{ group: null }]), []);
-});
-
-test('a group sums how its routines are doing: at work, failed on their last run, and their tokens', () => {
-  const tokens = (cacheRead: number) => ({
-    runs: 1,
-    counts: { input: 0, output: 0, cacheWrite: 0, cacheRead },
-    days: [],
-    share: 0,
-  });
-  const summary = buildGroupSummary([
-    { group: 'skill-loop', running: true, lastRun: null, tokenUsage: null },
-    {
-      group: 'skill-loop',
-      running: false,
-      lastRun: makeRunRecord({ status: 'timed_out' }),
-      tokenUsage: tokens(1_200_000),
-    },
-    {
-      group: 'skill-loop',
-      running: false,
-      lastRun: makeRunRecord({ status: 'succeeded' }),
-      tokenUsage: tokens(300_000),
-    },
-  ]);
-  assert.deepEqual(summary, { routines: 3, running: 1, failed: 1, tokens: 1_500_000 });
-  assert.equal(
-    getGroupSummaryLabel(summary),
-    '3 routines · 1 running · 1 failed last · 1.5M tokens in 7 days',
-  );
-  assert.equal(
-    getGroupSummaryLabel({ routines: 1, running: 0, failed: 0, tokens: 0 }),
-    '1 routine · 0 tokens in 7 days',
-  );
 });
