@@ -6,11 +6,13 @@ import type { PlanUsage } from '../agent/types';
 import type { DaemonStatus } from './types';
 
 import {
+  checkHasSeveralAccounts,
   checkHasWeeklyLimit,
   checkIsDiskLow,
   formatCpuLoad,
   formatDiskSpace,
   getAccountLimits,
+  getDaemonHealth,
 } from './utils';
 
 test('disk space reads as free of total', () => {
@@ -95,4 +97,24 @@ test('only a weekly limit that has not reset, of an account the daemon reports, 
     checkHasWeeklyLimit(makeStatus({ claudeUsage: week('2026-10-08T12:00:00Z') })),
     false,
   );
+});
+
+test('the daemon is unreachable without a status, stale after 5 minutes without a tick and healthy otherwise', () => {
+  assert.equal(getDaemonHealth(undefined, false), 'unreachable');
+  assert.equal(getDaemonHealth(makeStatus({}), true), 'unreachable');
+  assert.equal(getDaemonHealth(makeStatus({}), false), 'healthy');
+  assert.equal(
+    getDaemonHealth(makeStatus({ lastTickAt: '2026-10-06T11:55:00Z' }), false),
+    'healthy',
+  );
+  assert.equal(getDaemonHealth(makeStatus({ lastTickAt: '2026-10-06T11:54:59Z' }), false), 'stale');
+  assert.equal(getDaemonHealth(makeStatus({ lastTickAt: null }), false), 'stale');
+});
+
+test('a machine has several accounts once routines run on more than one login', () => {
+  const work = { name: accountNameSchema.parse('work'), routines: 1, claudeUsage: null };
+  const primary = { name: null, routines: 2, claudeUsage: null };
+  assert.equal(checkHasSeveralAccounts({ accounts: [] }), false);
+  assert.equal(checkHasSeveralAccounts({ accounts: [primary] }), false);
+  assert.equal(checkHasSeveralAccounts({ accounts: [primary, work] }), true);
 });

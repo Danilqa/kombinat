@@ -5,7 +5,7 @@ import { listDayWindowDates } from 'utils/date-time';
 
 import { TOKEN_USAGE_DAYS } from './constants';
 import { makeRunRecord } from './mocks';
-import { buildTokenUsages, parseTokenCount } from './tokens';
+import { addTokenCounts, buildTokenUsages, parseTokenCount } from './tokens';
 import type { RunRecord } from './types';
 
 const tokens = (cacheRead: number) => ({ input: 1, output: 2, cacheWrite: 3, cacheRead });
@@ -47,4 +47,19 @@ test('reads a count of tokens written in full or with k, M or B', () => {
   for (const value of ['', '0', '0k', '-5k', '2 million', '1,000', '1T', 'k']) {
     assert.equal(parseTokenCount(value), null, value);
   }
+});
+
+test('adds the tokens of two turns kind by kind, and keeps one when the other reported none', () => {
+  assert.deepEqual(
+    addTokenCounts(tokens(10), { input: 4, output: 3, cacheWrite: 2, cacheRead: 1 }),
+    {
+      input: 5,
+      output: 5,
+      cacheWrite: 5,
+      cacheRead: 11,
+    },
+  );
+  assert.deepEqual(addTokenCounts(null, tokens(10)), tokens(10));
+  assert.deepEqual(addTokenCounts(tokens(10), null), tokens(10));
+  assert.equal(addTokenCounts(null, null), null);
 });

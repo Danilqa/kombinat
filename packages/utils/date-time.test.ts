@@ -17,6 +17,8 @@ import {
   getWeekStart,
   getWeekdayIndex,
   listDayWindowDates,
+  parseLocalDate,
+  toLocalDate,
 } from './date-time';
 
 const now = Date.parse('2026-10-06T12:00:00Z');
@@ -108,4 +110,13 @@ test('a window of days ends today and starts at midnight of its first day', () =
     '2026-11-19',
     '2026-11-20',
   ]);
+});
+
+test('a local date reads as the midnight that starts that day, and writes back the same', () => {
+  const date = parseLocalDate('2026-07-15');
+  assert.deepEqual(
+    [date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes()],
+    [2026, 6, 15, 0, 0],
+  );
+  assert.equal(toLocalDate(date), '2026-07-15');
 });

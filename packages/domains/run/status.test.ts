@@ -7,6 +7,8 @@ import {
   checkHasRunFailed,
   checkIsRunActive,
   checkIsRunAtWork,
+  checkIsRunWaiting,
+  checkIsWaitingForSlot,
   getRetryTitle,
   getRunDurationMs,
 } from './status';
@@ -66,4 +68,17 @@ test('the title of a retry names the attempt that stopped, the one at work or ho
     'Attempt 2 of 3 is waiting for the limit to reset',
   );
   assert.equal(getRetryTitle({ status: 'failed' }, retry), 'Failed on attempt 2 of 3');
+});
+
+test('only a run that waits out a usage limit or its next attempt is waiting', () => {
+  const waiting = STATUSES.filter(status => checkIsRunWaiting({ status }));
+  assert.deepEqual(waiting, ['waiting', 'retrying']);
+});
+
+test('a waiting run waits for a slot once a minute has passed since the time it continues', () => {
+  const wait = { continuesAt: '2026-10-06T12:00:00Z' };
+  const continuesAt = Date.parse(wait.continuesAt);
+  assert.equal(checkIsWaitingForSlot(wait, continuesAt - 1000), false);
+  assert.equal(checkIsWaitingForSlot(wait, continuesAt + 60_000), false);
+  assert.equal(checkIsWaitingForSlot(wait, continuesAt + 60_001), true);
 });

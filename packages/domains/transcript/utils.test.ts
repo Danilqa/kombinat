@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import type { InitItem, ToolItem } from './types';
 import {
+  checkIsSubagent,
   countToolSearchMatches,
   getAgentCwd,
   getHookLabel,
@@ -71,4 +72,16 @@ test('one turn is singular, any other count or an unknown one is plural', () => 
   assert.equal(getTurnsLabel(49), 'turns');
   assert.equal(getTurnsLabel(0), 'turns');
   assert.equal(getTurnsLabel(null), 'turns');
+});
+
+test('only the text and tool calls that a subagent produced are of a subagent', () => {
+  assert.equal(
+    checkIsSubagent({ kind: 'text', key: 'a', text: 'Found it.', isSubagent: true }),
+    true,
+  );
+  assert.equal(
+    checkIsSubagent({ kind: 'text', key: 'b', text: 'Done.', isSubagent: false }),
+    false,
+  );
+  assert.equal(checkIsSubagent(makeInit('c', null)), false);
 });
