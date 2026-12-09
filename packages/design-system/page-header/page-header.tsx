@@ -22,7 +22,7 @@ function PageHeaderBar({ children }: PageHeaderBarProps) {
   return (
     <>
       <div aria-hidden="true" className="scroll-fade top-below-page-header" />
-      <div ref={ref} className="sticky top-[var(--app-header-height,0px)] z-30 mb-3 bg-page pb-3">
+      <div ref={ref} className="sticky top-(--app-header-height,0px) z-header mb-3 bg-page pb-3">
         {children}
       </div>
     </>

@@ -2,9 +2,23 @@ import { clsx, type ClassValue } from 'clsx';
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type RefObject } from 'react';
 import { extendTailwindMerge } from 'tailwind-merge';
 
+const LAYERS = [
+  'behind',
+  'fade',
+  'marker',
+  'raised',
+  'sticky',
+  'header',
+  'floating',
+  'overlay',
+  'skip-link',
+];
+
+const DURATIONS = ['xs', 'sm', 'md', 'lg', 'xl'];
+
 // Without its name here, tailwind-merge takes a custom class for a colour or does not know it at
 // all, and keeps both of two classes that set the same property.
-const twMerge = extendTailwindMerge({
+const twMerge = extendTailwindMerge<'icon-size' | 'icon-lh' | 'animation-duration'>({
   extend: {
     // The custom keys of each @theme namespace in the stylesheets.
     theme: {
@@ -23,6 +37,7 @@ const twMerge = extendTailwindMerge({
       ],
       container: ['page'],
       ease: ['out-quint'],
+      radius: ['xl-inner'],
       shadow: [
         'popover',
         'focus',
@@ -32,13 +47,37 @@ const twMerge = extendTailwindMerge({
         'stripe-info',
         'stripe-neutral',
         'outline-negative',
+        'highlight',
       ],
-      text: ['title-lg', 'title-md', 'title-sm', 'body', 'body-sm', 'caption', 'nav', 'nav-sm'],
+      text: [
+        'title-lg',
+        'title-md',
+        'title-sm',
+        'body',
+        'body-sm',
+        'caption',
+        'nav',
+        'nav-sm',
+        'display',
+      ],
     },
     // The @utility classes of the stylesheet and of tw-animate-css.
     classGroups: {
       animate: [{ animate: ['in', 'out'] }],
       top: [{ top: ['below-page-header', 'below-headers'] }],
+      z: [{ z: LAYERS }],
+      duration: [{ duration: DURATIONS }],
+      delay: [{ delay: DURATIONS }],
+      'animation-duration': [{ 'animation-duration': DURATIONS }],
+      'icon-size': [{ icon: ['2xs', 'xs', 'sm', 'md'] }],
+      'icon-lh': ['icon-lh'],
+      'bg-image': [{ bg: ['brand-flow'] }],
+    },
+    conflictingClassGroups: {
+      'icon-size': ['size', 'w', 'h'],
+      size: ['icon-size'],
+      w: ['icon-size'],
+      h: ['icon-size'],
     },
   },
 });

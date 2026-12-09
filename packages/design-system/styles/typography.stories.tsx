@@ -6,6 +6,7 @@ interface TextStyle {
 }
 
 const TEXT_STYLES: TextStyle[] = [
+  { name: 'display', className: 'text-display' },
   { name: 'title-lg', className: 'text-title-lg' },
   { name: 'title-md', className: 'text-title-md' },
   { name: 'title-sm', className: 'text-title-sm' },

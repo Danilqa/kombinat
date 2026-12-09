@@ -1,5 +1,7 @@
 import js from '@eslint/js';
 import pluginQuery from '@tanstack/eslint-plugin-query';
+import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
+import { getDefaultSelectors } from 'eslint-plugin-better-tailwindcss/defaults';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tsPattern from '@danilqa/eslint-plugin-ts-pattern';
 import unicorn from 'eslint-plugin-unicorn';
@@ -40,6 +42,129 @@ const componentPropsName = {
       },
     };
   },
+};
+
+const ICON_SIZE_CLASS = /(?:^|:)-?(?:size|w|h)-\S+/;
+
+const collectStrings = node => {
+  if (node === null || typeof node !== 'object') return [];
+  if (node.type === 'Literal' && typeof node.value === 'string') return [node.value];
+  if (node.type === 'TemplateElement') return [node.value.cooked ?? ''];
+  return Object.entries(node)
+    .filter(([key]) => key !== 'parent')
+    .flatMap(([, value]) =>
+      Array.isArray(value) ? value.flatMap(collectStrings) : collectStrings(value),
+    );
+};
+
+const iconSize = {
+  meta: {
+    type: 'suggestion',
+    messages: {
+      size: 'Size an icon with icon-2xs, icon-xs, icon-sm or icon-md (and icon-lh to centre it on a line), not `{{className}}`.',
+    },
+    schema: [],
+  },
+  create(context) {
+    const icons = new Set(['Icon']);
+    return {
+      ImportDeclaration: node => {
+        if (node.source.value !== 'lucide-react') return;
+        for (const specifier of node.specifiers) icons.add(specifier.local.name);
+      },
+      JSXOpeningElement: node => {
+        if (node.name.type !== 'JSXIdentifier' || !icons.has(node.name.name)) return;
+        const attribute = node.attributes.find(
+          item => item.type === 'JSXAttribute' && item.name.name === 'className',
+        );
+        if (attribute === undefined) return;
+        const className = collectStrings(attribute.value)
+          .flatMap(value => value.split(/\s+/))
+          .find(item => ICON_SIZE_CLASS.test(item));
+        if (className !== undefined) {
+          context.report({ node: attribute, messageId: 'size', data: { className } });
+        }
+      },
+    };
+  },
+};
+
+const TAILWIND_ENTRY_POINTS = {
+  'design-system': 'packages/design-system/.storybook/preview.css',
+  'web-app': 'packages/web-app/src/index.css',
+  website: 'packages/website/src/index.css',
+  promo: 'packages/promo/src/index.css',
+};
+
+// Classes also live in constants and lookup objects, such as INPUT_CLASS_NAME and toneClassNames.
+const CLASS_CONSTANT_SELECTOR = {
+  kind: 'variable',
+  name: '^.*(?:[cC]lass(?:Name)?(?:s|es)?|CLASS(?:_NAMES?|ES)?)$',
+  match: [{ type: 'strings' }, { type: 'objectValues' }],
+};
+
+const lintTailwindClasses = (name, rules) => ({
+  files: [`packages/${name}/**/*.{ts,tsx}`],
+  plugins: { 'better-tailwindcss': betterTailwindcss },
+  settings: {
+    'better-tailwindcss': {
+      entryPoint: TAILWIND_ENTRY_POINTS[name],
+      selectors: [...getDefaultSelectors(), CLASS_CONSTANT_SELECTOR],
+    },
+  },
+  rules,
+});
+
+const TAILWIND_CORRECTNESS = {
+  'better-tailwindcss/no-unknown-classes': [
+    'error',
+    { ignore: ['^markdown$', '^skip-link$', '^splide(?:__[a-z]+)?$'] },
+  ],
+  'better-tailwindcss/no-conflicting-classes': 'error',
+  'better-tailwindcss/no-duplicate-classes': 'error',
+  'better-tailwindcss/no-deprecated-classes': 'error',
+  'better-tailwindcss/enforce-canonical-classes': 'error',
+};
+
+const ANY_VARIANTS = '^(?:.*:)?';
+
+// The apps take every colour, type style, radius, shadow, layer and duration from a token, and
+// spacing from one scale. Arbitrary values stay for layout: grid templates, calc() and insets.
+const TAILWIND_TOKENS = {
+  ...TAILWIND_CORRECTNESS,
+  'better-tailwindcss/no-restricted-classes': [
+    'error',
+    {
+      restrict: [
+        {
+          pattern: `${ANY_VARIANTS}-?z-\\d+$`,
+          message:
+            'Use a layer: z-behind, z-fade, z-marker, z-raised, z-sticky, z-header, z-floating, z-overlay or z-skip-link.',
+        },
+        {
+          pattern: `${ANY_VARIANTS}(?:duration|delay|animation-duration)-\\d+$`,
+          message: 'Use a duration: xs (100ms), sm (150ms), md (200ms), lg (300ms) or xl (500ms).',
+        },
+        {
+          pattern: `${ANY_VARIANTS}-?(?:text|leading|tracking|font|rounded(?:-[a-z]+)?|shadow|inset-shadow|drop-shadow|ease|opacity|z|duration|delay|icon)-(?:\\[.*\\]|\\(.*\\))$`,
+          message: 'Use a token from design-system/styles/index.css, or add one there.',
+        },
+        {
+          pattern: `${ANY_VARIANTS}[^\\[]*\\[[^\\]]*(?:#[0-9a-fA-F]{3,8}|rgba?\\(|hsla?\\(|oklch\\()`,
+          message: 'Use a colour token from design-system/styles/index.css, not a literal colour.',
+        },
+        {
+          pattern: `${ANY_VARIANTS}-?(?:p|px|py|pt|pb|pl|pr|ps|pe|gap|gap-x|gap-y|space-x|space-y)-(?!(?:0|px|0\\.5|1|1\\.5|2|2\\.5|3|3\\.5|4|5|6|8|10|12|16|20)$)[\\d.]+$`,
+          message:
+            'Use a step of the spacing scale: 0, px, 0.5 to 4 by 0.5, then 5, 6, 8, 10, 12, 16 or 20.',
+        },
+        {
+          pattern: '^!|!$',
+          message: 'Do not force a class with !. Add a variant to the component instead.',
+        },
+      ],
+    },
+  ],
 };
 
 const KEBAB_CASE_FILES = {
@@ -405,9 +530,19 @@ export default defineConfig(
   },
   {
     files: ['**/*.tsx'],
-    plugins: { kombinat: { rules: { 'component-props-name': componentPropsName } } },
+    plugins: {
+      kombinat: { rules: { 'component-props-name': componentPropsName, 'icon-size': iconSize } },
+    },
     rules: { 'kombinat/component-props-name': 'error' },
   },
+  {
+    files: ['packages/{design-system,web-app,website}/**/*.tsx'],
+    rules: { 'kombinat/icon-size': 'error' },
+  },
+  lintTailwindClasses('design-system', TAILWIND_TOKENS),
+  lintTailwindClasses('web-app', TAILWIND_TOKENS),
+  lintTailwindClasses('website', TAILWIND_TOKENS),
+  lintTailwindClasses('promo', TAILWIND_CORRECTNESS),
   {
     // Parses raw terminal input, which is made of escape sequences.
     files: ['packages/tui/src/terminal/keys.ts'],

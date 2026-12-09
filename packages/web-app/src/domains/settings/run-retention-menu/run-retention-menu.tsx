@@ -21,7 +21,7 @@ export function RunRetentionMenu() {
       {error && (
         <span
           role="alert"
-          className="max-w-56 animate-in truncate text-body-sm text-negative duration-200 fade-in"
+          className="max-w-56 animate-in truncate text-body-sm text-negative duration-md fade-in"
           title={error.message}
         >
           {error.message}
@@ -30,7 +30,7 @@ export function RunRetentionMenu() {
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
           <Button variant="tertiary" size="icon-small" className="tap-area" aria-label="Settings">
-            <Settings className="transition-transform duration-300 ease-out-quint group-data-[state=open]/button:rotate-45" />
+            <Settings className="transition-transform duration-lg ease-out-quint group-data-[state=open]/button:rotate-45" />
           </Button>
         </DropdownMenu.Trigger>
         <DropdownMenu.Content className="w-56">

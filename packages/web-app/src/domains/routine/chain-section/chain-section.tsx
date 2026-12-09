@@ -25,8 +25,8 @@ function ChainStep({ link, previous }: ChainStepProps) {
   const subject = link.startsAfter === previous?.name ? 'it' : link.startsAfter;
   return (
     <span className="flex shrink-0 items-center gap-1.5 px-3 text-body-sm text-fg-muted sm:flex-col sm:gap-0.5 sm:px-1">
-      <ArrowDown aria-hidden="true" className="size-3.5 sm:hidden" />
-      <ArrowRight aria-hidden="true" className="size-3.5 max-sm:hidden" />
+      <ArrowDown aria-hidden="true" className="icon-sm sm:hidden" />
+      <ArrowRight aria-hidden="true" className="icon-sm max-sm:hidden" />
       {getChainConditionLabel(link.startsWhen, subject)}
     </span>
   );
@@ -80,7 +80,7 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
                 <ChevronDown
                   aria-hidden="true"
                   className={cn(
-                    'size-4 transition-[rotate,color] duration-200 ease-out-quint group-hover:text-fg',
+                    'icon-md transition-[rotate,color] duration-md ease-out-quint group-hover:text-fg',
                     isLastRunsOpen && 'rotate-180',
                   )}
                 />
@@ -91,7 +91,7 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
             )}
           </div>
           {isLastRunsOpen && (
-            <div id={lastRunsPanelId} className="animate-in duration-200 fade-in">
+            <div id={lastRunsPanelId} className="animate-in duration-md fade-in">
               <ul aria-labelledby={lastRunsId}>
                 {chain.map(link => (
                   <ChainRunRow key={link.name} link={link} />

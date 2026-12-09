@@ -16,7 +16,7 @@ export function TitleScene({ time }: TitleSceneProps) {
         <BrandMark className="size-13" />
         <span className="text-[54px] leading-none font-semibold tracking-[-0.035em]">Kombinat</span>
       </div>
-      <div className="flex flex-col items-center gap-1 text-center text-[44px] leading-13.5 font-semibold tracking-tight">
+      <div className="flex flex-col items-center gap-1 text-center text-[44px]/13.5 font-semibold tracking-tight">
         <span style={toRiseStyle(getProgress(time, 0.6, 0.7))}>AI agents that work 24/7,</span>
         <span style={toRiseStyle(getProgress(time, FOCUS_AT, 0.7))}>
           while you focus on <AccentText>what matters</AccentText>
@@ -24,7 +24,7 @@ export function TitleScene({ time }: TitleSceneProps) {
       </div>
       <p
         style={toRiseStyle(getProgress(time, FOCUS_AT + 0.9, 0.7))}
-        className="text-center text-[20px] leading-7 text-fg-secondary"
+        className="text-center text-[20px]/7 text-fg-secondary"
       >
         Run on a schedule or webhook, from Markdown files in your repo
       </p>

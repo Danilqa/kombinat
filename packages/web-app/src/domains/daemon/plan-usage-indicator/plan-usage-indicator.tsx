@@ -77,11 +77,11 @@ export function PlanUsageIndicator() {
     <Popover.Root>
       <Popover.Trigger
         className={cn(
-          'flex h-8 animate-in items-center gap-1.5 rounded-full px-2.5 text-body-sm text-fg-muted tabular-nums transition-colors animation-duration-300 fade-in hover:bg-hover hover:text-fg data-[state=open]:bg-overlay max-md:hidden',
+          'flex h-8 animate-in items-center gap-1.5 rounded-full px-2.5 text-body-sm text-fg-muted tabular-nums transition-colors animation-duration-lg fade-in hover:bg-hover hover:text-fg data-[state=open]:bg-overlay max-md:hidden',
           isEveryLow && 'text-warning',
         )}
       >
-        <Gauge aria-hidden="true" className="size-3.5 shrink-0" />
+        <Gauge aria-hidden="true" className="icon-sm shrink-0" />
         <span className="whitespace-nowrap">
           <AccountLeft account={first} hasName={hasSeveralAccounts} />
           {second && (

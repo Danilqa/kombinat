@@ -167,7 +167,7 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
       <Collapsible.Trigger className="group flex min-h-7 w-full items-center gap-2 rounded-sm text-left font-mono text-body-sm text-fg-muted">
         <ChevronRight
           aria-hidden="true"
-          className="size-3.5 shrink-0 text-fg-faint transition-[rotate,color] duration-200 ease-out-quint group-hover:text-fg-muted group-data-[state=open]:rotate-90 group-data-[state=open]:text-fg-muted"
+          className="icon-sm shrink-0 text-fg-faint transition-[rotate,color] duration-md ease-out-quint group-hover:text-fg-muted group-data-[state=open]:rotate-90 group-data-[state=open]:text-fg-muted"
         />
         <span className="min-w-0 font-medium wrap-anywhere text-fg-secondary transition-colors group-hover:text-fg">
           {item.name}
@@ -181,13 +181,13 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
         </span>
         {hasError && (
           <>
-            <CircleAlert className="size-3.5 shrink-0 text-negative" />
+            <CircleAlert className="icon-sm shrink-0 text-negative" />
             <span className="sr-only">Failed</span>
           </>
         )}
         {isPending && !item.result && (
           <>
-            <Loader className="size-3.5 shrink-0 spin-in-place text-fg-muted" />
+            <Loader className="icon-sm shrink-0 spin-in-place text-fg-muted" />
             <span className="sr-only">In progress</span>
           </>
         )}
@@ -197,7 +197,7 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
         <div className="pt-1 pb-3">
           <div className="ml-1.75 space-y-3 border-l border-line-strong pl-4">
             <div>
-              <div data-search-skip className="eyebrow mb-1.5">
+              <div data-search-skip className="mb-1.5 eyebrow">
                 Input
               </div>
               <CodeBlock label="Tool input" className="max-h-80">
@@ -205,7 +205,7 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
               </CodeBlock>
             </div>
             <div>
-              <div data-search-skip className="eyebrow mb-1.5">
+              <div data-search-skip className="mb-1.5 eyebrow">
                 {hasError ? 'Error' : 'Result'}
               </div>
               <CodeBlock
@@ -234,7 +234,7 @@ function FinishedRow({ item }: FinishedRowProps) {
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1 text-body-sm text-fg-muted">
       <CircleCheck
         aria-hidden="true"
-        className="size-3.5 shrink-0 animate-in text-positive duration-300 ease-out-quint zoom-in-50 fade-in"
+        className="icon-sm shrink-0 animate-in text-positive duration-lg ease-out-quint zoom-in-50 fade-in"
       />
       <span className="text-fg-secondary">{getTranscriptResultLabel(false)}</span>
       <span aria-hidden="true" className="text-fg-faint">
@@ -259,8 +259,8 @@ function FailedRow({ item }: FailedRowProps) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-negative-soft px-4 py-3 text-body text-fg-secondary">
       <span className="flex items-center gap-2 font-medium text-negative">
-        <span className="grid size-4 animate-in place-items-center rounded-full bg-negative text-page duration-300 ease-out-quint zoom-in-50 fade-in">
-          <X className="size-2.5" strokeWidth={3.5} />
+        <span className="grid size-4 animate-in place-items-center rounded-full bg-negative text-page duration-lg ease-out-quint zoom-in-50 fade-in">
+          <X className="icon-2xs" strokeWidth={3.5} />
         </span>
         {getTranscriptResultLabel(true)}
       </span>
@@ -306,7 +306,7 @@ export function TranscriptList({ items, isRunning, search }: TranscriptListProps
           key={item.key}
           className={cn(
             !initialKeys.has(item.key) &&
-              'animate-in duration-300 ease-out-quint fade-in slide-in-from-bottom-1',
+              'animate-in duration-lg ease-out-quint fade-in slide-in-from-bottom-1',
             checkIsSubagent(item) && 'ml-5 border-l border-line-strong pl-3',
           )}
         >

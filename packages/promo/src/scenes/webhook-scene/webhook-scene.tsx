@@ -78,7 +78,7 @@ function RequestCard({ time }: RequestCardProps) {
         <span className="font-semibold text-brand-peach">POST</span>
         <span className="truncate text-fg-secondary">/api/routines/agent-tasks/webhook</span>
       </div>
-      <div className="flex-1 px-4 py-3.5 font-mono text-[13px] leading-6">
+      <div className="flex-1 px-4 py-3.5 font-mono text-nav/6">
         {REQUEST_BODY.map((tokens, index) => (
           <CodeLine key={index} tokens={tokens} />
         ))}
@@ -87,7 +87,7 @@ function RequestCard({ time }: RequestCardProps) {
         style={{ opacity: getProgress(time, 1.3, 0.4) }}
         className="flex items-center gap-2 border-t border-line px-4 py-3 font-mono text-[12px] text-fg-muted"
       >
-        <span className="rounded bg-positive-soft px-1.5 text-positive">200</span>
+        <span className="rounded-sm bg-positive-soft px-1.5 text-positive">200</span>
         {'{"ok":true,"runId":"…"}'}
       </div>
     </div>
@@ -108,12 +108,12 @@ function RoutineCard({ time }: RoutineCardProps) {
       style={toPopStyle(getProgress(time, 1, 0.5))}
       className="h-73 w-85 shrink-0"
     >
-      <div className="px-4 py-3 font-mono text-[13px] leading-6">
+      <div className="px-4 py-3 font-mono text-nav/6">
         {ROUTINE_LINES.map((tokens, index) => (
           <CodeLine
             key={index}
             tokens={tokens}
-            className="-mx-2 rounded px-2"
+            className="-mx-2 rounded-sm px-2"
             style={{
               backgroundColor: `rgba(245, 176, 138, ${index === WEBHOOK_LINE ? highlight * 0.14 : 0})`,
             }}
@@ -121,7 +121,7 @@ function RoutineCard({ time }: RoutineCardProps) {
         ))}
         <CodeLine
           tokens={APPENDED_BODY}
-          className="-mx-2 rounded bg-positive-soft px-2"
+          className="-mx-2 rounded-sm bg-positive-soft px-2"
           style={toRiseStyle(appended, 8)}
         />
       </div>

@@ -40,7 +40,7 @@ export function PreviewStage({ segment }: PreviewStageProps) {
   }, [isPlaying, segment.seconds]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center gap-4 bg-black p-6 font-sans text-fg">
+    <div className="flex min-h-screen flex-col items-center gap-4 bg-page p-6 font-sans text-fg">
       <nav className="flex flex-wrap gap-2 text-body-sm">
         {listScenes().map(({ scene }) => (
           <a

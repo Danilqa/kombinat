@@ -43,7 +43,7 @@ export function CalendarBlock({ positioned, overlapLabel, isDetailed }: Calendar
       title={title}
       aria-label={title}
       className={cn(
-        '@container absolute z-10 flex flex-col overflow-hidden rounded-sm px-1.5 py-0.5 text-fg transition-[filter,border-color] hover:z-20 focus-visible:z-30 max-sm:py-1',
+        '@container absolute z-raised flex flex-col overflow-hidden rounded-sm px-1.5 py-0.5 text-fg transition-[filter,border-color] hover:z-sticky focus-visible:z-header max-sm:py-1',
         !hasTimeLabel && 'justify-center',
         isDetailed && 'flex-wrap gap-x-2',
         style.className,
@@ -67,7 +67,7 @@ export function CalendarBlock({ positioned, overlapLabel, isDetailed }: Calendar
             aria-hidden="true"
             strokeWidth={3}
             className={cn(
-              'size-2.5 shrink-0',
+              'icon-2xs shrink-0',
               isDetailed && 'mt-0.75',
               style.icon?.className,
               style.iconMotionClassName,

@@ -4,20 +4,20 @@ import { cn } from '../utils';
 import { Slot } from 'radix-ui';
 
 const badgeVariants = cva(
-  'chip shrink-0 overflow-hidden [&>svg]:pointer-events-none [&>svg]:size-3',
+  'inline-flex h-[calc(1lh+(--spacing(1.5)))] w-max shrink-0 items-center justify-center gap-1.5 overflow-hidden font-medium whitespace-nowrap tabular-nums [&>svg]:pointer-events-none [&>svg]:icon-xs',
   {
     variants: {
       variant: {
-        positive: 'chip-positive',
-        neutral: 'chip-neutral',
-        info: 'chip-info',
-        warning: 'chip-warning',
-        negative: 'chip-negative',
-        ghost: 'chip-ghost',
+        positive: 'bg-positive-soft text-positive',
+        neutral: 'bg-neutral-soft text-fg-secondary',
+        info: 'bg-info-soft text-info',
+        warning: 'bg-warning-soft text-warning',
+        negative: 'bg-negative-soft text-negative',
+        ghost: 'bg-transparent text-fg-muted inset-ring inset-ring-line-strong',
       },
       size: {
-        medium: 'chip-medium',
-        small: 'chip-small',
+        medium: 'rounded-md px-2 text-body-sm',
+        small: 'rounded-sm px-1.5 text-caption',
       },
     },
     defaultVariants: {

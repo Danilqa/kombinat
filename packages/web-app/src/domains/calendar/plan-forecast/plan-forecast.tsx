@@ -29,13 +29,13 @@ function PlanForecastToggle({ isOpen, onOpenChange }: PlanForecastToggleProps) {
       size="small"
       aria-expanded={isOpen}
       aria-controls={PANEL_ID}
-      className="animate-in duration-300 fade-in"
+      className="animate-in duration-lg fade-in"
       onClick={() => onOpenChange(!isOpen)}
     >
       Plan forecast
       <ChevronDown
         aria-hidden="true"
-        className={cn('transition-transform duration-200 ease-out-quint', isOpen && 'rotate-180')}
+        className={cn('transition-transform duration-md ease-out-quint', isOpen && 'rotate-180')}
       />
     </Button>
   );
@@ -80,7 +80,7 @@ function PlanForecastPanel({ isOpen }: PlanForecastPanelProps) {
     <section
       id={PANEL_ID}
       aria-label="Plan forecast"
-      className="mb-4 animate-in duration-200 fade-in"
+      className="mb-4 animate-in duration-md fade-in"
     >
       <Card.Root>
         <ForecastList isPolling={isOpen} />

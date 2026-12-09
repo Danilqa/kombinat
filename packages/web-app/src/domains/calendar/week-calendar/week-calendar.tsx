@@ -148,13 +148,13 @@ export function WeekCalendar() {
           isDetailed && '[--hour-height:120px]',
         )}
       >
-        <div className="sticky top-below-headers z-40 bg-page">
+        <div className="sticky top-below-headers z-floating bg-page">
           <div className="rounded-t-xl border-x border-t border-line bg-surface">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
               <h2 aria-live="polite" className="text-title-md text-fg tabular-nums">
                 <span
                   key={visiblePeriodStart.toISOString()}
-                  className="inline-block animate-in duration-200 fade-in"
+                  className="inline-block animate-in duration-md fade-in"
                 >
                   {formatViewHeading(visibleDay, headingView)}
                 </span>
@@ -173,7 +173,7 @@ export function WeekCalendar() {
                   aria-keyshortcuts="K"
                   onClick={() => showAdjacentPeriod(-1)}
                 >
-                  <ChevronLeft className="transition-transform duration-200 ease-out-quint group-hover/button:-translate-x-0.5" />
+                  <ChevronLeft className="transition-transform duration-md ease-out-quint group-hover/button:-translate-x-0.5" />
                 </Button>
                 <Button
                   variant="tertiary"
@@ -192,7 +192,7 @@ export function WeekCalendar() {
                   aria-keyshortcuts="J"
                   onClick={() => showAdjacentPeriod(1)}
                 >
-                  <ChevronRight className="transition-transform duration-200 ease-out-quint group-hover/button:translate-x-0.5" />
+                  <ChevronRight className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5" />
                 </Button>
                 <CalendarOptions
                   isHighlightingOverlaps={isHighlightingOverlaps}
@@ -253,7 +253,7 @@ export function WeekCalendar() {
               </div>
               <div
                 ref={scrollerRef}
-                className="scrollbar-none flex min-w-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [&::-webkit-scrollbar]:hidden"
+                className="flex min-w-0 flex-1 snap-x snap-mandatory scrollbar-none overflow-x-auto overflow-y-hidden overscroll-x-contain [&::-webkit-scrollbar]:hidden"
               >
                 {panelAnchors.map((anchor, index) => (
                   <CalendarPanel

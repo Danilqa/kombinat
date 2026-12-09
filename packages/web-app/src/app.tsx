@@ -32,7 +32,7 @@ function AppLayout() {
           tabIndex={-1}
           className="mx-auto max-w-page px-4 outline-none focus-visible:shadow-none sm:px-6"
         >
-          <div key={pathname} className="animate-in duration-150 ease-out-quint fade-in">
+          <div key={pathname} className="animate-in duration-sm ease-out-quint fade-in">
             <AppRoutes />
           </div>
         </main>

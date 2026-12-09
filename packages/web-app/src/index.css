@@ -5,7 +5,7 @@
     position: fixed;
     top: calc(12px + env(safe-area-inset-top));
     left: calc(12px + env(safe-area-inset-left));
-    z-index: 100;
+    z-index: var(--layer-skip-link);
     padding: 6px 12px;
     border-radius: 9999px;
     background-color: var(--fg);

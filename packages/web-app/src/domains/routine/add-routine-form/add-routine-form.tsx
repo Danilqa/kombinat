@@ -83,7 +83,7 @@ function Select({ id, value, isInvalid, onChange, children }: SelectProps) {
       </select>
       <ChevronDown
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-fg-muted"
+        className="pointer-events-none absolute top-1/2 right-2.5 icon-sm -translate-y-1/2 text-fg-muted"
       />
     </div>
   );
@@ -114,7 +114,7 @@ function Submit({ isPending, error, className }: SubmitProps) {
     <div className={cn('space-y-3', className)}>
       <Button type="submit" className="w-full max-sm:h-11" aria-disabled={isPending || undefined}>
         {isPending ? (
-          <Loader aria-hidden="true" className="size-3.5 spin-in-place" />
+          <Loader aria-hidden="true" className="icon-sm spin-in-place" />
         ) : (
           <Plus aria-hidden="true" />
         )}
@@ -344,7 +344,7 @@ export function AddRoutineForm({
         </section>
       </div>
       {/* Below the two columns, the form is longer than the screen, so the button stays in reach. */}
-      <div className="sticky bottom-0 z-10 bg-linear-to-t from-page from-70% to-transparent pt-6 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))] lg:hidden">
+      <div className="sticky bottom-0 z-raised bg-linear-to-t from-page from-70% to-transparent pt-6 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))] lg:hidden">
         <Submit isPending={isPending} error={error} className="sm:ml-auto sm:w-60" />
       </div>
     </form>

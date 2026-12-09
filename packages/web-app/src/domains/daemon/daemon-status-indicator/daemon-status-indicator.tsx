@@ -117,14 +117,14 @@ export function DaemonStatusIndicator() {
         <Popover.Trigger
           className={cn(
             triggerClassName,
-            'animate-in transition-colors animation-duration-300 fade-in hover:bg-hover hover:text-fg data-[state=open]:bg-overlay',
+            'animate-in transition-colors animation-duration-lg fade-in hover:bg-hover hover:text-fg data-[state=open]:bg-overlay',
           )}
         >
           <PingingStatusDot
             aria-hidden="true"
             tone={appearance.tone}
             isPinging={checkHasRunning(data)}
-            className="transition-colors duration-300 forced-colors:bg-[CanvasText]"
+            className="transition-colors duration-lg forced-colors:bg-[CanvasText]"
           />
           <DaemonStatusSummary health={health} status={data} />
           <span className="sr-only">, daemon status</span>

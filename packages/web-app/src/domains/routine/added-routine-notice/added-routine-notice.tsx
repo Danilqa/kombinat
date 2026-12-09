@@ -8,7 +8,7 @@ export function AddedRoutineNotice({ file }: AddedRoutineNoticeProps) {
   return (
     <div
       role="status"
-      className="mb-6 flex animate-in flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-line bg-surface px-4 py-3 text-body-sm duration-200 fade-in"
+      className="mb-6 flex animate-in flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-line bg-surface px-4 py-3 text-body-sm duration-md fade-in"
     >
       <Badge size="small" variant="info">
         New

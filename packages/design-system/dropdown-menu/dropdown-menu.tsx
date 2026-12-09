@@ -34,7 +34,7 @@ function DropdownMenuContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-50 min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) rounded-lg border border-line bg-raised p-1 text-body-sm text-fg shadow-popover ease-out-quint data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:duration-100 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+          'z-overlay min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) rounded-lg border border-line bg-raised p-1 text-body-sm text-fg shadow-popover ease-out-quint data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:duration-xs data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           className,
         )}
         {...props}
@@ -70,7 +70,7 @@ function DropdownMenuItem({ className, ...props }: DropdownMenuItemProps) {
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        'flex h-8 cursor-pointer items-center gap-2 rounded-md px-2.5 select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-hover max-sm:h-11 [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-fg-muted',
+        'flex h-8 cursor-pointer items-center gap-2 rounded-md px-2.5 select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-hover max-sm:h-11 [&_svg]:icon-sm [&_svg]:shrink-0 [&_svg]:text-fg-muted',
         className,
       )}
       {...props}
@@ -100,7 +100,7 @@ function DropdownMenuCheckboxItem({
         <DropdownMenuPrimitive.ItemIndicator>
           <Check
             aria-hidden="true"
-            className="size-3.5 animate-in duration-200 ease-out-quint zoom-in-50 fade-in"
+            className="icon-sm animate-in duration-md ease-out-quint zoom-in-50 fade-in"
           />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
@@ -147,7 +147,7 @@ function DropdownMenuRadioItem({ className, children, ...props }: DropdownMenuRa
         <DropdownMenuPrimitive.ItemIndicator>
           <Check
             aria-hidden="true"
-            className="size-3.5 animate-in duration-200 ease-out-quint zoom-in-50 fade-in"
+            className="icon-sm animate-in duration-md ease-out-quint zoom-in-50 fade-in"
           />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
@@ -248,7 +248,7 @@ function DropdownMenuSearch({ className, onKeyDown, ...props }: DropdownMenuSear
       data-slot="dropdown-menu-search"
       className="-mx-1 -mt-1 mb-1 flex h-9 items-center gap-2 border-b border-line px-3.5 max-sm:h-11"
     >
-      <Search aria-hidden="true" className="size-3.5 shrink-0 text-fg-muted" />
+      <Search aria-hidden="true" className="icon-sm shrink-0 text-fg-muted" />
       <input
         ref={inputRef}
         type="search"

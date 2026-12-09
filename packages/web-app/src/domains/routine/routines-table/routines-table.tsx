@@ -46,7 +46,7 @@ function ScheduleCell({ routine }: ScheduleCellProps) {
               aria-label={webhookLabel}
               className="ml-1.5 inline-flex cursor-default align-[-2px] text-fg-muted"
             >
-              <Webhook aria-hidden="true" className="size-3.5" />
+              <Webhook aria-hidden="true" className="icon-sm" />
             </span>
           </Tooltip.Trigger>
           <Tooltip.Content>{webhookLabel}</Tooltip.Content>

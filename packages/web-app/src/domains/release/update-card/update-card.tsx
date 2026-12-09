@@ -75,10 +75,10 @@ export function UpdateCard() {
       inert={isClosing}
       onAnimationEnd={finishClosing}
       className={cn(
-        'sticky bottom-[calc(--spacing(4)+env(safe-area-inset-bottom))] z-40 mx-4 mb-4 flex max-h-[min(30rem,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] max-w-104 flex-col rounded-xl border border-line bg-raised text-body-sm text-fg shadow-popover ease-out-quint',
+        'sticky bottom-[calc(--spacing(4)+env(safe-area-inset-bottom))] z-floating mx-4 mb-4 flex max-h-[min(30rem,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] max-w-104 flex-col rounded-xl border border-line bg-raised text-body-sm text-fg shadow-popover ease-out-quint',
         isClosing
-          ? 'animate-out duration-150 fade-out-0 slide-out-to-bottom-2'
-          : 'animate-in duration-300 fade-in-0 slide-in-from-bottom-2',
+          ? 'animate-out duration-sm fade-out-0 slide-out-to-bottom-2'
+          : 'animate-in duration-lg fade-in-0 slide-in-from-bottom-2',
       )}
     >
       <header className="flex items-start gap-3 py-3 pr-2 pl-4">
@@ -95,7 +95,7 @@ export function UpdateCard() {
           title="Skip this version"
           onClick={close}
         >
-          <X aria-hidden="true" className="size-4" />
+          <X aria-hidden="true" className="icon-md" />
         </Button>
       </header>
       <div
@@ -138,7 +138,7 @@ export function UpdateCard() {
           Release notes on GitHub
           <ArrowUpRight
             aria-hidden="true"
-            className="size-3 transition-transform duration-200 ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            className="icon-xs transition-transform duration-md ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
           />
         </a>
       </footer>

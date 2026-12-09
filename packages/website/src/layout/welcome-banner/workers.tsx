@@ -28,7 +28,7 @@ const POP_CLASS = 'group-data-active/slide:motion-safe:animate-worker-pop';
 
 // A slide comes into view before it is the active one, so its drawings wait out of sight until then.
 const SHOWN_WHILE_ACTIVE_CLASS =
-  'motion-safe:opacity-0 motion-safe:transition-opacity motion-safe:duration-150 group-data-active/slide:motion-safe:opacity-100';
+  'motion-safe:opacity-0 motion-safe:transition-opacity motion-safe:duration-sm group-data-active/slide:motion-safe:opacity-100';
 
 interface PeekingDrawingProps {
   drawing: string;

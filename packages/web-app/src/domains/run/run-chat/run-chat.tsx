@@ -31,7 +31,7 @@ export function RunChat({
   return (
     <div className="space-y-6">
       {searchValue !== null && (
-        <div className="sticky top-below-headers z-20 flex justify-end bg-page py-2">
+        <div className="sticky top-below-headers z-sticky flex justify-end bg-page py-2">
           <TranscriptSearch
             value={searchValue}
             matchCount={search === searchValue.trim() ? textSearch.count : null}
@@ -55,7 +55,7 @@ export function RunChat({
           {getAgentLabel(run.agent)} is replying
         </div>
       )}
-      <div className="sticky bottom-0 z-10 bg-linear-to-t from-page from-70% to-transparent pt-6 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-0 z-raised bg-linear-to-t from-page from-70% to-transparent pt-6 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
         {checkCanMessageRun(run) ? (
           <RunMessageForm run={run} onSent={stickToBottom} />
         ) : (

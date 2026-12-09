@@ -37,11 +37,11 @@ function NavLinkItem({ item, pathname, unreadCount }: NavLinkItemProps) {
       aria-current={getNavCurrent(item, pathname)}
       data-active={isActive || undefined}
       className={cn(
-        'relative flex h-8 items-center gap-1.5 rounded-full px-3 text-nav font-medium transition-[color,background-color,scale] duration-150 active:scale-[0.97] forced-colors:underline-offset-4',
+        'relative flex h-8 items-center gap-1.5 rounded-full px-3 text-nav font-medium transition-[color,background-color,scale] duration-sm active:scale-[0.97] forced-colors:underline-offset-4',
         isActive ? 'text-fg forced-colors:underline' : 'text-fg-muted hover:bg-hover hover:text-fg',
       )}
     >
-      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+      <Icon aria-hidden="true" className="icon-sm shrink-0" />
       <span className={cn(item.to === INSIGHTS_PATH && 'max-sm:sr-only')}>{item.label}</span>
       {unreadCount > 0 && <UnreadBadge count={unreadCount} className="ml-0.5" />}
     </Link>
@@ -62,7 +62,7 @@ export function AppHeader() {
       <div aria-hidden="true" className="scroll-fade top-(--app-header-height,0px)" />
       <header
         ref={headerRef}
-        className="sticky top-0 z-50 mb-6 bg-page pt-[env(safe-area-inset-top)] after:absolute after:inset-x-0 after:bottom-0 after:-z-10 after:h-6 after:bg-linear-to-b after:to-page supports-backdrop-filter:bg-page/70 supports-backdrop-filter:backdrop-blur-xl supports-backdrop-filter:backdrop-saturate-150"
+        className="sticky top-0 z-overlay mb-6 bg-page pt-[env(safe-area-inset-top)] after:absolute after:inset-x-0 after:bottom-0 after:z-behind after:h-6 after:bg-linear-to-b after:to-page supports-backdrop-filter:bg-page/70 supports-backdrop-filter:backdrop-blur-xl supports-backdrop-filter:backdrop-saturate-150"
       >
         <div className="mx-auto flex max-w-page flex-wrap items-center gap-2 px-4 pt-4 pb-3 sm:gap-y-3 sm:px-6 sm:pt-6 sm:pb-4">
           <Link
