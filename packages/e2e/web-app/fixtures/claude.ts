@@ -1,4 +1,5 @@
 export const claude = {
+  replyTimeoutMs: 25_000,
   init: () => ({
     type: 'system',
     subtype: 'init',

@@ -114,7 +114,7 @@ run-status-badge/
   run-status-badge.stories.tsx    Its stories, for a design-system component.
 ```
 
-A part that two components use gets a folder of its own.
+A part that two components use gets a folder of its own. A test of one component's behaviour sits in that component's `<component>.e2e.ts`, and a page's spec covers what the page does with its components together.
 
 ### Where a new thing goes
 
