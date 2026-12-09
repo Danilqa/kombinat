@@ -10,8 +10,12 @@ export async function preparePage(page: Page, origin: string) {
   );
 }
 
-export async function waitForFonts(page: Page) {
+export async function settlePage(page: Page) {
+  await page.addStyleTag({
+    content: '*, *::before, *::after { will-change: auto !important; }',
+  });
   await page.evaluate(async () => {
     await document.fonts.ready;
+    await Promise.all(Array.from(document.images, image => image.decode().catch(() => undefined)));
   });
 }

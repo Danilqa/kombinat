@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { expect, test } from '@playwright/test';
-import { preparePage, waitForFonts } from './prepare-page';
+import { preparePage, settlePage } from './prepare-page';
 import { STORYBOOK_URL } from './servers';
 
 const storyIndexSchema = z.object({
@@ -20,7 +20,7 @@ for (const story of stories) {
       waitUntil: 'networkidle',
     });
     await page.locator('#storybook-root > *').first().waitFor({ state: 'attached' });
-    await waitForFonts(page);
+    await settlePage(page);
     await expect(page).toHaveScreenshot(`${story.id}.png`, { fullPage: true });
   });
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { preparePage, waitForFonts } from './prepare-page';
+import { preparePage, settlePage } from './prepare-page';
 import { WEBSITE_URL } from './servers';
 
 const PAGES = [
@@ -20,8 +20,14 @@ for (const path of PAGES) {
   test(`page ${path}`, async ({ page }) => {
     await preparePage(page, WEBSITE_URL);
     await page.goto(`${WEBSITE_URL}${path}`, { waitUntil: 'networkidle' });
-    await waitForFonts(page);
+    await page.setViewportSize(
+      await page.evaluate(() => ({
+        width: window.innerWidth,
+        height: document.documentElement.scrollHeight,
+      })),
+    );
+    await settlePage(page);
     const name = path === '/' ? 'home' : path.slice(1).replaceAll('/', '--');
-    await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
+    await expect(page).toHaveScreenshot(`${name}.png`);
   });
 }

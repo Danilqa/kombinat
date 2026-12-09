@@ -189,7 +189,7 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 ### Screenshot tests
 
 - `packages/e2e/visual/` compares every story of the Storybook build and the main pages of the website build, on a laptop and a phone, with the PNGs in `screenshots/`, to the pixel. A spec lists the pages in `pages.visual.ts`, and `stories.visual.ts` reads the stories from the Storybook's `index.json`.
-- They run in Playwright's Docker image, `mcr.microsoft.com/playwright` with the same version as `@playwright/test`, so a Mac and CI draw the same pixels. `serve.ts` serves the two `dist` folders, the clock stands at 9 Dec 2026 14:00 UTC, and every request to another host fails, so the pages show the same thing each time. Geist comes from `@fontsource-variable`, not a font CDN.
+- They run in Playwright's Docker image, `mcr.microsoft.com/playwright` with the same version as `@playwright/test`, so a Mac and CI draw the same pixels. `serve.ts` serves the two `dist` folders, the clock stands at 9 Dec 2026 14:00 UTC, every request to another host fails, and a page is taken at its full height by resizing the window, waits for its fonts and images and drops `will-change`, so the pages show the same pixels each time. Chromium's own full-page capture moves the calendar's swipe panels, and it does not draw a `will-change` layer the same way twice. Geist comes from `@fontsource-variable`, not a font CDN.
 - `pnpm test:visual` builds both and runs them. After a change that you meant, run it with `--update-snapshots`, look at the new PNGs and commit them with the change. CI uploads the screenshots that differ.
 
 ### promo
