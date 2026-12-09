@@ -1,9 +1,19 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Icon } from 'design-system';
 import { Box, Text, VStack } from 'design-system/primitives';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { CHANGELOG_URL, GITHUB_REPO_URL } from 'domains/release/constants';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
+
+interface FooterLinkItem {
+  label: string;
+  href: string;
+}
+
+const LINKS: FooterLinkItem[] = [
+  { label: 'Changelog', href: CHANGELOG_URL },
+  { label: 'GitHub', href: GITHUB_REPO_URL },
+];
 
 interface FooterLinkProps {
   href: string;
@@ -40,17 +50,17 @@ function Copyright({ owner }: CopyrightProps) {
   return (
     <>
       {data?.version !== undefined && `v${data.version} · `}© {new Date().getFullYear()}{' '}
-      <Text tone="fg">{owner}</Text> · <FooterLink href={CHANGELOG_URL}>Changelog</FooterLink> ·{' '}
-      <FooterLink href={GITHUB_REPO_URL}>GitHub</FooterLink>
+      <Text tone="fg">{owner}</Text>
     </>
   );
 }
 
 interface AppFooterProps {
   owner?: string;
+  extraLinks?: FooterLinkItem[];
 }
 
-export function AppFooter({ owner = 'Kombinat' }: AppFooterProps) {
+export function AppFooter({ owner = 'Kombinat', extraLinks = [] }: AppFooterProps) {
   return (
     <VStack
       as="footer"
@@ -59,9 +69,19 @@ export function AppFooter({ owner = 'Kombinat' }: AppFooterProps) {
       className="mx-auto w-full max-w-page px-4 pb-10 sm:px-6"
     >
       <Box aria-hidden="true" as="span" surface="line-fade" className="h-px w-full max-w-md" />
-      <Text as="p" variant="caption" weight="normal" tone="muted">
-        <Copyright owner={owner} />
-      </Text>
+      <VStack align="center" gap="1">
+        <Text as="p" variant="caption" weight="normal" tone="muted">
+          <Copyright owner={owner} />
+        </Text>
+        <Text as="p" variant="caption" weight="normal" tone="muted">
+          {[...LINKS, ...extraLinks].map(({ label, href }, index) => (
+            <Fragment key={href}>
+              {index > 0 && ' · '}
+              <FooterLink href={href}>{label}</FooterLink>
+            </Fragment>
+          ))}
+        </Text>
+      </VStack>
     </VStack>
   );
 }
