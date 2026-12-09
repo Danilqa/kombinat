@@ -65,7 +65,7 @@ export function PromptEditor({
         spellCheck={false}
         variant="body-sm-relaxed"
         isMono
-        className={cn('min-h-[60vh] w-full resize-y p-6', inputClassName)}
+        className={cn('min-h-editor w-full resize-y p-6', inputClassName)}
       />
       {/* Phones have no shortcut, so a footer without its own content would stay empty. */}
       <HStack

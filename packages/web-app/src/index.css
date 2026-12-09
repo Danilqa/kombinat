@@ -1,5 +1,31 @@
 @import 'design-system/styles.css';
 
+@custom-variant narrower-than-title (@container not (width >= 18px));
+@custom-variant narrower-than-icon-title (@container not (width >= 32px));
+@custom-variant narrower-than-time (@container not (width >= 34px));
+
+@utility calendar-hours {
+  --hour-height: 48px;
+  @variant max-sm {
+    --hour-height: 60px;
+  }
+}
+
+@utility calendar-hours-detailed {
+  --hour-height: 120px;
+  @variant max-sm {
+    --hour-height: 60px;
+  }
+}
+
+@utility h-calendar-day {
+  height: calc(var(--hour-height) * 24);
+}
+
+@utility pl-tinted-block {
+  padding-left: calc(--spacing(1.5) + 1px);
+}
+
 @layer components {
   .skip-link {
     position: fixed;

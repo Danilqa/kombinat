@@ -59,7 +59,7 @@ const statusIcons: Record<RunStatus, typeof Check> = {
   retrying: RotateCcw,
 };
 
-const TINTED_BLOCK_CLASS_NAME = 'pl-[calc(--spacing(1.5)+1px)]';
+const TINTED_BLOCK_CLASS_NAME = 'pl-tinted-block';
 
 export function getBlockSurface(variant: BlockVariant): BlockLook {
   return match(variant)

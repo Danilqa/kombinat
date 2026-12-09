@@ -85,7 +85,7 @@ export function CalendarBlock({ positioned, overlapLabel, isDetailed }: Calendar
           <span
             className={cn(
               isDetailed ? 'line-clamp-2 wrap-break-word' : 'truncate',
-              style.icon ? '@max-[32px]:hidden' : '@max-[18px]:hidden',
+              style.icon ? 'narrower-than-icon-title:hidden' : 'narrower-than-title:hidden',
             )}
           >
             {entry.routine}
@@ -131,7 +131,7 @@ export function CalendarBlock({ positioned, overlapLabel, isDetailed }: Calendar
             weight="normal"
             tone="secondary"
             isNumeric
-            className="truncate @max-[34px]:hidden"
+            className="truncate narrower-than-time:hidden"
           >
             {formatClock(new Date(entry.start))}
           </Text>

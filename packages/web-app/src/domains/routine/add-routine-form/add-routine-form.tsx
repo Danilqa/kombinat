@@ -174,7 +174,7 @@ export function AddRoutineForm({
 
   return (
     <form noValidate onSubmit={submit}>
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-6">
+      <div className="grid items-start gap-10 lg:grid-cols-main-aside lg:gap-6">
         <section className="min-w-0 lg:col-start-2 lg:row-start-1">
           <SectionHeader.Root>Add to your routines</SectionHeader.Root>
           <Card.Root padding="medium" className="gap-4">
@@ -319,10 +319,7 @@ export function AddRoutineForm({
         </section>
       </div>
       {/* Below the two columns, the form is longer than the screen, so the button stays in reach. */}
-      <Box
-        surface="fade-up"
-        className="sticky bottom-0 z-raised pt-6 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))] lg:hidden"
-      >
+      <Box surface="fade-up" className="sticky bottom-0 z-raised pt-6 pb-safe-4 lg:hidden">
         <Submit isPending={isPending} error={error} className="sm:ml-auto sm:w-60" />
       </Box>
     </form>

@@ -61,7 +61,7 @@ export function RoutinePicker({
         align="start"
         collisionPadding={12}
         isFlush
-        className="w-80 max-w-[calc(100vw-1.5rem)]"
+        className="w-80 max-w-screen-inset"
       >
         <Command.Root size="small" shouldFilter={false}>
           <Command.Input
@@ -83,7 +83,7 @@ export function RoutinePicker({
               'No routines match'
             )}
           </Command.Empty>
-          <Command.List className="max-h-[min(20rem,50vh)]">
+          <Command.List>
             {foundRoutines.map(routine => (
               <Command.Item
                 key={routine.name}

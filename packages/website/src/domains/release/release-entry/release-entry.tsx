@@ -15,7 +15,7 @@ export function ReleaseEntry({ release, isLatest }: ReleaseEntryProps) {
   return (
     <article
       aria-labelledby={titleId}
-      className="grid gap-x-10 gap-y-3 py-8 lg:grid-cols-[10rem_minmax(0,1fr)]"
+      className="grid gap-x-10 gap-y-3 py-8 lg:grid-cols-label-main"
     >
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 self-start lg:sticky lg:top-below-page-header lg:z-raised lg:flex-col lg:items-start">
         <div className="flex items-center gap-2">

@@ -67,12 +67,12 @@ export function AppHeader() {
   // moves up beside the search and Insights keeps only its icon.
   return (
     <>
-      <div aria-hidden="true" className="scroll-fade top-(--app-header-height,0px)" />
+      <div aria-hidden="true" className="scroll-fade top-below-app-header" />
       <Box
         as="header"
         ref={headerRef}
         surface="frosted"
-        className="sticky top-0 z-overlay mb-6 pt-[env(safe-area-inset-top)]"
+        className="sticky top-0 z-overlay mb-6 pt-safe"
       >
         <div className="mx-auto flex max-w-page flex-wrap items-center gap-2 px-4 pt-4 pb-3 sm:gap-y-3 sm:px-6 sm:pt-6 sm:pb-4">
           <HStack

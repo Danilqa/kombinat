@@ -27,11 +27,16 @@ const popoverContentVariants = tv({
       true: 'p-0',
       false: '',
     },
+    isScrollable: {
+      true: 'max-h-(--radix-popover-content-available-height) overflow-y-auto',
+      false: '',
+    },
   },
 });
 
 interface PopoverContentProps extends React.ComponentProps<typeof PopoverPrimitive.Content> {
   isFlush?: boolean;
+  isScrollable?: boolean;
 }
 
 function PopoverContent({
@@ -39,6 +44,7 @@ function PopoverContent({
   align = 'center',
   sideOffset = 6,
   isFlush = false,
+  isScrollable = false,
   ...props
 }: PopoverContentProps) {
   return (
@@ -47,7 +53,7 @@ function PopoverContent({
         data-slot="popover-content"
         align={align}
         sideOffset={sideOffset}
-        className={popoverContentVariants({ isFlush, className })}
+        className={popoverContentVariants({ isFlush, isScrollable, className })}
         {...props}
       />
     </PopoverPrimitive.Portal>

@@ -21,7 +21,7 @@ export function HelpTip({ label, children, className }: HelpTipProps) {
           if (!event.currentTarget.matches(':focus-visible')) event.preventDefault();
         }}
         className={cn(
-          'tap-area inline-flex cursor-default rounded-full align-[-2px] text-fg-muted transition-colors hover:text-fg data-[state=delayed-open]:text-fg data-[state=instant-open]:text-fg',
+          'tap-area inline-flex cursor-default rounded-full align-icon text-fg-muted transition-colors hover:text-fg data-[state=delayed-open]:text-fg data-[state=instant-open]:text-fg',
           className,
         )}
       >

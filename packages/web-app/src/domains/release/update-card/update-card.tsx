@@ -106,7 +106,7 @@ export function UpdateCard() {
       tone="fg"
       shadow="popover"
       className={cn(
-        'sticky bottom-[calc(--spacing(4)+env(safe-area-inset-bottom))] z-floating mx-4 mb-4 max-h-[min(30rem,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] max-w-104 ease-out-quint',
+        'sticky bottom-safe-4 z-floating mx-4 mb-4 max-h-floating max-w-104 ease-out-quint',
         isClosing
           ? 'animate-out duration-sm fade-out-0 slide-out-to-bottom-2'
           : 'animate-in duration-lg fade-in-0 slide-in-from-bottom-2',

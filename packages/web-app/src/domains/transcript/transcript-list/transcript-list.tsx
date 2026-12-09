@@ -179,7 +179,7 @@ function MessageRow({ item }: MessageRowProps) {
         surface={item.isQueued ? 'transparent' : 'overlay'}
         variant="body"
         tone={item.isQueued ? 'secondary' : 'fg'}
-        className="max-w-[85%] px-4 py-2.5 wrap-anywhere whitespace-pre-wrap"
+        className="max-w-bubble px-4 py-2.5 wrap-anywhere whitespace-pre-wrap"
       >
         {isMatching({ source: 'dashboard' }, item) && <span className="sr-only">You wrote: </span>}
         {item.text}

@@ -21,6 +21,8 @@ const LAYERS = [
 
 const DURATIONS = ['xs', 'sm', 'md', 'lg', 'xl'];
 
+const checkIsSafeSpacing = (value: string): boolean => /^safe-\d+(?:\.\d+)?$/.test(value);
+
 // Without its name here, tailwind-merge takes a custom class for a colour or does not know it at
 // all, and keeps both of two classes that set the same property.
 const twMergeConfig = {
@@ -69,7 +71,17 @@ const twMergeConfig = {
     // The @utility classes of the stylesheet and of tw-animate-css.
     classGroups: {
       animate: [{ animate: ['in', 'out'] }],
-      top: [{ top: ['below-page-header', 'below-headers'] }],
+      top: [{ top: ['below-app-header', 'below-page-header', 'below-headers'] }],
+      bottom: [{ bottom: [checkIsSafeSpacing] }],
+      pt: [{ pt: ['safe'] }],
+      pr: [{ pr: ['safe'] }],
+      pl: [{ pl: ['safe'] }],
+      pb: [{ pb: [checkIsSafeSpacing] }],
+      'max-w': [{ 'max-w': ['screen-inset', 'bubble'] }],
+      'max-h': [{ 'max-h': ['floating'] }],
+      'min-h': [{ 'min-h': ['editor'] }],
+      'grid-cols': [{ 'grid-cols': ['fit-fill', 'fill-fit', 'main-aside', 'label-main'] }],
+      'vertical-align': [{ align: ['icon'] }],
       z: [{ z: LAYERS }],
       duration: [{ duration: DURATIONS }],
       delay: [{ delay: DURATIONS }],

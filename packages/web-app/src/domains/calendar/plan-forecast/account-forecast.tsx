@@ -123,7 +123,7 @@ function TopRoutines({ routines }: TopRoutinesProps) {
       </Text>
       <ul className="space-y-2">
         {shown.map(routine => (
-          <li key={routine.routine} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
+          <li key={routine.routine} className="grid grid-cols-fill-fit gap-x-3">
             <RoutineLink routine={routine.routine} />
             <Text variant="body-sm" tone="secondary" isNumeric>
               {formatShare(routine.ratio)} · {formatRunCount(routine.runs, 'run')}

@@ -14,19 +14,20 @@ Its Storybook shows every token and component: https://kombinat.tech/design-syst
 
 ## Tokens
 
-| Scale        | Classes                                                                                                                                                                                           | Storybook              |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| Colours      | Surfaces `page` `surface` `raised` `overlay` `hover` `pressed`, lines `line-faint` `line` `line-strong`, text `fg` `fg-prose` `fg-secondary` `fg-muted` `fg-faint`                                | Foundations/Colors     |
-|              | Status `positive` `negative` `warning` `info`, each with `-soft` and `-tint`, and `neutral-soft` `neutral-tint`                                                                                   |                        |
-|              | See-through `scrim` `glass` `glass-light` `shade` `info-line`, brand `brand-violet` `brand-pink` `brand-peach` and the gradient `bg-brand-flow`                                                   |                        |
-| Text styles  | `text-display` `text-title-lg` `text-title-md` `text-title-sm` `text-body` `text-body-sm` `text-caption` `text-nav` `text-nav-sm`, and `eyebrow`                                                  | Foundations/Typography |
-| Font weights | `font-normal` `font-medium` `font-semibold`                                                                                                                                                       | Foundations/Typography |
-| Spacing      | Padding, gap and space: 0, px, 0.5 to 4 by 0.5, then 5, 6, 8, 10, 12, 16 and 20. One step is 4px                                                                                                  | Foundations/Spacing    |
-| Radii        | `rounded-xs` `rounded-sm` `rounded-md` `rounded-lg` `rounded-xl` `rounded-xl-inner` `rounded-2xl` `rounded-full`                                                                                  | Foundations/Radius     |
-| Shadows      | `shadow-popover` `shadow-focus` `shadow-highlight` `shadow-outline-negative` and the `shadow-stripe-*` of calendar blocks                                                                         | Foundations/Shadows    |
-| Layers       | `z-behind` `z-fade` `z-marker` `z-raised` `z-sticky` `z-header` `z-floating` `z-overlay` `z-skip-link`                                                                                            | Foundations/Layers     |
-| Durations    | `duration-xs` (100ms) `duration-sm` (150ms) `duration-md` (200ms) `duration-lg` (300ms) `duration-xl` (500ms), the same for `delay-*` and `animation-duration-*`, and the easing `ease-out-quint` | Foundations/Motion     |
-| Icon sizes   | `2xs` (10px) `xs` (12px) `sm` (14px) `md` (16px), through `Icon`                                                                                                                                  | Foundations/Icons      |
+| Scale        | Classes                                                                                                                                                                                                                                                                                                                           | Storybook              |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Colours      | Surfaces `page` `surface` `raised` `overlay` `hover` `pressed`, lines `line-faint` `line` `line-strong`, text `fg` `fg-prose` `fg-secondary` `fg-muted` `fg-faint`                                                                                                                                                                | Foundations/Colors     |
+|              | Status `positive` `negative` `warning` `info`, each with `-soft` and `-tint`, and `neutral-soft` `neutral-tint`                                                                                                                                                                                                                   |                        |
+|              | See-through `scrim` `glass` `glass-light` `shade` `info-line`, brand `brand-violet` `brand-pink` `brand-peach` and the gradient `bg-brand-flow`                                                                                                                                                                                   |                        |
+| Text styles  | `text-display` `text-title-lg` `text-title-md` `text-title-sm` `text-body` `text-body-sm` `text-caption` `text-nav` `text-nav-sm`, and `eyebrow`                                                                                                                                                                                  | Foundations/Typography |
+| Font weights | `font-normal` `font-medium` `font-semibold`                                                                                                                                                                                                                                                                                       | Foundations/Typography |
+| Spacing      | Padding, gap and space: 0, px, 0.5 to 4 by 0.5, then 5, 6, 8, 10, 12, 16 and 20. One step is 4px                                                                                                                                                                                                                                  | Foundations/Spacing    |
+| Radii        | `rounded-xs` `rounded-sm` `rounded-md` `rounded-lg` `rounded-xl` `rounded-xl-inner` `rounded-2xl` `rounded-full`                                                                                                                                                                                                                  | Foundations/Radius     |
+| Shadows      | `shadow-popover` `shadow-focus` `shadow-highlight` `shadow-outline-negative` and the `shadow-stripe-*` of calendar blocks                                                                                                                                                                                                         | Foundations/Shadows    |
+| Layout       | Safe areas `pt-safe` `pr-safe` `pl-safe` `pb-safe-*` `bottom-safe-*`, `top-below-app-header` `top-below-page-header` `top-below-headers`, `max-w-page` `max-w-screen-inset` `max-w-bubble` `max-h-floating` `min-h-editor`, `grid-cols-fit-fill` `grid-cols-fill-fit` `grid-cols-main-aside` `grid-cols-label-main`, `align-icon` |                        |
+| Layers       | `z-behind` `z-fade` `z-marker` `z-raised` `z-sticky` `z-header` `z-floating` `z-overlay` `z-skip-link`                                                                                                                                                                                                                            | Foundations/Layers     |
+| Durations    | `duration-xs` (100ms) `duration-sm` (150ms) `duration-md` (200ms) `duration-lg` (300ms) `duration-xl` (500ms), the same for `delay-*` and `animation-duration-*`, and the easing `ease-out-quint`                                                                                                                                 | Foundations/Motion     |
+| Icon sizes   | `2xs` (10px) `xs` (12px) `sm` (14px) `md` (16px), through `Icon`                                                                                                                                                                                                                                                                  | Foundations/Icons      |
 
 The text styles grow on phones, so `text-body` is 13px on a laptop and 16px on a phone. The root font size is 14px, so a rem step such as `max-w-3xl` is not the px value its name suggests.
 
@@ -45,7 +46,7 @@ The primitives take the tokens as props, so a plain element in the apps never ne
 
 Each takes `as`, such as `<Text as="h2">` or `<HStack as="label">`, or `asChild` to give its look to its one child, such as a router `Link`.
 
-A primitive's `className` may also set padding, height and size, display, flex and grid layout, text alignment, line clamping, the cursor and an `@container`. `Input` and `Textarea` take the same classes.
+A primitive's `className` may also set padding, height and size, display, flex and grid layout, text alignment, line clamping, the cursor and an `@container`: anything but a look. `Input` and `Textarea` take the same classes.
 
 ## Components and their props
 
@@ -57,14 +58,14 @@ A primitive's `className` may also set padding, height and size, display, flex a
 | `Icon`                     | `size`, `tone`, `weight`, `spin`, `isFilled`, `isLineAligned`, `hoverTone`, `openTone`                                                                                          |
 | `Card.Root`                | `padding` (`none`, `small`, `medium`, `large`), `hasFocusBorder`                                                                                                                |
 | `Callout`                  | `tone` (`neutral`, `info`, `warning`) on the root, `icon` and `iconTone` on the title                                                                                           |
-| `Table.Head`, `Table.Cell` | `align`, and `tone` on a cell. The table sets `tabular-nums`, and a row with `onClick` gets the pointer                                                                         |
+| `Table.Head`, `Table.Cell` | `align`, and `tone` on a cell. `width` and `phoneWidth` on a head, as a percentage. The table sets `tabular-nums`, and a row with `onClick` gets the pointer                    |
 | `Input`, `Select`          | `isMono` for names and paths. Both are 44px tall on a phone. `look="bare"` and `variant` on an Input for one inside another field                                               |
 | `Textarea`                 | `variant` (`body`, `body-sm-relaxed`), `isMono`. It has no frame, so its container gives it one                                                                                 |
 | `NavPill`                  | `isActive`, around a link of the app header                                                                                                                                     |
 | `SegmentedControl`         | `isSelected` on each item                                                                                                                                                       |
 | `CodeBlock`, `Tooltip`     | `tone`, and `isMono` on a tooltip                                                                                                                                               |
-| `Popover.Content`          | `isFlush` for content that brings its own padding, such as a `Command`                                                                                                          |
-| `Command.Root`             | `size` (`large` in the search dialog, `small` in a popover)                                                                                                                     |
+| `Popover.Content`          | `isFlush` for content that brings its own padding, such as a `Command`, and `isScrollable` for content that can be taller than the screen                                       |
+| `Command.Root`             | `size` (`large` in the search dialog, `small` in a popover), which also sets the height of its list                                                                             |
 | `DayBar`                   | `size`, and a `tone` on each segment                                                                                                                                            |
 | `Markdown`                 | `size`, `listSpacing`                                                                                                                                                           |
 | `PageHeader.Title`         | `isMono`                                                                                                                                                                        |
@@ -89,7 +90,11 @@ A `className` on a design-system component only places it:
 
 Anything else, such as a colour, a text style, padding or a radius, is a variant of the component. A Radix trigger takes the same rule: give it its look with `asChild` and a design-system component, such as `<Popover.Trigger asChild><StatusPill>`, or with an element you own.
 
-A plain element in the apps, such as a `div`, `td` or `svg`, takes layout classes only: no colour, text style, border, radius or shadow. Use a primitive or a component instead. The website's welcome banner and star bar are drawings, so their elements may take any token class.
+A plain element in the apps, such as a `div`, `td` or `svg`, takes layout classes only: no colour, text style, border, radius or shadow. Use a primitive or a component instead.
+
+No class in the apps takes an arbitrary value, such as `w-[15%]`, `grid-cols-[max-content_1fr]` or `@max-[32px]:`. A layout that comes back gets a named utility in `styles/index.css`, a column width is a prop of `Table.Head`, and the geometry of one domain, such as the calendar's hour height, is a named utility or variant in the app's stylesheet. Only `transition-[…]` keeps its list of properties.
+
+The website's welcome banner and star bar are drawings, so their elements may take any token class and arbitrary values.
 
 ## Adding a variant or a component
 
@@ -109,7 +114,8 @@ A plain element in the apps, such as a `div`, `td` or `svg`, takes layout classe
   - a padding or gap off the spacing scale;
   - a forced `!` class;
   - in the apps, an opacity on a colour;
-  - in the apps, a class that sets a look rather than a layout.
-- **`kombinat/design-system-class-name`** fails on a `className` that changes how a design-system component looks, and lets a primitive take only the layout classes above.
+  - in the apps, a class that sets a look rather than a layout;
+  - in the apps, an arbitrary value or an arbitrary breakpoint or container size.
+- **`kombinat/design-system-class-name`** fails on a `className` that changes how a design-system component looks. The primitives skip it, since the apps' look ban covers them.
 - **`kombinat/lucide-icon`** fails on a lucide icon that takes a `className`, `strokeWidth`, `size` or `color`. An icon inside a Button, a menu item or a command item can stay bare, since they size it.
 - **`pnpm --filter design-system test:stories`** renders every story in Chromium and fails on any accessibility violation that axe finds. CI runs it in the website build job.
