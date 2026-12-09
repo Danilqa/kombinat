@@ -1,3 +1,7 @@
+import { toApiError } from 'utils/response';
+
+import { RUN_ROUTES } from './routes';
+
 export const RUNS_PAGE_SIZE = 50;
 export const TOKEN_USAGE_DAYS = 7;
 export const RETRY_DELAY_MINUTES = 5;
@@ -6,7 +10,11 @@ export const MAX_RETRIES = 10;
 export const MAX_RUNS = 20;
 export const METRIC_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]*$/;
 export const MAX_METRICS = 12;
-export const RUNS_CURSOR_ERROR = 'cursor must be one that /api/runs returned';
+export const RUN_NOT_FOUND_ERROR = toApiError(404, 'Run not found');
+export const RUNS_CURSOR_ERROR = toApiError(
+  400,
+  `cursor must be one that ${RUN_ROUTES.getRunsPage.path} returned`,
+);
 
 export const RUN_ID_WORDS: readonly string[] = `
 acorn alpaca anchor anvil apple apricot apron atlas attic aurora avocado

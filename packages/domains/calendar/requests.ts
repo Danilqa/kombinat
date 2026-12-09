@@ -1,16 +1,19 @@
-import { z } from 'zod';
+import { requestRoute, type Api } from 'utils/api';
 
-import type { Api } from 'utils/api';
-
-import { calendarEntrySchema, planForecastSchema } from './schemas';
+import { CALENDAR_ROUTES } from './routes';
 import type { CalendarEntry, PlanForecast } from './types';
 
 export async function getCalendar(api: Api, from: Date, to: Date): Promise<CalendarEntry[]> {
-  return api
-    .get('/api/calendar', { searchParams: { from: from.toISOString(), to: to.toISOString() } })
-    .json(z.array(calendarEntrySchema));
+  const route = CALENDAR_ROUTES.getCalendar;
+  return requestRoute(
+    api,
+    route,
+    {},
+    { searchParams: { from: from.toISOString(), to: to.toISOString() } },
+  ).json(route.response);
 }
 
 export async function getPlanForecasts(api: Api): Promise<PlanForecast[]> {
-  return api.get('/api/calendar/forecast').json(z.array(planForecastSchema));
+  const route = CALENDAR_ROUTES.getPlanForecasts;
+  return requestRoute(api, route, {}).json(route.response);
 }

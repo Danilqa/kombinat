@@ -2,16 +2,15 @@ import { Hourglass, Loader } from 'lucide-react';
 import { useId, useState } from 'react';
 import { isMatching } from 'ts-pattern';
 
-import { Button, Callout, Icon, useLiveText, useLiveValue } from 'design-system';
+import { Button, Callout, Icon } from 'design-system';
 import { Text, HStack } from 'design-system/primitives';
+import { getUsageLimitLabel } from 'domains/agent/plan-usage';
 import { getAgentLabel } from 'domains/agent/utils';
-import type { RunRecord, UsageLimitWait, UsageLimitWaitAction } from 'domains/run/types';
-import { checkIsWaitingForSlot } from 'domains/run/utils';
-import { getUsageLimitLabel } from 'domains/transcript/utils';
-import { formatClockOrDayTime, formatRelative } from 'utils/date-time';
+import type { RunRecord, UsageLimitWaitAction } from 'domains/run/types';
+import type { UsageLimitWait } from 'domains/transcript/types';
+import { formatClockOrDayTime } from 'utils/date-time';
 import { useSendWaitAction } from '../queries';
-
-const SOON_MS = 10_000;
+import { useWaitCountdown } from '../use-wait-countdown';
 
 interface UsageLimitCardProps {
   run: RunRecord;
@@ -23,12 +22,7 @@ export function UsageLimitCard({ run, wait }: UsageLimitCardProps) {
   // The runner takes the action within a second, and this card goes away once it has.
   const [requested, setRequested] = useState<UsageLimitWaitAction | null>(null);
   const { mutate, isPending, error } = useSendWaitAction(run.routine, run.id, setRequested);
-  const countdown = useLiveText(now =>
-    new Date(wait.continuesAt).getTime() - now > SOON_MS
-      ? `, ${formatRelative(wait.continuesAt, now)}`
-      : '',
-  );
-  const isWaitingForSlot = useLiveValue(now => checkIsWaitingForSlot(wait, now));
+  const { countdown, isWaitingForSlot } = useWaitCountdown(wait);
   const isBusy = isPending || requested !== null;
   const isContinuing = isMatching('continue', requested);
   const isStopping = isMatching('stop', requested);

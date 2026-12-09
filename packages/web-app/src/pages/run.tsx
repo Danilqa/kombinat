@@ -1,15 +1,15 @@
 import { Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
-import { isMatching, P } from 'ts-pattern';
+import { isMatching } from 'ts-pattern';
 import { Button, Card, ErrorState, LoadingState, PageHeader, Separator, Tabs } from 'design-system';
 import { Text, HStack, Box } from 'design-system/primitives';
 import { routineNameSchema } from 'domains/routine/ids';
 import { runIdSchema } from 'domains/run/ids';
 import type { RunWithTranscript } from 'domains/run/types';
-import { checkIsRunActive, getCheckoutCwd } from 'domains/run/utils';
-import type { Transcript } from 'domains/transcript/types';
-import { useMarkRunsRead } from '@web-app/domains/inbox/queries';
+import { getCheckoutCwd } from 'domains/run/worktree';
+import { getAgentCwd } from 'domains/transcript/utils';
+import { useMarkRunRead } from '@web-app/domains/inbox/use-mark-run-read';
 import {
   BlockedActionsCard,
   BlockedBadge,
@@ -30,11 +30,6 @@ import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { RUNS_PATH, getRoutinePath } from '@web-app/paths';
 
 const TABS = ['information', 'transcript'] as const;
-
-function getAgentCwd(transcript: Transcript): string | null {
-  const init = transcript.items.find(item => isMatching({ kind: 'init' }, item));
-  return isMatching({ kind: 'init', cwd: P.string }, init) ? init.cwd : null;
-}
 
 interface RunViewProps extends RunWithTranscript {}
 
@@ -116,15 +111,11 @@ export function RunPage() {
   const id = runIdSchema.parse(params.id ?? '');
   const isStarting = isMatching({ isStarting: true }, useLocation().state);
   const [, setTab] = useTabSearchParam(TABS);
-  const { data, error, isPending } = useRun(routine, id, { isStarting });
-  const { mutate: markRunsRead } = useMarkRunsRead();
-  const isFinished = data !== undefined && !checkIsRunActive(data.run);
+  const { data, error, isPending } = useRun(routine, id, { isStarting, isPolling: true });
+  useMarkRunRead(data?.run);
   const [isSharing, setIsSharing] = useState(false);
   const shareButtonRef = useRef<HTMLButtonElement>(null);
   const sharePanelRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (isFinished) markRunsRead([{ routine, id }]);
-  }, [isFinished, routine, id, markRunsRead]);
   useEffect(() => {
     if (isSharing) sharePanelRef.current?.focus();
   }, [isSharing]);

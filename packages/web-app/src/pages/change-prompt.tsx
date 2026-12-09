@@ -1,11 +1,19 @@
 import { useState, type SubmitEvent } from 'react';
-import { Loader, Play, RotateCcw } from 'lucide-react';
-import { useLocation, useNavigate, useParams } from 'react-router';
-import { Button, ErrorState, Icon, LoadingState, PageHeader } from 'design-system';
+import { RotateCcw } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router';
+import {
+  Button,
+  ErrorState,
+  InlineError,
+  LoadingState,
+  PageHeader,
+  PromptEditor,
+} from 'design-system';
 import { Text, Box, HStack } from 'design-system/primitives';
 import { routineNameSchema } from 'domains/routine/ids';
-import { PromptEditor } from '@web-app/domains/routine/components';
+import { RunButton } from '@web-app/domains/routine/components';
 import { useRoutine, useStartRoutineRunWithPrompt } from '@web-app/domains/routine/queries';
+import { useNavigateBack } from '@web-app/hooks';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH, getRoutinePath, getRunPath } from '@web-app/paths';
 
@@ -14,7 +22,6 @@ const FORM_ID = 'change-prompt';
 export function ChangePromptPage() {
   const name = routineNameSchema.parse(useParams<'name'>().name ?? '');
   const navigate = useNavigate();
-  const location = useLocation();
   const [changedPrompt, setChangedPrompt] = useState<string | null>(null);
   const { data, error, isPending } = useRoutine(name, { isPolling: true });
   const startRun = useStartRoutineRunWithPrompt(
@@ -30,10 +37,7 @@ export function ChangePromptPage() {
   }
 
   // Back to the page it was opened from, or to the routine when the page was opened by its URL.
-  function cancel() {
-    if (location.key === 'default') void navigate(getRoutinePath(name));
-    else void navigate(-1);
-  }
+  const cancel = useNavigateBack(getRoutinePath(name));
 
   return (
     <Box>
@@ -46,17 +50,7 @@ export function ChangePromptPage() {
         aside={
           data && (
             <HStack align="center" gap="2" className="min-w-0">
-              {startRun.error && (
-                <Text
-                  role="alert"
-                  variant="body-sm"
-                  tone="negative"
-                  className="max-w-56 animate-in truncate duration-md fade-in slide-in-from-right-1"
-                  title={startRun.error.message}
-                >
-                  {startRun.error.message}
-                </Text>
-              )}
+              {startRun.error && <InlineError message={startRun.error.message} />}
               {isChanged && (
                 <Button
                   type="button"
@@ -71,24 +65,14 @@ export function ChangePromptPage() {
               <Button type="button" variant="tertiary" size="small" onClick={cancel}>
                 Cancel
               </Button>
-              <Button
+              <RunButton
                 type="submit"
                 form={FORM_ID}
-                size="small"
+                label="Run"
+                isRunning={data.running}
+                isPending={startRun.isPending}
                 aria-disabled={isUnavailable || undefined}
-              >
-                {startRun.isPending || data.running ? (
-                  <Icon icon={Loader} size="sm" spin="regular" />
-                ) : (
-                  <Icon
-                    icon={Play}
-                    size="sm"
-                    isFilled
-                    className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
-                  />
-                )}
-                {data.running ? 'Running' : 'Run'}
-              </Button>
+              />
             </HStack>
           )
         }
@@ -105,6 +89,8 @@ export function ChangePromptPage() {
         <Box as="form" id={FORM_ID} onSubmit={submit}>
           <PromptEditor
             value={prompt}
+            label="Prompt"
+            submitLabel="run"
             onChange={setChangedPrompt}
             footer={
               <Text className="min-w-0 truncate">

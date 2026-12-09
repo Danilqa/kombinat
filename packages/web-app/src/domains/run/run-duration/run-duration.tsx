@@ -1,6 +1,6 @@
 import { useLiveText } from 'design-system';
+import { getRunDurationMs } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
-import { getRunDurationMs } from 'domains/run/utils';
 import { formatDuration } from 'utils/date-time';
 
 interface RunDurationProps {

@@ -1,82 +1,24 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { routineNameSchema, type RoutineName } from './ids';
-import type { ChainedRoutine } from './types';
+import { accountNameSchema } from '../agent/ids';
+import { routineNameSchema } from './ids';
 import {
-  formatChainRunsSummary,
+  checkHasWebhookOrPoll,
+  checkShowsAccount,
+  describeScheduleValue,
+  getBudgetLabel,
   getGroupLabel,
-  listChain,
-  listChainLoops,
+  getDisabledRoutineError,
+  getQueuedRunsPaceLabel,
+  getScheduleLabel,
+  getScheduleValueError,
+  getUnknownRoutineError,
+  getWebhookOrPollLabel,
+  getWebhookPath,
   listGroupRoutines,
   listGroups,
 } from './utils';
-
-const name = (value: string): RoutineName => routineNameSchema.parse(value);
-
-const routine = (value: string, startsAfter: string | null = null): ChainedRoutine => ({
-  name: name(value),
-  startsAfter: startsAfter === null ? null : name(startsAfter),
-});
-
-const names = (routines: ChainedRoutine[]) => routines.map(candidate => candidate.name);
-
-test('a chain lists its routines from the first, each before the ones that start after it', () => {
-  const routines = [
-    routine('notes', 'review'),
-    routine('review', 'night'),
-    routine('night'),
-    routine('cleanup', 'night'),
-    routine('alone'),
-  ];
-
-  assert.deepEqual(names(listChain(routines, name('review'))), [
-    'night',
-    'review',
-    'notes',
-    'cleanup',
-  ]);
-  assert.deepEqual(
-    names(listChain(routines, name('night'))),
-    names(listChain(routines, name('notes'))),
-  );
-  assert.deepEqual(listChain(routines, name('alone')), []);
-});
-
-test('a routine that starts after a missing routine has a chain only with the ones after it', () => {
-  const routines = [routine('review', 'gone'), routine('notes', 'review')];
-
-  assert.deepEqual(names(listChain(routines, name('notes'))), ['review', 'notes']);
-  assert.deepEqual(listChain([routine('review', 'gone')], name('review')), []);
-});
-
-test('loops are found once each, and a chain in a loop still lists each routine once', () => {
-  const routines = [
-    routine('a', 'b'),
-    routine('b', 'a'),
-    routine('c', 'a'),
-    routine('self', 'self'),
-    routine('d', 'e'),
-    routine('e'),
-  ];
-
-  assert.deepEqual(listChainLoops(routines), [[name('b'), name('a')], [name('self')]]);
-  assert.deepEqual(names(listChain(routines, name('c'))), ['b', 'a', 'c']);
-});
-
-test('the chain runs summary counts the last runs by status, in the order the chain lists them', () => {
-  const chain = [
-    { lastRun: { status: 'succeeded' as const, replyPid: null } },
-    { lastRun: { status: 'succeeded' as const, replyPid: 4321 } },
-    { lastRun: null },
-    { lastRun: { status: 'timed_out' as const, replyPid: null } },
-    { lastRun: { status: 'succeeded' as const, replyPid: null } },
-  ];
-  assert.equal(
-    formatChainRunsSummary(chain),
-    '2 succeeded · 1 running · 1 not run yet · 1 timed out',
-  );
-});
 
 test('groups are listed once each, by name', () => {
   const groups = [
@@ -105,4 +47,90 @@ test('a group lists its own routines, all lists every routine and none the ones 
   assert.deepEqual(names('skill-loop'), ['skill-audit']);
   assert.deepEqual(names('all'), ['skill-audit', 'say-hello', 'on-call-triage']);
   assert.deepEqual(names('none'), ['say-hello']);
+});
+
+test('a budget says its dollars, its tokens or both, and a token limit never reads rounded', () => {
+  assert.equal(getBudgetLabel(null, null), null);
+  assert.equal(getBudgetLabel(2, null), '$2.00');
+  assert.equal(getBudgetLabel(null, 2_000_000), '2M tokens');
+  assert.equal(getBudgetLabel(1.5, 750_000), '$1.50 or 750K tokens');
+  assert.equal(getBudgetLabel(null, 1_250_000), '1.25M tokens');
+  assert.equal(getBudgetLabel(null, 1_234_567), '1,234,567 tokens');
+});
+
+test('a schedule reads as Manual or as its cron in words, also as a routine file writes it', () => {
+  assert.equal(getScheduleLabel(null), 'Manual');
+  assert.equal(getScheduleLabel('0 8 * * 1-5'), 'Weekdays at 08:00');
+  assert.equal(describeScheduleValue(' manual '), 'Manual');
+  assert.equal(describeScheduleValue('0 8 * * 1-5'), 'Weekdays at 08:00');
+  assert.equal(describeScheduleValue('every day'), null);
+});
+
+test('the webhook of a routine is the path of its route, with the name encoded', () => {
+  assert.equal(
+    getWebhookPath(routineNameSchema.parse('linear triage/v2')),
+    '/api/routines/linear%20triage%2Fv2/webhook',
+  );
+});
+
+test('a routine that is not there answers 404, and a disabled one 409', () => {
+  const routine = routineNameSchema.parse('pr-review');
+  assert.deepEqual(getUnknownRoutineError(routine), {
+    status: 404,
+    error: 'Unknown routine pr-review',
+  });
+  assert.deepEqual(getDisabledRoutineError(routine), {
+    status: 409,
+    error: 'pr-review is disabled, set enabled: true in its frontmatter',
+  });
+});
+
+test('a schedule that is neither a cron nor manual has an error', () => {
+  assert.equal(getScheduleValueError('manual'), null);
+  assert.equal(getScheduleValueError('0 9 * * 1-5'), null);
+  assert.equal(getScheduleValueError('every day'), 'every day is not a cron schedule or manual');
+});
+
+test('a routine shows its account when its agent signs in and it names one or the machine has several', () => {
+  const work = accountNameSchema.parse('work');
+  const several = {
+    accounts: [
+      { name: null, routines: 1, claudeUsage: null },
+      { name: work, routines: 1, claudeUsage: null },
+    ],
+  };
+  const one = { accounts: [{ name: null, routines: 2, claudeUsage: null }] };
+  assert.equal(checkShowsAccount({ agent: 'claude', account: work }, one), true);
+  assert.equal(checkShowsAccount({ agent: 'claude', account: work }, undefined), true);
+  assert.equal(checkShowsAccount({ agent: 'claude', account: null }, several), true);
+  assert.equal(checkShowsAccount({ agent: 'codex', account: null }, one), false);
+  assert.equal(checkShowsAccount({ agent: 'claude', account: null }, undefined), false);
+  assert.equal(checkShowsAccount({ agent: 'command', account: null }, several), false);
+});
+
+test('a routine that takes webhooks or polls says so, and also when it has a schedule', () => {
+  assert.equal(getWebhookOrPollLabel({ webhook: true, schedule: null }), 'Runs on webhook');
+  assert.equal(
+    getWebhookOrPollLabel({ webhook: true, schedule: '0 8 * * *' }),
+    'Also runs on webhook',
+  );
+  assert.equal(getWebhookOrPollLabel({ webhook: false, schedule: null }), 'Polls for new items');
+  assert.equal(
+    getWebhookOrPollLabel({ webhook: false, schedule: '0 8 * * *' }),
+    'Also polls for new items',
+  );
+});
+
+test('queued runs start one after another, or as many at once as the routine allows', () => {
+  assert.equal(getQueuedRunsPaceLabel(1), 'They start one after another, as each run ends.');
+  assert.equal(getQueuedRunsPaceLabel(3), 'They start as runs end, up to 3 at once.');
+});
+
+test('a routine has a queue and a call log when it takes webhooks or polls', () => {
+  assert.equal(checkHasWebhookOrPoll({ webhook: true, poll: null }), true);
+  assert.equal(
+    checkHasWebhookOrPoll({ webhook: false, poll: 'gh issue list --json number' }),
+    true,
+  );
+  assert.equal(checkHasWebhookOrPoll({ webhook: false, poll: null }), false);
 });

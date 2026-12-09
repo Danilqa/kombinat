@@ -18,10 +18,9 @@ createRoot(rootElement).render(
     <App
       customization={{
         announcement: <StarBar />,
-        banner: <WelcomeBanner />,
         footer: <AppFooter owner="Daniil Sitdikov" />,
         routes: [{ path: CHANGELOG_PATH, element: <ChangelogPage /> }],
-        routinesTitle: 'Demo routines',
+        pages: { routines: { title: 'Demo routines', banner: <WelcomeBanner /> } },
       }}
     />
   </StrictMode>,

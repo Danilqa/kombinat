@@ -6,9 +6,9 @@ import { releaseVersionSchema } from 'domains/release/ids';
 import { routineNameSchema } from 'domains/routine/ids';
 import type { RoutineDetail, RoutineSummary } from 'domains/routine/types';
 import { runIdSchema } from 'domains/run/ids';
+import { compareRunsByNewest, decodeRunsCursor, paginateRuns } from 'domains/run/runs-page';
 import type { RunRecord } from 'domains/run/types';
 import type { Settings } from 'domains/settings/types';
-import { compareRunsByNewest, decodeRunsCursor, paginateRuns } from 'domains/run/utils';
 import type { Transcript } from 'domains/transcript/types';
 import { webhookCallIdSchema } from 'domains/webhook/ids';
 

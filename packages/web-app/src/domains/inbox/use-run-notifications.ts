@@ -3,7 +3,7 @@ import { useLocation, useNavigate, type NavigateFunction } from 'react-router';
 import { isMatching } from 'ts-pattern';
 
 import type { RunNotification } from 'domains/inbox/types';
-import { buildRunNotifications, listRunsToNotify } from 'domains/inbox/utils';
+import { buildRunNotifications, listRunsToNotify } from 'domains/inbox/notifications';
 import type { RunRecord } from 'domains/run/types';
 import { readNotificationAccess } from '@web-app/hooks';
 import { getRunPath, INBOX_PATH } from '@web-app/paths';
@@ -40,7 +40,7 @@ async function showNotification(notification: RunNotification, navigate: Navigat
 
 // Notifies of the runs that come into the inbox while the dashboard is open, as each routine asks.
 export function useRunNotifications() {
-  const { data } = useInbox();
+  const { data } = useInbox({ isPolling: true });
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const previousRuns = useRef<RunRecord[] | null>(null);

@@ -1,11 +1,17 @@
 import { match } from 'ts-pattern';
-import { formatClock, formatDayMonth, formatWeekday } from 'utils/date-time';
+import {
+  MINUTE_MS,
+  addDays,
+  countWholeDays,
+  formatClock,
+  formatDayMonth,
+  formatWeekday,
+  getDayStart,
+  getWeekStart,
+} from 'utils/date-time';
 
 export const MINUTES_PER_DAY = 24 * 60;
 export const MIN_BLOCK_MINUTES = 25;
-
-const MINUTE_MS = 60_000;
-const DAY_MS = 86_400_000;
 
 export type CalendarView = 'week' | 'day';
 
@@ -32,22 +38,6 @@ interface Placement<T extends TimedEntry> {
   column: number;
 }
 
-export function addDays(date: Date, days: number): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-}
-
-export function getDayStart(date: Date): Date {
-  return addDays(date, 0);
-}
-
-export function getWeekdayIndex(date: Date): number {
-  return (date.getDay() + 6) % 7;
-}
-
-export function getWeekStart(date: Date): Date {
-  return addDays(date, -getWeekdayIndex(date));
-}
-
 export function getViewStart(day: Date, view: CalendarView): Date {
   return match(view)
     .with('week', () => getWeekStart(day))
@@ -58,11 +48,6 @@ export function getViewStart(day: Date, view: CalendarView): Date {
 export function getViewDays(anchor: Date, view: CalendarView): Date[] {
   const start = getViewStart(anchor, view);
   return Array.from({ length: VIEW_DAYS[view] }, (_, index) => addDays(start, index));
-}
-
-// Rounded, so a day that is 23 or 25 hours long around a clock change still counts as one.
-function countWholeDays(from: Date, to: Date): number {
-  return Math.round((to.getTime() - from.getTime()) / DAY_MS);
 }
 
 export function countViewSteps(from: Date, to: Date, view: CalendarView): number {
@@ -79,14 +64,6 @@ export function formatViewHeading(day: Date, view: CalendarView): string {
 
 export function formatTimeRange(entry: TimedEntry): string {
   return `${formatClock(new Date(entry.start))}–${formatClock(new Date(entry.end))}`;
-}
-
-export function checkIsSameDay(a: Date, b: Date): boolean {
-  return getDayStart(a).getTime() === getDayStart(b).getTime();
-}
-
-export function checkIsWeekend(day: Date): boolean {
-  return day.getDay() === 0 || day.getDay() === 6;
 }
 
 export function getMinutesIntoDay(time: Date, dayStart: Date): number {

@@ -6,10 +6,9 @@ import {
   formatInsightsChange,
   formatRetentionNote,
 } from 'domains/insights/utils';
-import { formatTokens } from 'domains/run/utils';
+import { formatTokens } from 'domains/run/tokens';
 import { formatDuration } from 'utils/date-time';
-
-const countFormatter = new Intl.NumberFormat('en');
+import { formatNumber } from 'utils/number-format';
 
 interface InsightsStatsProps {
   insights: Insights;
@@ -31,12 +30,12 @@ export function InsightsStats({ insights }: InsightsStatsProps) {
         />
         <Stat
           label="Runs"
-          value={countFormatter.format(current.runs)}
+          value={formatNumber(current.runs)}
           note={getChange(current.runs, totals => totals.runs)}
         />
         <Stat
           label="Failed"
-          value={countFormatter.format(current.failed)}
+          value={formatNumber(current.failed)}
           note={formatFailedShare(current)}
         />
         <Stat

@@ -1,7 +1,7 @@
 import { isMatching, match } from 'ts-pattern';
 
+import { getRunStatusLabel } from 'domains/run/status';
 import type { RunStatus } from 'domains/run/types';
-import { getRunStatusLabel } from 'domains/run/utils';
 
 import { S, text } from '../../terminal/text';
 import type { Line, Span } from '../../terminal/text';

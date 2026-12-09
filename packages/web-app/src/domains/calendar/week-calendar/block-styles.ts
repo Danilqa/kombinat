@@ -1,10 +1,10 @@
 import { Ban, Check, Clock, Hourglass, Loader, RotateCcw, X } from 'lucide-react';
 import { P, match } from 'ts-pattern';
-import { cn, type IconTone } from 'design-system';
+import { cn, type IconTone, type StatusDotTone } from 'design-system';
 import type { BoxVariantProps } from 'design-system/primitives';
 import type { CalendarEntry } from 'domains/calendar/types';
-import type { RunStatus, RunStatusTone } from 'domains/run/types';
-import { getRunStatusTone } from 'domains/run/utils';
+import type { RunStatus } from 'domains/run/types';
+import { getRunStatusTone } from '@web-app/domains/run/components';
 
 export type BlockVariant = 'planned' | 'plannedDefault' | RunStatus;
 
@@ -33,7 +33,7 @@ interface BlockIcon {
 }
 
 // Opaque tints, so the current-time line passes behind a block instead of through its text.
-const toneSurfaces: Record<RunStatusTone, BlockLook> = {
+const toneSurfaces: Record<StatusDotTone, BlockLook> = {
   positive: { surface: 'positive-tint', shadow: 'stripe-positive' },
   negative: { surface: 'negative-tint', shadow: 'stripe-negative' },
   warning: { surface: 'warning-tint', shadow: 'stripe-warning' },
@@ -41,7 +41,7 @@ const toneSurfaces: Record<RunStatusTone, BlockLook> = {
   ghost: { surface: 'neutral-tint', shadow: 'stripe-neutral' },
 };
 
-const toneIconTones: Record<RunStatusTone, IconTone> = {
+const toneIconTones: Record<StatusDotTone, IconTone> = {
   positive: 'positive',
   negative: 'negative',
   warning: 'warning',

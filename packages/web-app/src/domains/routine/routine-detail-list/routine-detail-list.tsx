@@ -3,16 +3,16 @@ import { Link } from 'react-router';
 import { type DetailEntry, DetailList, RelativeTime } from 'design-system';
 import { Text } from 'design-system/primitives';
 import { getAccountLabel } from 'domains/agent/utils';
+import { getChainConditionLabel } from 'domains/routine/chain';
 import type { RoutineName } from 'domains/routine/ids';
-import type { ChainLink, RoutineSummary } from 'domains/routine/types';
+import type { ChainCondition, ChainLink, RoutineSummary } from 'domains/routine/types';
 import {
   getBudgetLabel,
-  getChainConditionLabel,
   getRetriesLabel,
   getRunCountLabel,
-} from 'domains/run/utils';
-import type { ChainCondition } from 'domains/run/types';
-import { getPollIntervalLabel, getWebhookPath } from 'domains/webhook/utils';
+  getWebhookPath,
+} from 'domains/routine/utils';
+import { getPollIntervalLabel } from 'domains/webhook/utils';
 import { getGroupPath, getRoutinePath } from '@web-app/paths';
 
 interface ChainedRoutineProps {

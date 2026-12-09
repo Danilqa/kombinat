@@ -1,49 +1,17 @@
 import { Check, Copy, Download, FileCode, Loader, ShieldAlert, ShieldCheck, X } from 'lucide-react';
-import { useEffect, useId, useState, type KeyboardEvent, type Ref } from 'react';
+import { useId, useState, type KeyboardEvent, type Ref } from 'react';
 import { isMatching } from 'ts-pattern';
-
-import { Button, CodeBlock, Icon } from 'design-system';
+import { Button, CodeBlock, Icon, useCopyToClipboard } from 'design-system';
 import { Box, HStack, Text, Grid } from 'design-system/primitives';
-import { buildRunExport, getHiddenSecretsLabel, getRunExportFileName } from 'domains/run/export';
+import { buildRunExport, getRunExportFileName } from 'domains/run/export';
+import { getHiddenSecretsLabel } from 'domains/run/secrets';
 import type { RunWithTranscript } from 'domains/run/types';
 import { buildRunHtml } from './run-html';
+import { downloadFile } from './download-file';
+import { IncludeToggle } from './include-toggle';
 
-const COPIED_MS = 1500;
 // The whole file of a long run is megabytes, more than a preview needs and slow to lay out.
 const PREVIEW_LENGTH = 20_000;
-
-type CopyState = 'idle' | 'copied' | 'failed';
-
-function downloadFile(name: string, content: string, type: string) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  // Safari starts the download after the click returns. The URL has to outlive it.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
-interface IncludeToggleProps {
-  label: string;
-  isOn: boolean;
-  onToggle: () => void;
-}
-
-function IncludeToggle({ label, isOn, onToggle }: IncludeToggleProps) {
-  return (
-    <Button
-      variant="secondary"
-      size="small"
-      aria-pressed={isOn}
-      phoneSize="large"
-      onClick={onToggle}
-    >
-      {isOn && <Check aria-hidden="true" />}
-      {label}
-    </Button>
-  );
-}
 
 interface RunSharePanelProps extends RunWithTranscript {
   onClose: () => void;
@@ -54,7 +22,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
   const titleId = useId();
   const [hasToolCalls, setHasToolCalls] = useState(true);
   const [hasTokens, setHasTokens] = useState(true);
-  const [copyState, setCopyState] = useState<CopyState>('idle');
+  const { state: copyState, copy } = useCopyToClipboard();
   const [isBuildingHtml, setIsBuildingHtml] = useState(false);
   const { markdown, sections, hiddenSecrets } = buildRunExport(
     { run, transcript },
@@ -65,21 +33,6 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
   const hiddenSecretsLabel = getHiddenSecretsLabel(hiddenSecrets);
   const isCopied = isMatching('copied', copyState);
   const hasHiddenSecrets = hiddenSecrets.length > 0;
-
-  useEffect(() => {
-    if (!isMatching('copied', copyState)) return;
-    const timeout = setTimeout(() => setCopyState('idle'), COPIED_MS);
-    return () => clearTimeout(timeout);
-  }, [copyState]);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(markdown);
-      setCopyState('copied');
-    } catch {
-      setCopyState('failed');
-    }
-  }
 
   async function downloadHtml() {
     if (isBuildingHtml) return;
@@ -196,7 +149,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
           size="small"
           phoneSize="large"
           className="max-sm:col-span-2"
-          onClick={() => void copy()}
+          onClick={() => copy(markdown)}
         >
           {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           Copy Markdown

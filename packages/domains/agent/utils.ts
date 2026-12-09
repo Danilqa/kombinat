@@ -1,6 +1,6 @@
 import { match } from 'ts-pattern';
 
-import { PRIMARY_ACCOUNT } from './ids';
+import { PRIMARY_ACCOUNT } from './constants';
 import type { AccountName } from './ids';
 import type { AgentName } from './types';
 

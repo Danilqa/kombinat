@@ -1,19 +1,20 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Badge, Card, ErrorState, LoadingState, PageHeader } from 'design-system';
 import { Text, Box, HStack } from 'design-system/primitives';
 import type { AgentName } from 'domains/agent/types';
 import { getAgentLabel } from 'domains/agent/utils';
-import { routineTemplateIdSchema } from 'domains/routine/ids';
-import { findRoutineTemplate } from 'domains/routine/templates';
-import type { RoutineTemplate } from 'domains/routine/types';
+import { routineTemplateIdSchema } from 'domains/template/ids';
+import { findRoutineTemplate } from 'domains/template/templates';
+import type { RoutineTemplate } from 'domains/template/types';
+import { getTemplateModel } from 'domains/template/utils';
 import { useAgents } from '@web-app/domains/agent/queries';
+import { useAddRoutine, useRoutines } from '@web-app/domains/routine/queries';
 import {
   AddRoutineForm,
   TemplateNeedBadge,
   TemplateSettings,
-} from '@web-app/domains/routine/components';
-import { useAddRoutine, useRoutines } from '@web-app/domains/routine/queries';
+} from '@web-app/domains/template/components';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH, TEMPLATES_PATH, getRoutinePath } from '@web-app/paths';
 
@@ -23,8 +24,6 @@ interface TemplateViewProps {
 
 function TemplateView({ template }: TemplateViewProps) {
   const navigate = useNavigate();
-  // isPending changes only after a render. Without the ref, a double click sends the request twice.
-  const isSendingRef = useRef(false);
   const [agent, setAgent] = useState(template.agent);
   const [model, setModel] = useState(template.model);
   const routines = useRoutines();
@@ -34,10 +33,9 @@ function TemplateView({ template }: TemplateViewProps) {
   );
   const error = routines.error ?? agents.error;
 
-  // The template's model belongs to its agent. Another agent starts from its own default.
   function changeAgent(next: AgentName) {
     setAgent(next);
-    setModel(next === template.agent ? template.model : null);
+    setModel(getTemplateModel(template, next));
   }
 
   return (
@@ -83,15 +81,7 @@ function TemplateView({ template }: TemplateViewProps) {
             error={add.error?.message ?? null}
             onAgentChange={changeAgent}
             onModelChange={setModel}
-            onSubmit={request => {
-              if (isSendingRef.current) return;
-              isSendingRef.current = true;
-              add.mutate(request, {
-                onError: () => {
-                  isSendingRef.current = false;
-                },
-              });
-            }}
+            onSubmit={add.mutate}
           />
         )}
       </Box>

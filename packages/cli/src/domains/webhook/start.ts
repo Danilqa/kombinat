@@ -2,8 +2,9 @@ import { match } from 'ts-pattern';
 
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
+import { checkCanContinueRun } from 'domains/run/messages';
+import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
-import { checkCanContinueRun, checkIsRunActive } from 'domains/run/utils';
 
 import { writePayload } from '../run/payload';
 import { findStartingConversationRun, startDetachedReply, startDetachedRun } from '../run/launcher';

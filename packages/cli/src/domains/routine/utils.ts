@@ -1,17 +1,17 @@
 import os from 'node:os';
 import path from 'node:path';
 
-import { PRIMARY_ACCOUNT } from 'domains/agent/ids';
+import { PRIMARY_ACCOUNT } from 'domains/agent/constants';
 import type { AgentName } from 'domains/agent/types';
 import { checkCanKeepMemory } from 'domains/agent/utils';
 import { ALL_GROUPS, NO_GROUP, ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
-import { listChainLoops } from 'domains/routine/utils';
+import { chainConditionSchema } from 'domains/routine/schemas';
+import type { ChainCondition } from 'domains/routine/types';
+import { listChainLoops } from 'domains/routine/chain';
 import { MAX_METRICS, MAX_RETRIES, MAX_RUNS, METRIC_NAME_PATTERN } from 'domains/run/constants';
-import { chainConditionSchema } from 'domains/run/schemas';
-import type { ChainCondition } from 'domains/run/types';
-import { parseTokenCount } from 'domains/run/utils';
-import { describeCron, nextCronRun, parseCron } from 'utils/cron';
+import { parseTokenCount } from 'domains/run/tokens';
+import { parseCron } from 'utils/cron';
 import { getErrorMessage } from 'utils/error';
 
 import { getAgent, parseAccountName, parseAgentName } from '../agent/registry';
@@ -396,13 +396,4 @@ export function listChainProblems(routines: Routine[], names: RoutineName[]): st
     return `${files.join(', ')}: startsAfter makes a loop, ${order}. Remove startsAfter from one of them`;
   });
   return [...missing, ...loops];
-}
-
-export function describeSchedule(routine: Routine): string {
-  return routine.schedule === null ? 'Manual' : describeCron(routine.schedule);
-}
-
-export function getNextRun(routine: Routine, now = new Date()): string | null {
-  if (!routine.schedule || !routine.enabled) return null;
-  return nextCronRun(routine.schedule, now)?.toISOString() ?? null;
 }

@@ -10,3 +10,14 @@ export const agentOptionSchema = z.object({
 });
 
 export const agentOptionsSchema = z.array(agentOptionSchema);
+
+export const usageLimitKindSchema = z.enum(['session', 'week', 'other']);
+
+export const usageLimitSchema = z.object({ usedRatio: z.number(), resetsAt: z.string() });
+
+export const planLimitsSchema = z.object({
+  session: usageLimitSchema.nullable(),
+  week: usageLimitSchema.nullable(),
+});
+
+export const planUsageSchema = planLimitsSchema.extend({ updatedAt: z.string() });

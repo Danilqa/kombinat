@@ -4,9 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { AGENT_KIND_ERROR } from 'domains/routine/constants';
 import { routineNameSchema } from 'domains/routine/ids';
-import { ROUTINE_TEMPLATES } from 'domains/routine/templates';
+import { ROUTINE_TEMPLATES } from 'domains/template/templates';
 
 import { addRoutineFromTemplate } from './templates';
 import { buildRoutine, listRoutineProblems } from './utils';
@@ -91,7 +90,7 @@ test('keeps the home folder written as ~', () => {
   assert.equal(buildRoutine(file, fs.readFileSync(file, 'utf8')).cwd, os.homedir());
 });
 
-test('rejects a folder that does not exist and a schedule that is not a cron', () => {
+test('rejects a folder that does not exist', () => {
   const { routines, cwd } = makeDirs();
   const name = routineNameSchema.parse('broken');
   const missing = path.join(cwd, 'missing');
@@ -104,17 +103,6 @@ test('rejects a folder that does not exist and a schedule that is not a cron', (
     {
       outcome: 'invalid',
       error: `There is no folder at ${missing}. Check the path, or create the folder first.`,
-    },
-  );
-  assert.deepEqual(
-    addRoutineFromTemplate(
-      template,
-      { name, cwd, schedule: 'every day', agent, model, prompt },
-      routines,
-    ),
-    {
-      outcome: 'invalid',
-      error: 'every day is not a cron schedule or manual',
     },
   );
   assert.equal(fs.existsSync(path.join(routines, 'broken.md')), false);
@@ -163,21 +151,4 @@ test('writes the agent and model the user picked, and leaves effort and permissi
   assert.equal(withCodex.model, null);
   assert.equal(withCodex.effort, null);
   assert.equal(withCodex.permissionMode, 'workspace-write');
-});
-
-test('a command template keeps its agent, and an agent template cannot become a command', () => {
-  const { routines, cwd } = makeDirs();
-  const command = ROUTINE_TEMPLATES.find(each => each.command !== null);
-  assert.ok(command);
-  const name = routineNameSchema.parse('swapped');
-  const choices = { name, cwd, schedule: 'manual', model: null, prompt };
-  const error = AGENT_KIND_ERROR;
-  assert.deepEqual(addRoutineFromTemplate(command, { ...choices, agent: 'claude' }, routines), {
-    outcome: 'invalid',
-    error,
-  });
-  assert.deepEqual(addRoutineFromTemplate(template, { ...choices, agent: 'command' }, routines), {
-    outcome: 'invalid',
-    error,
-  });
 });

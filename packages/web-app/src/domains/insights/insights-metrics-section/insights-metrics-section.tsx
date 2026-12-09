@@ -2,7 +2,7 @@ import { SectionHeader } from 'design-system';
 import { Box, Grid } from 'design-system/primitives';
 import type { Insights } from 'domains/insights/types';
 import { formatInsightsChange } from 'domains/insights/utils';
-import { MetricCard, getMetricDayBars } from '../metric-card';
+import { MetricCard } from '../metric-card';
 
 interface InsightsMetricsSectionProps {
   insights: Insights;
@@ -26,7 +26,7 @@ export function InsightsMetricsSection({ insights }: InsightsMetricsSectionProps
             routine={metric.routine}
             value={metric.total}
             note={formatInsightsChange(metric.total, metric.previous, days)}
-            bars={getMetricDayBars(metric.daily)}
+            days={metric.daily}
           />
         ))}
       </Grid>

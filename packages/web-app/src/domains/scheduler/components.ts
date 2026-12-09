@@ -1,1 +1,1 @@
-export * from './skips-table';
+export * from './skips-section';

@@ -1,57 +1,39 @@
-import { useEffect, useEffectEvent, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
 import { match } from 'ts-pattern';
-import { Button, ErrorState, Icon, cn } from 'design-system';
-import { Box, HStack, Text, Grid } from 'design-system/primitives';
+import { ErrorState, useIsPhone, useNow, useStoredBoolean } from 'design-system';
+import { Box, HStack, Text } from 'design-system/primitives';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { countOverlapPairs } from 'domains/calendar/utils';
-import { useStoredBoolean } from '@web-app/hooks';
+import {
+  MINUTE_MS,
+  addDays,
+  checkIsSameDay,
+  getDayStart,
+  getWeekdayIndex,
+  getWeekStart,
+} from 'utils/date-time';
 import { useCalendarWeek } from '../queries';
 import {
   VIEW_DAYS,
-  addDays,
-  checkIsSameDay,
   countViewSteps,
-  formatViewHeading,
-  getDayStart,
-  getLengthForMinutes,
   getViewDays,
   getViewStart,
-  getWeekStart,
-  getWeekdayIndex,
   type CalendarView,
 } from './calendar-layout';
 import { CalendarLegend } from './calendar-legend';
-import { CalendarOptions } from './calendar-options';
 import { CalendarPanel } from './calendar-panel';
-import { CalendarViewSwitch } from './calendar-view-switch';
-import { DayHeader } from './day-header';
 import { DayPicker } from './day-picker';
-import { useIsPhone } from './use-is-phone';
-import { useNow } from './use-now';
 import { useSwipePanels, type StepDirection } from './use-swipe-panels';
+import { CalendarToolbar } from './calendar-toolbar';
+import { DayHeaderTrack } from './day-header-track';
+import { HourLabels } from './hour-labels';
+import { useCalendarShortcuts } from './use-calendar-shortcuts';
 
-const NOW_TICK_MS = 60_000;
+const NOW_TICK_MS = MINUTE_MS;
 const HIGHLIGHT_OVERLAPS_KEY = 'kombinat:calendar:highlight-overlaps';
 const DAY_VIEW_KEY = 'kombinat:calendar:day-view';
-const VIEW_GRID_CLASS_NAMES: Record<CalendarView, string> = {
-  week: 'grid-cols-7',
-  day: 'grid-cols-1',
-};
-const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 // Room for quick swipes in a row on a phone before the scroller recentres.
 const PHONE_PANEL_RADIUS = 3;
-
-function formatHour(hour: number): string {
-  return `${String(hour).padStart(2, '0')}:00`;
-}
-
-function checkIsTypingTarget(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName))
-  );
-}
 
 export function WeekCalendar() {
   const now = useNow(NOW_TICK_MS);
@@ -68,9 +50,9 @@ export function WeekCalendar() {
   const weekStart = getWeekStart(selectedDay);
   const stepDays = VIEW_DAYS[view];
   const panelRadius = isPhone ? PHONE_PANEL_RADIUS : 1;
-  const previousWeek = useCalendarWeek(addDays(weekStart, -7), false);
-  const currentWeek = useCalendarWeek(weekStart, true);
-  const nextWeek = useCalendarWeek(addDays(weekStart, 7), false);
+  const previousWeek = useCalendarWeek(addDays(weekStart, -7));
+  const currentWeek = useCalendarWeek(weekStart, { isPolling: true });
+  const nextWeek = useCalendarWeek(addDays(weekStart, 7));
   const entries = currentWeek.data ?? [];
   const overlapCount = countOverlapPairs(entries);
   const panelAnchors = Array.from({ length: panelRadius * 2 + 1 }, (_, index) =>
@@ -120,25 +102,7 @@ export function WeekCalendar() {
       .exhaustive();
   };
 
-  const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
-    if (event.metaKey || event.ctrlKey || event.altKey || checkIsTypingTarget(event.target)) {
-      return;
-    }
-    // Shortcuts jump at once, so pressing them again and again never waits for a slide.
-    match(event.key.toLowerCase())
-      .with('j', 'n', () => slide(1, 'instant'))
-      .with('k', 'p', () => slide(-1, 'instant'))
-      .with('t', () => showToday('instant'))
-      .with('d', () => showView('day'))
-      .with('w', () => showView('week'))
-      .otherwise(() => undefined);
-  });
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => handleShortcut(event);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  useCalendarShortcuts({ slide, showToday, showView });
 
   return (
     <>
@@ -150,99 +114,29 @@ export function WeekCalendar() {
       >
         <Box surface="page" className="sticky top-below-headers z-floating">
           <Box radius="top-xl" borderSide="x-top" border="default" surface="surface">
-            <HStack
-              borderSide="bottom"
-              border="default"
-              isWrapping
-              align="center"
-              justify="between"
-              gap="3"
-              className="px-4 py-3"
-            >
-              <Text aria-live="polite" as="h2" variant="title-md" tone="fg" isNumeric>
-                <Text
-                  key={visiblePeriodStart.toISOString()}
-                  className="inline-block animate-in duration-md fade-in"
-                >
-                  {formatViewHeading(visibleDay, headingView)}
-                </Text>
-              </Text>
-              <HStack align="center" gap="1">
-                {!isPhone && (
-                  <>
-                    <CalendarViewSwitch view={view} onViewChange={showView} />
-                    <Box
-                      aria-hidden="true"
-                      as="span"
-                      surface="line-strong"
-                      className="mx-1 h-4 w-px"
-                    />
-                  </>
-                )}
-                <Button
-                  variant="tertiary"
-                  size="icon-small"
-                  aria-label={`Previous ${headingView}`}
-                  aria-keyshortcuts="K"
-                  onClick={() => showAdjacentPeriod(-1)}
-                >
-                  <Icon
-                    icon={ChevronLeft}
-                    className="transition-transform duration-md ease-out-quint group-hover/button:-translate-x-0.5"
-                  />
-                </Button>
-                <Button
-                  variant="tertiary"
-                  size="nav"
-                  isActive={isShowingToday}
-                  aria-keyshortcuts="T"
-                  onClick={() => showToday()}
-                >
-                  Today
-                </Button>
-                <Button
-                  variant="tertiary"
-                  size="icon-small"
-                  aria-label={`Next ${headingView}`}
-                  aria-keyshortcuts="J"
-                  onClick={() => showAdjacentPeriod(1)}
-                >
-                  <Icon
-                    icon={ChevronRight}
-                    className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
-                  />
-                </Button>
-                <CalendarOptions
-                  isHighlightingOverlaps={isHighlightingOverlaps}
-                  overlapCount={currentWeek.data ? overlapCount : null}
-                  onHighlightOverlapsChange={setIsHighlightingOverlaps}
-                />
-              </HStack>
-            </HStack>
+            <CalendarToolbar
+              visibleDay={visibleDay}
+              visiblePeriodStart={visiblePeriodStart}
+              headingView={headingView}
+              view={view}
+              isPhone={isPhone}
+              isShowingToday={isShowingToday}
+              isHighlightingOverlaps={isHighlightingOverlaps}
+              overlapCount={currentWeek.data ? overlapCount : null}
+              onViewChange={showView}
+              onStep={showAdjacentPeriod}
+              onToday={() => showToday()}
+              onHighlightOverlapsChange={setIsHighlightingOverlaps}
+            />
             <Box borderSide="bottom" border="default">
               {!isPhone && (
-                <HStack className="pr-2">
-                  <Box className="w-14 shrink-0" />
-                  <Box className="min-w-0 flex-1 overflow-hidden">
-                    <HStack ref={headerTrackRef}>
-                      {panelAnchors.map((anchor, index) => (
-                        <Grid
-                          key={anchor.toISOString()}
-                          aria-hidden={index !== panelRadius || undefined}
-                          className={cn('w-full shrink-0', VIEW_GRID_CLASS_NAMES[view])}
-                        >
-                          {getViewDays(anchor, view).map(day => (
-                            <DayHeader
-                              key={day.toISOString()}
-                              day={day}
-                              isToday={checkIsSameDay(day, now)}
-                            />
-                          ))}
-                        </Grid>
-                      ))}
-                    </HStack>
-                  </Box>
-                </HStack>
+                <DayHeaderTrack
+                  panelAnchors={panelAnchors}
+                  panelRadius={panelRadius}
+                  view={view}
+                  now={now}
+                  trackRef={headerTrackRef}
+                />
               )}
               {isPhone && (
                 <DayPicker
@@ -258,21 +152,7 @@ export function WeekCalendar() {
         <Box radius="bottom-xl" borderSide="x-bottom" border="default" surface="surface">
           <Box className="py-2 pr-2">
             <HStack borderSide="bottom" border="faint" className="h-calendar-day">
-              <Box className="relative w-12 shrink-0 sm:w-14">
-                {HOURS.map(hour => (
-                  <Text
-                    key={hour}
-                    variant="caption"
-                    weight="normal"
-                    tone="muted"
-                    isNumeric
-                    className="absolute right-2 -translate-y-1/2"
-                    style={{ top: getLengthForMinutes(hour * 60) }}
-                  >
-                    {formatHour(hour)}
-                  </Text>
-                ))}
-              </Box>
+              <HourLabels />
               <HStack
                 ref={scrollerRef}
                 className="min-w-0 flex-1 snap-x snap-mandatory scrollbar-none overflow-x-auto overflow-y-hidden overscroll-x-contain [&::-webkit-scrollbar]:hidden"

@@ -1,6 +1,6 @@
 import { Settings } from 'lucide-react';
 
-import { Button, DropdownMenu, Icon } from 'design-system';
+import { Button, DropdownMenu, Icon, InlineError } from 'design-system';
 import { Text } from 'design-system/primitives';
 import { RUN_RETENTION_DAYS_OPTIONS } from 'domains/settings/constants';
 import { getRunRetentionLabel } from 'domains/settings/utils';
@@ -19,17 +19,7 @@ export function RunRetentionMenu() {
 
   return (
     <>
-      {error && (
-        <Text
-          role="alert"
-          variant="body-sm"
-          tone="negative"
-          className="max-w-56 animate-in truncate duration-md fade-in"
-          title={error.message}
-        >
-          {error.message}
-        </Text>
-      )}
+      {error && <InlineError message={error.message} />}
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
           <Button variant="tertiary" size="icon-small" tapArea="around" aria-label="Settings">

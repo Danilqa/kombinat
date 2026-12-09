@@ -1,10 +1,10 @@
 import { ChevronDown } from 'lucide-react';
-import { Card, DayBar, Icon, SectionHeader, Stat, cn } from 'design-system';
+import { Card, DayBar, Icon, SectionHeader, Stat, cn, useStoredBoolean } from 'design-system';
 import { HStack, Text, Box, VStack, Grid } from 'design-system/primitives';
+import { formatTokens, getTokenTotal } from 'domains/run/tokens';
 import type { TokenCounts, TokenDay, TokenUsage } from 'domains/run/types';
-import { formatTokens, formatTokenShare, getTokenTotal, parseLocalDate } from 'domains/run/utils';
-import { formatDayMonth, formatWeekday } from 'utils/date-time';
-import { useStoredBoolean } from '@web-app/hooks';
+import { formatDayMonth, formatWeekday, parseLocalDate } from 'utils/date-time';
+import { formatCount, formatShare } from 'utils/number-format';
 
 interface TokenDayBarProps {
   day: TokenDay;
@@ -42,7 +42,7 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
   const [isOpen, setIsOpen] = useStoredBoolean(OPEN_KEY, false);
   const total = getTokenTotal(usage.counts);
   const maxDayTotal = Math.max(...usage.days.map(day => day.total));
-  const runsLabel = `${usage.runs} ${usage.runs === 1 ? 'run' : 'runs'}`;
+  const runsLabel = formatCount(usage.runs, 'run');
   return (
     <Box as="section">
       <SectionHeader.Root
@@ -87,7 +87,7 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
                 value={formatTokens(Math.round(total / usage.runs))}
                 note="on average"
               />
-              <Stat label="Share" value={formatTokenShare(usage.share)} note="of all routines" />
+              <Stat label="Share" value={formatShare(usage.share)} note="of all routines" />
             </Grid>
             <HStack
               aria-label="Tokens per day"

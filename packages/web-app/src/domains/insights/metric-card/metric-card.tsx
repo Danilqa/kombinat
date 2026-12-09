@@ -2,30 +2,26 @@ import { useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router';
 import { Card, DayBar, cn, getNextDayBarIndex } from 'design-system';
 import { Text, HStack, Box } from 'design-system/primitives';
+import type { InsightsMetricDay } from 'domains/insights/types';
+import { getMetricDayBars } from 'domains/insights/metric-bars';
 import type { RoutineName } from 'domains/routine/ids';
-import { formatMetric, getMetricLabel } from 'domains/run/utils';
+import { formatMetric, getMetricLabel } from 'domains/run/metrics';
 import { getRoutinePath } from '@web-app/paths';
-
-export interface MetricBar {
-  key: string;
-  label: string;
-  value: number;
-  caption: string | null;
-  isHighlighted: boolean;
-}
+import { checkHasDayCaptions } from '../day-captions';
 
 interface MetricCardProps {
   name: string;
   routine: RoutineName | null;
   value: number;
   note: string;
-  bars: MetricBar[];
+  days: InsightsMetricDay[];
 }
 
-export function MetricCard({ name, routine, value, note, bars }: MetricCardProps) {
+export function MetricCard({ name, routine, value, note, days }: MetricCardProps) {
   const label = getMetricLabel(name);
+  const hasCaptions = checkHasDayCaptions(days.length);
+  const bars = getMetricDayBars(days, hasCaptions);
   const maxTotal = Math.max(...bars.map(bar => bar.value));
-  const hasCaptions = bars.some(bar => bar.caption !== null);
   const [focusedIndex, setFocusedIndex] = useState(bars.length - 1);
 
   function moveFocus(event: KeyboardEvent<HTMLOListElement>) {

@@ -1,8 +1,7 @@
 import { Star, X } from 'lucide-react';
 import { useState, type TransitionEvent } from 'react';
-import { Icon, checkPrefersReducedMotion, cn } from 'design-system';
+import { Icon, checkPrefersReducedMotion, cn, useStoredBoolean } from 'design-system';
 import { Grid, Box, Text } from 'design-system/primitives';
-import { useStoredBoolean } from 'web-app/hooks';
 import { REPO_URL } from '../../constants';
 
 const CLOSED_KEY = 'kombinat-website:star-bar-closed';

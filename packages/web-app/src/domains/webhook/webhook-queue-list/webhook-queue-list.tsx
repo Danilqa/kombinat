@@ -1,7 +1,8 @@
 import { RelativeTime } from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
 import type { QueuedWebhook } from 'domains/webhook/types';
-import { formatPayloadSize, getQueuePositionLabel } from 'domains/webhook/utils';
+import { getQueuePositionLabel } from 'domains/webhook/utils';
+import { formatBytes } from 'utils/number-format';
 
 interface WebhookQueueListProps {
   queue: QueuedWebhook[];
@@ -16,7 +17,7 @@ export function WebhookQueueList({ queue }: WebhookQueueListProps) {
             <Text>
               {getQueuePositionLabel(index)} · queued <RelativeTime iso={webhook.queuedAt} />
             </Text>
-            <Text isNumeric>{formatPayloadSize(webhook.bytes)}</Text>
+            <Text isNumeric>{formatBytes(webhook.bytes)}</Text>
           </HStack>
           {webhook.preview === '' ? (
             <Text as="p" tone="muted">

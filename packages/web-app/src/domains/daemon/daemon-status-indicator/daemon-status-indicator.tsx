@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react';
 import { P, match } from 'ts-pattern';
 
-import { PingingStatusDot, Popover, type StatusDotTone, StatusPill } from 'design-system';
+import {
+  PingingStatusDot,
+  Popover,
+  RelativeTime,
+  type StatusDotTone,
+  StatusPill,
+} from 'design-system';
 import { Text, Grid } from 'design-system/primitives';
 import type { DaemonHealth, DaemonStatus } from 'domains/daemon/types';
 import {
@@ -10,7 +16,6 @@ import {
   formatDiskSpace,
   getDaemonHealth,
 } from 'domains/daemon/utils';
-import { LiveRelativeTime } from '../live-relative-time';
 import { PlanUsageDetails } from '../plan-usage-details';
 import { useDaemonStatus } from '../queries';
 
@@ -83,7 +88,11 @@ function DaemonStatusDetails({ status }: DaemonStatusDetailsProps) {
         Last tick
       </Text>
       <Text as="dd" isNumeric>
-        {status.lastTickAt === null ? 'never' : <LiveRelativeTime iso={status.lastTickAt} />}
+        {status.lastTickAt === null ? (
+          'never'
+        ) : (
+          <RelativeTime iso={status.lastTickAt} hasTooltip={false} />
+        )}
       </Text>
       <Text as="dt" tone="muted">
         Time zone

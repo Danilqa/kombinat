@@ -1,5 +1,7 @@
-import type { ChainCondition, RunRecord } from 'domains/run/types';
-import { checkHasRunEnded, checkMeetsChainCondition } from 'domains/run/utils';
+import { checkMeetsChainCondition } from 'domains/routine/chain';
+import type { ChainCondition } from 'domains/routine/types';
+import { checkHasRunEnded } from 'domains/run/status';
+import type { RunRecord } from 'domains/run/types';
 
 interface ChainStart {
   // The newest run to start after, null when none of them ended as the condition asks.

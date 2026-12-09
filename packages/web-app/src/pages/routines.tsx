@@ -59,7 +59,8 @@ function RoutinesCard({ routines }: RoutinesCardProps) {
 }
 
 export function RoutinesPage() {
-  const { routinesTitle = 'Routines' } = useCustomization();
+  const { pages } = useCustomization();
+  const title = pages?.routines?.title ?? 'Routines';
   const { data, error, isPending } = useRoutines({ isPolling: true });
   const routines = data ?? [];
   const groups = listGroups(routines);
@@ -74,7 +75,7 @@ export function RoutinesPage() {
     <Box>
       <DocumentTitle title="Routines" />
       <RoutinesHeader
-        title={routinesTitle}
+        title={title}
         count={data && shownRoutines.length}
         filter={
           groups.length > 0 && (

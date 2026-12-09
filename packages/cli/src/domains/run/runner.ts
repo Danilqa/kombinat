@@ -6,16 +6,18 @@ import readline from 'node:readline';
 import { isMatching, match } from 'ts-pattern';
 
 import type { AccountName } from 'domains/agent/ids';
+import { getUsageLimitLabel } from 'domains/agent/plan-usage';
 import { getAccountLabel, getAgentLabel } from 'domains/agent/utils';
+import { mergeBlockedActions } from 'domains/run/blocked-actions';
 import type { RunId } from 'domains/run/ids';
+import { addTokenCounts, getTokenTotal } from 'domains/run/tokens';
 import type { RunRecord, RunTrigger, RunWorktree, TokenCounts } from 'domains/run/types';
-import { addTokenCounts, getTokenTotal, mergeBlockedActions } from 'domains/run/utils';
 import type { RetryOutcome, UsageLimitOutcome } from 'domains/transcript/types';
-import { getUsageLimitLabel } from 'domains/transcript/utils';
 import { getErrorMessage } from 'utils/error';
+import { MINUTE_MS } from 'utils/date-time';
+import { parseJson } from 'utils/json';
 
 import { config } from '../../config';
-import { parseJson } from '../../utils/json';
 import { checkIsBinaryFound } from '../agent/binary';
 import { getAgent } from '../agent/registry';
 import { writePlanUsage } from '../agent/storage';
@@ -54,7 +56,7 @@ export interface RunOptions {
   conversation?: string | null;
 }
 
-const KILL_GRACE_MS = 60_000;
+const KILL_GRACE_MS = MINUTE_MS;
 const STDERR_CHUNKS = 200;
 const CONTINUE_TEXT = 'The usage limit has reset. Continue the task from where you stopped.';
 const LOGIN_STATUS_TIMEOUT_MS = 30_000;
@@ -468,7 +470,7 @@ async function runWaitingOutLimits(run: LimitedRun): Promise<AttemptEnd> {
         ...run,
         routine: { ...routine, before: null },
         invocation,
-        timeoutMs: routine.timeoutMinutes * 60_000 - workedMs,
+        timeoutMs: routine.timeoutMinutes * MINUTE_MS - workedMs,
         tokensLeft,
       }),
     );
@@ -624,7 +626,7 @@ export async function runRoutine(
           invocation,
           record,
           hookTimeoutMs,
-          timeoutMs: routine.timeoutMinutes * 60_000,
+          timeoutMs: routine.timeoutMinutes * MINUTE_MS,
           tokensLeft: routine.maxBudgetTokens,
           persist: writeRunRecord,
           context,
@@ -762,7 +764,7 @@ export async function replyToRun(routine: Routine, run: RunRecord): Promise<RunR
               invocation,
               record: session,
               hookTimeoutMs: HOOK_TIMEOUT_MS,
-              timeoutMs: routine.timeoutMinutes * 60_000,
+              timeoutMs: routine.timeoutMinutes * MINUTE_MS,
               tokensLeft: routine.maxBudgetTokens,
               persist: ({ sessionId, resumeCommand }) =>
                 writeRunRecord({ ...replying, sessionId, resumeCommand }),

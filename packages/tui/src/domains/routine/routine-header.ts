@@ -1,20 +1,19 @@
+import { getChainConditionLabel, listNextRoutines } from 'domains/routine/chain';
 import type { RoutineName } from 'domains/routine/ids';
-import type { RoutineDetail, RoutineSummary } from 'domains/routine/types';
-import type { ChainCondition, TokenUsage } from 'domains/run/types';
+import type { ChainCondition, RoutineDetail, RoutineSummary } from 'domains/routine/types';
 import {
-  formatTokens,
-  getChainConditionLabel,
-  getMetricLabel,
-  formatTokenShare,
   getBudgetLabel,
   getQueuedRunsLabel,
   getRetriesLabel,
   getRunCountLabel,
-  getTokenTotal,
-} from 'domains/run/utils';
+} from 'domains/routine/utils';
+import { getMetricLabel } from 'domains/run/metrics';
+import { formatTokens, getTokenTotal } from 'domains/run/tokens';
+import type { TokenUsage } from 'domains/run/types';
 import { getSkipReasonLabel } from 'domains/scheduler/utils';
 import { getPollIntervalLabel } from 'domains/webhook/utils';
 import { formatDayTime, formatRelativeCompact } from 'utils/date-time';
+import { formatCount, formatShare } from 'utils/number-format';
 
 import { detailRows, timeValue } from '../../terminal/detail-rows';
 import type { DetailPair } from '../../terminal/detail-rows';
@@ -27,7 +26,7 @@ function tokenUsageValue(usage: TokenUsage): Line {
   return [
     text(formatTokens(getTokenTotal(usage.counts)), S.magenta),
     text(
-      ` in 7 days · ${usage.runs} ${usage.runs === 1 ? 'run' : 'runs'} · ${formatTokenShare(usage.share)} of all routines`,
+      ` in 7 days · ${formatCount(usage.runs, 'run')} · ${formatShare(usage.share)} of all routines`,
       S.dim,
     ),
   ];
@@ -39,8 +38,8 @@ function chainValue(name: RoutineName, condition: ChainCondition): Line {
 
 function chainPairs(routine: RoutineSummary, detail: RoutineDetail | undefined): DetailPair[] {
   const { startsAfter, startsWhen } = routine;
-  const nextRoutines = (detail?.chain ?? []).flatMap(link =>
-    link.startsAfter === routine.name && link.startsWhen !== null
+  const nextRoutines = listNextRoutines(detail?.chain ?? [], routine.name).flatMap(link =>
+    link.startsWhen !== null
       ? [{ label: 'then', value: chainValue(link.name, link.startsWhen), isWide: true }]
       : [],
   );

@@ -36,11 +36,11 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { Button, Carousel, Conveyor, type ConveyorItem, Icon, cn } from 'design-system';
 import { Text, Grid, HStack, VStack, Box } from 'design-system/primitives';
 import { routineNameSchema } from 'domains/routine/ids';
-import { CALENDAR_PATH, ROUTINES_PATH, RUNS_PATH, getRoutinePath } from 'web-app/paths';
+import { CALENDAR_PATH, RUNS_PATH, getRoutinePath } from 'web-app/paths';
 import { NPM_URL, REPO_URL } from '../../constants';
 import { demoRoutines } from '../../demo-api/sample';
 import { CodePanel } from './code-panel';
@@ -336,8 +336,6 @@ function CarouselControls({ slides }: CarouselControlsProps) {
 }
 
 export function WelcomeBanner() {
-  const { pathname } = useLocation();
-
   const slides: Slide[] = [
     {
       label: 'Welcome',
@@ -475,8 +473,6 @@ export function WelcomeBanner() {
       ),
     },
   ];
-
-  if (pathname !== ROUTINES_PATH) return null;
 
   return (
     <Box className="mx-auto mb-6 max-w-page">

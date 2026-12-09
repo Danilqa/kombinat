@@ -1,10 +1,18 @@
 import { match } from 'ts-pattern';
 
+import { cronRunsBetween, nextCronRun } from 'utils/cron';
+import { DAY_MS, HOUR_MS } from 'utils/date-time';
+
 import type { RoutineName } from '../routine/ids';
 import { ONE_TIME_RUN_MAX_DAYS, ONE_TIME_RUNS_LIMIT } from './constants';
-import type { OneTimeRun, RunLaterPreset, SkipReason } from './types';
+import type {
+  OneTimeRun,
+  PlannedStarts,
+  RunLaterPreset,
+  ScheduledRoutine,
+  SkipReason,
+} from './types';
 
-const HOUR_MS = 3_600_000;
 const NIGHT_HOUR = 2;
 const MORNING_HOUR = 9;
 const MONDAY = 1;
@@ -70,7 +78,7 @@ export function getOneTimeRunError(
   const time = new Date(at).getTime();
   if (Number.isNaN(time)) return 'The time must be an ISO date';
   if (time <= now.getTime()) return 'Choose a time in the future';
-  if (time - now.getTime() > ONE_TIME_RUN_MAX_DAYS * 24 * HOUR_MS) {
+  if (time - now.getTime() > ONE_TIME_RUN_MAX_DAYS * DAY_MS) {
     return 'Choose a time within a year';
   }
   const isNew = !checkHasOneTimeRun(runs, { routine, at });
@@ -98,4 +106,30 @@ export function getNextRunAt(
   );
   if (times.length === 0) return null;
   return new Date(Math.min(...times.map(time => time.getTime()))).toISOString();
+}
+
+export function getRoutineNextRunAt(
+  routine: Pick<ScheduledRoutine, 'schedule' | 'enabled'>,
+  oneTimeRuns: OneTimeRun[],
+  now: Date,
+): string | null {
+  if (!routine.enabled) return null;
+  const nextCronRunAt =
+    routine.schedule === null ? null : (nextCronRun(routine.schedule, now)?.toISOString() ?? null);
+  return getNextRunAt(nextCronRunAt, oneTimeRuns);
+}
+
+export function listPlannedStarts(
+  routine: ScheduledRoutine,
+  oneTimeRuns: OneTimeRun[],
+  from: Date,
+  to: Date,
+): PlannedStarts {
+  if (!routine.enabled || from >= to) return { scheduled: [], once: [] };
+  const scheduled = routine.schedule === null ? [] : cronRunsBetween(routine.schedule, from, to);
+  const once = oneTimeRuns.flatMap(({ routine: name, at }) => {
+    const start = new Date(at);
+    return name === routine.name && start >= from && start < to ? [start] : [];
+  });
+  return { scheduled, once };
 }

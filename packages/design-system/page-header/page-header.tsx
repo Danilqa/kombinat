@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react';
-import { tv, useHeightProperty } from '../utils';
+import { useHeightProperty } from '../hooks/use-height-property';
+import { tv } from '../utils';
 
 const pageHeaderTitleVariants = tv({
   base: 'min-w-0 text-title-lg wrap-anywhere text-fg',

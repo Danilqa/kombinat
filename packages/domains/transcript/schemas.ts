@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { usageLimitKindSchema } from '../agent/schemas';
+
 export const toolResultSchema = z.object({ content: z.string(), isError: z.boolean() });
 
 export const hookPhaseSchema = z.enum(['check', 'poll', 'before', 'after']);
@@ -74,18 +76,20 @@ export const resultItemSchema = z.object({
   durationMs: z.number().nullable(),
 });
 
-export const usageLimitKindSchema = z.enum(['session', 'week', 'other']);
-
 export const usageLimitOutcomeSchema = z.enum(['continued', 'stopped']);
 
 export const usageLimitEndSchema = z.object({ at: z.string(), outcome: usageLimitOutcomeSchema });
 
-export const usageLimitItemSchema = z.object({
-  kind: z.literal('usage-limit'),
-  key: z.string(),
+export const usageLimitWaitSchema = z.object({
   limit: usageLimitKindSchema,
   stoppedAt: z.string(),
   continuesAt: z.string(),
+});
+
+export const usageLimitItemSchema = z.object({
+  kind: z.literal('usage-limit'),
+  key: z.string(),
+  ...usageLimitWaitSchema.shape,
   end: usageLimitEndSchema.nullable(),
 });
 
@@ -93,16 +97,22 @@ export const retryOutcomeSchema = z.enum(['retried', 'stopped']);
 
 export const retryEndSchema = z.object({ at: z.string(), outcome: retryOutcomeSchema });
 
-// An attempt that stopped with an error, and when the next one started or was meant to.
-export const retryItemSchema = z.object({
-  kind: z.literal('retry'),
-  key: z.string(),
+// The attempt that runs or comes next after an error, with why the one before it stopped.
+export const runRetrySchema = z.object({
   attempt: z.number(),
   attempts: z.number(),
   error: z.string(),
   stoppedAt: z.string(),
   continuesAt: z.string(),
+  // false when the next attempt starts over, without a session to continue.
   continuesSession: z.boolean(),
+});
+
+// An attempt that stopped with an error, and when the next one started or was meant to.
+export const retryItemSchema = z.object({
+  kind: z.literal('retry'),
+  key: z.string(),
+  ...runRetrySchema.shape,
   end: retryEndSchema.nullable(),
 });
 

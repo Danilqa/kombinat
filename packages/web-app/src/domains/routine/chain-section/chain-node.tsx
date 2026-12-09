@@ -9,11 +9,13 @@ interface ChainNodeProps {
   current: RoutineName;
 }
 
-export function ChainNode({ link, current }: ChainNodeProps) {
-  const isCurrent = link.name === current;
-  const note = link.startsAfter === null ? link.scheduleHuman : `After ${link.startsAfter}`;
+interface ChainNodeTextProps {
+  link: ChainLink;
+}
 
-  const content = (
+function ChainNodeText({ link }: ChainNodeTextProps) {
+  const note = link.startsAfter === null ? link.scheduleHuman : `After ${link.startsAfter}`;
+  return (
     <>
       <Text font="mono" variant="body-sm" tone="fg" className="truncate" title={link.name}>
         {link.name}
@@ -23,6 +25,10 @@ export function ChainNode({ link, current }: ChainNodeProps) {
       </Text>
     </>
   );
+}
+
+export function ChainNode({ link, current }: ChainNodeProps) {
+  const isCurrent = link.name === current;
   return isCurrent ? (
     <VStack
       aria-current="page"
@@ -33,7 +39,7 @@ export function ChainNode({ link, current }: ChainNodeProps) {
       surface="info-tint"
       className="min-w-0 px-3 py-2 sm:max-w-64"
     >
-      {content}
+      <ChainNodeText link={link} />
     </VStack>
   ) : (
     <VStack
@@ -46,7 +52,9 @@ export function ChainNode({ link, current }: ChainNodeProps) {
       focusSurface="hover"
       className="min-w-0 px-3 py-2 transition-colors sm:max-w-64"
     >
-      <Link to={getRoutinePath(link.name)}>{content}</Link>
+      <Link to={getRoutinePath(link.name)}>
+        <ChainNodeText link={link} />
+      </Link>
     </VStack>
   );
 }

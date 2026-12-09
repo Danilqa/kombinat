@@ -6,7 +6,7 @@ import { test } from 'node:test';
 
 import { routineNameSchema } from 'domains/routine/ids';
 import { runIdSchema } from 'domains/run/ids';
-import type { UsageLimitWait } from 'domains/run/types';
+import type { UsageLimitWait } from 'domains/transcript/types';
 
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kombinat-test-')));
 const stateDir = path.join(tmp, 'state');

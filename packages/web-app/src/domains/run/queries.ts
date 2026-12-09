@@ -19,6 +19,8 @@ import {
   sendRunMessage,
   sendWaitAction,
 } from 'domains/run/requests';
+import { compareRunsByNewest } from 'domains/run/runs-page';
+import { checkIsRunActive } from 'domains/run/status';
 import type {
   RunMessage,
   RunRecord,
@@ -26,14 +28,12 @@ import type {
   RunsPage,
   UsageLimitWaitAction,
 } from 'domains/run/types';
-import { checkIsRunActive, compareRunsByNewest } from 'domains/run/utils';
 import { api } from '@web-app/api';
-import { getPollInterval } from '@web-app/polling';
+import { getPollInterval, type PollingOptions } from '@web-app/polling';
 import {
-  QUERY_KEYS_CHANGED_BY_ALLOW,
-  QUERY_KEYS_CHANGED_BY_MESSAGE,
-  QUERY_KEYS_CHANGED_BY_WAIT_ACTION,
-  QUERY_KEYS_CHANGED_BY_WORKTREE,
+  QUERY_KEYS_OF_REPLYING_RUNS,
+  QUERY_KEYS_OF_RUN_DETAIL,
+  QUERY_KEYS_OF_WAITING_RUNS,
   RUNS_QUERY_KEY,
   invalidateQueryKeys,
 } from '@web-app/query-keys';
@@ -69,9 +69,13 @@ function toLoadedRuns(data: InfiniteData<RunsPage>): LoadedRuns {
   return { runs: data.pages.flatMap(page => page.runs), total: data.pages[0]?.total ?? 0 };
 }
 
+interface RunsQueryOptions extends PollingOptions {
+  latestRun?: RunRecord | null;
+}
+
 export function useRuns(
   routine: RoutineName | null,
-  latestRun: RunRecord | null = null,
+  { latestRun = null, isPolling = false }: RunsQueryOptions = {},
 ): RunsQuery {
   const [endReachedAt, setEndReachedAt] = useState<number | null>(null);
   const { data, error, isPending, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
@@ -81,7 +85,9 @@ export function useRuns(
       initialPageParam: null,
       getNextPageParam: page => page.nextCursor,
       select: toLoadedRuns,
-      refetchInterval: query => getPollInterval(checkHasActiveRun(query.state.data)),
+      refetchInterval: isPolling
+        ? query => getPollInterval(checkHasActiveRun(query.state.data))
+        : false,
     });
   // The routine query can see a new run, or the end of one, before these pages do.
   const isBehind = data !== undefined && checkIsBehind(data.runs[0], latestRun);
@@ -112,16 +118,22 @@ export function useRunsSearch(search: string) {
   });
 }
 
-interface RunQueryOptions {
+interface RunQueryOptions extends PollingOptions {
   isStarting: boolean;
 }
 
-export function useRun(routine: RoutineName, id: RunId, { isStarting }: RunQueryOptions) {
+export function useRun(
+  routine: RoutineName,
+  id: RunId,
+  { isStarting, isPolling = false }: RunQueryOptions,
+) {
   return useQuery({
     queryKey: [...RUNS_QUERY_KEY, routine, id],
     queryFn: () => getRunWithTranscript(api, routine, id),
-    refetchInterval: query =>
-      getPollInterval(query.state.data !== undefined && checkIsRunActive(query.state.data.run)),
+    refetchInterval: isPolling
+      ? query =>
+          getPollInterval(query.state.data !== undefined && checkIsRunActive(query.state.data.run))
+      : false,
     retry: isStarting && START_RETRIES,
     retryDelay: START_RETRY_MS,
   });
@@ -135,7 +147,7 @@ export function useSendRunMessage(routine: RoutineName, id: RunId, onSuccess: ()
     mutationFn: ({ text, timing }: RunMessage) => sendRunMessage(api, routine, id, text, timing),
     onSuccess: () => {
       onSuccess();
-      return invalidateQueryKeys(queryClient, QUERY_KEYS_CHANGED_BY_MESSAGE);
+      return invalidateQueryKeys(queryClient, QUERY_KEYS_OF_REPLYING_RUNS);
     },
   });
 }
@@ -146,7 +158,7 @@ export function useAllowBlockedActions(routine: RoutineName, id: RunId, onSucces
     mutationFn: () => allowBlockedActions(api, routine, id),
     onSuccess: () => {
       onSuccess();
-      return invalidateQueryKeys(queryClient, QUERY_KEYS_CHANGED_BY_ALLOW);
+      return invalidateQueryKeys(queryClient, QUERY_KEYS_OF_REPLYING_RUNS);
     },
   });
 }
@@ -161,7 +173,7 @@ export function useSendWaitAction(
     mutationFn: (action: UsageLimitWaitAction) => sendWaitAction(api, routine, id, action),
     onSuccess: (_, action) => {
       onSuccess(action);
-      return invalidateQueryKeys(queryClient, QUERY_KEYS_CHANGED_BY_WAIT_ACTION);
+      return invalidateQueryKeys(queryClient, QUERY_KEYS_OF_WAITING_RUNS);
     },
   });
 }
@@ -170,6 +182,6 @@ export function useRemoveRunWorktree(routine: RoutineName, id: RunId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => removeRunWorktree(api, routine, id),
-    onSuccess: () => invalidateQueryKeys(queryClient, QUERY_KEYS_CHANGED_BY_WORKTREE),
+    onSuccess: () => invalidateQueryKeys(queryClient, QUERY_KEYS_OF_RUN_DETAIL),
   });
 }

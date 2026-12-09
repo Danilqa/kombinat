@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { MINUTE_MS } from 'utils/date-time';
 import { RelativeTime } from './relative-time';
 import { Box } from '../primitives';
-
-const MINUTE_MS = 60_000;
 
 function getIsoAgo(minutes: number): string {
   return new Date(Date.now() - minutes * MINUTE_MS).toISOString();
@@ -34,4 +33,8 @@ export const Earlier: Story = {
 
 export const Missing: Story = {
   args: { iso: null },
+};
+
+export const WithoutTooltip: Story = {
+  args: { hasTooltip: false, isFocusable: false },
 };

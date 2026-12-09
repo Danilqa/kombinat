@@ -2,7 +2,7 @@ import { SectionHeader } from 'design-system';
 import { Box, Grid } from 'design-system/primitives';
 import { formatInsightsChange } from 'domains/insights/utils';
 import type { RoutineName } from 'domains/routine/ids';
-import { MetricCard, getMetricDayBars } from '../metric-card';
+import { MetricCard } from '../metric-card';
 import { useInsights } from '../queries';
 
 interface RoutineMetricsSectionProps {
@@ -13,7 +13,7 @@ interface RoutineMetricsSectionProps {
 const DAYS = 7;
 
 export function RoutineMetricsSection({ routine, names }: RoutineMetricsSectionProps) {
-  const { data: insights } = useInsights(DAYS);
+  const { data: insights } = useInsights(DAYS, { isPolling: true });
   if (insights === undefined) return null;
   const emptyDays = insights.daily.map(day => ({ date: day.date, total: 0 }));
   return (
@@ -37,7 +37,7 @@ export function RoutineMetricsSection({ routine, names }: RoutineMetricsSectionP
                   ? `None in the last ${DAYS} days`
                   : formatInsightsChange(metric.total, metric.previous, DAYS)
               }
-              bars={getMetricDayBars(metric?.daily ?? emptyDays)}
+              days={metric?.daily ?? emptyDays}
             />
           );
         })}

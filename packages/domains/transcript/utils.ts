@@ -1,4 +1,4 @@
-import { match } from 'ts-pattern';
+import { isMatching, match, P } from 'ts-pattern';
 
 import { formatClockOrDayTime } from 'utils/date-time';
 import { countSearchMatches } from 'utils/search';
@@ -8,9 +8,9 @@ import type {
   MessageItem,
   RetryItem,
   ToolItem,
+  Transcript,
   TranscriptItem,
   UsageLimitItem,
-  UsageLimitKind,
 } from './types';
 
 const PREVIEW_LENGTH = 160;
@@ -20,6 +20,11 @@ export function toPreview(value: string): string {
   return firstLine.length > PREVIEW_LENGTH
     ? `${firstLine.slice(0, PREVIEW_LENGTH - 1)}…`
     : firstLine;
+}
+
+export function getAgentCwd(transcript: Transcript): string | null {
+  const init = transcript.items.find(item => isMatching({ kind: 'init' }, item));
+  return isMatching({ kind: 'init', cwd: P.string }, init) ? init.cwd : null;
 }
 
 export function checkIsSubagent(item: TranscriptItem): boolean {
@@ -86,14 +91,6 @@ export function getMessageLabel(
     .with({ isQueued: true, timing: 'after_run' }, () => 'Waits for the run to end')
     .with({ timing: 'while_working' }, () => 'Sent while it worked')
     .otherwise(() => null);
-}
-
-export function getUsageLimitLabel(limit: UsageLimitKind): string {
-  return match(limit)
-    .with('session', () => '5-hour limit')
-    .with('week', () => 'weekly limit')
-    .with('other', () => 'usage limit')
-    .exhaustive();
 }
 
 export function getUsageLimitPauseLabel(item: UsageLimitItem, now: number = Date.now()): string {

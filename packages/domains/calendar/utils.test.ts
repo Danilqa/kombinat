@@ -8,15 +8,16 @@ import { runIdSchema } from '../run/ids';
 import { makeRunRecord } from '../run/mocks';
 import type { RunRecord, RunStatus } from '../run/types';
 import { calendarEntryIdSchema } from './ids';
-import type { ScheduledRoutine } from './types';
+import type { CalendarRoutine } from './types';
 import {
   buildCalendar,
   countOverlapPairs,
   estimatePlannedMinutes,
+  getCalendarEntryStatusLabel,
   parseCalendarRange,
 } from './utils';
 
-const routine = (name: string, schedule: string | null, timeoutMinutes = 55): ScheduledRoutine => ({
+const routine = (name: string, schedule: string | null, timeoutMinutes = 55): CalendarRoutine => ({
   name: routineNameSchema.parse(name),
   schedule,
   enabled: true,
@@ -158,4 +159,9 @@ test('a calendar range needs two ISO dates in order, at most 32 days apart', () 
   assert.equal(parse('from=monday&to=2026-11-09T00:00:00Z'), null);
   assert.equal(parse('from=2026-11-02T00:00:00Z'), null);
   assert.equal(parse(''), null);
+});
+
+test('an entry is labelled by the status of its run, or as planned', () => {
+  assert.equal(getCalendarEntryStatusLabel({ kind: 'run', status: 'timed_out' }), 'Timed out');
+  assert.equal(getCalendarEntryStatusLabel({ kind: 'planned' }), 'Planned');
 });

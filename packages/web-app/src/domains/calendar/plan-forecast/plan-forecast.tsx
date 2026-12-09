@@ -47,7 +47,7 @@ interface ForecastListProps {
 }
 
 function ForecastList({ isPolling }: ForecastListProps) {
-  const { data: forecasts, error, isPending } = usePlanForecasts(isPolling);
+  const { data: forecasts, error, isPending } = usePlanForecasts({ isPolling });
   if (isPending) return <LoadingState />;
   if (error) return <ErrorState message={error.message} />;
   if (forecasts.length === 0) {

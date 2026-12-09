@@ -1,6 +1,6 @@
 import type { AgentName } from 'domains/agent/types';
 import type { RoutineName } from 'domains/routine/ids';
-import type { ChainCondition } from 'domains/run/types';
+import type { ChainCondition } from 'domains/routine/types';
 
 import type { AgentSettings } from '../agent/types';
 import type { ROUTINE_DEFAULT_SETTINGS, ROUTINE_SETTINGS } from './constants';

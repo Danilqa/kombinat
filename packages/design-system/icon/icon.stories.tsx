@@ -1,7 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Check, ChevronDown, Loader, Play, RotateCcw } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Loader,
+  Play,
+  RotateCcw,
+} from 'lucide-react';
+import { Button } from '../button';
 import { Icon } from './icon';
-import { HStack } from '../primitives';
+import { HStack, VStack } from '../primitives';
 
 const meta = {
   title: 'Components/Icon',
@@ -26,6 +35,8 @@ const meta = {
     },
     weight: { control: 'inline-radio', options: ['regular', 'bold'] },
     spin: { control: 'inline-radio', options: ['none', 'regular', 'slow'] },
+    nudge: { control: 'inline-radio', options: ['none', 'left', 'right'] },
+    isPending: { control: 'boolean' },
   },
 } satisfies Meta<typeof Icon>;
 
@@ -76,5 +87,66 @@ export const LineAligned: Story = {
       <Icon icon={ChevronDown} size="md" tone="info" isLineAligned className="shrink-0" />
       The icon centres on the first line of a text that wraps onto a second line.
     </HStack>
+  ),
+};
+
+export const Pending: Story = {
+  render: () => (
+    <HStack align="center" gap="2">
+      <Button size="small">
+        <Icon icon={Play} size="sm" isFilled />
+        Run now
+      </Button>
+      <Button size="small" aria-disabled="true">
+        <Icon icon={Play} size="sm" isFilled isPending />
+        Running
+      </Button>
+    </HStack>
+  ),
+};
+
+export const Nudge: Story = {
+  render: () => (
+    <HStack align="center" gap="1">
+      <Button variant="tertiary" size="icon-small" aria-label="Previous week">
+        <Icon icon={ChevronLeft} nudge="left" />
+      </Button>
+      <Button variant="tertiary" size="icon-small" aria-label="Next week">
+        <Icon icon={ChevronRight} nudge="right" />
+      </Button>
+      <Button size="small">
+        <Icon icon={Play} size="sm" isFilled nudge="right" />
+        Run now
+      </Button>
+    </HStack>
+  ),
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <VStack tone="fg" gap="3">
+      <HStack align="center" gap="4">
+        <Icon icon={Check} size="2xs" />
+        <Icon icon={Check} size="xs" />
+        <Icon icon={Check} size="sm" />
+        <Icon icon={Check} size="md" />
+        <Icon icon={Check} size="md" weight="bold" />
+      </HStack>
+      <HStack align="center" gap="4">
+        <Icon icon={RotateCcw} size="md" tone="secondary" />
+        <Icon icon={RotateCcw} size="md" tone="muted" />
+        <Icon icon={RotateCcw} size="md" tone="positive" />
+        <Icon icon={RotateCcw} size="md" tone="negative" />
+        <Icon icon={RotateCcw} size="md" tone="warning" />
+        <Icon icon={RotateCcw} size="md" tone="info" />
+      </HStack>
+      <HStack align="center" gap="4">
+        <Icon icon={Play} size="md" isFilled />
+        <Icon icon={Play} size="md" isFilled isPending />
+        <Icon icon={Loader} size="md" spin="slow" />
+        <Icon icon={ChevronLeft} size="md" nudge="left" />
+        <Icon icon={ChevronRight} size="md" nudge="right" />
+      </HStack>
+    </VStack>
   ),
 };

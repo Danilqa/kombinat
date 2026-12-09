@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import { Loader, type LucideIcon } from 'lucide-react';
 import { tv } from '../utils';
 
 type IconSize = '2xs' | 'xs' | 'sm' | 'md';
@@ -11,6 +11,8 @@ type IconWeight = 'regular' | 'bold';
 type IconSpin = 'none' | 'regular' | 'slow';
 
 type IconStateTone = 'fg' | 'muted';
+
+type IconNudge = 'none' | 'left' | 'right';
 
 const iconVariants = tv({
   variants: {
@@ -52,6 +54,11 @@ const iconVariants = tv({
       true: 'fill-current',
       false: '',
     },
+    nudge: {
+      none: '',
+      left: 'transition-transform duration-md ease-out-quint group-hover/button:-translate-x-0.5',
+      right: 'transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5',
+    },
   },
 });
 
@@ -72,6 +79,8 @@ interface IconProps {
   isLineAligned?: boolean;
   spin?: IconSpin;
   isFilled?: boolean;
+  nudge?: IconNudge;
+  isPending?: boolean;
   label?: string;
   className?: string;
 }
@@ -86,11 +95,14 @@ export function Icon({
   isLineAligned = false,
   spin = 'none',
   isFilled = false,
+  nudge = 'none',
+  isPending = false,
   label,
   className,
 }: IconProps) {
+  const Shown = isPending ? Loader : Glyph;
   return (
-    <Glyph
+    <Shown
       data-slot="icon"
       role={label === undefined ? undefined : 'img'}
       aria-label={label}
@@ -102,8 +114,9 @@ export function Icon({
         hoverTone,
         openTone,
         isLineAligned,
-        spin,
-        isFilled,
+        spin: isPending ? 'regular' : spin,
+        isFilled: isFilled && !isPending,
+        nudge: isPending ? 'none' : nudge,
         className,
       })}
     />

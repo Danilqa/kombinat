@@ -1,18 +1,11 @@
 import { match } from 'ts-pattern';
 
-import type { RoutineName } from '../routine/ids';
-import type { WebhookCall, WebhookCallOutcome } from './types';
+import { DAY_MS } from 'utils/date-time';
 
-export function getWebhookPath(routine: RoutineName): string {
-  return `/api/routines/${encodeURIComponent(routine)}/webhook`;
-}
+import type { WebhookCall, WebhookCallOutcome } from './types';
 
 export function getPollIntervalLabel(minutes: number): string {
   return minutes === 1 ? 'Every minute' : `Every ${minutes} minutes`;
-}
-
-export function formatPayloadSize(bytes: number): string {
-  return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
 }
 
 export function getQueuePositionLabel(index: number): string {
@@ -45,6 +38,6 @@ export function findExpiredWebhookCalls<T extends Pick<WebhookCall, 'receivedAt'
   retentionDays: number,
   now: Date,
 ): T[] {
-  const cutoff = now.getTime() - retentionDays * 86_400_000;
+  const cutoff = now.getTime() - retentionDays * DAY_MS;
   return calls.filter(call => new Date(call.receivedAt).getTime() < cutoff);
 }

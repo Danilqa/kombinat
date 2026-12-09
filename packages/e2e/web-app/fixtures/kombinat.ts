@@ -3,23 +3,23 @@ import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 
 import { sessionIdSchema } from 'domains/agent/ids';
-import type { AgentName } from 'domains/agent/types';
+import type { AgentName, PlanUsage } from 'domains/agent/types';
 import { daemonStatusSchema } from 'domains/daemon/schemas';
-import type { PlanUsage } from 'domains/daemon/types';
 import type { InboxState } from 'domains/inbox/types';
 import { routineNameSchema } from 'domains/routine/ids';
 import type { MemoryChange } from 'domains/routine/types';
 import { makeRunRecord } from 'domains/run/mocks';
+import { createRunId } from 'domains/run/run-id';
 import { runRecordSchema } from 'domains/run/schemas';
+import { checkIsRunActive, checkIsRunAtWork } from 'domains/run/status';
 import type { RunRecord, RunWorktree } from 'domains/run/types';
-import { checkIsRunActive, checkIsRunAtWork, createRunId } from 'domains/run/utils';
 import type { SchedulerState, SkipReason } from 'domains/scheduler/types';
 
 import { createWorktree, inspectWorktree } from './git';
 import type { WorktreeFile, WorktreeOnDisk } from './git';
 import { minutesAgo } from './time';
 
-export interface RoutineFile {
+interface RoutineFile {
   name: string;
   description?: string;
   group?: string;
@@ -50,13 +50,13 @@ export interface RoutineFile {
   prompt?: string;
 }
 
-export interface RunFile extends Partial<Omit<RunRecord, 'routine' | 'sessionId' | 'logFile'>> {
+interface RunFile extends Partial<Omit<RunRecord, 'routine' | 'sessionId' | 'logFile'>> {
   routine: string;
   sessionId?: string;
   events?: unknown[];
 }
 
-export interface QueuedWebhookFile {
+interface QueuedWebhookFile {
   routine: string;
   payload: string;
   minutesAgo: number;

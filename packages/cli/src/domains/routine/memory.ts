@@ -5,10 +5,11 @@ import { match } from 'ts-pattern';
 
 import { MEMORY_MAX_LENGTH } from 'domains/routine/constants';
 import type { RoutineName } from 'domains/routine/ids';
+import { countChangedLines } from 'domains/routine/memory';
 import { memoryChangeSchema } from 'domains/routine/schemas';
 import type { MemoryChange, RoutineMemory } from 'domains/routine/types';
-import { countChangedLines } from 'domains/routine/utils';
 import type { RunId } from 'domains/run/ids';
+import { unwrapFence } from 'utils/markdown';
 
 import { config } from '../../config';
 import { readJsonFile, writeJsonFile } from '../../utils/json';
@@ -141,10 +142,6 @@ export function checkHasMemoryChangedSince(
     change.runId !== runId &&
     new Date(change.at).getTime() > new Date(since).getTime()
   );
-}
-
-function unwrapFence(text: string): string {
-  return /^```[\w-]*\n(?<body>[\s\S]*)\n```$/.exec(text)?.groups?.['body']?.trim() ?? text;
 }
 
 // The notes are the last block of the agent's message. An empty block changes nothing.

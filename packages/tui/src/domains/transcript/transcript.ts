@@ -1,4 +1,5 @@
 import { isMatching, match, P } from 'ts-pattern';
+import { getUsageLimitLabel } from 'domains/agent/plan-usage';
 
 import type { ToolItem, TranscriptItem } from 'domains/transcript/types';
 import {
@@ -11,7 +12,6 @@ import {
   getTurnsLabel,
   getRetryNextLabel,
   getRetryStopLabel,
-  getUsageLimitLabel,
   getUsageLimitPauseLabel,
 } from 'domains/transcript/utils';
 import { formatDuration } from 'utils/date-time';

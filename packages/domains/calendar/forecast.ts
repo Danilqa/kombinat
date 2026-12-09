@@ -1,11 +1,14 @@
 import { isMatching } from 'ts-pattern';
 
+import { DAY_MS } from 'utils/date-time';
+
 import type { AccountName } from '../agent/ids';
 import { listAccounts } from '../agent/utils';
-import type { PlanUsage } from '../daemon/types';
+import type { PlanUsage } from '../agent/types';
 import type { RoutineName } from '../routine/ids';
 import type { RunRecord } from '../run/types';
 import type { OneTimeRun } from '../scheduler/types';
+import { listPlannedStarts } from '../scheduler/utils';
 import { MAX_FORECAST_WAITING_RUNS, MIN_FORECAST_USED_RATIO } from './constants';
 import type {
   ForecastRoutine,
@@ -14,9 +17,9 @@ import type {
   PlanForecast,
   RoutineForecast,
 } from './types';
-import { estimateRunCost, listPlannedStarts } from './utils';
+import { estimateRunCost } from './utils';
 
-const WEEK_MS = 7 * 86_400_000;
+const WEEK_MS = 7 * DAY_MS;
 
 interface PlannedRun {
   routine: RoutineName;

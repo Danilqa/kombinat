@@ -5,6 +5,7 @@ import {
   INBOX_PATH,
   INSIGHTS_PATH,
   ROUTINES_PATH,
+  ROUTINE_PATH_PREFIX,
   RUNS_PATH,
   TEMPLATES_PATH,
 } from '@web-app/paths';
@@ -23,7 +24,7 @@ export const navItems: NavItem[] = [
     icon: Workflow,
     checkIsActive: pathname =>
       pathname === ROUTINES_PATH ||
-      pathname.startsWith('/routines/') ||
+      pathname.startsWith(ROUTINE_PATH_PREFIX) ||
       pathname.startsWith(TEMPLATES_PATH),
   },
   {

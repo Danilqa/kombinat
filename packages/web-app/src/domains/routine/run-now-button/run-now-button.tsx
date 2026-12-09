@@ -1,22 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
-import { ChevronDown, Loader, Play, Repeat } from 'lucide-react';
 import { match } from 'ts-pattern';
-
-import { Button, ButtonGroup, DropdownMenu, Icon, Popover, Tooltip } from 'design-system';
+import { ButtonGroup, InlineError, Popover } from 'design-system';
 import { Text, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { StartRunRequest } from 'domains/routine/types';
 import { formatDayTime } from 'utils/date-time';
 import { useScheduleOneTimeRun, useStartRoutineRun } from '../queries';
+import { RunButton } from '../run-button';
 import { RunLaterForm } from './run-later-form';
-import { RunLaterMenuItems } from './run-later-menu-items';
 import { RunSeveralForm } from './run-several-form';
+import { RunNowMenu, type RunNowForm, type RunNowVariant } from './run-now-menu';
 
 const SCHEDULED_NOTE_MS = 4000;
-
-type RunNowVariant = 'primary' | 'secondary';
-
-type RunNowForm = 'later' | 'several';
 
 interface RunNowButtonProps {
   routine: RoutineName;
@@ -39,7 +34,6 @@ export function RunNowButton({
   // Kept while the popover closes, so its content does not change under the fade.
   const [shownForm, setShownForm] = useState<RunNowForm>('later');
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
-  const requestedForm = useRef<RunNowForm | null>(null);
   const startRun = useStartRoutineRun(routine, () => setOpenForm(null));
   const scheduleRun = useScheduleOneTimeRun(routine, () => setOpenForm(null));
   // aria-disabled instead of disabled keeps keyboard focus on the button after it is pressed.
@@ -91,17 +85,7 @@ export function RunNowButton({
             : `Started ${startedCount} runs of ${routine}`)}
         {scheduledTime !== null && `${routine} runs once at ${scheduledTime}`}
       </Text>
-      {error && (
-        <Text
-          role="alert"
-          variant="body-sm"
-          tone="negative"
-          className="max-w-56 animate-in truncate duration-md fade-in slide-in-from-right-1"
-          title={error.message}
-        >
-          {error.message}
-        </Text>
-      )}
+      {error && <InlineError message={error.message} />}
       <Popover.Root
         open={openForm !== null}
         onOpenChange={isOpen => {
@@ -110,86 +94,30 @@ export function RunNowButton({
       >
         <Popover.Anchor asChild>
           <ButtonGroup>
-            <Button
+            <RunButton
               ref={ref}
               variant={variant}
-              size="small"
+              label="Run now"
+              isRunning={isRunning}
+              isPending={startRun.isPending}
               aria-disabled={isUnavailable || undefined}
               segment={menu ? 'first' : 'alone'}
               onClick={runNow}
             >
-              {isUnavailable ? (
-                <Icon icon={Loader} size="sm" spin="regular" />
-              ) : (
-                <Icon
-                  icon={Play}
-                  size="sm"
-                  isFilled
-                  className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
-                />
-              )}
-              {isRunning ? 'Running' : 'Run now'}
               <Text className="sr-only"> {routine}</Text>
-            </Button>
+            </RunButton>
             {menu && (
-              <Tooltip.Root
-                open={scheduledTime !== null}
-                onOpenChange={isOpen => {
-                  if (!isOpen) resetScheduleRun();
-                }}
-              >
-                <DropdownMenu.Root>
-                  <DropdownMenu.Trigger asChild>
-                    <Tooltip.Trigger asChild>
-                      <Button
-                        ref={menuTriggerRef}
-                        variant={variant}
-                        size="small"
-                        aria-label={`More ways to run ${routine}`}
-                        segment="last"
-                      >
-                        <Icon
-                          icon={ChevronDown}
-                          className="transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180"
-                        />
-                      </Button>
-                    </Tooltip.Trigger>
-                  </DropdownMenu.Trigger>
-                  {/* Portaled clicks still bubble to the row link. */}
-                  <DropdownMenu.Content
-                    onClick={event => event.stopPropagation()}
-                    // Opened any sooner, the picker loses the focus to the closing menu's focus trap.
-                    onCloseAutoFocus={event => {
-                      const form = requestedForm.current;
-                      if (form === null) return;
-                      requestedForm.current = null;
-                      event.preventDefault();
-                      toggleForm(form);
-                    }}
-                  >
-                    {menu}
-                    <DropdownMenu.Item
-                      disabled={isUnavailable}
-                      onSelect={() => {
-                        requestedForm.current = 'several';
-                      }}
-                    >
-                      <Repeat aria-hidden="true" />
-                      Run several times…
-                    </DropdownMenu.Item>
-                    <DropdownMenu.Separator />
-                    <RunLaterMenuItems
-                      onSchedule={runLater}
-                      onPickTime={() => {
-                        requestedForm.current = 'later';
-                      }}
-                    />
-                  </DropdownMenu.Content>
-                </DropdownMenu.Root>
-                <Tooltip.Content collisionPadding={8} onClick={event => event.stopPropagation()}>
-                  Runs once at {scheduledTime}
-                </Tooltip.Content>
-              </Tooltip.Root>
+              <RunNowMenu
+                routine={routine}
+                variant={variant}
+                menu={menu}
+                scheduledTime={scheduledTime}
+                isUnavailable={isUnavailable}
+                triggerRef={menuTriggerRef}
+                onScheduledNoteClose={resetScheduleRun}
+                onRunLater={runLater}
+                onFormOpen={toggleForm}
+              />
             )}
           </ButtonGroup>
         </Popover.Anchor>
