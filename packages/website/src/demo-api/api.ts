@@ -1,12 +1,12 @@
 import { match, P } from 'ts-pattern';
 
 import { CLAUDE_MODELS } from 'domains/agent/constants';
-import type { AgentOption } from 'domains/agent/types';
+import type { AgentOption, PlanUsage } from 'domains/agent/types';
 import { checkHasAccount } from 'domains/agent/utils';
 import { CALENDAR_RANGE_ERROR } from 'domains/calendar/constants';
 import { buildPlanForecasts } from 'domains/calendar/forecast';
 import { buildCalendar, parseCalendarRange } from 'domains/calendar/utils';
-import type { AccountStatus, DaemonStatus, PlanUsage } from 'domains/daemon/types';
+import type { AccountStatus, DaemonStatus } from 'domains/daemon/types';
 import { NOTIFY_LEVELS } from 'domains/inbox/constants';
 import { markReadRequestSchema, notifyRequestSchema } from 'domains/inbox/schemas';
 import type { InboxState, NotifyLevels } from 'domains/inbox/types';
@@ -30,11 +30,12 @@ import type {
   RoutineSummary,
 } from 'domains/routine/types';
 import { AGENT_KIND_ERROR } from 'domains/routine/constants';
+import { listChain } from 'domains/routine/chain';
 import {
   checkCanUseAgent,
   countChangedLines,
   describeScheduleValue,
-  listChain,
+  getScheduleLabel,
 } from 'domains/routine/utils';
 import { buildAllowMessage, listBlockedRules } from 'domains/run/blocked-actions';
 import { MAX_RUNS, RUNS_CURSOR_ERROR } from 'domains/run/constants';
@@ -57,12 +58,11 @@ import type { OneTimeRun, Skip } from 'domains/scheduler/types';
 import {
   addOneTimeRun,
   checkHasOneTimeRun,
-  getNextRunAt,
   getOneTimeRunError,
+  getRoutineNextRunAt,
   listRoutineOneTimeRuns,
   removeOneTimeRun,
 } from 'domains/scheduler/utils';
-import { describeCron, nextCronRun } from 'utils/cron';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from 'utils/date-time';
 import { parseJson } from 'utils/json';
 
@@ -158,14 +158,12 @@ function toRoutineSummary(
   now: Date,
 ): RoutineSummary {
   const { schedule, enabled } = routine;
-  const nextCronRunAt =
-    schedule === null ? null : (nextCronRun(schedule, now)?.toISOString() ?? null);
   return {
     name: routine.name,
     description: routine.description,
     schedule,
-    scheduleHuman: schedule === null ? 'Manual' : describeCron(schedule),
-    nextRunAt: enabled ? getNextRunAt(nextCronRunAt, oneTimeRuns) : null,
+    scheduleHuman: getScheduleLabel(schedule),
+    nextRunAt: getRoutineNextRunAt(routine, oneTimeRuns, now),
     enabled,
     group: null,
     webhook: routine.webhook ?? false,

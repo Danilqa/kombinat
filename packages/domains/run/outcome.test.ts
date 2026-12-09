@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { isMatching } from 'ts-pattern';
+
 import { makeRunRecord } from './mocks';
-import { checkHasNothingToReport, checkMeetsChainCondition } from './outcome';
-import type { ChainCondition, RunRecord } from './types';
+import { checkHasFindings, checkHasNothingToReport, classifyRunOutcome } from './outcome';
+import { runStatusSchema } from './schemas';
+import type { RunOutcome, RunStatus } from './types';
 
 test('a result reports nothing when it starts with the word no or nothing', () => {
   assert.equal(checkHasNothingToReport('Nothing to report.'), true);
@@ -12,22 +15,31 @@ test('a result reports nothing when it starts with the word no or nothing', () =
   assert.equal(checkHasNothingToReport('Fixed #331. No tests failed.'), false);
 });
 
-test('the routine after a run starts only when the run ended as its condition asks', () => {
-  const ended = (overrides: Partial<RunRecord>) =>
-    makeRunRecord({ status: 'succeeded', resultText: 'Opened 2 pull requests.', ...overrides });
-  const findings = ended({});
-  const quiet = ended({ resultText: 'Nothing to review.' });
-  const blocked = ended({ blockedActions: [{ tool: 'Bash', preview: 'git push', rules: [] }] });
-  const failed = ended({ status: 'failed', resultText: null });
-  const timedOut = ended({ status: 'timed_out' });
-  const waiting = ended({ status: 'waiting' });
-  const meeting = (condition: ChainCondition) =>
-    [findings, quiet, blocked, failed, timedOut, waiting].map(candidate =>
-      checkMeetsChainCondition(candidate, condition),
-    );
+test('only a succeeded run that was not blocked has findings or is quiet, every other one needs a look', () => {
+  const blocked = [{ tool: 'Bash', preview: 'git push', rules: [] }];
+  const classify = (status: RunStatus): RunOutcome[] => [
+    classifyRunOutcome(makeRunRecord({ status, resultText: 'Opened 2 pull requests.' })),
+    classifyRunOutcome(makeRunRecord({ status, resultText: 'Nothing to review.' })),
+    classifyRunOutcome(makeRunRecord({ status, resultText: null })),
+    classifyRunOutcome(
+      makeRunRecord({ status, resultText: 'Opened 2 pull requests.', blockedActions: blocked }),
+    ),
+  ];
+  const outcomes = Object.fromEntries(
+    runStatusSchema.options.map(status => [status, classify(status)]),
+  );
 
-  assert.deepEqual(meeting('finishes'), [true, true, true, true, true, false]);
-  assert.deepEqual(meeting('succeeds'), [true, true, true, false, false, false]);
-  assert.deepEqual(meeting('fails'), [false, false, false, true, true, false]);
-  assert.deepEqual(meeting('has-findings'), [true, false, false, false, false, false]);
+  assert.deepEqual(outcomes, {
+    running: ['needs_look', 'needs_look', 'needs_look', 'needs_look'],
+    waiting: ['needs_look', 'needs_look', 'needs_look', 'needs_look'],
+    retrying: ['needs_look', 'needs_look', 'needs_look', 'needs_look'],
+    succeeded: ['findings', 'quiet', 'quiet', 'needs_look'],
+    failed: ['needs_look', 'needs_look', 'needs_look', 'needs_look'],
+    timed_out: ['needs_look', 'needs_look', 'needs_look', 'needs_look'],
+    aborted: ['needs_look', 'needs_look', 'needs_look', 'needs_look'],
+  });
+  for (const status of runStatusSchema.options) {
+    const run = makeRunRecord({ status, resultText: 'Opened 2 pull requests.' });
+    assert.equal(checkHasFindings(run), isMatching('findings', classifyRunOutcome(run)));
+  }
 });

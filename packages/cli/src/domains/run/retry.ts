@@ -2,7 +2,8 @@ import { isMatching, P } from 'ts-pattern';
 
 import { RETRY_DELAY_MINUTES } from 'domains/run/constants';
 import { formatTokenLimit, getTokenTotal } from 'domains/run/tokens';
-import type { RunRecord, RunRetry, TokenCounts } from 'domains/run/types';
+import type { RunRecord, TokenCounts } from 'domains/run/types';
+import type { RunRetry } from 'domains/transcript/types';
 import { MINUTE_MS } from 'utils/date-time';
 
 export const RETRY_TEXT =

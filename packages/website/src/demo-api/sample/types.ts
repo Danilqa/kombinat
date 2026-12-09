@@ -1,8 +1,8 @@
-import type { AgentName } from 'domains/agent/types';
+import type { AgentName, UsageLimitKind } from 'domains/agent/types';
 import type { RoutineName } from 'domains/routine/ids';
-import type { BlockedAction, ChainCondition, ChangedFile, RunStatus } from 'domains/run/types';
+import type { ChainCondition } from 'domains/routine/types';
+import type { BlockedAction, ChangedFile, RunStatus } from 'domains/run/types';
 import type { SkipReason } from 'domains/scheduler/types';
-import type { UsageLimitKind } from 'domains/transcript/types';
 import type { WebhookCallOutcome } from 'domains/webhook/types';
 
 import type { TranscriptStep } from './steps';

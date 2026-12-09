@@ -117,11 +117,11 @@ A part that two components use gets a folder of its own.
 
 ### Where a new thing goes
 
-- A component that knows no domain goes in `design-system`. One that knows a domain goes in that domain's folder in `web-app`, the domain whose request or type it is built on, not the page it appears on.
+- A component that knows no domain goes in `design-system`. One that knows a domain goes in that domain's folder in `web-app`, the domain whose request or type it is built on, not the page it appears on. A component that calls a mutation goes in the domain of that request, and one that only displays goes in the domain of the type it shows.
 - A request goes in `packages/domains/<domain>/requests.ts`, and its hook in `packages/web-app/src/domains/<domain>/queries.ts`. Only `queries.ts` files call the requests and React Query, and only `utils/api.ts` imports ky: every client comes from its `createApi`.
 - A page puts domains together, so it goes in `pages/`, and what surrounds every page goes in `layout/`.
 - A helper that knows no business goes in `packages/utils`, in the file of its topic, such as `date-time.ts` or `number-format.ts`. A new topic gets a new file, never a catch-all.
-- A rule or a label that the daemon, the TUI and the dashboard share goes in `packages/domains/<domain>/`, in the file named after its concept, such as `run/status.ts`, or in `utils.ts` in a small domain.
+- Every pure rule and label of a domain goes in `packages/domains/<domain>/`, whoever uses it, in the file named after its concept, such as `run/status.ts`, or in `utils.ts` in a small domain. The daemon half holds what needs node, files, processes or config.
 - A new domain gets a folder in `packages/domains`, and one in `cli`, `web-app` or `tui` only once that app has code for it.
 - A new domain or package goes into `architecture.js` first: a domain on a level of its order, a package on a level of the package order or among the tooling packages. ESLint and the architecture test stop at a folder that it does not list.
 
@@ -151,10 +151,10 @@ A domain lives in up to five folders with the same name:
 
 Each has an order of levels. A domain imports only the domains on the levels before its own, never one on its own level. Any daemon, dashboard, terminal or website domain may import any shared domain. The two lists below are the only place that writes these orders out, and the architecture test checks them against `architecture.js`.
 
-- Shared, and the same in `web-app`, `tui` and `website`: `agent`, `transcript`, `scheduler`, `daemon`, `webhook`, `settings` and `release`, then `run`, then `routine`, `calendar`, `inbox` and `insights`. Besides, a shared domain may import the `ids.ts` of any other, which imports only zod.
+- Shared, and the same in `web-app`, `tui` and `website`: `agent`, then `transcript`, `scheduler`, `daemon`, `webhook`, `settings` and `release`, then `run`, then `routine`, `calendar`, `inbox` and `insights`. Besides, a shared domain may import the `ids.ts` of any other, which imports only zod.
 - Daemon: `agent`, `settings`, `inbox` and `release`, then `routine`, then `run`, then `webhook`, then `scheduler`.
 
-A shared domain can have `ids.ts`, `types.ts`, `schemas.ts` (zod), `requests.ts` (each request takes the `Api` of `utils/api` first), `constants.ts` and `mocks.ts`. It keeps its rules and labels in files named after the concept, as its daemon half does: `run` has `status.ts`, `outcome.ts`, `messages.ts`, `blocked-actions.ts`, `worktree.ts`, `runs-page.ts`, `retention.ts`, `tokens.ts`, `metrics.ts`, `run-id.ts` and `export.ts`, a run as one Markdown file to share, with its secrets hidden. A small domain keeps them in one `utils.ts`, and there is no `run/utils.ts`. `routine` also has `templates.ts`, the ready routines of New routine, and `calendar` has `forecast.ts`, the forecast of each Claude account's weekly limit. Inside `packages/domains`, files import each other by relative path. Other packages import them per file, such as `domains/run/status`.
+A shared domain can have `ids.ts`, `types.ts`, `schemas.ts` (zod), `requests.ts` (each request takes the `Api` of `utils/api` first), `constants.ts` and `mocks.ts`. It keeps its rules and labels in files named after the concept, as its daemon half does: `run` has `status.ts`, `outcome.ts`, `messages.ts`, `blocked-actions.ts`, `worktree.ts`, `runs-page.ts`, `retention.ts`, `tokens.ts`, `metrics.ts`, `run-id.ts` and `export.ts`, a run as one Markdown file to share, with its secrets hidden. A small domain keeps them in one `utils.ts`, and there is no `run/utils.ts`. `agent` also has `plan-usage.ts`, the plan usage of a Claude login and the labels of its limits. `routine` has `chain.ts`, the routines that start after each other and the condition each waits for, and `templates.ts`, the ready routines of New routine. `calendar` has `forecast.ts`, the forecast of each Claude account's weekly limit. Inside `packages/domains`, files import each other by relative path. Other packages import them per file, such as `domains/run/status`.
 
 The domain map, definitions and invariants are in [packages/domains/README.md](packages/domains/README.md).
 
@@ -163,7 +163,7 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 - `src/cli.ts` parses the arguments and dispatches the commands. `src/server.ts` is the HTTP transport and the daemon's wiring. `src/config.ts` stays one folder below the package root, which it finds from its own location.
 - `src/api/` is the HTTP API: `routes.ts` is the route table, `response.ts` the answers and the lookups of a routine and a run, and each other file holds the handlers and read models of one domain. It imports the domains and the features, and `server.ts` serves it. Domains and features never import `api/`, `server.ts` or `cli.ts`, and a domain never imports a feature.
 - `src/domains/` holds the daemon halves, `src/features/` connect, init, keep-awake, live-updates, login, machine-usage, readme, self-update and service, and `src/utils/` json, markdown and package-manager.
-- In a daemon domain, `storage.ts` reads and writes the domain's JSON state files, `mocks.ts` holds builders for tests, and every other file is named after what it does: `runner.ts` runs inside the `kombinat run` process, `launcher.ts` starts and tracks those processes from the daemon.
+- In a daemon domain, `storage.ts` reads and writes the domain's JSON state files and `mocks.ts` holds builders for tests. It may have `types.ts`, `schemas.ts`, `constants.ts` and one `utils.ts`, as `routine` does, and every other file is named after what it does: `runner.ts` runs inside the `kombinat run` process, `launcher.ts` starts and tracks those processes from the daemon.
 - `bin/kombinat.js` runs `src/cli.ts` through tsx in a checkout and `dist/cli.js` when installed from npm. esbuild bundles the workspace packages and ky, and keeps only zod and ts-pattern external. An npm package that bundled code imports at runtime must be a `cli` dependency, on the esbuild external list and in the CI check of `dist/cli.js` imports.
 
 ### web-app

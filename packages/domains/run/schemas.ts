@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { accountNameSchema, sessionIdSchema } from '../agent/ids';
 import { agentNameSchema } from '../agent/schemas';
 import { routineNameSchema } from '../routine/ids';
-import { messageTimingSchema, usageLimitKindSchema } from '../transcript/schemas';
+import { messageTimingSchema, runRetrySchema, usageLimitWaitSchema } from '../transcript/schemas';
 import { runIdSchema } from './ids';
 
 export const runStatusSchema = z.enum([
@@ -15,23 +15,6 @@ export const runStatusSchema = z.enum([
   'timed_out',
   'aborted',
 ]);
-
-export const usageLimitWaitSchema = z.object({
-  limit: usageLimitKindSchema,
-  stoppedAt: z.string(),
-  continuesAt: z.string(),
-});
-
-// The attempt that runs or comes next after an error, with why the one before it stopped.
-export const runRetrySchema = z.object({
-  attempt: z.number(),
-  attempts: z.number(),
-  error: z.string(),
-  stoppedAt: z.string(),
-  continuesAt: z.string(),
-  // false when the next attempt starts over, without a session to continue.
-  continuesSession: z.boolean(),
-});
 
 export const tokenCountsSchema = z.object({
   input: z.number(),
@@ -55,9 +38,6 @@ export const runTriggerSchema = z.enum([
   'poll',
   'chain',
 ]);
-
-// How the run of a routine ended for the routine that starts after it to start.
-export const chainConditionSchema = z.enum(['finishes', 'succeeds', 'fails', 'has-findings']);
 
 // A run of a start that makes several, waiting for a slot of its own.
 export const queuedRunSchema = z.object({

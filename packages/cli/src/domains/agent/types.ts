@@ -1,12 +1,11 @@
 import type { z } from 'zod';
 
 import type { AccountName, SessionId } from 'domains/agent/ids';
-import type { AgentName } from 'domains/agent/types';
-import type { PlanLimits } from 'domains/daemon/types';
+import type { AgentName, PlanLimits, UsageLimitKind } from 'domains/agent/types';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
 import type { BlockedAction, RunRecord, RunTrigger, TokenCounts } from 'domains/run/types';
-import type { MessageSource, TranscriptItem, UsageLimitKind } from 'domains/transcript/types';
+import type { MessageSource, TranscriptItem } from 'domains/transcript/types';
 
 import type { outputEventSchema } from './schemas';
 

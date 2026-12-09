@@ -1,11 +1,7 @@
-import type { CurrentUsageLimit, DaemonStatus } from 'domains/daemon/types';
-import {
-  checkHasSeveralAccounts,
-  checkIsUsageLow,
-  formatUsageLeft,
-  getAccountLimits,
-  getMostUsedLimit,
-} from 'domains/daemon/utils';
+import { checkIsUsageLow, formatUsageLeft, getMostUsedLimit } from 'domains/agent/plan-usage';
+import type { CurrentUsageLimit } from 'domains/agent/types';
+import type { DaemonStatus } from 'domains/daemon/types';
+import { checkHasSeveralAccounts, getAccountLimits } from 'domains/daemon/utils';
 import { formatRelativeCompact, formatSpan } from 'utils/date-time';
 
 import { S, text } from '../../terminal/text';

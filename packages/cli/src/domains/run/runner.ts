@@ -6,13 +6,13 @@ import readline from 'node:readline';
 import { isMatching, match } from 'ts-pattern';
 
 import type { AccountName } from 'domains/agent/ids';
+import { getUsageLimitLabel } from 'domains/agent/plan-usage';
 import { getAccountLabel, getAgentLabel } from 'domains/agent/utils';
 import { mergeBlockedActions } from 'domains/run/blocked-actions';
 import type { RunId } from 'domains/run/ids';
 import { addTokenCounts, getTokenTotal } from 'domains/run/tokens';
 import type { RunRecord, RunTrigger, RunWorktree, TokenCounts } from 'domains/run/types';
 import type { RetryOutcome, UsageLimitOutcome } from 'domains/transcript/types';
-import { getUsageLimitLabel } from 'domains/transcript/utils';
 import { getErrorMessage } from 'utils/error';
 import { MINUTE_MS } from 'utils/date-time';
 import { parseJson } from 'utils/json';

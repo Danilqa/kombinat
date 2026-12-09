@@ -3,9 +3,8 @@ import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 
 import { sessionIdSchema } from 'domains/agent/ids';
-import type { AgentName } from 'domains/agent/types';
+import type { AgentName, PlanUsage } from 'domains/agent/types';
 import { daemonStatusSchema } from 'domains/daemon/schemas';
-import type { PlanUsage } from 'domains/daemon/types';
 import type { InboxState } from 'domains/inbox/types';
 import { routineNameSchema } from 'domains/routine/ids';
 import type { MemoryChange } from 'domains/routine/types';

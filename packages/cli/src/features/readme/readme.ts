@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { getScheduleLabel } from 'domains/routine/utils';
+
 import { config } from '../../config';
 import { loadRoutines } from '../../domains/routine/storage';
 import type { Routine } from '../../domains/routine/types';
-import { describeSchedule } from '../../domains/routine/utils';
 
 const START = '<!-- routines:start -->';
 const END = '<!-- routines:end -->';
@@ -28,10 +29,10 @@ function describeWhen(routine: Routine): string {
     ...(routine.webhook ? ['webhook'] : []),
     ...(routine.poll === null ? [] : ['poll']),
   ].join(' and ');
-  if (events === '') return describeSchedule(routine);
+  if (events === '') return getScheduleLabel(routine.schedule);
   return routine.schedule === null
     ? `On ${events}`
-    : `${describeSchedule(routine)} and on ${events}`;
+    : `${getScheduleLabel(routine.schedule)} and on ${events}`;
 }
 
 export const renderRoutinesSection = (routinesDir = config.routinesDir): string =>

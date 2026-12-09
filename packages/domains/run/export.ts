@@ -3,6 +3,7 @@ import { isMatching, match } from 'ts-pattern';
 import { formatDuration } from 'utils/date-time';
 import { formatNumber } from 'utils/number-format';
 
+import { getUsageLimitLabel } from '../agent/plan-usage';
 import type { TranscriptItem } from '../transcript/types';
 import {
   formatToolInput,
@@ -15,7 +16,6 @@ import {
   getTranscriptEmptyLabel,
   getTranscriptResultLabel,
   getTurnsLabel,
-  getUsageLimitLabel,
   getUsageLimitPauseLabel,
 } from '../transcript/utils';
 import { checkIsRunActive, getRunDurationMs, getRunStatusLabel, getTriggerLabel } from './status';

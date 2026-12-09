@@ -1,22 +1,21 @@
 import { isMatching, match } from 'ts-pattern';
 
-import { cronRunsBetween } from 'utils/cron';
 import { DAY_MS, MINUTE_MS, formatClock, formatDayMonth, formatWeekday } from 'utils/date-time';
 
 import type { RoutineName } from '../routine/ids';
 import { getRunStatusLabel } from '../run/status';
 import type { RunRecord } from '../run/types';
 import type { OneTimeRun } from '../scheduler/types';
+import { listPlannedStarts } from '../scheduler/utils';
 import { ESTIMATE_RUNS, MAX_CALENDAR_DAYS } from './constants';
 import { calendarEntryIdSchema, type CalendarEntryId } from './ids';
 import type {
   CalendarEntry,
   CalendarRange,
+  CalendarRoutine,
   PlannedCalendarEntry,
   PlannedLength,
-  PlannedStarts,
   RunCalendarEntry,
-  ScheduledRoutine,
 } from './types';
 
 const DEFAULT_PLANNED_MINUTES = 20;
@@ -86,10 +85,7 @@ function checkCanEstimateFromRun(run: RunRecord, routine: RoutineName): boolean 
   return run.routine === routine && run.endedAt !== null && !isMatching({ status: 'aborted' }, run);
 }
 
-export function estimatePlannedMinutes(
-  routine: ScheduledRoutine,
-  runs: RunRecord[],
-): PlannedLength {
+export function estimatePlannedMinutes(routine: CalendarRoutine, runs: RunRecord[]): PlannedLength {
   const finished = runs
     .flatMap(run =>
       checkCanEstimateFromRun(run, routine.name) && run.endedAt !== null
@@ -149,7 +145,7 @@ function markOverlaps(entries: CalendarEntry[]): CalendarEntry[] {
 
 function toPlannedEntry(
   idPrefix: string,
-  routine: ScheduledRoutine,
+  routine: CalendarRoutine,
   start: Date,
   { minutes, estimated }: PlannedLength,
 ): PlannedCalendarEntry {
@@ -167,23 +163,8 @@ function toPlannedEntry(
   };
 }
 
-export function listPlannedStarts(
-  routine: ScheduledRoutine,
-  oneTimeRuns: OneTimeRun[],
-  from: Date,
-  to: Date,
-): PlannedStarts {
-  if (!routine.enabled || from >= to) return { scheduled: [], once: [] };
-  const scheduled = routine.schedule === null ? [] : cronRunsBetween(routine.schedule, from, to);
-  const once = oneTimeRuns.flatMap(({ routine: name, at }) => {
-    const start = new Date(at);
-    return name === routine.name && start >= from && start < to ? [start] : [];
-  });
-  return { scheduled, once };
-}
-
 export function buildCalendar(
-  routines: ScheduledRoutine[],
+  routines: CalendarRoutine[],
   runs: RunRecord[],
   oneTimeRuns: OneTimeRun[],
   from: Date,

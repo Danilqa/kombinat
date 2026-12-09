@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-import type { RunRecord } from '../run/types';
+import type { RunOutcome, RunRecord } from '../run/types';
 import type {
   inboxRunKeySchema,
   inboxSchema,
@@ -15,7 +15,7 @@ export type Inbox = z.infer<typeof inboxSchema>;
 export type NotifyLevel = z.infer<typeof notifyLevelSchema>;
 export type NotifyLevels = z.infer<typeof notifyLevelsSchema>;
 
-export type InboxGroup = 'needs_look' | 'findings' | 'quiet';
+export type InboxGroup = RunOutcome;
 
 export interface InboxSection {
   group: InboxGroup;

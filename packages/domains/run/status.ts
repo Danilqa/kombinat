@@ -2,7 +2,8 @@ import { isMatching, match, P } from 'ts-pattern';
 
 import { MINUTE_MS } from 'utils/date-time';
 
-import type { RunRecord, RunRetry, RunStatus, RunTrigger, UsageLimitWait } from './types';
+import type { RunRetry, UsageLimitWait } from '../transcript/types';
+import type { RunRecord, RunStatus, RunTrigger } from './types';
 
 // The scheduler, which ticks every 30 s, continues a run at its first tick after the reset.
 const CONTINUE_GRACE_MS = MINUTE_MS;

@@ -12,7 +12,8 @@ import {
 } from 'domains/routine/schemas';
 import { findRoutineTemplate } from 'domains/routine/templates';
 import type { ChainLink, RoutineDetail, RoutineSummary } from 'domains/routine/types';
-import { listChain } from 'domains/routine/utils';
+import { listChain } from 'domains/routine/chain';
+import { getScheduleLabel } from 'domains/routine/utils';
 import { MAX_RUNS, TOKEN_USAGE_DAYS } from 'domains/run/constants';
 import { checkIsRunActive } from 'domains/run/status';
 import { buildTokenUsages } from 'domains/run/tokens';
@@ -21,8 +22,8 @@ import type { OneTimeRun } from 'domains/scheduler/types';
 import {
   addOneTimeRun,
   checkHasOneTimeRun,
-  getNextRunAt,
   getOneTimeRunError,
+  getRoutineNextRunAt,
   listRoutineOneTimeRuns,
   removeOneTimeRun,
 } from 'domains/scheduler/utils';
@@ -34,7 +35,6 @@ import { readRoutineMemory, writeMemory } from '../domains/routine/memory';
 import { loadRoutines } from '../domains/routine/storage';
 import { addRoutineFromTemplate } from '../domains/routine/templates';
 import type { Routine } from '../domains/routine/types';
-import { describeSchedule, getNextRun } from '../domains/routine/utils';
 import { checkIsRunning, checkIsStarting, startDetachedRuns } from '../domains/run/launcher';
 import {
   cancelQueuedRuns,
@@ -60,8 +60,8 @@ function toRoutineSummary(
     name: routine.name,
     description: routine.description,
     schedule: routine.schedule,
-    scheduleHuman: describeSchedule(routine),
-    nextRunAt: getNextRunAt(getNextRun(routine), routine.enabled ? oneTimeRuns : []),
+    scheduleHuman: getScheduleLabel(routine.schedule),
+    nextRunAt: getRoutineNextRunAt(routine, oneTimeRuns, new Date()),
     enabled: routine.enabled,
     group: routine.group,
     webhook: routine.webhook,
@@ -100,7 +100,7 @@ function toRoutineSummary(
 function getChain(routine: Routine, routines: Routine[]): ChainLink[] {
   return listChain(routines, routine.name).map(link => ({
     name: link.name,
-    scheduleHuman: describeSchedule(link),
+    scheduleHuman: getScheduleLabel(link.schedule),
     startsAfter: link.startsAfter,
     startsWhen: link.startsWhen,
     lastRun: listRuns(link.name)[0] ?? null,

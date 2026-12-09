@@ -2,14 +2,9 @@ import { Gauge } from 'lucide-react';
 
 import { Icon, Popover, StatusPill } from 'design-system';
 import { Text } from 'design-system/primitives';
-import type { CurrentUsageLimit } from 'domains/daemon/types';
-import {
-  checkHasSeveralAccounts,
-  checkIsUsageLow,
-  formatUsageLeft,
-  getAccountLimits,
-  getMostUsedLimit,
-} from 'domains/daemon/utils';
+import { checkIsUsageLow, formatUsageLeft, getMostUsedLimit } from 'domains/agent/plan-usage';
+import type { CurrentUsageLimit } from 'domains/agent/types';
+import { checkHasSeveralAccounts, getAccountLimits } from 'domains/daemon/utils';
 import { PlanUsageDetails } from '../plan-usage-details';
 import { useDaemonStatus } from '../queries';
 

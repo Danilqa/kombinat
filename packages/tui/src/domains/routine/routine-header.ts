@@ -1,5 +1,6 @@
+import { getChainConditionLabel } from 'domains/routine/chain';
 import type { RoutineName } from 'domains/routine/ids';
-import type { RoutineDetail, RoutineSummary } from 'domains/routine/types';
+import type { ChainCondition, RoutineDetail, RoutineSummary } from 'domains/routine/types';
 import {
   getBudgetLabel,
   getQueuedRunsLabel,
@@ -7,9 +8,8 @@ import {
   getRunCountLabel,
 } from 'domains/routine/utils';
 import { getMetricLabel } from 'domains/run/metrics';
-import { getChainConditionLabel } from 'domains/run/outcome';
 import { formatTokens, getTokenTotal } from 'domains/run/tokens';
-import type { ChainCondition, TokenUsage } from 'domains/run/types';
+import type { TokenUsage } from 'domains/run/types';
 import { getSkipReasonLabel } from 'domains/scheduler/utils';
 import { getPollIntervalLabel } from 'domains/webhook/utils';
 import { formatDayTime, formatRelativeCompact } from 'utils/date-time';

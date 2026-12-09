@@ -4,7 +4,8 @@ import path from 'node:path';
 import { isMatching, match, P } from 'ts-pattern';
 
 import { usageLimitWaitActionSchema } from 'domains/run/schemas';
-import type { RunRecord, UsageLimitWait, UsageLimitWaitAction } from 'domains/run/types';
+import type { RunRecord, UsageLimitWaitAction } from 'domains/run/types';
+import type { UsageLimitWait } from 'domains/transcript/types';
 import { DAY_MS, MINUTE_MS } from 'utils/date-time';
 
 import { config } from '../../config';

@@ -40,7 +40,8 @@ export const TOOLING_PACKAGES = [
 ];
 
 export const SHARED_DOMAIN_LEVELS = [
-  ['agent', 'transcript', 'scheduler', 'daemon', 'webhook', 'settings', 'release'],
+  ['agent'],
+  ['transcript', 'scheduler', 'daemon', 'webhook', 'settings', 'release'],
   ['run'],
   ['routine', 'calendar', 'inbox', 'insights'],
 ];

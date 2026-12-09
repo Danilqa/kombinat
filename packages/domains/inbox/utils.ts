@@ -2,7 +2,7 @@ import { isMatching, match } from 'ts-pattern';
 
 import type { RoutineName } from '../routine/ids';
 import { getBlockedLabel } from '../run/blocked-actions';
-import { checkHasFindings } from '../run/outcome';
+import { classifyRunOutcome } from '../run/outcome';
 import { checkIsRunActive, getRunStatusLabel } from '../run/status';
 import type { RunRecord } from '../run/types';
 import { DEFAULT_NOTIFY_LEVEL, INBOX_GROUPS, MAX_RUN_NOTIFICATIONS } from './constants';
@@ -53,9 +53,7 @@ export function addReadRuns(state: InboxState, keys: InboxRunKey[], runs: RunRec
 type GroupedRun = Pick<RunRecord, 'status' | 'resultText' | 'blockedActions'>;
 
 export function getInboxGroup(run: GroupedRun): InboxGroup {
-  if (checkHasFindings(run)) return 'findings';
-  const isQuiet = isMatching({ status: 'succeeded' }, run) && run.blockedActions.length === 0;
-  return isQuiet ? 'quiet' : 'needs_look';
+  return classifyRunOutcome(run);
 }
 
 export function getInboxGroupLabel(group: InboxGroup): string {

@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 
+import type { RoutineName } from '../routine/ids';
 import type {
   oneTimeRunSchema,
   schedulerRoutineStateSchema,
@@ -17,4 +18,15 @@ export type OneTimeRun = z.infer<typeof oneTimeRunSchema>;
 export interface RunLaterPreset {
   label: string;
   at: Date;
+}
+
+export interface ScheduledRoutine {
+  name: RoutineName;
+  schedule: string | null;
+  enabled: boolean;
+}
+
+export interface PlannedStarts {
+  scheduled: Date[];
+  once: Date[];
 }

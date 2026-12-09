@@ -4,8 +4,11 @@ import { Card, Icon, SectionHeader, cn } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainLink } from 'domains/routine/types';
-import { formatChainRunsSummary, listChainLoops } from 'domains/routine/utils';
-import { getChainConditionLabel } from 'domains/run/outcome';
+import {
+  formatChainRunsSummary,
+  getChainConditionLabel,
+  listChainLoops,
+} from 'domains/routine/chain';
 import { useStoredBoolean } from '@web-app/hooks';
 import { ChainNode } from './chain-node';
 import { ChainRunRow } from './chain-run-row';

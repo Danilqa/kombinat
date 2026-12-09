@@ -1,7 +1,8 @@
-import { isMatching, match } from 'ts-pattern';
+import { isMatching } from 'ts-pattern';
 
-import { checkHasRunEnded, checkHasRunFailed } from './status';
-import type { ChainCondition, RunRecord } from './types';
+import type { RunOutcome, RunRecord } from './types';
+
+type ClassifiedRun = Pick<RunRecord, 'status' | 'resultText' | 'blockedActions'>;
 
 const NOTHING_TO_REPORT = /^[\s#*_>`-]*(no|nothing)\b/i;
 
@@ -11,34 +12,12 @@ export function checkHasNothingToReport(resultText: string | null): boolean {
 }
 
 // A run that was blocked from an action did less than it was asked to, whatever its status says.
-export function checkHasFindings(
-  run: Pick<RunRecord, 'status' | 'resultText' | 'blockedActions'>,
-): boolean {
-  return (
-    isMatching({ status: 'succeeded' }, run) &&
-    run.blockedActions.length === 0 &&
-    !checkHasNothingToReport(run.resultText)
-  );
+export function classifyRunOutcome(run: ClassifiedRun): RunOutcome {
+  const isClean = isMatching({ status: 'succeeded' }, run) && run.blockedActions.length === 0;
+  if (!isClean) return 'needs_look';
+  return checkHasNothingToReport(run.resultText) ? 'quiet' : 'findings';
 }
 
-export function checkMeetsChainCondition(
-  run: Pick<RunRecord, 'status' | 'resultText' | 'blockedActions'>,
-  condition: ChainCondition,
-): boolean {
-  return match(condition)
-    .with('finishes', () => checkHasRunEnded(run))
-    .with('succeeds', () => isMatching({ status: 'succeeded' }, run))
-    .with('fails', () => checkHasRunFailed(run))
-    .with('has-findings', () => checkHasFindings(run))
-    .exhaustive();
-}
-
-// The subject is the routine the run belongs to, or "it" where the routine is clear.
-export function getChainConditionLabel(condition: ChainCondition, subject = 'it'): string {
-  return match(condition)
-    .with('finishes', () => `when ${subject} finishes`)
-    .with('succeeds', () => `when ${subject} succeeds`)
-    .with('fails', () => `when ${subject} fails`)
-    .with('has-findings', () => `when ${subject} has findings`)
-    .exhaustive();
+export function checkHasFindings(run: ClassifiedRun): boolean {
+  return isMatching('findings', classifyRunOutcome(run));
 }

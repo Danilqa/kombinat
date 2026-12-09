@@ -6,7 +6,8 @@ import { Button, Callout, Icon, useLiveText, useLiveValue } from 'design-system'
 import { Text, HStack } from 'design-system/primitives';
 import { RETRY_DELAY_MINUTES } from 'domains/run/constants';
 import { checkIsWaitingForSlot, getAttemptLabel, getRunStatusLabel } from 'domains/run/status';
-import type { RunRecord, RunRetry, UsageLimitWaitAction } from 'domains/run/types';
+import type { RunRecord, UsageLimitWaitAction } from 'domains/run/types';
+import type { RunRetry } from 'domains/transcript/types';
 import { toPreview } from 'domains/transcript/utils';
 import { formatClockOrDayTime, formatRelative } from 'utils/date-time';
 import { useSendWaitAction } from '../queries';

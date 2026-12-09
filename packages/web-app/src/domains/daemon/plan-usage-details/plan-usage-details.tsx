@@ -2,14 +2,9 @@ import { Fragment } from 'react';
 
 import { HelpTip, cn } from 'design-system';
 import { Box, Text, Grid } from 'design-system/primitives';
+import { checkIsUsageLow, formatUsageLeft, getLeftRatio } from 'domains/agent/plan-usage';
 import type { AccountLimits, DaemonStatus } from 'domains/daemon/types';
-import {
-  checkHasSeveralAccounts,
-  checkIsUsageLow,
-  formatUsageLeft,
-  getAccountLimits,
-  getLeftRatio,
-} from 'domains/daemon/utils';
+import { checkHasSeveralAccounts, getAccountLimits } from 'domains/daemon/utils';
 import { LiveRelativeTime } from '../live-relative-time';
 
 interface AccountLimitListProps {

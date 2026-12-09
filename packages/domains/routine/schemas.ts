@@ -6,16 +6,14 @@ import { accountNameSchema } from '../agent/ids';
 import { agentNameSchema } from '../agent/schemas';
 import { MAX_RUNS } from '../run/constants';
 import { runIdSchema } from '../run/ids';
-import {
-  chainConditionSchema,
-  queuedRunSchema,
-  runRecordSchema,
-  tokenUsageSchema,
-} from '../run/schemas';
+import { queuedRunSchema, runRecordSchema, tokenUsageSchema } from '../run/schemas';
 import { oneTimeRunSchema, skipSchema } from '../scheduler/schemas';
 import { queuedWebhookSchema, webhookCallSchema } from '../webhook/schemas';
 import { MEMORY_MAX_LENGTH, ROUTINE_NAME_PATTERN } from './constants';
 import { routineNameSchema, routineTemplateIdSchema } from './ids';
+
+// How the run of a routine ended for the routine that starts after it to start.
+export const chainConditionSchema = z.enum(['finishes', 'succeeds', 'fails', 'has-findings']);
 
 export const routineSummarySchema = z.object({
   name: routineNameSchema,

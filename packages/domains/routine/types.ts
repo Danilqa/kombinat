@@ -5,6 +5,7 @@ import type { RoutineName, RoutineTemplateId } from './ids';
 import type {
   addRoutineRequestSchema,
   addedRoutineSchema,
+  chainConditionSchema,
   chainLinkSchema,
   memoryChangeSchema,
   memoryRequestSchema,
@@ -18,6 +19,7 @@ import type {
 export type RoutineSummary = z.infer<typeof routineSummarySchema>;
 export type RoutineDetail = z.infer<typeof routineDetailSchema>;
 export type ChainLink = z.infer<typeof chainLinkSchema>;
+export type ChainCondition = z.infer<typeof chainConditionSchema>;
 export type StartRunRequest = z.infer<typeof startRunRequestSchema>;
 export type OneTimeRunRequest = z.infer<typeof oneTimeRunRequestSchema>;
 export type MemoryChange = z.infer<typeof memoryChangeSchema>;

@@ -10,7 +10,6 @@ import type {
   ToolItem,
   TranscriptItem,
   UsageLimitItem,
-  UsageLimitKind,
 } from './types';
 
 const PREVIEW_LENGTH = 160;
@@ -86,14 +85,6 @@ export function getMessageLabel(
     .with({ isQueued: true, timing: 'after_run' }, () => 'Waits for the run to end')
     .with({ timing: 'while_working' }, () => 'Sent while it worked')
     .otherwise(() => null);
-}
-
-export function getUsageLimitLabel(limit: UsageLimitKind): string {
-  return match(limit)
-    .with('session', () => '5-hour limit')
-    .with('week', () => 'weekly limit')
-    .with('other', () => 'usage limit')
-    .exhaustive();
 }
 
 export function getUsageLimitPauseLabel(item: UsageLimitItem, now: number = Date.now()): string {

@@ -8,7 +8,7 @@ import { runIdSchema } from '../run/ids';
 import { makeRunRecord } from '../run/mocks';
 import type { RunRecord, RunStatus } from '../run/types';
 import { calendarEntryIdSchema } from './ids';
-import type { ScheduledRoutine } from './types';
+import type { CalendarRoutine } from './types';
 import {
   buildCalendar,
   countOverlapPairs,
@@ -16,7 +16,7 @@ import {
   parseCalendarRange,
 } from './utils';
 
-const routine = (name: string, schedule: string | null, timeoutMinutes = 55): ScheduledRoutine => ({
+const routine = (name: string, schedule: string | null, timeoutMinutes = 55): CalendarRoutine => ({
   name: routineNameSchema.parse(name),
   schedule,
   enabled: true,

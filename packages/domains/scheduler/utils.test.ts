@@ -4,7 +4,13 @@ import { test } from 'node:test';
 import { routineNameSchema } from '../routine/ids';
 import { ONE_TIME_RUNS_LIMIT } from './constants';
 import type { OneTimeRun } from './types';
-import { addOneTimeRun, getNextRunAt, getOneTimeRunError, getRunLaterPresets } from './utils';
+import {
+  addOneTimeRun,
+  getNextRunAt,
+  getOneTimeRunError,
+  getRoutineNextRunAt,
+  getRunLaterPresets,
+} from './utils';
 
 const triage = routineNameSchema.parse('triage');
 const oneTimeRun = (local: string, routine = triage): OneTimeRun => ({
@@ -76,4 +82,17 @@ test('the next run is the earliest of the schedule and the one-time runs', () =>
   assert.equal(getNextRunAt(cron, []), cron);
   assert.equal(getNextRunAt(null, [oneTimeRun('2026-11-20T09:00:00'), night]), night.at);
   assert.equal(getNextRunAt(null, []), null);
+});
+
+test('a routine runs next at its cron time or a one-time run, and never while disabled', () => {
+  const now = new Date('2026-11-18T10:00:00');
+  const weekdays = { schedule: '0 8 * * 1-5', enabled: true };
+  const cron = new Date('2026-11-19T08:00:00').toISOString();
+  const night = oneTimeRun('2026-11-19T02:00:00');
+  assert.equal(getRoutineNextRunAt(weekdays, [], now), cron);
+  assert.equal(getRoutineNextRunAt(weekdays, [night], now), night.at);
+  assert.equal(getRoutineNextRunAt({ schedule: null, enabled: true }, [], now), null);
+  assert.equal(getRoutineNextRunAt({ schedule: null, enabled: true }, [night], now), night.at);
+  assert.equal(getRoutineNextRunAt({ ...weekdays, enabled: false }, [night], now), null);
+  assert.equal(getRoutineNextRunAt({ schedule: null, enabled: false }, [night], now), null);
 });

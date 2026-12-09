@@ -1,16 +1,9 @@
 import { formatBytes, formatPercent } from 'utils/number-format';
 
-import { PRIMARY_ACCOUNT } from '../agent/ids';
-import { LOW_DISK_BYTES, LOW_USAGE_LEFT, STALE_TICK_MS } from './constants';
-import type {
-  AccountLimits,
-  CurrentUsageLimit,
-  DaemonHealth,
-  DaemonStatus,
-  DiskSpace,
-  PlanUsage,
-  UsageLimit,
-} from './types';
+import { getCurrentUsageLimits } from '../agent/plan-usage';
+import { getAccountLabel } from '../agent/utils';
+import { LOW_DISK_BYTES, STALE_TICK_MS } from './constants';
+import type { AccountLimits, DaemonHealth, DaemonStatus, DiskSpace } from './types';
 
 export function checkIsTickStale(status: DaemonStatus): boolean {
   if (status.lastTickAt === null) return true;
@@ -34,21 +27,6 @@ export function formatCpuLoad(load: number | null): string {
   return load === null ? '-' : formatPercent(load);
 }
 
-// A limit past its reset is left out: what was used since is unknown until the next run reports it.
-export function getCurrentUsageLimits(
-  usage: PlanUsage | null | undefined,
-  now: number,
-): CurrentUsageLimit[] {
-  if (!usage) return [];
-  const limits = [
-    { label: '5-hour limit', limit: usage.session },
-    { label: 'Weekly limit', limit: usage.week },
-  ];
-  return limits.flatMap(({ label, limit }) =>
-    limit !== null && new Date(limit.resetsAt).getTime() > now ? [{ ...limit, label }] : [],
-  );
-}
-
 export function checkHasSeveralAccounts(status: DaemonStatus): boolean {
   return status.accounts.length > 1;
 }
@@ -63,7 +41,7 @@ export function getAccountLimits(status: DaemonStatus): AccountLimits[] {
   return accounts.flatMap(({ name, routines, claudeUsage }) => {
     const limits = getCurrentUsageLimits(claudeUsage, now);
     if (claudeUsage === null || limits.length === 0) return [];
-    const label = name ?? PRIMARY_ACCOUNT;
+    const label = getAccountLabel(name);
     return [{ account: name, label, routines, limits, updatedAt: claudeUsage.updatedAt }];
   });
 }
@@ -75,23 +53,4 @@ export function checkHasWeeklyLimit(status: DaemonStatus): boolean {
     const week = claudeUsage?.week ?? null;
     return week !== null && new Date(week.resetsAt).getTime() > now;
   });
-}
-
-export function getMostUsedLimit(limits: CurrentUsageLimit[]): CurrentUsageLimit | undefined {
-  return limits.reduce<CurrentUsageLimit | undefined>(
-    (most, limit) => (most === undefined || limit.usedRatio > most.usedRatio ? limit : most),
-    undefined,
-  );
-}
-
-export function getLeftRatio(limit: UsageLimit): number {
-  return Math.min(1, Math.max(0, 1 - limit.usedRatio));
-}
-
-export function formatUsageLeft(limit: UsageLimit): string {
-  return formatPercent(getLeftRatio(limit));
-}
-
-export function checkIsUsageLow(limit: UsageLimit): boolean {
-  return getLeftRatio(limit) < LOW_USAGE_LEFT;
 }

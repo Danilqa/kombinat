@@ -1,9 +1,8 @@
 import path from 'node:path';
 
 import type { AccountName } from 'domains/agent/ids';
-import type { AgentName } from 'domains/agent/types';
-import { planUsageSchema } from 'domains/daemon/schemas';
-import type { PlanUsage } from 'domains/daemon/types';
+import { planUsageSchema } from 'domains/agent/schemas';
+import type { AgentName, PlanUsage } from 'domains/agent/types';
 
 import { config } from '../../config';
 import { readJsonFile, writeJsonFile } from '../../utils/json';

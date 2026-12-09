@@ -4,6 +4,7 @@ import { isMatching, match } from 'ts-pattern';
 
 import { CodeBlock, Collapsible, EmptyState, Icon, Markdown, cn } from 'design-system';
 import { Box, Grid, HStack, Text, VStack } from 'design-system/primitives';
+import { getUsageLimitLabel } from 'domains/agent/plan-usage';
 import type {
   HookItem,
   InitItem,
@@ -29,7 +30,6 @@ import {
   getToolResultText,
   getTranscriptResultLabel,
   getTurnsLabel,
-  getUsageLimitLabel,
   getUsageLimitPauseLabel,
 } from 'domains/transcript/utils';
 import { formatDuration } from 'utils/date-time';

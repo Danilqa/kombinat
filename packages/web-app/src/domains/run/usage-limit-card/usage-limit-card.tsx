@@ -4,10 +4,11 @@ import { isMatching } from 'ts-pattern';
 
 import { Button, Callout, Icon, useLiveText, useLiveValue } from 'design-system';
 import { Text, HStack } from 'design-system/primitives';
+import { getUsageLimitLabel } from 'domains/agent/plan-usage';
 import { getAgentLabel } from 'domains/agent/utils';
 import { checkIsWaitingForSlot } from 'domains/run/status';
-import type { RunRecord, UsageLimitWait, UsageLimitWaitAction } from 'domains/run/types';
-import { getUsageLimitLabel } from 'domains/transcript/utils';
+import type { RunRecord, UsageLimitWaitAction } from 'domains/run/types';
+import type { UsageLimitWait } from 'domains/transcript/types';
 import { formatClockOrDayTime, formatRelative } from 'utils/date-time';
 import { useSendWaitAction } from '../queries';
 
