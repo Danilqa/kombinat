@@ -1,8 +1,12 @@
+import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Button, DropdownMenu } from 'design-system';
 import { ALL_GROUPS, NO_GROUP } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
 import { getGroupLabel, listGroupRoutines } from 'domains/routine/utils';
+import { checkMatchesSearch } from 'utils/search';
+
+const MAX_OPTIONS_WITHOUT_SEARCH = 10;
 
 interface GroupOptionProps {
   value: string;
@@ -27,9 +31,27 @@ interface GroupFilterProps {
 }
 
 export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFilterProps) {
+  const [search, setSearch] = useState('');
   const ungroupedCount = listGroupRoutines(routines, NO_GROUP).length;
+  const options: GroupOptionProps[] = [
+    { value: ALL_GROUPS, label: 'All routines', count: routines.length },
+    ...groups.map(name => ({
+      value: name,
+      label: getGroupLabel(name),
+      count: listGroupRoutines(routines, name).length,
+    })),
+    ...(ungroupedCount > 0 ? [{ value: NO_GROUP, label: 'No group', count: ungroupedCount }] : []),
+  ];
+  const hasSearch = options.length > MAX_OPTIONS_WITHOUT_SEARCH;
+  const foundOptions = options.filter(option =>
+    checkMatchesSearch(search, [option.label, option.value]),
+  );
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root
+      onOpenChange={isOpen => {
+        if (isOpen) setSearch('');
+      }}
+    >
       <DropdownMenu.Trigger asChild>
         <Button variant="secondary" size="small" className="max-w-full">
           {group === ALL_GROUPS ? (
@@ -51,21 +73,27 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
         collisionPadding={16}
         className="max-w-[calc(100vw-2rem)]"
       >
-        <DropdownMenu.Label>Groups</DropdownMenu.Label>
-        <DropdownMenu.RadioGroup value={group} onValueChange={onGroupChange}>
-          <GroupOption value={ALL_GROUPS} label="All routines" count={routines.length} />
-          {groups.map(name => (
-            <GroupOption
-              key={name}
-              value={name}
-              label={getGroupLabel(name)}
-              count={listGroupRoutines(routines, name).length}
-            />
-          ))}
-          {ungroupedCount > 0 && (
-            <GroupOption value={NO_GROUP} label="No group" count={ungroupedCount} />
-          )}
-        </DropdownMenu.RadioGroup>
+        {hasSearch ? (
+          <DropdownMenu.Search
+            aria-label="Search groups"
+            placeholder="Search groups"
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+          />
+        ) : (
+          <DropdownMenu.Label>Groups</DropdownMenu.Label>
+        )}
+        {foundOptions.length === 0 ? (
+          <DropdownMenu.Empty>No groups match</DropdownMenu.Empty>
+        ) : (
+          <DropdownMenu.ScrollArea>
+            <DropdownMenu.RadioGroup value={group} onValueChange={onGroupChange}>
+              {foundOptions.map(option => (
+                <GroupOption key={option.value} {...option} />
+              ))}
+            </DropdownMenu.RadioGroup>
+          </DropdownMenu.ScrollArea>
+        )}
       </DropdownMenu.Content>
     </DropdownMenu.Root>
   );
