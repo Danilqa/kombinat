@@ -4,7 +4,8 @@ import { match } from 'ts-pattern';
 
 import { Button, DropdownMenu, Tooltip, useCopyToClipboard, type CopyState } from 'design-system';
 import { Text } from 'design-system/primitives';
-import { buildRunResultExport, getHiddenSecretsLabel } from 'domains/run/export';
+import { buildRunResultExport } from 'domains/run/export';
+import { getHiddenSecretsLabel } from 'domains/run/secrets';
 import type { RunRecord } from 'domains/run/types';
 
 const NOTE_MS = 2500;

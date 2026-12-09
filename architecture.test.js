@@ -9,6 +9,7 @@ import {
   PACKAGE_LEVELS,
   TOOLING_PACKAGES,
   UNCHECKED_DYNAMIC_IMPORTS,
+  toArchitectureMapText,
   toDomainOrderText,
   toLevelsText,
   toListText,
@@ -36,8 +37,6 @@ const TYPE_ONLY_KINDS = new Set(['import type', 'export type from', 'import() ty
 const DYNAMIC_KINDS = new Set(['import()', 'require()']);
 
 const RESOLVED_EXTENSIONS = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'];
-
-const toBacktick = name => `\`${name}\``;
 
 const toGlobRegex = glob =>
   new RegExp(
@@ -599,22 +598,38 @@ const findDomainCycleFailures = (graph, architecture) => {
   );
 };
 
-const findGuideFailures = (workspace, architecture) => {
-  const packageOrder = toLevelsText(
-    architecture.packageLevels.map(level => level.map(item => item.folder)),
-    ' → ',
-    toBacktick,
-  );
-  const domainOrders = [...new Set(architecture.domainRoots.map(item => item.levels))].map(levels =>
-    toDomainOrderText(levels, toBacktick),
-  );
-  return [packageOrder, ...domainOrders]
-    .filter(text => !workspace.agentsGuide.includes(text))
-    .map(
-      text =>
-        `AGENTS.md does not state this order of architecture.js: ${text}; write it there, in the same words, in place of the old one.`,
-    );
+const findGuideFailures = workspace => {
+  const map = toArchitectureMapText();
+  return workspace.agentsGuide.includes(`\n${map}\n`)
+    ? []
+    : [
+        `AGENTS.md does not show the map of architecture.js as it is; put these lines in the block at the top of its Architecture section, in place of the old ones:\n${map}`,
+      ];
 };
+
+const toComponentFolders = (workspace, domainRoot) =>
+  Map.groupBy(
+    new Set(
+      [...workspace.files]
+        .filter(file => file.startsWith(`${domainRoot.folder}/`))
+        .map(file => file.slice(domainRoot.folder.length + 1).split('/'))
+        .filter(parts => parts.length > 2)
+        .map(parts => `${parts[0]}/${parts[1]}`),
+    ),
+    folder => folder.split('/')[0],
+  );
+
+const findDomainSizeFailures = (workspace, architecture) =>
+  architecture.domainRoots
+    .filter(domainRoot => domainRoot.mostComponentFolders !== null)
+    .flatMap(domainRoot =>
+      [...toComponentFolders(workspace, domainRoot)]
+        .filter(([, folders]) => folders.length > domainRoot.mostComponentFolders)
+        .map(
+          ([domain, folders]) =>
+            `${domainRoot.folder}/${domain} holds ${folders.length} component folders, more than the ${domainRoot.mostComponentFolders} that mostComponentFolders of architecture.js allows; split it by concept into a new domain, as template was split from routine.`,
+        ),
+    );
 
 const assertNoFailures = failures => {
   if (failures.length > 0) assert.fail(`\n${failures.join('\n')}`);
@@ -655,6 +670,7 @@ const FIXTURE_ARCHITECTURE = {
       folder: 'packages/domains',
       levels: [['run'], ['routine']],
       isIdsOpenToAllLevels: true,
+      mostComponentFolders: null,
     },
   ],
   packageLayers: [
@@ -687,6 +703,7 @@ const toFixtureFailures = (sources, architecture = FIXTURE_ARCHITECTURE) => {
     ...findResolutionFailures(graph, architecture),
     ...findFileCycleFailures(graph),
     ...findDomainCycleFailures(graph, architecture),
+    ...findDomainSizeFailures(workspace, architecture),
   ];
 };
 
@@ -779,6 +796,26 @@ test('the checker finds a runtime cycle and ignores one made of type imports', (
   assert.match(failures[0], /^These files import each other at runtime in a cycle: /);
 });
 
+test('the checker rejects a domain with more component folders than architecture.js allows', () => {
+  const failures = toFixtureFailures(
+    {
+      'packages/domains/run/run-row/run-row.tsx': '',
+      'packages/domains/run/run-row/index.ts': '',
+      'packages/domains/run/runs-list/runs-list.tsx': '',
+      'packages/domains/run/run-chat/run-chat.tsx': '',
+      'packages/domains/run/queries.ts': '',
+      'packages/domains/routine/routine-header/routine-header.tsx': '',
+    },
+    {
+      ...FIXTURE_ARCHITECTURE,
+      domainRoots: [{ ...FIXTURE_ARCHITECTURE.domainRoots[0], mostComponentFolders: 2 }],
+    },
+  );
+  assert.deepEqual(failures, [
+    'packages/domains/run holds 3 component folders, more than the 2 that mostComponentFolders of architecture.js allows; split it by concept into a new domain, as template was split from routine.',
+  ]);
+});
+
 const WORKSPACE = readWorkspace(import.meta.dirname, ARCHITECTURE);
 const GRAPH = buildGraph(WORKSPACE);
 
@@ -810,6 +847,10 @@ test('no domains import each other in a cycle, except through ids.ts', () => {
   assertNoFailures(findDomainCycleFailures(GRAPH, ARCHITECTURE));
 });
 
-test('AGENTS.md states the orders as architecture.js has them', () => {
-  assertNoFailures(findGuideFailures(WORKSPACE, ARCHITECTURE));
+test('a web-app domain holds no more component folders than architecture.js allows', () => {
+  assertNoFailures(findDomainSizeFailures(WORKSPACE, ARCHITECTURE));
+});
+
+test('AGENTS.md shows the map of architecture.js as it is', () => {
+  assertNoFailures(findGuideFailures(WORKSPACE));
 });

@@ -1,7 +1,8 @@
 import { CheckCheck } from 'lucide-react';
 import { Button, Card, EmptyState, ErrorState, LoadingState, PageHeader } from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
-import { groupInboxRuns, toInboxRunKey } from 'domains/inbox/utils';
+import { groupInboxRuns } from 'domains/inbox/groups';
+import { toInboxRunKey } from 'domains/inbox/unread-runs';
 import { InboxSection } from '@web-app/domains/inbox/components';
 import { useInbox, useMarkRunsRead } from '@web-app/domains/inbox/queries';
 import { DocumentTitle } from '@web-app/layout';

@@ -2,7 +2,7 @@ import { PageHeader } from 'design-system';
 import { Box, Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineDetail } from 'domains/routine/types';
-import { RoutineBadges } from '../routine-badges';
+import { RoutineBadges } from './routine-badges';
 
 interface RoutineHeaderProps {
   name: RoutineName;

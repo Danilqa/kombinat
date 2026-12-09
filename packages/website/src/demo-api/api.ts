@@ -9,13 +9,8 @@ import { buildPlanForecasts } from 'domains/calendar/forecast';
 import { buildCalendar, parseCalendarRange } from 'domains/calendar/utils';
 import type { AccountStatus, DaemonStatus } from 'domains/daemon/types';
 import type { InboxState, NotifyLevels } from 'domains/inbox/types';
-import {
-  addReadRuns,
-  changeNotifyLevel,
-  decideMarkRunsRead,
-  decideNotifyLevel,
-  listUnreadRuns,
-} from 'domains/inbox/utils';
+import { changeNotifyLevel, decideNotifyLevel } from 'domains/inbox/notifications';
+import { addReadRuns, decideMarkRunsRead, listUnreadRuns } from 'domains/inbox/unread-runs';
 import { INSIGHTS_PERIOD_ERROR } from 'domains/insights/constants';
 import { buildInsights, parseInsightsPeriod } from 'domains/insights/utils';
 import type { ReleaseUpdate } from 'domains/release/types';

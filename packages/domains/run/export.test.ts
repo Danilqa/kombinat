@@ -3,9 +3,10 @@ import { test } from 'node:test';
 
 import { routineNameSchema } from '../routine/ids';
 import type { Transcript, TranscriptItem } from '../transcript/types';
-import { buildRunExport, buildRunResultExport, getHiddenSecretsLabel } from './export';
+import { buildRunExport, buildRunResultExport } from './export';
 import { runIdSchema } from './ids';
 import { makeRunRecord } from './mocks';
+import { getHiddenSecretsLabel } from './secrets';
 import type { RunRecord } from './types';
 
 const ALL = { hasToolCalls: true, hasTokens: true };

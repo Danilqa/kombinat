@@ -1,7 +1,7 @@
 import { Card, ErrorState, LoadingState } from 'design-system';
 import { Box } from 'design-system/primitives';
 import type { RunsQuery } from '../queries';
-import { RunsTable } from '../runs-table';
+import { RunsTable } from './runs-table';
 
 interface RunsListProps {
   runs: RunsQuery;

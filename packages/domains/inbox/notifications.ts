@@ -5,80 +5,15 @@ import { toApiError, type ApiError } from 'utils/response';
 
 import type { RoutineName } from '../routine/ids';
 import { getBlockedLabel } from '../run/blocked-actions';
-import { classifyRunOutcome, getRunSummary } from '../run/outcome';
-import { checkIsRunActive, getRunStatusLabel } from '../run/status';
+import { getRunSummary } from '../run/outcome';
+import { getRunStatusLabel } from '../run/status';
 import type { RunRecord } from '../run/types';
-import {
-  DEFAULT_NOTIFY_LEVEL,
-  INBOX_GROUPS,
-  MAX_RUN_NOTIFICATIONS,
-  NOTIFY_LEVELS,
-} from './constants';
+import { DEFAULT_NOTIFY_LEVEL, MAX_RUN_NOTIFICATIONS, NOTIFY_LEVELS } from './constants';
+import { getInboxGroup, groupInboxRuns, type GroupedRun } from './groups';
 import { INBOX_ROUTES } from './routes';
 import { notifyLevelsSchema } from './schemas';
-import type {
-  Inbox,
-  InboxGroup,
-  InboxRunKey,
-  InboxSection,
-  InboxState,
-  NotifyLevel,
-  NotifyLevels,
-  RunNotification,
-} from './types';
-
-function getRunEndTime(run: Pick<RunRecord, 'startedAt' | 'endedAt'>): number {
-  return Date.parse(run.endedAt ?? run.startedAt);
-}
-
-const toReadKey = ({ routine, id }: InboxRunKey) => `${routine}/${id}`;
-
-export function toInboxRunKey({ routine, id }: InboxRunKey): InboxRunKey {
-  return { routine, id };
-}
-
-export function listUnreadRuns(runs: RunRecord[], state: InboxState): RunRecord[] {
-  const since = Date.parse(state.since);
-  const readKeys = new Set(state.readRuns.map(toReadKey));
-  return runs
-    .filter(
-      run => !checkIsRunActive(run) && getRunEndTime(run) > since && !readKeys.has(toReadKey(run)),
-    )
-    .sort((a, b) => getRunEndTime(b) - getRunEndTime(a));
-}
-
-// Keeps only the keys that still mark a run read, so the file shrinks as runs are deleted.
-export function addReadRuns(state: InboxState, keys: InboxRunKey[], runs: RunRecord[]): InboxState {
-  const since = Date.parse(state.since);
-  const readKeys = new Set([...state.readRuns, ...keys].map(toReadKey));
-  return {
-    since: state.since,
-    readRuns: runs
-      .filter(run => getRunEndTime(run) > since && readKeys.has(toReadKey(run)))
-      .map(toInboxRunKey),
-  };
-}
-
-type GroupedRun = Pick<RunRecord, 'status' | 'resultText' | 'blockedActions'>;
-
-export function getInboxGroup(run: GroupedRun): InboxGroup {
-  return classifyRunOutcome(run);
-}
-
-export function getInboxGroupLabel(group: InboxGroup): string {
-  return match(group)
-    .with('needs_look', () => 'Needs a look')
-    .with('findings', () => 'Has findings')
-    .with('quiet', () => 'Nothing to report')
-    .exhaustive();
-}
-
-export function groupInboxRuns(runs: RunRecord[]): InboxSection[] {
-  return INBOX_GROUPS.map(group => ({
-    group,
-    runs: runs.filter(run => getInboxGroup(run) === group),
-  })).filter(section => section.runs.length > 0);
-}
+import { toReadKey } from './unread-runs';
+import type { Inbox, InboxGroup, NotifyLevel, NotifyLevels, RunNotification } from './types';
 
 export function getNotifyLevelLabel(level: NotifyLevel): string {
   return match(level)
@@ -180,18 +115,8 @@ export function buildRunNotifications(runs: RunRecord[]): RunNotification[] {
   return [{ title: `${runs.length} runs finished`, body: `${counts.join(', ')}.`, run: null }];
 }
 
-export interface RunsToMarkRead {
-  runs: InboxRunKey[];
-}
-
 export interface NotifyLevelChoice {
   level: NotifyLevel;
-}
-
-export function decideMarkRunsRead(body: string): ApiError | RunsToMarkRead {
-  const request = INBOX_ROUTES.markRunsRead.body.safeParse(parseJson(body));
-  if (!request.success) return toApiError(400, 'The body must list runs with their routine and id');
-  return request.data;
 }
 
 export function decideNotifyLevel(body: string): ApiError | NotifyLevelChoice {

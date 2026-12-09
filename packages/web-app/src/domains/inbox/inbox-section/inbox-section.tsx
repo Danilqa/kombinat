@@ -2,7 +2,7 @@ import { match } from 'ts-pattern';
 import { Card, SectionHeader, type StatusDotTone } from 'design-system';
 import { Box } from 'design-system/primitives';
 import type { InboxGroup, InboxSection as InboxSectionData } from 'domains/inbox/types';
-import { getInboxGroupLabel } from 'domains/inbox/utils';
+import { getInboxGroupLabel } from 'domains/inbox/groups';
 import { RunRow } from '@web-app/domains/run/components';
 
 interface RowAppearance {

@@ -718,6 +718,19 @@ const restrictPackageImports = item => {
   return [restrictImports([packageFiles], ...packagePatterns), ...layerBlocks, ...rootBlocks];
 };
 
+const MOST_LINES = 200;
+
+const LONG_FILES = {
+  'packages/domains/template/templates.ts': 550,
+  'packages/utils/cron.ts': 320,
+};
+
+const limitLines = (files, ignores, max) => ({
+  files,
+  ignores,
+  rules: { 'max-lines': ['error', { max, skipBlankLines: false, skipComments: false }] },
+});
+
 const restrictImportsOfKind = (files, ignores, ...patterns) => ({
   files,
   ignores,
@@ -845,6 +858,12 @@ export default defineConfig(
     rules: TAILWIND_ART_TOKENS,
   },
   lintTailwindClasses('promo', TAILWIND_CORRECTNESS),
+  limitLines(
+    ['packages/{web-app/src,domains,utils}/**/*.{ts,tsx}'],
+    ['**/*.test.ts', '**/*.e2e.ts', '**/*.stories.tsx', ...Object.keys(LONG_FILES)],
+    MOST_LINES,
+  ),
+  ...Object.entries(LONG_FILES).map(([file, max]) => limitLines([file], [], max)),
   {
     // Parses raw terminal input, which is made of escape sequences.
     files: ['packages/tui/src/terminal/keys.ts'],

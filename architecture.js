@@ -62,30 +62,35 @@ export const DOMAIN_ROOTS = [
     folder: 'packages/domains',
     levels: SHARED_DOMAIN_LEVELS,
     isIdsOpenToAllLevels: true,
+    mostComponentFolders: null,
   },
   {
     name: 'daemon',
     folder: 'packages/cli/src/domains',
     levels: DAEMON_DOMAIN_LEVELS,
     isIdsOpenToAllLevels: false,
+    mostComponentFolders: null,
   },
   {
     name: 'web-app',
     folder: 'packages/web-app/src/domains',
     levels: SHARED_DOMAIN_LEVELS,
     isIdsOpenToAllLevels: false,
+    mostComponentFolders: 20,
   },
   {
     name: 'tui',
     folder: 'packages/tui/src/domains',
     levels: SHARED_DOMAIN_LEVELS,
     isIdsOpenToAllLevels: false,
+    mostComponentFolders: null,
   },
   {
     name: 'website',
     folder: 'packages/website/src/domains',
     levels: SHARED_DOMAIN_LEVELS,
     isIdsOpenToAllLevels: false,
+    mostComponentFolders: null,
   },
 ];
 
@@ -173,6 +178,42 @@ export const toPackageOrderText = quote =>
   );
 
 export const toDomainOrderText = (levels, quote) => toLevelsText(levels, ', then ', quote);
+
+const toLayerLevel = (layering, layer) => {
+  if (layer.isUnderTheRest === true) return 0;
+  const base = layering.layers.some(other => other.isUnderTheRest === true) ? 1 : 0;
+  return Math.max(
+    base,
+    ...layering.layers
+      .filter(other => other.neverImports.includes(layer.name))
+      .map(other => toLayerLevel(layering, other) + 1),
+  );
+};
+
+const toLayerLevels = layering => {
+  const levels = layering.layers.map(layer => toLayerLevel(layering, layer));
+  return Array.from({ length: Math.max(...levels) + 1 }, (_, level) =>
+    layering.layers.filter((_, index) => levels[index] === level).map(layer => layer.name),
+  ).filter(level => level.length > 0);
+};
+
+export const toArchitectureMapText = () => {
+  const domainLevels = [...new Set(DOMAIN_ROOTS.map(root => root.levels))];
+  const rows = [
+    ['Packages', toPackageOrderText()],
+    ['Tooling', toListText(TOOLING_PACKAGES.map(item => item.folder))],
+    ...domainLevels.map(levels => {
+      const { name } = DOMAIN_ROOTS.find(root => root.levels === levels);
+      return [`${name[0].toUpperCase()}${name.slice(1)} domains`, toLevelsText(levels, ' → ')];
+    }),
+    ...PACKAGE_LAYERS.map(layering => [
+      `${layering.folder.slice('packages/'.length)}/`,
+      toLevelsText(toLayerLevels(layering), ' → '),
+    ]),
+  ];
+  const width = Math.max(...rows.map(([label]) => label.length)) + 2;
+  return rows.map(([label, text]) => `${label.padEnd(width)}${text}`).join('\n');
+};
 
 export const toUnlistedDomains = (root, folderNames) =>
   folderNames.filter(name => !root.levels.flat().includes(name));

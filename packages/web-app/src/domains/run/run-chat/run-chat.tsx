@@ -12,7 +12,7 @@ import { checkCanMessageRun } from 'domains/run/messages';
 import { checkIsRunActive } from 'domains/run/status';
 import type { RunWithTranscript } from 'domains/run/types';
 import { TranscriptList } from '@web-app/domains/transcript/components';
-import { RunMessageForm } from '../run-message-form';
+import { RunMessageForm } from './run-message-form';
 
 const SEARCH_DELAY_MS = 150;
 

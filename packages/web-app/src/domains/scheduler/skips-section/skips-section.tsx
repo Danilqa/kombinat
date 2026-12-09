@@ -1,7 +1,7 @@
 import { Card, SectionHeader } from 'design-system';
 import { Box } from 'design-system/primitives';
 import type { Skip } from 'domains/scheduler/types';
-import { SkipsTable } from '../skips-table';
+import { SkipsTable } from './skips-table';
 
 interface SkipsSectionProps {
   skips: Skip[];

@@ -3,7 +3,7 @@ import { Card, SectionHeader } from 'design-system';
 import { Box, Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { OneTimeRun } from 'domains/scheduler/types';
-import { OneTimeRunsTable } from '../one-time-runs-table';
+import { OneTimeRunsTable } from './one-time-runs-table';
 
 interface OneTimeRunsNoteProps {
   count: number;

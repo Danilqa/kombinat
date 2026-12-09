@@ -1,12 +1,10 @@
 import type { INBOX_ROUTES } from 'domains/inbox/routes';
 import {
-  addReadRuns,
   changeNotifyLevel,
-  decideMarkRunsRead,
   decideNotifyLevel,
   keepNotifyLevelsOf,
-  listUnreadRuns,
-} from 'domains/inbox/utils';
+} from 'domains/inbox/notifications';
+import { addReadRuns, decideMarkRunsRead, listUnreadRuns } from 'domains/inbox/unread-runs';
 import { routineNameSchema } from 'domains/routine/ids';
 import { checkIsApiError } from 'utils/response';
 

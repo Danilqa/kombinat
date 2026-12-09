@@ -4,7 +4,7 @@ import { isMatching, match } from 'ts-pattern';
 import { Button, DropdownMenu, Tooltip } from 'design-system';
 import { Text } from 'design-system/primitives';
 import { DEFAULT_NOTIFY_LEVEL, NOTIFY_LEVELS } from 'domains/inbox/constants';
-import { getNotifyLevelLabel, getNotifyLevelShortLabel } from 'domains/inbox/utils';
+import { getNotifyLevelLabel, getNotifyLevelShortLabel } from 'domains/inbox/notifications';
 import type { RoutineName } from 'domains/routine/ids';
 import { useNotificationPermission, type NotificationAccess } from '@web-app/hooks';
 import { useInbox, useSetNotifyLevel } from '../queries';
