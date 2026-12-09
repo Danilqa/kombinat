@@ -1,4 +1,4 @@
-import { getChainConditionLabel } from 'domains/routine/chain';
+import { getChainConditionLabel, listNextRoutines } from 'domains/routine/chain';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainCondition, RoutineDetail, RoutineSummary } from 'domains/routine/types';
 import {
@@ -38,8 +38,8 @@ function chainValue(name: RoutineName, condition: ChainCondition): Line {
 
 function chainPairs(routine: RoutineSummary, detail: RoutineDetail | undefined): DetailPair[] {
   const { startsAfter, startsWhen } = routine;
-  const nextRoutines = (detail?.chain ?? []).flatMap(link =>
-    link.startsAfter === routine.name && link.startsWhen !== null
+  const nextRoutines = listNextRoutines(detail?.chain ?? [], routine.name).flatMap(link =>
+    link.startsWhen !== null
       ? [{ label: 'then', value: chainValue(link.name, link.startsWhen), isWide: true }]
       : [],
   );

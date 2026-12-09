@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
 import type { RoutineName } from 'domains/routine/ids';
 import {
   addRoutine,
@@ -134,11 +135,24 @@ export function useSaveRoutineMemory(routine: RoutineName) {
 
 export function useAddRoutine(onSuccess: (added: AddedRoutine) => void) {
   const queryClient = useQueryClient();
-  return useMutation({
+  // isPending changes only after a render. Without the ref, a double click sends the request twice.
+  const isSendingRef = useRef(false);
+  const mutation = useMutation({
     mutationFn: (request: AddRoutineRequest) => addRoutine(api, request),
     onSuccess: added => {
       void invalidateQueryKeys(queryClient, QUERY_KEYS_OF_ROUTINE_LIST);
       onSuccess(added);
     },
+    onError: () => {
+      isSendingRef.current = false;
+    },
   });
+
+  function addOnce(request: AddRoutineRequest) {
+    if (isSendingRef.current) return;
+    isSendingRef.current = true;
+    mutation.mutate(request);
+  }
+
+  return { ...mutation, mutate: addOnce };
 }

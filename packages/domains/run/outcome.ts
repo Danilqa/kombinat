@@ -18,6 +18,12 @@ export function classifyRunOutcome(run: ClassifiedRun): RunOutcome {
   return checkHasNothingToReport(run.resultText) ? 'quiet' : 'findings';
 }
 
+export function getRunSummary(run: Pick<RunRecord, 'error' | 'resultText'>): string {
+  const text = run.error ?? run.resultText ?? '';
+  const line = text.split('\n').find(candidate => candidate.trim() !== '') ?? '';
+  return line.replace(/^\s*#+\s*/, '').trim();
+}
+
 export function checkHasFindings(run: ClassifiedRun): boolean {
   return isMatching('findings', classifyRunOutcome(run));
 }

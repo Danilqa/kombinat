@@ -8,6 +8,7 @@ import {
   getNextDayBarIndex,
 } from 'design-system';
 import { HStack, Box, Text } from 'design-system/primitives';
+import { MAX_CAPTIONED_DAYS } from 'domains/insights/constants';
 import { formatDayMonth, formatWeekday, parseLocalDate } from 'utils/date-time';
 
 export interface DayChartBar {
@@ -15,9 +16,6 @@ export interface DayChartBar {
   segments: DayBarSegment[];
   summary: string;
 }
-
-// A week names each day under its bar. A month is too narrow for that on a phone.
-const MAX_CAPTIONED_DAYS = 7;
 
 interface DayChartSectionProps {
   title: string;

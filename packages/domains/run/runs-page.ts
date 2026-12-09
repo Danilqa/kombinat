@@ -1,4 +1,4 @@
-import { checkMatchesSearch } from 'utils/search';
+import { checkMatchesSearch, getSearchExcerpt } from 'utils/search';
 
 import { routineNameSchema } from '../routine/ids';
 import { RUNS_PAGE_SIZE } from './constants';
@@ -43,6 +43,16 @@ export function parseRunsPageQuery(params: URLSearchParams): RunsPageQuery | nul
     cursor: cursorKey,
     search: search === '' ? null : search,
   };
+}
+
+export function getRunSearchExcerpt(
+  run: Pick<RunRecord, 'resultText' | 'error'>,
+  search: string,
+): string | null {
+  if (search === '') return null;
+  return (
+    getSearchExcerpt(run.resultText ?? '', search) ?? getSearchExcerpt(run.error ?? '', search)
+  );
 }
 
 export function filterRuns(runs: RunRecord[], search: string | null): RunRecord[] {

@@ -27,7 +27,7 @@ export function formatCpuLoad(load: number | null): string {
   return load === null ? '-' : formatPercent(load);
 }
 
-export function checkHasSeveralAccounts(status: DaemonStatus): boolean {
+export function checkHasSeveralAccounts(status: Pick<DaemonStatus, 'accounts'>): boolean {
   return status.accounts.length > 1;
 }
 

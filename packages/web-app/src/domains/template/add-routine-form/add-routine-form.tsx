@@ -6,29 +6,11 @@ import { Box, Text, Grid, HStack } from 'design-system/primitives';
 import { agentNameSchema } from 'domains/agent/schemas';
 import type { AgentName, AgentOption } from 'domains/agent/types';
 import { getAgentLabel } from 'domains/agent/utils';
-import { ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
 import type { AddRoutineRequest, RoutineSummary } from 'domains/routine/types';
+import { getFreeRoutineName, getRoutineNameError } from 'domains/routine/name';
 import { describeScheduleValue } from 'domains/routine/utils';
 import type { RoutineTemplate } from 'domains/template/types';
-
-function getFreeName(template: RoutineTemplate, routines: RoutineSummary[]): string {
-  const taken = new Set<string>(routines.map(routine => routine.name));
-  if (!taken.has(template.id)) return template.id;
-  let count = 2;
-  while (taken.has(`${template.id}-${count}`)) count += 1;
-  return `${template.id}-${count}`;
-}
-
-function getNameError(name: string, routines: RoutineSummary[]): string | null {
-  if (name === '') return 'Enter a name for the routine';
-  if (!ROUTINE_NAME_PATTERN.test(name)) {
-    return 'Use lowercase letters, numbers and dashes, such as my-routine';
-  }
-  if (routines.some(routine => routine.name === name)) {
-    return 'A routine with this name exists. Choose another name';
-  }
-  return null;
-}
+import { getTemplateModelHint, listModelChoices } from 'domains/template/utils';
 
 interface FieldProps {
   id: string;
@@ -56,20 +38,6 @@ function Field({ id, label, hint, error, children }: FieldProps) {
       </Text>
     </Box>
   );
-}
-
-// The template's model stays in the list even when the machine doesn't name it.
-function getModels(option: AgentOption | undefined, model: string | null): string[] {
-  const models = option?.models ?? [];
-  return model === null || models.includes(model) ? models : [model, ...models];
-}
-
-function getModelHint(agent: AgentName, model: string | null, template: RoutineTemplate): string {
-  if (model === null) return `The model ${getAgentLabel(agent)} is set up to use`;
-  if (agent === template.agent && model === template.model) return 'The model of the template';
-  return template.model === null
-    ? 'The template leaves the model to the agent'
-    : `The template uses ${template.model}`;
 }
 
 interface SubmitProps {
@@ -134,8 +102,8 @@ export function AddRoutineForm({
   const [schedule, setSchedule] = useState(template.schedule ?? 'manual');
   const [prompt, setPrompt] = useState(template.prompt);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const name = typedName ?? getFreeName(template, routines);
-  const nameError = getNameError(name, routines);
+  const name = typedName ?? getFreeRoutineName(template.id, routines);
+  const nameError = getRoutineNameError(name, routines);
   const scheduleLabel = describeScheduleValue(schedule);
   const scheduleError =
     scheduleLabel === null ? 'Enter a cron schedule, such as 0 9 * * 1-5, or manual' : null;
@@ -259,7 +227,7 @@ export function AddRoutineForm({
                 <Field
                   id={modelId}
                   label="Model"
-                  hint={getModelHint(agent, model, template)}
+                  hint={getTemplateModelHint(agent, model, template)}
                   error={null}
                 >
                   <Select
@@ -275,7 +243,7 @@ export function AddRoutineForm({
                     {(model === null || agent !== template.agent) && (
                       <option value="">Default</option>
                     )}
-                    {getModels(agentOption, model).map(name => (
+                    {listModelChoices(agentOption, model).map(name => (
                       <option key={name} value={name}>
                         {name}
                       </option>

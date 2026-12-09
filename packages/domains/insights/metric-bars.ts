@@ -1,9 +1,8 @@
-import type { InsightsMetricDay } from 'domains/insights/types';
-import { formatMetric } from 'domains/run/metrics';
-import type { MetricBar } from './metric-card';
 import { formatDayMonth, formatWeekday, parseLocalDate } from 'utils/date-time';
 
-const MAX_CAPTIONED_DAYS = 7;
+import { formatMetric } from '../run/metrics';
+import { MAX_CAPTIONED_DAYS } from './constants';
+import type { InsightsMetricDay, MetricBar } from './types';
 
 export function getMetricDayBars(days: InsightsMetricDay[]): MetricBar[] {
   return days.map((day, index) => {

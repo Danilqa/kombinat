@@ -69,6 +69,22 @@ export function getAttemptLabel({ attempt, attempts }: Pick<RunRetry, 'attempt' 
   return `Attempt ${attempt} of ${attempts}`;
 }
 
+export function getRetryTitle(
+  run: Pick<RunRecord, 'status'>,
+  retry: Pick<RunRetry, 'attempt' | 'attempts'>,
+): string {
+  return match(run.status)
+    .with(
+      'retrying',
+      () => `Attempt ${retry.attempt - 1} of ${retry.attempts} stopped with an error`,
+    )
+    .with('running', () => `${getAttemptLabel(retry)} is running`)
+    .with('waiting', () => `${getAttemptLabel(retry)} is waiting for the limit to reset`)
+    .otherwise(
+      status => `${getRunStatusLabel(status)} on attempt ${retry.attempt} of ${retry.attempts}`,
+    );
+}
+
 export function getTriggerLabel(trigger: RunTrigger): string {
   return match(trigger)
     .with('schedule', () => 'Scheduled')

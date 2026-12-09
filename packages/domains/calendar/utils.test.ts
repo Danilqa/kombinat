@@ -13,6 +13,7 @@ import {
   buildCalendar,
   countOverlapPairs,
   estimatePlannedMinutes,
+  getCalendarEntryStatusLabel,
   parseCalendarRange,
 } from './utils';
 
@@ -158,4 +159,9 @@ test('a calendar range needs two ISO dates in order, at most 32 days apart', () 
   assert.equal(parse('from=monday&to=2026-11-09T00:00:00Z'), null);
   assert.equal(parse('from=2026-11-02T00:00:00Z'), null);
   assert.equal(parse(''), null);
+});
+
+test('an entry is labelled by the status of its run, or as planned', () => {
+  assert.equal(getCalendarEntryStatusLabel({ kind: 'run', status: 'timed_out' }), 'Timed out');
+  assert.equal(getCalendarEntryStatusLabel({ kind: 'planned' }), 'Planned');
 });

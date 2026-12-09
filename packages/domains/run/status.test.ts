@@ -7,6 +7,7 @@ import {
   checkHasRunFailed,
   checkIsRunActive,
   checkIsRunAtWork,
+  getRetryTitle,
   getRunDurationMs,
 } from './status';
 import type { RunStatus } from './types';
@@ -51,4 +52,18 @@ test('a running run lasts until now, and one that started after now has lasted n
   const now = Date.parse(startedAt);
   assert.equal(getRunDurationMs({ startedAt, endedAt: null }, now + 90_000), 90_000);
   assert.equal(getRunDurationMs({ startedAt, endedAt: null }, now - 700), 0);
+});
+
+test('the title of a retry names the attempt that stopped, the one at work or how the last ended', () => {
+  const retry = { attempt: 2, attempts: 3 };
+  assert.equal(
+    getRetryTitle({ status: 'retrying' }, retry),
+    'Attempt 1 of 3 stopped with an error',
+  );
+  assert.equal(getRetryTitle({ status: 'running' }, retry), 'Attempt 2 of 3 is running');
+  assert.equal(
+    getRetryTitle({ status: 'waiting' }, retry),
+    'Attempt 2 of 3 is waiting for the limit to reset',
+  );
+  assert.equal(getRetryTitle({ status: 'failed' }, retry), 'Failed on attempt 2 of 3');
 });

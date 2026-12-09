@@ -4,6 +4,9 @@ import { describeCron, parseCron } from 'utils/cron';
 import { toApiError, type ApiError } from 'utils/response';
 import { getRoutePath } from 'utils/route';
 
+import { checkHasAccount } from '../agent/utils';
+import type { DaemonStatus } from '../daemon/types';
+import { checkHasSeveralAccounts } from '../daemon/utils';
 import { RETRY_DELAY_MINUTES } from '../run/constants';
 import type { RunId } from '../run/ids';
 import { formatTokenLimit } from '../run/tokens';
@@ -38,6 +41,23 @@ export function getDisabledRoutineError(routine: RoutineName): ApiError {
 
 export function getRoutineExistsError(routine: RoutineName): ApiError {
   return toApiError(409, `A routine named ${routine} already exists. Choose another name`);
+}
+
+export function getWebhookOrPollLabel(
+  routine: Pick<RoutineSummary, 'webhook' | 'schedule'>,
+): string {
+  if (routine.webhook) return routine.schedule ? 'Also runs on webhook' : 'Runs on webhook';
+  return routine.schedule ? 'Also polls for new items' : 'Polls for new items';
+}
+
+export function checkShowsAccount(
+  routine: Pick<RoutineSummary, 'agent' | 'account'>,
+  status: Pick<DaemonStatus, 'accounts'> | undefined,
+): boolean {
+  return (
+    checkHasAccount(routine.agent) &&
+    (routine.account !== null || (status !== undefined && checkHasSeveralAccounts(status)))
+  );
 }
 
 export function listGroups(routines: Pick<RoutineSummary, 'group'>[]): string[] {
@@ -132,6 +152,12 @@ export function getRunCountLabel(runs: number, maxParallel: number): string {
 
 export function getQueuedRunsLabel(count: number): string {
   return `${count} ${count === 1 ? 'run' : 'runs'} queued`;
+}
+
+export function getQueuedRunsPaceLabel(maxParallel: number): string {
+  return maxParallel === 1
+    ? 'They start one after another, as each run ends.'
+    : `They start as runs end, up to ${maxParallel} at once.`;
 }
 
 export function getBudgetLabel(

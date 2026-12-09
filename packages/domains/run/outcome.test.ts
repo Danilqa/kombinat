@@ -4,7 +4,12 @@ import { test } from 'node:test';
 import { isMatching } from 'ts-pattern';
 
 import { makeRunRecord } from './mocks';
-import { checkHasFindings, checkHasNothingToReport, classifyRunOutcome } from './outcome';
+import {
+  checkHasFindings,
+  checkHasNothingToReport,
+  classifyRunOutcome,
+  getRunSummary,
+} from './outcome';
 import { runStatusSchema } from './schemas';
 import type { RunOutcome, RunStatus } from './types';
 
@@ -42,4 +47,16 @@ test('only a succeeded run that was not blocked has findings or is quiet, every 
     const run = makeRunRecord({ status, resultText: 'Opened 2 pull requests.' });
     assert.equal(checkHasFindings(run), isMatching('findings', classifyRunOutcome(run)));
   }
+});
+
+test('the summary of a run is the first line of its error or result, without a heading mark', () => {
+  assert.equal(
+    getRunSummary({ error: null, resultText: '\n## Opened 2 pull requests\nDetails' }),
+    'Opened 2 pull requests',
+  );
+  assert.equal(
+    getRunSummary({ error: 'Timed out after 30 min', resultText: 'Half done' }),
+    'Timed out after 30 min',
+  );
+  assert.equal(getRunSummary({ error: null, resultText: null }), '');
 });

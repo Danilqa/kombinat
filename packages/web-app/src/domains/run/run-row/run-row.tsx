@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { RelativeTime, StatusDot, type StatusDotTone } from 'design-system';
 import { HStack, Text, Box, VStack } from 'design-system/primitives';
-import { getInboxRunSummary } from 'domains/inbox/utils';
+import { getRunSummary } from 'domains/run/outcome';
 import type { RunRecord } from 'domains/run/types';
 import { getRunPath } from '@web-app/paths';
 import { BlockedBadge } from '../blocked-badge';
@@ -20,7 +20,7 @@ export function RunRow({
   hasStatusBadge = true,
   hasBlockedBadge = false,
 }: RunRowProps) {
-  const summary = getInboxRunSummary(run);
+  const summary = getRunSummary(run);
   const blockedCount = hasBlockedBadge ? run.blockedActions.length : 0;
   return (
     <Box as="li">

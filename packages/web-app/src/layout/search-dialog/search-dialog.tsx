@@ -4,9 +4,11 @@ import { useNavigate } from 'react-router';
 import { Badge, Command, Icon, Kbd, useDebouncedValue, useLiveText } from 'design-system';
 import { Text, HStack } from 'design-system/primitives';
 import type { RoutineSummary } from 'domains/routine/types';
+import { checkRoutineMatchesSearch } from 'domains/routine/search';
+import { getRunSearchExcerpt } from 'domains/run/runs-page';
 import type { RunRecord } from 'domains/run/types';
 import { formatRelativeCompact } from 'utils/date-time';
-import { checkMatchesSearch, getSearchExcerpt } from 'utils/search';
+import { checkMatchesSearch } from 'utils/search';
 import { useRoutines, useStartRoutineRunByName } from '@web-app/domains/routine/queries';
 import { useRunsSearch } from '@web-app/domains/run/queries';
 import { RunStatusBadge } from '@web-app/domains/run/components';
@@ -16,16 +18,6 @@ import { navItems, type NavItem } from '../nav-items';
 const RUNS_SEARCH_DELAY_MS = 150;
 const RECENT_RUNS_COUNT = 5;
 const FOUND_RUNS_COUNT = 20;
-
-function checkRoutineMatches(routine: RoutineSummary, search: string): boolean {
-  return checkMatchesSearch(search, [
-    routine.name,
-    routine.description,
-    routine.agent,
-    routine.model,
-    routine.scheduleHuman,
-  ]);
-}
 
 function toRoutineValue(routine: RoutineSummary): string {
   return `routine:${routine.name}`;
@@ -41,13 +33,6 @@ function toRunNowValue(routine: RoutineSummary): string {
 
 function toPageValue(item: NavItem): string {
   return `page:${item.to}`;
-}
-
-function getRunExcerpt(run: RunRecord, search: string): string | null {
-  if (search === '') return null;
-  return (
-    getSearchExcerpt(run.resultText ?? '', search) ?? getSearchExcerpt(run.error ?? '', search)
-  );
 }
 
 interface RoutineItemProps {
@@ -131,7 +116,7 @@ function RunsGroup({ runs, heading, search, onOpen }: RunsGroupProps) {
         <RunItem
           key={`${run.routine}/${run.id}`}
           run={run}
-          excerpt={getRunExcerpt(run, search)}
+          excerpt={getRunSearchExcerpt(run, search)}
           onSelect={() => onOpen(run)}
         />
       ))}
@@ -190,7 +175,9 @@ function SearchPanel({ onClose }: SearchPanelProps) {
   const isSearching = trimmedSearch !== '';
   const isLoadingRuns = runs.isFetching || runsSearch !== trimmedSearch;
   const allRoutines = routines.data ?? [];
-  const foundRoutines = allRoutines.filter(routine => checkRoutineMatches(routine, trimmedSearch));
+  const foundRoutines = allRoutines.filter(routine =>
+    checkRoutineMatchesSearch(routine, trimmedSearch),
+  );
   const runNowRoutines = isSearching
     ? allRoutines.filter(routine => checkMatchesSearch(trimmedSearch, ['Run now', routine.name]))
     : [];

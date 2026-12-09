@@ -38,6 +38,10 @@ export function listChain<T extends ChainedRoutine>(routines: T[], name: Routine
   return chain.length > 1 ? chain : [];
 }
 
+export function listNextRoutines<T extends ChainedRoutine>(chain: T[], name: RoutineName): T[] {
+  return chain.filter(link => link.startsAfter === name);
+}
+
 // Each loop once, in the order its routines would start: [b, a] when a starts after b and b after a.
 export function listChainLoops(routines: ChainedRoutine[]): RoutineName[][] {
   const parents = new Map(routines.map(routine => [routine.name, routine.startsAfter]));

@@ -3,8 +3,7 @@ import { match } from 'ts-pattern';
 import { Icon, cn } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import type { CalendarEntry } from 'domains/calendar/types';
-import { getCalendarEntryTitle } from 'domains/calendar/utils';
-import { getRunStatusLabel } from 'domains/run/status';
+import { getCalendarEntryStatusLabel, getCalendarEntryTitle } from 'domains/calendar/utils';
 import { formatClock } from 'utils/date-time';
 import { getRoutinePath, getRunPath } from '@web-app/paths';
 import { getBlockStyle, getBlockVariant } from './block-styles';
@@ -16,13 +15,6 @@ function getEntryHref(entry: CalendarEntry): string {
   return match(entry)
     .with({ kind: 'run' }, run => getRunPath(run.routine, run.runId))
     .with({ kind: 'planned' }, planned => getRoutinePath(planned.routine))
-    .exhaustive();
-}
-
-function getEntryStatusLabel(entry: CalendarEntry): string {
-  return match(entry)
-    .with({ kind: 'run' }, run => getRunStatusLabel(run.status))
-    .with({ kind: 'planned' }, () => 'Planned')
     .exhaustive();
 }
 
@@ -121,7 +113,7 @@ export function CalendarBlock({ positioned, overlapLabel, isDetailed }: Calendar
               tone="secondary"
               className="w-full truncate"
             >
-              {getEntryStatusLabel(entry)}
+              {getCalendarEntryStatusLabel(entry)}
             </Text>
           </>
         )}

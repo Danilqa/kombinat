@@ -3,14 +3,9 @@ import { X } from 'lucide-react';
 import { Button, Card, SectionHeader } from 'design-system';
 import { Box, Text, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
+import { getQueuedRunsPaceLabel } from 'domains/routine/utils';
 import type { QueuedRun } from 'domains/run/types';
 import { useCancelQueuedRuns } from '../queries';
-
-function getQueuedRunsNote(maxParallel: number): string {
-  return maxParallel === 1
-    ? 'They start one after another, as each run ends.'
-    : `They start as runs end, up to ${maxParallel} at once.`;
-}
 
 interface QueuedRunsSectionProps {
   routine: RoutineName;
@@ -38,7 +33,7 @@ export function QueuedRunsSection({ routine, queuedRuns, runNowRef }: QueuedRuns
       <Card.Root>
         <HStack align="center" justify="between" gap="3" className="min-h-11 px-4 py-1.5">
           <Text as="p" variant="body-sm" tone="secondary" className="min-w-0">
-            {getQueuedRunsNote(first.maxParallel)}
+            {getQueuedRunsPaceLabel(first.maxParallel)}
           </Text>
           <Button
             variant="tertiary"

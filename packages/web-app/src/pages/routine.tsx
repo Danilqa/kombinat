@@ -11,11 +11,10 @@ import {
   Tabs,
 } from 'design-system';
 import { Text, Box, HStack } from 'design-system/primitives';
-import { checkHasAccount } from 'domains/agent/utils';
-import { checkHasSeveralAccounts } from 'domains/daemon/utils';
+import { listNextRoutines } from 'domains/routine/chain';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import type { RoutineDetail } from 'domains/routine/types';
-import { checkHasWebhookOrPoll } from 'domains/routine/utils';
+import { checkHasWebhookOrPoll, checkShowsAccount } from 'domains/routine/utils';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
 import { RoutineMetricsSection } from '@web-app/domains/insights/components';
 import { NotifyMenu } from '@web-app/domains/inbox/components';
@@ -85,9 +84,7 @@ interface RoutineViewProps {
 function RoutineView({ routine, runNowRef }: RoutineViewProps) {
   const runs = useRuns(routine.name, { latestRun: routine.lastRun });
   const { data: status } = useDaemonStatus();
-  const hasAccount =
-    checkHasAccount(routine.agent) &&
-    (routine.account !== null || (status !== undefined && checkHasSeveralAccounts(status)));
+  const hasAccount = checkShowsAccount(routine, status);
   const memory = routine.memoryNotes;
   const hasWebhookOrPoll = checkHasWebhookOrPoll(routine);
   const [tab, setTab] = useTabSearchParam([
@@ -102,7 +99,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
         <RoutineDetailList
           routine={routine}
           hasAccount={hasAccount}
-          nextRoutines={routine.chain.filter(link => link.startsAfter === routine.name)}
+          nextRoutines={listNextRoutines(routine.chain, routine.name)}
         />
       </Card.Root>
       {routine.metrics.length > 0 && (

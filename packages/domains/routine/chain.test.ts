@@ -8,6 +8,7 @@ import {
   formatChainRunsSummary,
   listChain,
   listChainLoops,
+  listNextRoutines,
 } from './chain';
 import { routineNameSchema, type RoutineName } from './ids';
 import type { ChainCondition, ChainedRoutine } from './types';
@@ -96,4 +97,15 @@ test('the routine after a run starts only when the run ended as its condition as
   assert.deepEqual(meeting('succeeds'), [true, true, true, false, false, false]);
   assert.deepEqual(meeting('fails'), [false, false, false, true, true, false]);
   assert.deepEqual(meeting('has-findings'), [true, false, false, false, false, false]);
+});
+
+test('the next routines of a routine are the ones of its chain that start after it', () => {
+  const chain = [
+    routine('night'),
+    routine('review', 'night'),
+    routine('cleanup', 'night'),
+    routine('notes', 'review'),
+  ];
+  assert.deepEqual(names(listNextRoutines(chain, name('night'))), ['review', 'cleanup']);
+  assert.deepEqual(names(listNextRoutines(chain, name('notes'))), []);
 });

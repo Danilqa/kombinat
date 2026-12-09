@@ -9,11 +9,12 @@ import { useRunNotifications } from '@web-app/domains/inbox/use-run-notification
 import { UpdateCard } from '@web-app/domains/release/components';
 import { useAppBadge, useFocusMainOnNavigate } from '@web-app/hooks';
 import { AppFooter, AppHeader } from '@web-app/layout';
+import { ROUTINES_PATH } from '@web-app/paths';
 
 const MAIN_ID = 'main';
 
 function AppLayout() {
-  const { announcement, banner, footer } = useCustomization();
+  const { announcement, footer, pages } = useCustomization();
   useFocusMainOnNavigate(MAIN_ID);
   useLiveUpdates();
   useAppBadge(useInbox().data?.runs.length);
@@ -27,7 +28,7 @@ function AppLayout() {
         </a>
         {announcement}
         <AppHeader />
-        {banner}
+        {pathname === ROUTINES_PATH && pages?.routines?.banner}
         <Box
           id={MAIN_ID}
           tabIndex={-1}

@@ -1,8 +1,30 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { ToolItem } from './types';
-import { countToolSearchMatches, getHookLabel, getMessageLabel, getTurnsLabel } from './utils';
+import type { InitItem, ToolItem } from './types';
+import {
+  countToolSearchMatches,
+  getAgentCwd,
+  getHookLabel,
+  getMessageLabel,
+  getTurnsLabel,
+} from './utils';
+
+const makeInit = (key: string, cwd: string | null): InitItem => ({
+  kind: 'init',
+  key,
+  model: null,
+  cwd,
+  toolCount: null,
+  permissionMode: null,
+});
+
+test('the agent works in the folder its first init names, and in none when it names none', () => {
+  const items = [makeInit('init-1', '/repo'), makeInit('init-2', '/other')];
+  assert.equal(getAgentCwd({ eventCount: 2, items }), '/repo');
+  assert.equal(getAgentCwd({ eventCount: 1, items: [makeInit('init-1', null)] }), null);
+  assert.equal(getAgentCwd({ eventCount: 0, items: [] }), null);
+});
 
 test('a hook is labelled by its phase', () => {
   assert.equal(getHookLabel('before'), 'Before hook');

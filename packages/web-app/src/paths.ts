@@ -4,7 +4,8 @@ import type { RoutineTemplateId } from 'domains/template/ids';
 
 export const ROUTINES_PATH = '/';
 export const ROUTINE_PATH = '/routines/:name';
-export const ROUTINE_RUN_PATH = '/routines/:name/run';
+export const ROUTINE_PATH_PREFIX = '/routines/';
+export const CHANGE_PROMPT_PATH = '/routines/:name/run';
 // Not under /routines, where a routine named templates would hide the page.
 export const TEMPLATES_PATH = '/templates';
 export const TEMPLATE_PATH = '/templates/:id';
@@ -20,10 +21,10 @@ export function getGroupPath(group: string): string {
 }
 
 export function getRoutinePath(name: RoutineName): string {
-  return `/routines/${encodeURIComponent(name)}`;
+  return `${ROUTINE_PATH_PREFIX}${encodeURIComponent(name)}`;
 }
 
-export function getRoutineRunPath(name: RoutineName): string {
+export function getChangePromptPath(name: RoutineName): string {
   return `${getRoutinePath(name)}/run`;
 }
 

@@ -18,6 +18,9 @@ import type {
   RunCalendarEntry,
 } from './types';
 
+type EntryWithStatus =
+  Pick<RunCalendarEntry, 'kind' | 'status'> | Pick<PlannedCalendarEntry, 'kind'>;
+
 const DEFAULT_PLANNED_MINUTES = 20;
 const MIN_BLOCK_MINUTES = 10;
 
@@ -56,6 +59,13 @@ export function getCalendarEntryOverlapLabel(
 ): string | null {
   const names = [...new Set(entry.overlaps.map(id => routinesById.get(id) ?? id))];
   return names.length > 0 ? `Overlaps with ${names.join(', ')}` : null;
+}
+
+export function getCalendarEntryStatusLabel(entry: EntryWithStatus): string {
+  return match(entry)
+    .with({ kind: 'run' }, run => getRunStatusLabel(run.status))
+    .with({ kind: 'planned' }, () => 'Planned')
+    .exhaustive();
 }
 
 export function getCalendarEntryTitle(entry: CalendarEntry, overlapLabel: string | null): string {

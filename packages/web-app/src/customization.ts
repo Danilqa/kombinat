@@ -5,12 +5,20 @@ export interface CustomRoute {
   element: ReactNode;
 }
 
+export interface PageCustomization {
+  title?: string;
+  banner?: ReactNode;
+}
+
+export interface PagesCustomization {
+  routines?: PageCustomization;
+}
+
 export interface Customization {
   announcement?: ReactNode;
-  banner?: ReactNode;
   footer?: ReactNode;
   routes?: CustomRoute[];
-  routinesTitle?: string;
+  pages?: PagesCustomization;
 }
 
 export const CustomizationContext = createContext<Customization>({});

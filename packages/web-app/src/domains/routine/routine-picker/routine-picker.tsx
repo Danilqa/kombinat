@@ -4,7 +4,7 @@ import { Button, Command, Icon, Popover, cn } from 'design-system';
 import { Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineSummary } from 'domains/routine/types';
-import { checkMatchesSearch } from 'utils/search';
+import { checkRoutineMatchesSearch } from 'domains/routine/search';
 
 interface RoutinePickerProps {
   routines: RoutineSummary[];
@@ -27,9 +27,7 @@ export function RoutinePicker({
     setWasOpen(isOpen);
     if (isOpen) setSearch('');
   }
-  const foundRoutines = routines.filter(routine =>
-    checkMatchesSearch(search, [routine.name, routine.description, routine.agent, routine.cwd]),
-  );
+  const foundRoutines = routines.filter(routine => checkRoutineMatchesSearch(routine, search));
 
   function choose(name: RoutineName) {
     onChange(name);

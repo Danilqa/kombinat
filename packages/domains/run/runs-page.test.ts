@@ -8,6 +8,7 @@ import {
   decodeRunsCursor,
   encodeRunsCursor,
   filterRuns,
+  getRunSearchExcerpt,
   paginateRuns,
   parseRunsPageQuery,
 } from './runs-page';
@@ -88,4 +89,12 @@ test('filters runs by their routine, id, status, trigger, model, result and erro
   assert.deepEqual(toIds(filterRuns(runs, 'run-2')), ['fix-e2e-tests/run-2']);
   assert.deepEqual(filterRuns(runs, 'email'), []);
   assert.equal(filterRuns(runs, null), runs);
+});
+
+test('a found run shows the words around the search in its result, else in its error', () => {
+  const run = { resultText: 'Opened PR #42 for the flaky checkout test', error: 'Exit code 1' };
+  assert.equal(getRunSearchExcerpt(run, ''), null);
+  assert.equal(getRunSearchExcerpt(run, 'flaky'), 'Opened PR #42 for the flaky checkout test');
+  assert.equal(getRunSearchExcerpt(run, 'exit'), 'Exit code 1');
+  assert.equal(getRunSearchExcerpt({ resultText: null, error: null }, 'flaky'), null);
 });

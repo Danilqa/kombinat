@@ -1,6 +1,7 @@
 import { match } from 'ts-pattern';
 
-import type { AgentName } from '../agent/types';
+import type { AgentName, AgentOption } from '../agent/types';
+import { getAgentLabel } from '../agent/utils';
 import type { RoutineTemplate, RoutineTemplateCategory, RoutineTemplateNeed } from './types';
 
 export function getTemplateCategoryLabel(category: RoutineTemplateCategory): string {
@@ -28,4 +29,27 @@ export function checkCanUseAgent(template: RoutineTemplate, agent: AgentName): b
     .with('claude', 'codex', () => template.command === null)
     .with('command', () => false)
     .exhaustive();
+}
+
+// The template's model belongs to its agent. Another agent starts from its own default.
+export function getTemplateModel(template: RoutineTemplate, agent: AgentName): string | null {
+  return agent === template.agent ? template.model : null;
+}
+
+// The template's model stays in the list even when the machine doesn't name it.
+export function listModelChoices(option: AgentOption | undefined, model: string | null): string[] {
+  const models = option?.models ?? [];
+  return model === null || models.includes(model) ? models : [model, ...models];
+}
+
+export function getTemplateModelHint(
+  agent: AgentName,
+  model: string | null,
+  template: RoutineTemplate,
+): string {
+  if (model === null) return `The model ${getAgentLabel(agent)} is set up to use`;
+  if (agent === template.agent && model === template.model) return 'The model of the template';
+  return template.model === null
+    ? 'The template leaves the model to the agent'
+    : `The template uses ${template.model}`;
 }

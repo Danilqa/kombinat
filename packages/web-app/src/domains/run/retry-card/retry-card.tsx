@@ -1,11 +1,11 @@
 import { Loader, RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
-import { isMatching, match } from 'ts-pattern';
+import { isMatching } from 'ts-pattern';
 
 import { Button, Callout, Icon } from 'design-system';
 import { Text, HStack } from 'design-system/primitives';
 import { RETRY_DELAY_MINUTES } from 'domains/run/constants';
-import { getAttemptLabel, getRunStatusLabel } from 'domains/run/status';
+import { getRetryTitle } from 'domains/run/status';
 import type { RunRecord, UsageLimitWaitAction } from 'domains/run/types';
 import type { RunRetry } from 'domains/transcript/types';
 import { toPreview } from 'domains/transcript/utils';
@@ -107,19 +107,6 @@ function RetryWaitText({ retry }: RetryWaitTextProps) {
   );
 }
 
-function getTitle(run: RunRecord, retry: RunRetry): string {
-  return match(run.status)
-    .with(
-      'retrying',
-      () => `Attempt ${retry.attempt - 1} of ${retry.attempts} stopped with an error`,
-    )
-    .with('running', () => `${getAttemptLabel(retry)} is running`)
-    .with('waiting', () => `${getAttemptLabel(retry)} is waiting for the limit to reset`)
-    .otherwise(
-      status => `${getRunStatusLabel(status)} on attempt ${retry.attempt} of ${retry.attempts}`,
-    );
-}
-
 interface RetryCardProps {
   run: RunRecord;
   retry: RunRetry;
@@ -132,7 +119,7 @@ export function RetryCard({ run, retry }: RetryCardProps) {
   return (
     <Callout.Root tone={isRetrying ? 'info' : 'neutral'} aria-labelledby={titleId} className="mb-6">
       <Callout.Title id={titleId} icon={RotateCcw} iconTone="info">
-        {getTitle(run, retry)}
+        {getRetryTitle(run, retry)}
       </Callout.Title>
       <Callout.Description className="wrap-anywhere">
         Attempt {retry.attempt - 1} stopped at{' '}

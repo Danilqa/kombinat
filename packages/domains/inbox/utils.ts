@@ -5,7 +5,7 @@ import { toApiError, type ApiError } from 'utils/response';
 
 import type { RoutineName } from '../routine/ids';
 import { getBlockedLabel } from '../run/blocked-actions';
-import { classifyRunOutcome } from '../run/outcome';
+import { classifyRunOutcome, getRunSummary } from '../run/outcome';
 import { checkIsRunActive, getRunStatusLabel } from '../run/status';
 import type { RunRecord } from '../run/types';
 import {
@@ -80,12 +80,6 @@ export function groupInboxRuns(runs: RunRecord[]): InboxSection[] {
   })).filter(section => section.runs.length > 0);
 }
 
-export function getInboxRunSummary(run: Pick<RunRecord, 'error' | 'resultText'>): string {
-  const text = run.error ?? run.resultText ?? '';
-  const line = text.split('\n').find(candidate => candidate.trim() !== '') ?? '';
-  return line.replace(/^\s*#+\s*/, '').trim();
-}
-
 export function getNotifyLevelLabel(level: NotifyLevel): string {
   return match(level)
     .with('failures_and_findings', () => 'Failures and findings')
@@ -152,7 +146,7 @@ function getRunNotificationTitle(run: RunRecord): string {
 }
 
 function getRunNotificationBody(run: RunRecord): string {
-  const summary = getInboxRunSummary(run);
+  const summary = getRunSummary(run);
   const status =
     run.blockedActions.length === 0
       ? getRunStatusLabel(run.status)

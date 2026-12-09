@@ -4,7 +4,7 @@ import { Badge, EmptyState, Icon, RelativeTime, Table, Tooltip } from 'design-sy
 import { Text, Box, HStack } from 'design-system/primitives';
 import { checkHasAccount, getAccountLabel, listAccounts } from 'domains/agent/utils';
 import type { RoutineSummary } from 'domains/routine/types';
-import { checkHasWebhookOrPoll } from 'domains/routine/utils';
+import { checkHasWebhookOrPoll, getWebhookOrPollLabel } from 'domains/routine/utils';
 import { formatTokens, getTokenTotal } from 'domains/run/tokens';
 import type { TokenUsage } from 'domains/run/types';
 import { getSkipReasonLabel } from 'domains/scheduler/utils';
@@ -20,13 +20,8 @@ interface ScheduleCellProps {
   routine: RoutineSummary;
 }
 
-function getWebhookLabel(routine: RoutineSummary): string {
-  if (routine.webhook) return routine.schedule ? 'Also runs on webhook' : 'Runs on webhook';
-  return routine.schedule ? 'Also polls for new items' : 'Polls for new items';
-}
-
 function ScheduleCell({ routine }: ScheduleCellProps) {
-  const webhookLabel = getWebhookLabel(routine);
+  const webhookLabel = getWebhookOrPollLabel(routine);
   return (
     <Text as="div" tone="fg">
       {routine.schedule ? (

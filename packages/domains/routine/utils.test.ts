@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { accountNameSchema } from '../agent/ids';
 import { routineNameSchema } from './ids';
 import {
+  checkShowsAccount,
   describeScheduleValue,
   getBudgetLabel,
   getGroupLabel,
   getDisabledRoutineError,
+  getQueuedRunsPaceLabel,
   getRoutineExistsError,
   getScheduleLabel,
   getScheduleValueError,
   getUnknownRoutineError,
+  getWebhookOrPollLabel,
   getWebhookPath,
   listGroupRoutines,
   listGroups,
@@ -92,4 +96,39 @@ test('a schedule that is neither a cron nor manual has an error', () => {
   assert.equal(getScheduleValueError('manual'), null);
   assert.equal(getScheduleValueError('0 9 * * 1-5'), null);
   assert.equal(getScheduleValueError('every day'), 'every day is not a cron schedule or manual');
+});
+
+test('a routine shows its account when its agent signs in and it names one or the machine has several', () => {
+  const work = accountNameSchema.parse('work');
+  const several = {
+    accounts: [
+      { name: null, routines: 1, claudeUsage: null },
+      { name: work, routines: 1, claudeUsage: null },
+    ],
+  };
+  const one = { accounts: [{ name: null, routines: 2, claudeUsage: null }] };
+  assert.equal(checkShowsAccount({ agent: 'claude', account: work }, one), true);
+  assert.equal(checkShowsAccount({ agent: 'claude', account: work }, undefined), true);
+  assert.equal(checkShowsAccount({ agent: 'claude', account: null }, several), true);
+  assert.equal(checkShowsAccount({ agent: 'codex', account: null }, one), false);
+  assert.equal(checkShowsAccount({ agent: 'claude', account: null }, undefined), false);
+  assert.equal(checkShowsAccount({ agent: 'command', account: null }, several), false);
+});
+
+test('a routine that takes webhooks or polls says so, and also when it has a schedule', () => {
+  assert.equal(getWebhookOrPollLabel({ webhook: true, schedule: null }), 'Runs on webhook');
+  assert.equal(
+    getWebhookOrPollLabel({ webhook: true, schedule: '0 8 * * *' }),
+    'Also runs on webhook',
+  );
+  assert.equal(getWebhookOrPollLabel({ webhook: false, schedule: null }), 'Polls for new items');
+  assert.equal(
+    getWebhookOrPollLabel({ webhook: false, schedule: '0 8 * * *' }),
+    'Also polls for new items',
+  );
+});
+
+test('queued runs start one after another, or as many at once as the routine allows', () => {
+  assert.equal(getQueuedRunsPaceLabel(1), 'They start one after another, as each run ends.');
+  assert.equal(getQueuedRunsPaceLabel(3), 'They start as runs end, up to 3 at once.');
 });
