@@ -4,16 +4,16 @@ import { Badge, Card, ErrorState, LoadingState, PageHeader } from 'design-system
 import { Text, Box, HStack } from 'design-system/primitives';
 import type { AgentName } from 'domains/agent/types';
 import { getAgentLabel } from 'domains/agent/utils';
-import { routineTemplateIdSchema } from 'domains/routine/ids';
-import { findRoutineTemplate } from 'domains/routine/templates';
-import type { RoutineTemplate } from 'domains/routine/types';
+import { routineTemplateIdSchema } from 'domains/template/ids';
+import { findRoutineTemplate } from 'domains/template/templates';
+import type { RoutineTemplate } from 'domains/template/types';
 import { useAgents } from '@web-app/domains/agent/queries';
+import { useAddRoutine, useRoutines } from '@web-app/domains/routine/queries';
 import {
   AddRoutineForm,
   TemplateNeedBadge,
   TemplateSettings,
-} from '@web-app/domains/routine/components';
-import { useAddRoutine, useRoutines } from '@web-app/domains/routine/queries';
+} from '@web-app/domains/template/components';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH, TEMPLATES_PATH, getRoutinePath } from '@web-app/paths';
 

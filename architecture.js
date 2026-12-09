@@ -44,6 +44,7 @@ export const SHARED_DOMAIN_LEVELS = [
   ['transcript', 'scheduler', 'daemon', 'webhook', 'settings', 'release'],
   ['run'],
   ['routine', 'calendar', 'inbox', 'insights'],
+  ['template'],
 ];
 
 export const DAEMON_DOMAIN_LEVELS = [

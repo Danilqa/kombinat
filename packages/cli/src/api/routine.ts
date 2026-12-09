@@ -10,7 +10,6 @@ import {
   oneTimeRunRequestSchema,
   startRunRequestSchema,
 } from 'domains/routine/schemas';
-import { findRoutineTemplate } from 'domains/routine/templates';
 import type { ChainLink, RoutineDetail, RoutineSummary } from 'domains/routine/types';
 import { listChain } from 'domains/routine/chain';
 import { getScheduleLabel } from 'domains/routine/utils';
@@ -27,6 +26,7 @@ import {
   listRoutineOneTimeRuns,
   removeOneTimeRun,
 } from 'domains/scheduler/utils';
+import { findRoutineTemplate } from 'domains/template/templates';
 import { getDayWindowStart } from 'utils/date-time';
 import { parseJson } from 'utils/json';
 

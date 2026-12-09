@@ -4,9 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { AGENT_KIND_ERROR } from 'domains/routine/constants';
 import { routineNameSchema } from 'domains/routine/ids';
-import { ROUTINE_TEMPLATES } from 'domains/routine/templates';
+import { AGENT_KIND_ERROR } from 'domains/template/constants';
+import { ROUTINE_TEMPLATES } from 'domains/template/templates';
 
 import { addRoutineFromTemplate } from './templates';
 import { buildRoutine, listRoutineProblems } from './utils';

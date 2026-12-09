@@ -2,8 +2,8 @@ import { Link } from 'react-router';
 import { Badge } from 'design-system';
 import { Text, VStack, Box, HStack } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
-import type { RoutineTemplate } from 'domains/routine/types';
 import { describeScheduleValue } from 'domains/routine/utils';
+import type { RoutineTemplate } from 'domains/template/types';
 import { getTemplatePath } from '@web-app/paths';
 import { TemplateNeedBadge } from '../template-need-badge';
 

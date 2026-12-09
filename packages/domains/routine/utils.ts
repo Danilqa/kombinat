@@ -2,19 +2,11 @@ import { match } from 'ts-pattern';
 
 import { describeCron, parseCron } from 'utils/cron';
 
-import type { AgentName } from '../agent/types';
 import { RETRY_DELAY_MINUTES } from '../run/constants';
 import type { RunId } from '../run/ids';
 import { formatTokenLimit } from '../run/tokens';
 import { ALL_GROUPS, NO_GROUP } from './constants';
-import type {
-  MemoryChange,
-  RoutineMemory,
-  RoutineSummary,
-  RoutineTemplate,
-  RoutineTemplateCategory,
-  RoutineTemplateNeed,
-} from './types';
+import type { MemoryChange, RoutineMemory, RoutineSummary } from './types';
 
 type WebhookSettings = Pick<RoutineSummary, 'webhook' | 'poll'>;
 
@@ -78,33 +70,6 @@ function countNewLines(text: string, comparedTo: string): number {
 // Blank lines do not count, and a moved line counts as kept.
 export function countChangedLines(before: string, after: string): ChangedLines {
   return { added: countNewLines(after, before), removed: countNewLines(before, after) };
-}
-
-export function getTemplateCategoryLabel(category: RoutineTemplateCategory): string {
-  return match(category)
-    .with('code', () => 'Code')
-    .with('product', () => 'Product')
-    .with('watch', () => 'Watch')
-    .with('reports', () => 'Reports')
-    .with('home', () => 'Home')
-    .exhaustive();
-}
-
-export function getTemplateNeedLabel(need: RoutineTemplateNeed): string {
-  return match(need)
-    .with('git-repository', () => 'Git repository')
-    .with('github-cli', () => 'GitHub CLI')
-    .with('macos', () => 'macOS')
-    .exhaustive();
-}
-
-// A command takes no prompt, model or memory, so a template never changes to one or from one.
-export function checkCanUseAgent(template: RoutineTemplate, agent: AgentName): boolean {
-  if (agent === template.agent) return true;
-  return match(agent)
-    .with('claude', 'codex', () => template.command === null)
-    .with('command', () => false)
-    .exhaustive();
 }
 
 export function getScheduleLabel(schedule: string | null): string {

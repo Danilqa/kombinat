@@ -7,9 +7,10 @@ import { agentNameSchema } from 'domains/agent/schemas';
 import type { AgentName, AgentOption } from 'domains/agent/types';
 import { getAgentLabel } from 'domains/agent/utils';
 import { ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
-import type { AddRoutineRequest, RoutineSummary, RoutineTemplate } from 'domains/routine/types';
+import type { AddRoutineRequest, RoutineSummary } from 'domains/routine/types';
 import { describeScheduleValue } from 'domains/routine/utils';
-import { PromptEditor } from '../prompt-editor';
+import type { RoutineTemplate } from 'domains/template/types';
+import { PromptEditor } from '@web-app/domains/routine/components';
 
 function getFreeName(template: RoutineTemplate, routines: RoutineSummary[]): string {
   const taken = new Set<string>(routines.map(routine => routine.name));

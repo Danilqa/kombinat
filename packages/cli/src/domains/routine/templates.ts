@@ -2,10 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import type { AgentName } from 'domains/agent/types';
-import { AGENT_KIND_ERROR } from 'domains/routine/constants';
 import type { RoutineName } from 'domains/routine/ids';
-import type { RoutineTemplate } from 'domains/routine/types';
-import { checkCanUseAgent, describeScheduleValue } from 'domains/routine/utils';
+import { describeScheduleValue } from 'domains/routine/utils';
+import { AGENT_KIND_ERROR } from 'domains/template/constants';
+import type { RoutineTemplate } from 'domains/template/types';
+import { checkCanUseAgent } from 'domains/template/utils';
 import { getErrorMessage } from 'utils/error';
 
 import { config } from '../../config';

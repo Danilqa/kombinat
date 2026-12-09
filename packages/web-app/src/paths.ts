@@ -1,5 +1,6 @@
-import type { RoutineName, RoutineTemplateId } from 'domains/routine/ids';
+import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
+import type { RoutineTemplateId } from 'domains/template/ids';
 
 export const ROUTINES_PATH = '/';
 export const ROUTINE_PATH = '/routines/:name';

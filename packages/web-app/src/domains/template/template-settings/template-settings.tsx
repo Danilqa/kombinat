@@ -1,6 +1,6 @@
 import { type DetailEntry, DetailList } from 'design-system';
-import type { RoutineTemplate } from 'domains/routine/types';
 import { getRetriesLabel } from 'domains/routine/utils';
+import type { RoutineTemplate } from 'domains/template/types';
 
 // Effort and permission mean something else to each agent, so another agent starts from its own.
 function getEntries(template: RoutineTemplate, isTemplateAgent: boolean): DetailEntry[] {

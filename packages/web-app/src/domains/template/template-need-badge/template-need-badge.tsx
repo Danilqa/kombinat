@@ -1,8 +1,8 @@
 import { GitBranch, Laptop, SquareTerminal } from 'lucide-react';
 import { match } from 'ts-pattern';
 import { Badge } from 'design-system';
-import type { RoutineTemplateNeed } from 'domains/routine/types';
-import { getTemplateNeedLabel } from 'domains/routine/utils';
+import type { RoutineTemplateNeed } from 'domains/template/types';
+import { getTemplateNeedLabel } from 'domains/template/utils';
 
 interface TemplateNeedBadgeProps {
   need: RoutineTemplateNeed;

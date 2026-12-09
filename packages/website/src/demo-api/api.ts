@@ -22,21 +22,14 @@ import {
   oneTimeRunRequestSchema,
   startRunRequestSchema,
 } from 'domains/routine/schemas';
-import { findRoutineTemplate } from 'domains/routine/templates';
 import type {
   ChainLink,
   RoutineDetail,
   RoutineMemory,
   RoutineSummary,
 } from 'domains/routine/types';
-import { AGENT_KIND_ERROR } from 'domains/routine/constants';
 import { listChain } from 'domains/routine/chain';
-import {
-  checkCanUseAgent,
-  countChangedLines,
-  describeScheduleValue,
-  getScheduleLabel,
-} from 'domains/routine/utils';
+import { countChangedLines, describeScheduleValue, getScheduleLabel } from 'domains/routine/utils';
 import { buildAllowMessage, listBlockedRules } from 'domains/run/blocked-actions';
 import { MAX_RUNS, RUNS_CURSOR_ERROR } from 'domains/run/constants';
 import { runIdSchema, type RunId } from 'domains/run/ids';
@@ -63,6 +56,9 @@ import {
   listRoutineOneTimeRuns,
   removeOneTimeRun,
 } from 'domains/scheduler/utils';
+import { AGENT_KIND_ERROR } from 'domains/template/constants';
+import { findRoutineTemplate } from 'domains/template/templates';
+import { checkCanUseAgent } from 'domains/template/utils';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from 'utils/date-time';
 import { parseJson } from 'utils/json';
 
