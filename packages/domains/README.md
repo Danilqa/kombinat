@@ -5,12 +5,12 @@ A domain is the top path of an API request, or a type that several domains share
 - API paths: `/api/routines` is routine, `/api/runs` is run, `/api/calendar` is calendar, `/api/status` and `/api/events` are daemon, `/api/settings` is settings, `/api/agents` is agent, `/api/releases` is release, `/api/inbox` is inbox and `/api/insights` is insights.
 - Shared types: transcript, scheduler (skips) and webhook (queued webhooks and webhook calls).
 
-Each domain has up to two halves with the same name:
+A domain lives in up to five folders with the same name. Two of them are its halves:
 
 - `packages/domains/<domain>`, this package: what every app needs, in pure TypeScript. The daemon, the TUI, the web app and e2e all import it.
 - `packages/cli/src/domains/<domain>`: how the daemon does it, with files, child processes and config.
 
-The dashboards show a domain from folders of the same name: `packages/web-app/src/domains/<domain>` holds its React Query hooks and components, and `packages/tui/src/domains/<domain>` what the terminal draws.
+The dashboards and the demo site show a domain from the other three: `packages/web-app/src/domains/<domain>` holds its React Query hooks and components, `packages/tui/src/domains/<domain>` what the terminal draws, and `packages/website/src/domains/<domain>` what only the demo site shows, such as the changelog of release.
 
 ## Map
 
@@ -434,20 +434,20 @@ Its health is `unreachable` when the request fails, `stale` when there has been 
 
 ## Dependency orders
 
-A domain imports only the domains on the levels before its own, never one on its own level. There is one order of levels per half:
+A domain imports only the domains on the levels before its own, never one on its own level. There is one order of levels per half. The [Domains section of AGENTS.md](../../AGENTS.md#domains) writes them out, and [architecture.js](../../architecture.js) keeps them for the checks. Why each is what it is:
 
-- Shared: `agent`, `transcript`, `scheduler`, `daemon`, `webhook`, `settings` and `release`, then `run`, then `routine`, `calendar`, `inbox` and `insights`. A run record holds its agent's name, a run's transcript request returns a transcript, a routine summary embeds its last run and last skip and a detail its queued webhooks and webhook calls, calendar entries carry run statuses and triggers, the inbox lists runs and insights sum them.
-- Daemon: `agent`, `settings`, `inbox` and `release`, then `routine`, then `run`, then `webhook`, then `scheduler`. A routine validates its agent's settings, a run's retention comes from the settings, a run starts a routine's agent, a webhook starts or queues a run, and the scheduler loads routines and starts runs and queued webhooks.
+- Shared: a run record holds its agent's name, a run's transcript request returns a transcript, a routine summary embeds its last run and last skip and a detail its queued webhooks and webhook calls, calendar entries carry run statuses and triggers, the inbox lists runs and insights sum them.
+- Daemon: a routine validates its agent's settings, a run's retention comes from the settings, a run starts a routine's agent, a webhook starts or queues a run, and the scheduler loads routines and starts runs and queued webhooks.
 
-The orders differ, because routine is below run in the daemon but above it in the shared half. Each half is acyclic on its own, and any daemon domain may import any shared domain. The domain folders of `web-app` and `tui` follow the shared order. ESLint enforces both orders on static imports, tests included: the agent adapter tests build their task with `makeAgentTask` instead of importing routine code. It does not see `await import()`, which tests use to load modules after they set the environment, so check those imports by hand.
+The orders differ, because routine is below run in the daemon but above it in the shared half. Each half is acyclic on its own, and any daemon domain may import any shared domain. The domain folders of `web-app`, `tui` and `website` follow the shared order. ESLint flags an import that breaks an order as you write it, and `architecture.test.js`, part of `pnpm test`, checks every import by the file it reaches, tests and `await import()` included: the agent adapter tests build their task with `makeAgentTask` instead of importing routine code, and the tests that load modules with `await import()` after they set the environment keep to the order too.
 
 Besides its levels, a shared domain may import the `ids.ts` of any other, see [Ids](#ids).
 
 ## Ids
 
-An id is a branded string: `RoutineName` is a routine's name, which is its id, `RunId` a run's id, `CalendarEntryId` a calendar entry's id, `WebhookCallId` a webhook call's id and `SessionId` an agent's session. A plain `string` does not pass for an id, and one id does not pass for another. A string becomes an id only through its schema's `parse`, where it comes in: a routine file, a state folder, a URL, a CLI argument, an agent's output or a test. The brand exists only in types, so the JSON stays the same.
+An id is a branded string: `RoutineName` is a routine's name, which is its id, `RunId` a run's id, `CalendarEntryId` a calendar entry's id, `WebhookCallId` a webhook call's id `SessionId` an agent's session and `ReleaseVersion` a release's version. A plain `string` does not pass for an id, and one id does not pass for another. A string becomes an id only through its schema's `parse`, where it comes in: a routine file, a state folder, a URL, a CLI argument, an agent's output or a test. The brand exists only in types, so the JSON stays the same.
 
-Each id lives with its schema in the `ids.ts` of the domain it names: `routine/ids`, `run/ids`, `calendar/ids`, `webhook/ids` and `agent/ids`. Ids cross the levels: a run record holds its routine's name and a queued webhook its run's id, while routine sits above run and run above webhook. So `ids.ts` imports only zod, which keeps it a leaf that any domain can import without a cycle. In `routine/schemas.ts`, the routine name would make one: that file imports the run schemas, which need the routine name as they load.
+Each id lives with its schema in the `ids.ts` of the domain it names: `routine/ids`, `run/ids`, `calendar/ids`, `webhook/ids`, `agent/ids` and `release/ids`. Ids cross the levels: a run record holds its routine's name and a queued webhook its run's id, while routine sits above run and run above webhook. So `ids.ts` imports only zod, which keeps it a leaf that any domain can import without a cycle. In `routine/schemas.ts`, the routine name would make one: that file imports the run schemas, which need the routine name as they load.
 
 ## Files
 

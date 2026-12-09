@@ -11,7 +11,7 @@
     "serve:local": "KOMBINAT_ROUTINES_DIR=example/routines tsx --env-file=.env.local packages/cli/src/cli.ts serve",
     "dev:local": "KOMBINAT_ROUTINES_DIR=example/routines tsx --env-file=.env.local packages/cli/src/cli.ts dev",
     "tui:local": "tsx --env-file=.env.local packages/cli/src/cli.ts tui",
-    "test": "pnpm -r test",
+    "test": "node --test architecture.test.js && pnpm -r test",
     "test:e2e": "pnpm --filter e2e run web-app",
     "test:visual": "pnpm --filter website build && pnpm --filter design-system storybook:build && pnpm --filter e2e run visual:docker",
     "typecheck": "pnpm -r typecheck",

@@ -52,6 +52,8 @@ To release, bump `version` in `packages/cli/package.json` and the `kombinat` ver
 Every kind of file has one home and one name. There is no folder named `components`, and no catch-all folder for code that merely appears together.
 
 ```
+architecture.js                   The map of the repo: the package order, the tooling packages, the domain folders with their orders and the layers inside cli, web-app, tui and website.
+architecture.test.js              Checks every import under packages/, resolved to the file it reaches, against that map.
 packages/
   utils/                          Pure TypeScript that knows no business: api.ts, response.ts, error.ts, date-time.ts, number-format.ts, cron.ts, search.ts, json.ts.
   design-system/                  UI that knows no domain.
@@ -121,6 +123,7 @@ A part that two components use gets a folder of its own.
 - A helper that knows no business goes in `packages/utils`, in the file of its topic, such as `date-time.ts` or `number-format.ts`. A new topic gets a new file, never a catch-all.
 - A rule or a label that the daemon, the TUI and the dashboard share goes in `packages/domains/<domain>/`, in the file named after its concept, such as `run/status.ts`, or in `utils.ts` in a small domain.
 - A new domain gets a folder in `packages/domains`, and one in `cli`, `web-app` or `tui` only once that app has code for it.
+- A new domain or package goes into `architecture.js` first: a domain on a level of its order, a package on a level of the package order or among the tooling packages. ESLint and the architecture test stop at a folder that it does not list.
 
 ## Architecture
 
@@ -134,20 +137,21 @@ Packages, bottom to top: `utils` → `design-system` → `domains` → `web-app`
 - Browser code never imports `node:*`. Tests and `vite.config.ts` may.
 - Specs import `test` and `expect` only from `e2e/web-app`, and only `packages/e2e` imports `@playwright/test`. Mocks are imported only from `*.test.ts`, `*.e2e.ts` and `packages/e2e`.
 
-`no-restricted-imports` blocks in `eslint.config.js` enforce these rules, the domain orders and the layers inside each package below. They check static imports only, not `await import()`. In `cli`, which has `domains/` and `utils/` folders of its own, they also miss a relative import of the `domains` and `utils` packages. `tui` and `website` have a `src/domains/` too, so there the rule goes by how far a path climbs, and in `website` it misses the files right in `src/`.
+`architecture.js` at the repo root is the map behind these rules and the orders and layers below: the package order with the folder and npm name of each package, the tooling packages with what they may reach, the domain folders with their orders, and the layers inside `cli`, `web-app`, `tui` and `website` with what each may import. `eslint.config.js` builds its `no-restricted-imports` blocks and their messages from it, so the editor flags an import as you write it, by the way its path is written. `architecture.test.js` resolves every import under `packages/` to the file it reaches, re-exports, `await import()` and tests included, and checks those files against the same map, as the first step of `pnpm test`. It also fails on an import cycle between files or between domains, on a dynamic import that it cannot resolve, on a package or domain folder that the map does not list, and when this file states an order in other words than the map.
 
 ### Domains
 
-A domain lives in up to four folders with the same name:
+A domain lives in up to five folders with the same name:
 
 - `packages/domains/<domain>`: the shared half that every app needs.
 - `packages/cli/src/domains/<domain>`: the daemon half, with files, child processes and config.
 - `packages/web-app/src/domains/<domain>`: the dashboard's hooks and components.
 - `packages/tui/src/domains/<domain>`: what the terminal draws.
+- `packages/website/src/domains/<domain>`: what only the demo site shows, such as the changelog of `release`.
 
-Each has an order of levels. A domain imports only the domains on the levels before its own, never one on its own level. Any daemon, dashboard or terminal domain may import any shared domain.
+Each has an order of levels. A domain imports only the domains on the levels before its own, never one on its own level. Any daemon, dashboard, terminal or website domain may import any shared domain. The two lists below are the only place that writes these orders out, and the architecture test checks them against `architecture.js`.
 
-- Shared, and the same in `web-app` and `tui`: `agent`, `transcript`, `scheduler`, `daemon`, `webhook`, `settings` and `release`, then `run`, then `routine`, `calendar`, `inbox` and `insights`. Besides, a shared domain may import the `ids.ts` of any other, which imports only zod.
+- Shared, and the same in `web-app`, `tui` and `website`: `agent`, `transcript`, `scheduler`, `daemon`, `webhook`, `settings` and `release`, then `run`, then `routine`, `calendar`, `inbox` and `insights`. Besides, a shared domain may import the `ids.ts` of any other, which imports only zod.
 - Daemon: `agent`, `settings`, `inbox` and `release`, then `routine`, then `run`, then `webhook`, then `scheduler`.
 
 A shared domain can have `ids.ts`, `types.ts`, `schemas.ts` (zod), `requests.ts` (each request takes the `Api` of `utils/api` first), `constants.ts` and `mocks.ts`. It keeps its rules and labels in files named after the concept, as its daemon half does: `run` has `status.ts`, `outcome.ts`, `messages.ts`, `blocked-actions.ts`, `worktree.ts`, `runs-page.ts`, `retention.ts`, `tokens.ts`, `metrics.ts`, `run-id.ts` and `export.ts`, a run as one Markdown file to share, with its secrets hidden. A small domain keeps them in one `utils.ts`, and there is no `run/utils.ts`. `routine` also has `templates.ts`, the ready routines of New routine, and `calendar` has `forecast.ts`, the forecast of each Claude account's weekly limit. Inside `packages/domains`, files import each other by relative path. Other packages import them per file, such as `domains/run/status`.
@@ -229,5 +233,5 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 - A component made of parts is a namespace, as in Radix. Its file keeps full names, `TableRow` with `TableRowProps`, and ends with `export { Table as Root, TableRow as Row }`. The folder's `index.ts` re-exports it with `export * as Table from './table'`, and callers write `<Table.Root>` and `<Table.Row>`. A component of one part keeps its name: `export * from './badge'`. Domain components follow the same rule.
 - An id is a branded zod type from the `ids.ts` of the domain it names, such as `RoutineName` from `domains/routine/ids` or `RunId` from `domains/run/ids`, never a plain `string`. A string becomes an id only through its schema's `parse`, where it comes in: a file, a URL, a CLI argument, an agent's output or a test.
 - React Compiler memoizes every component and hook of `web-app`, `website`, `design-system` and `promo`, so code does not call `memo`, `useMemo` or `useCallback`. The `react-hooks` rules of ESLint flag most code it cannot compile, but not all: no rule flags a conditional, `&&` or `?.` inside `try`, so compute such a value before the `try`. An effect reads a value it should not re-run on through `useEffectEvent`, and a page sets its title with `<DocumentTitle>` from `layout/`.
-- Unit tests sit next to their code as `*.test.ts` and run on node:test through tsx. `pnpm test` runs the tests of every package.
+- Unit tests sit next to their code as `*.test.ts` and run on node:test through tsx. `pnpm test` runs `architecture.test.js` first, then the tests of every package.
 - Do not write comments by default. Write one short line only for a "why" the code cannot say.
