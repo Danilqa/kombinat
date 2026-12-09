@@ -19,6 +19,7 @@ const config: StorybookConfig = {
   viteFinal: viteConfig =>
     mergeConfig(viteConfig, {
       plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
+      build: { rolldownOptions: { output: { keepNames: true } } },
     }),
 };
 
