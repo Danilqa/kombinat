@@ -1,8 +1,9 @@
 import type { Api } from 'utils/api';
+import { okSchema } from 'utils/response';
 
 import { GITHUB_RELEASES_PATH } from './constants';
 import type { ReleaseVersion } from './ids';
-import { githubReleasesSchema, releaseUpdateSchema, skippedReleaseSchema } from './schemas';
+import { githubReleasesSchema, releaseUpdateSchema } from './schemas';
 import type { ChangelogRelease, ReleaseUpdate } from './types';
 import { parseChangelog } from './utils';
 
@@ -11,7 +12,7 @@ export async function getReleaseUpdate(api: Api): Promise<ReleaseUpdate> {
 }
 
 export async function skipRelease(api: Api, version: ReleaseVersion): Promise<void> {
-  await api.post(`/api/releases/${version}/skip`).json(skippedReleaseSchema);
+  await api.post(`/api/releases/${version}/skip`).json(okSchema);
 }
 
 // Takes an api of https://api.github.com rather than of the daemon.

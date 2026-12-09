@@ -5,15 +5,16 @@ import { isMatching, match, P } from 'ts-pattern';
 
 import { usageLimitWaitActionSchema } from 'domains/run/schemas';
 import type { RunRecord, UsageLimitWait, UsageLimitWaitAction } from 'domains/run/types';
+import { DAY_MS, MINUTE_MS } from 'utils/date-time';
 
 import { config } from '../../config';
 import type { UsageLimitStop } from '../agent/types';
 import { getRunsDir, listAllRuns } from './storage';
 
 // A limit resets on the server's clock, so a session continued on the second could be refused again.
-const RESET_GRACE_MS = 60_000;
+const RESET_GRACE_MS = MINUTE_MS;
 // The longest limit is the weekly one. A later reset, such as a monthly spend cap, fails the run.
-const MAX_WAIT_MS = 8 * 86_400_000;
+const MAX_WAIT_MS = 8 * DAY_MS;
 const POLL_MS = 1000;
 
 function getActionFile(record: Pick<RunRecord, 'routine' | 'id'>): string {

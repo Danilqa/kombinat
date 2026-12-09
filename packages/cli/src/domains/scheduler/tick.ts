@@ -15,6 +15,7 @@ import type {
 import { getSkipReasonLabel } from 'domains/scheduler/utils';
 import { cronRunsBetween } from 'utils/cron';
 import { getErrorMessage } from 'utils/error';
+import { DAY_MS, MINUTE_MS } from 'utils/date-time';
 
 import { config } from '../../config';
 import { readPlanUsage } from '../agent/storage';
@@ -80,7 +81,7 @@ function addSkip(
 }
 
 function checkIsLate(scheduledFor: Date, now: Date): boolean {
-  return now.getTime() - scheduledFor.getTime() > 2 * config.tickSeconds * 1000 + 60_000;
+  return now.getTime() - scheduledFor.getTime() > 2 * config.tickSeconds * 1000 + MINUTE_MS;
 }
 
 function markScheduled(state: SchedulerState, routine: Routine, scheduledFor: Date): void {
@@ -238,7 +239,7 @@ export function tick(now = new Date()): TickResult {
   const skipped: string[] = [];
   const checks: Promise<string>[] = [];
   const polls: Promise<string | null>[] = [];
-  const floor = new Date(now.getTime() - config.catchUpWindowDays * 86_400_000);
+  const floor = new Date(now.getTime() - config.catchUpWindowDays * DAY_MS);
   const lastTick = new Date(state.lastTickAt);
   const routines = loadRoutines();
   const runningRuns = getRunningRuns();

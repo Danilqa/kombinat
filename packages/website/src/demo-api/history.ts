@@ -31,6 +31,7 @@ import type {
   UsageLimitOutcome,
 } from 'domains/transcript/types';
 import { cronRunsBetween } from 'utils/cron';
+import { DAY_MS, MINUTE_MS } from 'utils/date-time';
 
 import { STATE_DIR } from './constants';
 import { createRandom, randomInt, randomUuid, type Random } from './random';
@@ -39,7 +40,6 @@ import type { DemoOutcome, DemoPin, DemoRoutine, DemoStartedRun } from './sample
 
 // Twice the longest period of the Insights page, so it has the days before to compare with.
 const HISTORY_DAYS = 60;
-const DAY_MS = 86_400_000;
 const MAX_SKIPS = 50;
 // Short enough to watch a run started with Run now finish.
 const RUN_NOW_MINUTES = 0.5;
@@ -183,7 +183,7 @@ function withUniqueIds(runs: DemoRun[]): DemoRun[] {
 }
 
 function getDurationMs(run: DemoRun): number {
-  return Math.round(run.outcome.minutes * 60_000);
+  return Math.round(run.outcome.minutes * MINUTE_MS);
 }
 
 function getPause(run: DemoRun, waitAction: DemoWaitAction | undefined): DemoPause | null {
@@ -205,7 +205,7 @@ function getPause(run: DemoRun, waitAction: DemoWaitAction | undefined): DemoPau
   if (planned === null) return null;
   const workMs = (getDurationMs(run) * planned.afterStep) / steps.length;
   const stoppedAt = new Date(run.startedAt.getTime() + workMs);
-  const continuesAt = new Date(stoppedAt.getTime() + planned.waitMinutes * 60_000);
+  const continuesAt = new Date(stoppedAt.getTime() + planned.waitMinutes * MINUTE_MS);
   const isEarly =
     waitAction !== undefined && waitAction.at >= stoppedAt && waitAction.at < continuesAt;
   return {
@@ -737,14 +737,16 @@ function buildScheduledEvents(
         continue;
       }
       const delayMs =
-        pin?.lateMinutes === undefined ? randomInt(random, 2, 20) * 1000 : pin.lateMinutes * 60_000;
+        pin?.lateMinutes === undefined
+          ? randomInt(random, 2, 20) * 1000
+          : pin.lateMinutes * MINUTE_MS;
       const trigger = pin?.lateMinutes === undefined ? 'schedule' : 'catch_up';
       const startedAt = new Date(slot.getTime() + delayMs);
       runs.push(createRun(routine, withCheck(routine, outcome), trigger, slot, startedAt, random));
     } else {
       skips.push(toSkip(slot, pin.skip, random));
       if (isMatching({ skip: 'already_running' }, pin)) {
-        const startedAt = new Date(slot.getTime() - 5 * 60_000);
+        const startedAt = new Date(slot.getTime() - 5 * MINUTE_MS);
         runs.push(
           createRun(routine, pickOutcome(routine, random), 'manual', null, startedAt, random),
         );
@@ -764,7 +766,7 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
     started: DemoStartedRun[] = [],
   ): DemoRun[] =>
     started.map(({ minutesAgo, outcome }) => {
-      const startedAt = new Date(loadedAt.getTime() - minutesAgo * 60_000);
+      const startedAt = new Date(loadedAt.getTime() - minutesAgo * MINUTE_MS);
       const random = createRandom(`${routine.name}:${trigger}:${startedAt.toISOString()}`);
       return createRun(routine, findOutcome(routine, outcome), trigger, null, startedAt, random);
     });

@@ -8,11 +8,12 @@ import {
 } from 'domains/routine/utils';
 import { getMetricLabel } from 'domains/run/metrics';
 import { getChainConditionLabel } from 'domains/run/outcome';
-import { formatTokens, formatTokenShare, getTokenTotal } from 'domains/run/tokens';
+import { formatTokens, getTokenTotal } from 'domains/run/tokens';
 import type { ChainCondition, TokenUsage } from 'domains/run/types';
 import { getSkipReasonLabel } from 'domains/scheduler/utils';
 import { getPollIntervalLabel } from 'domains/webhook/utils';
 import { formatDayTime, formatRelativeCompact } from 'utils/date-time';
+import { formatShare } from 'utils/number-format';
 
 import { detailRows, timeValue } from '../../terminal/detail-rows';
 import type { DetailPair } from '../../terminal/detail-rows';
@@ -25,7 +26,7 @@ function tokenUsageValue(usage: TokenUsage): Line {
   return [
     text(formatTokens(getTokenTotal(usage.counts)), S.magenta),
     text(
-      ` in 7 days · ${usage.runs} ${usage.runs === 1 ? 'run' : 'runs'} · ${formatTokenShare(usage.share)} of all routines`,
+      ` in 7 days · ${usage.runs} ${usage.runs === 1 ? 'run' : 'runs'} · ${formatShare(usage.share)} of all routines`,
       S.dim,
     ),
   ];

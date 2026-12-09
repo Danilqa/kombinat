@@ -3,6 +3,7 @@ import { isMatching, P } from 'ts-pattern';
 import { RETRY_DELAY_MINUTES } from 'domains/run/constants';
 import { formatTokenLimit, getTokenTotal } from 'domains/run/tokens';
 import type { RunRecord, RunRetry, TokenCounts } from 'domains/run/types';
+import { MINUTE_MS } from 'utils/date-time';
 
 export const RETRY_TEXT =
   'Your last attempt stopped with an error. Continue the task from where you stopped.';
@@ -55,7 +56,7 @@ export function planRetry(plan: RetryPlan, now: Date = new Date()): RunRetry {
     attempts: plan.retries + 1,
     error: plan.error,
     stoppedAt: now.toISOString(),
-    continuesAt: new Date(now.getTime() + RETRY_DELAY_MINUTES * 60_000).toISOString(),
+    continuesAt: new Date(now.getTime() + RETRY_DELAY_MINUTES * MINUTE_MS).toISOString(),
     continuesSession: plan.continuesSession,
   };
 }

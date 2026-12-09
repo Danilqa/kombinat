@@ -12,7 +12,7 @@ Kombinat runs routines, markdown files in `routines/`, with AI agents on a sched
 | `website`       | Demo of the browser dashboard with sample data, deployed to GitHub Pages at https://kombinat.tech/                                                                                   |
 | `domains`       | Shared domain layer in pure TypeScript: schemas, types, requests, labels and mocks, see [its README](packages/domains/README.md)                                                     |
 | `design-system` | Tailwind tokens and styles, and the components that know no domain: shadcn/radix and generic layout pieces, with their Storybook at https://kombinat.tech/design-system/             |
-| `utils`         | Business-agnostic helpers that more than one package uses: api, error, date-time, cron and search                                                                                    |
+| `utils`         | Business-agnostic helpers that more than one package uses: api, response, error, date-time, number-format, cron, search and json                                                     |
 | `e2e`           | Playwright config and fixtures. The specs live in `web-app` as `*.e2e.ts`, next to the page or component they cover. `visual/` holds the screenshot tests                            |
 | `promo`         | Source of the promo video and the README's dashboard GIF: scenes drawn with React, tours of the website and the scripts that record them, see [its README](packages/promo/README.md) |
 | `skills`        | The `kombinat` plugin for Claude Code, with the skills that teach an agent to work with Kombinat, see [its README](packages/skills/README.md)                                        |
@@ -53,7 +53,7 @@ Every kind of file has one home and one name. There is no folder named `componen
 
 ```
 packages/
-  utils/                          Pure TypeScript that knows no business: api.ts, error.ts, date-time.ts, cron.ts, search.ts.
+  utils/                          Pure TypeScript that knows no business: api.ts, response.ts, error.ts, date-time.ts, number-format.ts, cron.ts, search.ts, json.ts.
   design-system/                  UI that knows no domain.
     index.ts                      Re-exports every component and utils.ts. Other packages import `design-system`.
     utils.ts                      `cn` and the hooks the components share.
@@ -118,6 +118,7 @@ A part that two components use gets a folder of its own.
 - A component that knows no domain goes in `design-system`. One that knows a domain goes in that domain's folder in `web-app`, the domain whose request or type it is built on, not the page it appears on.
 - A request goes in `packages/domains/<domain>/requests.ts`, and its hook in `packages/web-app/src/domains/<domain>/queries.ts`. Only `queries.ts` files call the requests and React Query, and only `utils/api.ts` imports ky: every client comes from its `createApi`.
 - A page puts domains together, so it goes in `pages/`, and what surrounds every page goes in `layout/`.
+- A helper that knows no business goes in `packages/utils`, in the file of its topic, such as `date-time.ts` or `number-format.ts`. A new topic gets a new file, never a catch-all.
 - A rule or a label that the daemon, the TUI and the dashboard share goes in `packages/domains/<domain>/`, in the file named after its concept, such as `run/status.ts`, or in `utils.ts` in a small domain.
 - A new domain gets a folder in `packages/domains`, and one in `cli`, `web-app` or `tui` only once that app has code for it.
 
@@ -157,7 +158,7 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 
 - `src/cli.ts` parses the arguments and dispatches the commands. `src/server.ts` is the HTTP transport and the daemon's wiring. `src/config.ts` stays one folder below the package root, which it finds from its own location.
 - `src/api/` is the HTTP API: `routes.ts` is the route table, `response.ts` the answers and the lookups of a routine and a run, and each other file holds the handlers and read models of one domain. It imports the domains and the features, and `server.ts` serves it. Domains and features never import `api/`, `server.ts` or `cli.ts`, and a domain never imports a feature.
-- `src/domains/` holds the daemon halves, `src/features/` connect, init, keep-awake, live-updates, login, machine-usage, readme, self-update and service, and `src/utils/` json and package-manager.
+- `src/domains/` holds the daemon halves, `src/features/` connect, init, keep-awake, live-updates, login, machine-usage, readme, self-update and service, and `src/utils/` json, markdown and package-manager.
 - In a daemon domain, `storage.ts` reads and writes the domain's JSON state files, `mocks.ts` holds builders for tests, and every other file is named after what it does: `runner.ts` runs inside the `kombinat run` process, `launcher.ts` starts and tracks those processes from the daemon.
 - `bin/kombinat.js` runs `src/cli.ts` through tsx in a checkout and `dist/cli.js` when installed from npm. esbuild bundles the workspace packages and ky, and keeps only zod and ts-pattern external. An npm package that bundled code imports at runtime must be a `cli` dependency, on the esbuild external list and in the CI check of `dist/cli.js` imports.
 

@@ -5,20 +5,23 @@ import { Button, ErrorState, Icon, cn } from 'design-system';
 import { Box, HStack, Text, Grid } from 'design-system/primitives';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { countOverlapPairs } from 'domains/calendar/utils';
+import {
+  MINUTE_MS,
+  addDays,
+  checkIsSameDay,
+  getDayStart,
+  getWeekdayIndex,
+  getWeekStart,
+} from 'utils/date-time';
 import { useStoredBoolean } from '@web-app/hooks';
 import { useCalendarWeek } from '../queries';
 import {
   VIEW_DAYS,
-  addDays,
-  checkIsSameDay,
   countViewSteps,
   formatViewHeading,
-  getDayStart,
   getLengthForMinutes,
   getViewDays,
   getViewStart,
-  getWeekStart,
-  getWeekdayIndex,
   type CalendarView,
 } from './calendar-layout';
 import { CalendarLegend } from './calendar-legend';
@@ -31,7 +34,7 @@ import { useIsPhone } from './use-is-phone';
 import { useNow } from './use-now';
 import { useSwipePanels, type StepDirection } from './use-swipe-panels';
 
-const NOW_TICK_MS = 60_000;
+const NOW_TICK_MS = MINUTE_MS;
 const HIGHLIGHT_OVERLAPS_KEY = 'kombinat:calendar:highlight-overlaps';
 const DAY_VIEW_KEY = 'kombinat:calendar:day-view';
 const VIEW_GRID_CLASS_NAMES: Record<CalendarView, string> = {

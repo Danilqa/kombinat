@@ -8,7 +8,6 @@ import {
   checkHasWeeklyLimit,
   checkIsDiskLow,
   checkIsUsageLow,
-  formatBytes,
   formatCpuLoad,
   formatDiskSpace,
   formatUsageLeft,
@@ -16,15 +15,6 @@ import {
   getCurrentUsageLimits,
   getMostUsedLimit,
 } from './utils';
-
-test('bytes read in the largest decimal unit, with a decimal only below ten', () => {
-  assert.equal(formatBytes(1_834_000_000), '1.8 GB');
-  assert.equal(formatBytes(494_380_000_000), '494 GB');
-  assert.equal(formatBytes(2_000_000_000_000), '2 TB');
-  assert.equal(formatBytes(512_000_000), '512 MB');
-  assert.equal(formatBytes(4_000_000_000_000_000), '4,000 TB');
-  assert.equal(formatBytes(0), '0 B');
-});
 
 test('disk space reads as free of total', () => {
   assert.equal(

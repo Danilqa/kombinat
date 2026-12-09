@@ -13,9 +13,9 @@ import {
 import { findRoutineTemplate } from 'domains/routine/templates';
 import type { ChainLink, RoutineDetail, RoutineSummary } from 'domains/routine/types';
 import { listChain } from 'domains/routine/utils';
-import { MAX_RUNS } from 'domains/run/constants';
+import { MAX_RUNS, TOKEN_USAGE_DAYS } from 'domains/run/constants';
 import { checkIsRunActive } from 'domains/run/status';
-import { buildTokenUsages, getTokenUsageStart } from 'domains/run/tokens';
+import { buildTokenUsages } from 'domains/run/tokens';
 import type { RunRecord, TokenUsage } from 'domains/run/types';
 import type { OneTimeRun } from 'domains/scheduler/types';
 import {
@@ -26,6 +26,8 @@ import {
   listRoutineOneTimeRuns,
   removeOneTimeRun,
 } from 'domains/scheduler/utils';
+import { getDayWindowStart } from 'utils/date-time';
+import { parseJson } from 'utils/json';
 
 import { config } from '../config';
 import { readRoutineMemory, writeMemory } from '../domains/routine/memory';
@@ -44,7 +46,6 @@ import { getSkips, readOneTimeRuns, writeOneTimeRuns } from '../domains/schedule
 import { startQueuedRuns } from '../domains/scheduler/tick';
 import { listWebhookCalls } from '../domains/webhook/call-log';
 import { countQueuedWebhooks, listQueuedWebhooks } from '../domains/webhook/queue';
-import { parseJson } from '../utils/json';
 import { fail, ok } from './response';
 import type { ApiResponse } from './response';
 
@@ -127,7 +128,7 @@ export function getRoutineDetail(routine: Routine): ApiResponse {
   const oneTimeRuns = listRoutineOneTimeRuns(readOneTimeRuns(), routine.name);
   const runs = listRuns(routine.name);
   const now = new Date();
-  const since = getTokenUsageStart(now);
+  const since = getDayWindowStart(now, TOKEN_USAGE_DAYS);
   const routines = loadRoutines();
   // The share needs the tokens of every other routine too.
   const otherRuns = routines

@@ -1,6 +1,7 @@
 import { isMatching, match } from 'ts-pattern';
 
 import { formatDuration } from 'utils/date-time';
+import { formatNumber } from 'utils/number-format';
 
 import type { TranscriptItem } from '../transcript/types';
 import {
@@ -23,8 +24,6 @@ import type { RunRecord, RunWithTranscript, TokenCounts } from './types';
 
 // Long tool inputs and results are mostly file contents and logs, which bury the steps a reader came for.
 const MAX_TOOL_TEXT_LENGTH = 4000;
-
-const countFormatter = new Intl.NumberFormat('en');
 
 interface SecretPattern {
   label: string;
@@ -164,7 +163,7 @@ function quote(text: string): string {
 function cut(text: string): string {
   if (text.length <= MAX_TOOL_TEXT_LENGTH) return text;
   const rest = text.length - MAX_TOOL_TEXT_LENGTH;
-  return `${text.slice(0, MAX_TOOL_TEXT_LENGTH)}\n… ${countFormatter.format(rest)} more characters`;
+  return `${text.slice(0, MAX_TOOL_TEXT_LENGTH)}\n… ${formatNumber(rest)} more characters`;
 }
 
 function formatTokenCounts(counts: TokenCounts): string {

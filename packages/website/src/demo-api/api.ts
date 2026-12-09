@@ -63,6 +63,8 @@ import {
   removeOneTimeRun,
 } from 'domains/scheduler/utils';
 import { describeCron, nextCronRun } from 'utils/cron';
+import { DAY_MS, HOUR_MS, MINUTE_MS } from 'utils/date-time';
+import { parseJson } from 'utils/json';
 
 import { HOME, STATE_DIR } from './constants';
 import { createDemoHistory } from './history';
@@ -81,19 +83,9 @@ export interface DemoApi {
   respond(method: string, url: URL, body: string, now?: Date): ApiResponse;
 }
 
-const DAEMON_UPTIME_MS = (3 * 24 + 4) * 3_600_000;
+const DAEMON_UPTIME_MS = (3 * 24 + 4) * HOUR_MS;
 const TICK_MS = 30_000;
-const MINUTE_MS = 60_000;
-const LAST_LOOK_MS = 24 * 3_600_000;
-
-function parseJson(text: string): unknown {
-  try {
-    const value: unknown = JSON.parse(text);
-    return value;
-  } catch {
-    return undefined;
-  }
-}
+const LAST_LOOK_MS = DAY_MS;
 
 const AGENT_OPTIONS: AgentOption[] = [
   { name: 'claude', isInstalled: true, models: CLAUDE_MODELS },
@@ -122,7 +114,7 @@ function toQueuedWebhook(
   loadedAt: Date,
   taken: Set<RunId>,
 ): QueuedWebhook {
-  const queuedAt = new Date(loadedAt.getTime() - minutesAgo * 60_000);
+  const queuedAt = new Date(loadedAt.getTime() - minutesAgo * MINUTE_MS);
   return {
     runId: createFreeRunId(queuedAt, taken),
     queuedAt: queuedAt.toISOString(),

@@ -6,6 +6,7 @@ import {
   keepNotifyLevelsOf,
   listUnreadRuns,
 } from 'domains/inbox/utils';
+import { parseJson } from 'utils/json';
 
 import {
   readInboxState,
@@ -16,7 +17,6 @@ import {
 import { loadRoutines } from '../domains/routine/storage';
 import type { Routine } from '../domains/routine/types';
 import { listAllRuns } from '../domains/run/storage';
-import { parseJson } from '../utils/json';
 import { fail, ok } from './response';
 import type { ApiResponse } from './response';
 

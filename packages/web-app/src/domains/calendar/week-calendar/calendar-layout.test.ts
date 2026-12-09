@@ -7,8 +7,6 @@ import {
   countViewSteps,
   formatViewHeading,
   getViewDays,
-  getWeekStart,
-  getWeekdayIndex,
   layoutDay,
 } from './calendar-layout';
 import type { TimedEntry } from './calendar-layout';
@@ -119,18 +117,6 @@ test('clips entries to the day and drops entries outside it', () => {
 test('keeps a minimum-height block at the end of the day inside the grid', () => {
   const boxes = getBoxes([makeEntry('a', at(23, 55), at(0, 0, 1))]);
   assert.equal(boxes('a').top + boxes('a').height, MINUTES_PER_DAY);
-});
-
-test('numbers weekdays from 0 on Monday to 6 on Sunday', () => {
-  assert.equal(getWeekdayIndex(new Date(2026, 8, 28, 9)), 0);
-  assert.equal(getWeekdayIndex(new Date(2026, 9, 2, 9)), 4);
-  assert.equal(getWeekdayIndex(new Date(2026, 9, 4, 23)), 6);
-});
-
-test('starts the week on Monday', () => {
-  assert.deepEqual(getWeekStart(new Date(2026, 8, 30, 18)), new Date(2026, 8, 28));
-  assert.deepEqual(getWeekStart(new Date(2026, 9, 4, 23)), new Date(2026, 8, 28));
-  assert.deepEqual(getWeekStart(new Date(2026, 9, 5, 0, 5)), new Date(2026, 9, 5));
 });
 
 test('lists the days a view shows', () => {

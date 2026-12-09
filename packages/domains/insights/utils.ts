@@ -1,15 +1,11 @@
 import { isMatching } from 'ts-pattern';
 
-import { toLocalDate } from 'utils/date-time';
+import { getDayWindowStart, listDayWindowDates, toLocalDate } from 'utils/date-time';
+import { formatShare, formatSignedPercent } from 'utils/number-format';
 
 import type { RoutineName } from '../routine/ids';
 import { checkHasRunEnded, checkHasRunFailed, getRunDurationMs } from '../run/status';
-import {
-  formatTokenShare,
-  getTokenTotal,
-  getTokenUsageDates,
-  getTokenUsageStart,
-} from '../run/tokens';
+import { getTokenTotal } from '../run/tokens';
 import type { RunRecord } from '../run/types';
 import { getRunRetentionLabel } from '../settings/utils';
 import { INSIGHTS_PERIODS } from './constants';
@@ -22,12 +18,6 @@ import type {
   InsightsRoutine,
   InsightsTotals,
 } from './types';
-
-const changeFormatter = new Intl.NumberFormat('en', {
-  style: 'percent',
-  maximumFractionDigits: 0,
-  signDisplay: 'exceptZero',
-});
 
 // Without days the period is the first one. Anything else is not a period.
 export function parseInsightsPeriod(params: URLSearchParams): InsightsPeriod | null {
@@ -143,8 +133,8 @@ export function buildInsights(
   now: Date,
   retentionDays: number | null,
 ): Insights {
-  const start = getTokenUsageStart(now, days).getTime();
-  const previousStart = getTokenUsageStart(now, days * 2).getTime();
+  const start = getDayWindowStart(now, days).getTime();
+  const previousStart = getDayWindowStart(now, days * 2).getTime();
   const previousEnd = shiftDays(now, days).getTime();
   const current: RunRecord[] = [];
   const previous: RunRecord[] = [];
@@ -153,7 +143,7 @@ export function buildInsights(
     if (startedAt >= start) current.push(run);
     else if (startedAt >= previousStart && startedAt < previousEnd) previous.push(run);
   }
-  const dates = getTokenUsageDates(now, days);
+  const dates = listDayWindowDates(now, days);
   const daily = dates.map(date => ({ date, runs: 0, failed: 0, tokens: 0 }));
   const dayIndexes = new Map(dates.map((date, index) => [date, index]));
   for (const run of current) {
@@ -183,7 +173,7 @@ export function formatInsightsChange(
 ): string {
   const before = `prior ${days} days`;
   if (previous === null || previous === 0) return `None in ${before}`;
-  const change = changeFormatter.format((current - previous) / previous);
+  const change = formatSignedPercent((current - previous) / previous);
   return change === '0%' ? `Same as ${before}` : `${change} vs ${before}`;
 }
 
@@ -192,7 +182,5 @@ export function formatRetentionNote(retentionDays: number | null): string {
 }
 
 export function formatFailedShare({ failed, finished }: InsightsTotals): string {
-  return finished === 0
-    ? 'No finished runs'
-    : `${formatTokenShare(failed / finished)} of finished runs`;
+  return finished === 0 ? 'No finished runs' : `${formatShare(failed / finished)} of finished runs`;
 }

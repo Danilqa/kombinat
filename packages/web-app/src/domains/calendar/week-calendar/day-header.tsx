@@ -1,8 +1,7 @@
 import { match } from 'ts-pattern';
 import type { BoxVariantProps } from 'design-system/primitives';
 import { HStack, Text, VStack } from 'design-system/primitives';
-import { formatWeekday } from 'utils/date-time';
-import { checkIsWeekend } from './calendar-layout';
+import { checkIsWeekend, formatWeekday } from 'utils/date-time';
 
 type DayTone = 'today' | 'weekday' | 'weekend';
 

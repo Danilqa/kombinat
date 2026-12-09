@@ -1,5 +1,5 @@
 import { Box, Grid } from 'design-system/primitives';
-import { checkIsSameDay } from './calendar-layout';
+import { checkIsSameDay } from 'utils/date-time';
 import { DayHeader } from './day-header';
 
 interface DayPickerProps {

@@ -4,9 +4,12 @@ import { match, P } from 'ts-pattern';
 import { z } from 'zod';
 
 import type { RoutineName } from 'domains/routine/ids';
+import { MINUTE_MS } from 'utils/date-time';
+import { parseJson } from 'utils/json';
+import { formatCount } from 'utils/number-format';
 
 import { config } from '../../config';
-import { parseJson, readJsonFile, writeJsonFile } from '../../utils/json';
+import { readJsonFile, writeJsonFile } from '../../utils/json';
 import type { Routine } from '../routine/types';
 import type { HookEvent } from '../run/event-log';
 import { getHookError, HOOK_TIMEOUT_MS, prepareRunAfterHook, runHookCommand } from '../run/hooks';
@@ -64,10 +67,6 @@ export function readPollState(routine: RoutineName): PollState | null {
   return readJsonFile(getPollStateFile(routine), pollStateSchema);
 }
 
-function countItems(count: number): string {
-  return count === 1 ? '1 item' : `${count} items`;
-}
-
 function toBody(body: unknown, line: string): string {
   if (body === undefined || body === null) return line;
   return typeof body === 'string' ? body : JSON.stringify(body);
@@ -109,7 +108,7 @@ export function checkIsPollDue(routine: Routine, now: Date): boolean {
   if (routine.pollMinutes === null || pollingRoutines.has(routine.name)) return false;
   const state = readPollState(routine.name);
   if (state === null) return true;
-  const waitMs = routine.pollMinutes * 60_000 - config.tickSeconds * 500;
+  const waitMs = routine.pollMinutes * MINUTE_MS - config.tickSeconds * 500;
   return now.getTime() - new Date(state.polledAt).getTime() >= waitMs;
 }
 
@@ -186,7 +185,7 @@ export async function runPoll(
             seen: listed,
             isFailureReported: false,
           });
-          return `polled ${routine.name}: noted ${countItems(listed.length)}, new ones start runs`;
+          return `polled ${routine.name}: noted ${formatCount(listed.length, 'item')}, new ones start runs`;
         }
         const seenIds = new Set(seen);
         const newItems = items.filter(item => !seenIds.has(item.id));
@@ -198,7 +197,7 @@ export async function runPoll(
         });
         if (newItems.length === 0) return null;
         const waiting = newItems.length - handled.size;
-        const found = `polled ${routine.name}: ${countItems(newItems.length)} new`;
+        const found = `polled ${routine.name}: ${formatCount(newItems.length, 'item')} new`;
         return waiting === 0 ? found : `${found}, ${waiting} for a later poll`;
       })
       .exhaustive();

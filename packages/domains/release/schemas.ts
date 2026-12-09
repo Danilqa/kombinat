@@ -16,8 +16,6 @@ export const releaseUpdateSchema = z.object({
   updateCommand: z.string().nullable(),
 });
 
-export const skippedReleaseSchema = z.object({ ok: z.literal(true) });
-
 export const githubReleaseSchema = z.object({
   tag_name: z.string(),
   html_url: z.string(),

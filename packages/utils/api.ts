@@ -1,7 +1,6 @@
 import ky, { isHTTPError, type KyInstance } from 'ky';
-import { z } from 'zod';
 
-const errorBodySchema = z.object({ error: z.string() });
+import { errorBodySchema } from './response';
 
 export type Api = KyInstance;
 

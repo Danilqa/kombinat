@@ -8,6 +8,7 @@ import { runMessageSchema, usageLimitWaitActionSchema } from 'domains/run/schema
 import { checkIsRunActive, checkIsRunWaiting } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
 import type { TranscriptItem } from 'domains/transcript/types';
+import { parseJson } from 'utils/json';
 
 import type { Routine } from '../domains/routine/types';
 import { readRunEvents } from '../domains/run/event-log';
@@ -23,7 +24,6 @@ import {
 import { buildRunTranscript } from '../domains/run/transcript';
 import { requestWaitAction } from '../domains/run/usage-limit';
 import { reconcileWorktree, removeWorktree } from '../domains/run/worktree';
-import { parseJson } from '../utils/json';
 import { fail, ok, withRoutine } from './response';
 import type { ApiResponse } from './response';
 

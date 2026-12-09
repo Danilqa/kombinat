@@ -1,4 +1,5 @@
-import { toLocalDate } from 'utils/date-time';
+import { listDayWindowDates, toLocalDate } from 'utils/date-time';
+import { formatNumber } from 'utils/number-format';
 
 import { TOKEN_USAGE_DAYS } from './constants';
 import type { RunRecord, TokenCounts, TokenUsage } from './types';
@@ -8,14 +9,8 @@ const tokenFormatter = new Intl.NumberFormat('en', {
   maximumFractionDigits: 1,
 });
 
-const shareFormatter = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 0 });
-
 export function formatTokens(tokens: number): string {
   return tokenFormatter.format(tokens);
-}
-
-export function formatTokenShare(share: number): string {
-  return share > 0 && share < 0.01 ? '<1%' : shareFormatter.format(share);
 }
 
 const TOKEN_UNITS: Record<string, number> = { '': 1, k: 1e3, m: 1e6, b: 1e9 };
@@ -34,12 +29,10 @@ const exactTokenFormatter = new Intl.NumberFormat('en', {
   maximumFractionDigits: 2,
 });
 
-const fullTokenFormatter = new Intl.NumberFormat('en');
-
 // A limit reads short, as 2M or 1.25M, unless that would round it.
 export function formatTokenLimit(tokens: number): string {
   const short = exactTokenFormatter.format(tokens);
-  return parseTokenCount(short) === tokens ? short : fullTokenFormatter.format(tokens);
+  return parseTokenCount(short) === tokens ? short : formatNumber(tokens);
 }
 
 export function getTokenTotal(counts: TokenCounts): number {
@@ -57,18 +50,6 @@ export function addTokenCounts(
     cacheWrite: before.cacheWrite + after.cacheWrite,
     cacheRead: before.cacheRead + after.cacheRead,
   };
-}
-
-export function getTokenUsageStart(now: Date, days = TOKEN_USAGE_DAYS): Date {
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - days + 1);
-}
-
-// Today and the days before it, oldest first, in the local time zone.
-export function getTokenUsageDates(now: Date, days = TOKEN_USAGE_DAYS): string[] {
-  const start = getTokenUsageStart(now, days);
-  return Array.from({ length: days }, (_, index) =>
-    toLocalDate(new Date(start.getFullYear(), start.getMonth(), start.getDate() + index)),
-  );
 }
 
 type RoutineTokens = Omit<TokenUsage, 'share'>;
@@ -95,7 +76,7 @@ function sumRoutineTokens(runs: RunRecord[], dates: string[]): RoutineTokens | n
 
 // The runs of each routine that started in the last days and reported tokens, and each one's share of all.
 export function buildTokenUsages(runsByRoutine: RunRecord[][], now: Date): (TokenUsage | null)[] {
-  const dates = getTokenUsageDates(now);
+  const dates = listDayWindowDates(now, TOKEN_USAGE_DAYS);
   const usages = runsByRoutine.map(runs => sumRoutineTokens(runs, dates));
   const allTotal = usages.reduce(
     (sum, usage) => sum + (usage === null ? 0 : getTokenTotal(usage.counts)),

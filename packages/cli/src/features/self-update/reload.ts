@@ -6,6 +6,7 @@ import { isMatching } from 'ts-pattern';
 import { z } from 'zod';
 
 import { getErrorMessage } from 'utils/error';
+import { MINUTE_MS } from 'utils/date-time';
 
 import { config } from '../../config';
 import { findDependencies } from '../../utils/package-manager';
@@ -94,7 +95,7 @@ function runTool(command: string, args: string[], cwd: string, log: Log): boolea
       env: { ...process.env, NODE_NO_WARNINGS: '1' },
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
-      timeout: 5 * 60_000,
+      timeout: 5 * MINUTE_MS,
     });
     log(`${command} ${args.join(' ')}: ${output.trim().split('\n').at(-1) || 'ok'}`);
     return true;
@@ -205,7 +206,7 @@ export function startAutoPull(log: Log): () => void {
     if (message && message !== lastMessage) log(message);
     lastMessage = message;
   };
-  const timer = setInterval(run, config.pullMinutes * 60_000);
+  const timer = setInterval(run, config.pullMinutes * MINUTE_MS);
   timer.unref();
   return () => clearInterval(timer);
 }

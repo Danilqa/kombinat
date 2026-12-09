@@ -3,14 +3,7 @@ import path from 'node:path';
 
 import type { z } from 'zod';
 
-export function parseJson(text: string): unknown {
-  try {
-    const value: unknown = JSON.parse(text);
-    return value;
-  } catch {
-    return undefined;
-  }
-}
+import { parseJson } from 'utils/json';
 
 export function checkIsRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

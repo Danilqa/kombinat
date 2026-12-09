@@ -1,7 +1,7 @@
 import { isMatching, match } from 'ts-pattern';
 
 import { cronRunsBetween } from 'utils/cron';
-import { formatClock, formatDayMonth, formatWeekday } from 'utils/date-time';
+import { DAY_MS, MINUTE_MS, formatClock, formatDayMonth, formatWeekday } from 'utils/date-time';
 
 import type { RoutineName } from '../routine/ids';
 import { getRunStatusLabel } from '../run/status';
@@ -21,7 +21,6 @@ import type {
 
 const DEFAULT_PLANNED_MINUTES = 20;
 const MIN_BLOCK_MINUTES = 10;
-const DAY_MS = 86_400_000;
 
 export function parseCalendarRange(params: URLSearchParams): CalendarRange | null {
   const from = new Date(params.get('from') ?? '');
@@ -35,7 +34,7 @@ export function parseCalendarRange(params: URLSearchParams): CalendarRange | nul
 }
 
 function getDurationMinutes(entry: CalendarEntry): number {
-  return Math.round((new Date(entry.end).getTime() - new Date(entry.start).getTime()) / 60_000);
+  return Math.round((new Date(entry.end).getTime() - new Date(entry.start).getTime()) / MINUTE_MS);
 }
 
 function getStateLabel(entry: CalendarEntry): string {
@@ -94,7 +93,7 @@ export function estimatePlannedMinutes(
   const finished = runs
     .flatMap(run =>
       checkCanEstimateFromRun(run, routine.name) && run.endedAt !== null
-        ? [(new Date(run.endedAt).getTime() - new Date(run.startedAt).getTime()) / 60_000]
+        ? [(new Date(run.endedAt).getTime() - new Date(run.startedAt).getTime()) / MINUTE_MS]
         : [],
     )
     .slice(0, ESTIMATE_RUNS);
@@ -120,7 +119,7 @@ export function estimateRunCost(routine: RoutineName, runs: RunRecord[]): number
 function toRunEntry(run: RunRecord, now: Date): RunCalendarEntry {
   const start = new Date(run.startedAt);
   const rawEnd = run.endedAt ? new Date(run.endedAt) : now;
-  const end = new Date(Math.max(rawEnd.getTime(), start.getTime() + MIN_BLOCK_MINUTES * 60_000));
+  const end = new Date(Math.max(rawEnd.getTime(), start.getTime() + MIN_BLOCK_MINUTES * MINUTE_MS));
   return {
     id: calendarEntryIdSchema.parse(`run:${run.routine}:${run.id}`),
     routine: run.routine,
@@ -158,7 +157,7 @@ function toPlannedEntry(
     id: calendarEntryIdSchema.parse(`${idPrefix}:${routine.name}:${start.toISOString()}`),
     routine: routine.name,
     start: start.toISOString(),
-    end: new Date(start.getTime() + minutes * 60_000).toISOString(),
+    end: new Date(start.getTime() + minutes * MINUTE_MS).toISOString(),
     kind: 'planned',
     status: null,
     runId: null,

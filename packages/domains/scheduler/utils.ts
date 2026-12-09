@@ -1,10 +1,11 @@
 import { match } from 'ts-pattern';
 
+import { DAY_MS, HOUR_MS } from 'utils/date-time';
+
 import type { RoutineName } from '../routine/ids';
 import { ONE_TIME_RUN_MAX_DAYS, ONE_TIME_RUNS_LIMIT } from './constants';
 import type { OneTimeRun, RunLaterPreset, SkipReason } from './types';
 
-const HOUR_MS = 3_600_000;
 const NIGHT_HOUR = 2;
 const MORNING_HOUR = 9;
 const MONDAY = 1;
@@ -70,7 +71,7 @@ export function getOneTimeRunError(
   const time = new Date(at).getTime();
   if (Number.isNaN(time)) return 'The time must be an ISO date';
   if (time <= now.getTime()) return 'Choose a time in the future';
-  if (time - now.getTime() > ONE_TIME_RUN_MAX_DAYS * 24 * HOUR_MS) {
+  if (time - now.getTime() > ONE_TIME_RUN_MAX_DAYS * DAY_MS) {
     return 'Choose a time within a year';
   }
   const isNew = !checkHasOneTimeRun(runs, { routine, at });

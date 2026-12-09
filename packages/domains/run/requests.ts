@@ -1,16 +1,11 @@
 import type { Api } from 'utils/api';
+import { okSchema } from 'utils/response';
 
 import type { RoutineName } from '../routine/ids';
 import { transcriptSchema } from '../transcript/schemas';
 import type { MessageTiming, Transcript } from '../transcript/types';
 import type { RunId } from './ids';
-import {
-  removedWorktreeSchema,
-  runRecordSchema,
-  runsPageSchema,
-  sentRunMessageSchema,
-  sentWaitActionSchema,
-} from './schemas';
+import { runRecordSchema, runsPageSchema } from './schemas';
 import type {
   RunRecord,
   RunsCursor,
@@ -72,7 +67,7 @@ export async function sendRunMessage(
 ): Promise<void> {
   await api
     .post(`${getRunApiPath(routine, id)}/messages`, { json: { text, timing } })
-    .json(sentRunMessageSchema);
+    .json(okSchema);
 }
 
 export async function allowBlockedActions(
@@ -80,7 +75,7 @@ export async function allowBlockedActions(
   routine: RoutineName,
   id: RunId,
 ): Promise<void> {
-  await api.post(`${getRunApiPath(routine, id)}/blocked/allow`).json(sentRunMessageSchema);
+  await api.post(`${getRunApiPath(routine, id)}/blocked/allow`).json(okSchema);
 }
 
 export async function sendWaitAction(
@@ -89,9 +84,9 @@ export async function sendWaitAction(
   id: RunId,
   action: UsageLimitWaitAction,
 ): Promise<void> {
-  await api.post(`${getRunApiPath(routine, id)}/wait/${action}`).json(sentWaitActionSchema);
+  await api.post(`${getRunApiPath(routine, id)}/wait/${action}`).json(okSchema);
 }
 
 export async function removeRunWorktree(api: Api, routine: RoutineName, id: RunId): Promise<void> {
-  await api.post(`${getRunApiPath(routine, id)}/worktree/remove`).json(removedWorktreeSchema);
+  await api.post(`${getRunApiPath(routine, id)}/worktree/remove`).json(okSchema);
 }

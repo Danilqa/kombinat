@@ -1,5 +1,7 @@
 import { isMatching } from 'ts-pattern';
 
+import { DAY_MS } from 'utils/date-time';
+
 import type { AccountName } from '../agent/ids';
 import { listAccounts } from '../agent/utils';
 import type { PlanUsage } from '../daemon/types';
@@ -16,7 +18,7 @@ import type {
 } from './types';
 import { estimateRunCost, listPlannedStarts } from './utils';
 
-const WEEK_MS = 7 * 86_400_000;
+const WEEK_MS = 7 * DAY_MS;
 
 interface PlannedRun {
   routine: RoutineName;

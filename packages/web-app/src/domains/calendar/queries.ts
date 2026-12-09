@@ -1,11 +1,11 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { getCalendar, getPlanForecasts } from 'domains/calendar/requests';
 import type { CalendarEntry, PlanForecast } from 'domains/calendar/types';
+import { MINUTE_MS, addDays } from 'utils/date-time';
 import { api } from '@web-app/api';
 import { CALENDAR_QUERY_KEY } from '@web-app/query-keys';
-import { addDays } from './week-calendar/calendar-layout';
 
-const POLL_MS = 60_000;
+const POLL_MS = MINUTE_MS;
 
 export function useCalendarWeek(
   weekStart: Date,

@@ -2,8 +2,9 @@ import { Link } from 'react-router';
 import { Card, EmptyState, SectionHeader, Table } from 'design-system';
 import { Box, Text } from 'design-system/primitives';
 import type { Insights, InsightsRoutine } from 'domains/insights/types';
-import { formatTokens, formatTokenShare } from 'domains/run/tokens';
+import { formatTokens } from 'domains/run/tokens';
 import { formatDuration } from 'utils/date-time';
+import { formatShare } from 'utils/number-format';
 import { useRowLink } from '@web-app/hooks';
 import { getRoutinePath } from '@web-app/paths';
 
@@ -49,7 +50,7 @@ function RoutineRow({ routine }: RoutineRowProps) {
         {routine.tokens === null ? '-' : formatTokens(routine.tokens)}
       </Table.Cell>
       <Table.Cell align="end" tone="secondary" className="max-sm:hidden">
-        {routine.tokens === null ? '-' : formatTokenShare(routine.share)}
+        {routine.tokens === null ? '-' : formatShare(routine.share)}
       </Table.Cell>
       <Table.Cell align="end">{routine.runs}</Table.Cell>
       <Table.Cell align="end" tone={routine.failed > 0 ? 'negative' : 'secondary'}>

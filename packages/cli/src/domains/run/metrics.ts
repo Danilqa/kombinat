@@ -1,6 +1,8 @@
 import type { RunMetrics } from 'domains/run/types';
+import { parseJson } from 'utils/json';
 
-import { checkIsRecord, parseJson } from '../../utils/json';
+import { checkIsRecord } from '../../utils/json';
+import { unwrapFence } from '../../utils/markdown';
 
 const OPEN_TAG = '<run-metrics>';
 const CLOSE_TAG = '</run-metrics>';
@@ -17,10 +19,6 @@ export function appendMetrics(prompt: string, names: string[]): string {
 
 Kombinat keeps the numbers of each run of this routine. End your final message with them as one JSON object, between a ${OPEN_TAG} line and a ${CLOSE_TAG} line, with these keys: ${names.join(', ')}. Each value is a number, and 0 when there is nothing to count. Kombinat saves the numbers and takes them out of your message.
 `;
-}
-
-function unwrapFence(text: string): string {
-  return /^```[\w-]*\n(?<body>[\s\S]*)\n```$/.exec(text)?.groups?.['body']?.trim() ?? text;
 }
 
 export function splitMetricsBlock(text: string): MetricsBlock {

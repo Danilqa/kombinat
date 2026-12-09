@@ -1,17 +1,14 @@
 import { z } from 'zod';
 
 import type { Api } from 'utils/api';
+import { okSchema } from 'utils/response';
 
 import type { RunId } from '../run/ids';
 import type { RoutineName } from './ids';
 import {
   addedRoutineSchema,
-  cancelledQueuedRunsSchema,
-  changedOneTimeRunsSchema,
   routineDetailSchema,
   routineSummarySchema,
-  savedMemorySchema,
-  startedRunSchema,
   startedRunWithIdSchema,
 } from './schemas';
 import type {
@@ -47,11 +44,11 @@ export async function startRoutineRun(
   name: RoutineName,
   body?: StartRunRequest,
 ): Promise<void> {
-  await api.post(`${getRoutineApiPath(name)}/run`, { json: body }).json(startedRunSchema);
+  await api.post(`${getRoutineApiPath(name)}/run`, { json: body }).json(okSchema);
 }
 
 export async function cancelQueuedRuns(api: Api, name: RoutineName): Promise<void> {
-  await api.post(`${getRoutineApiPath(name)}/queued-runs/cancel`).json(cancelledQueuedRunsSchema);
+  await api.post(`${getRoutineApiPath(name)}/queued-runs/cancel`).json(okSchema);
 }
 
 export async function startRoutineRunWithPrompt(
@@ -69,20 +66,16 @@ export async function startRoutineRunWithPrompt(
 
 export async function scheduleOneTimeRun(api: Api, name: RoutineName, at: string): Promise<void> {
   const body: OneTimeRunRequest = { at };
-  await api
-    .post(`${getRoutineApiPath(name)}/one-time-runs`, { json: body })
-    .json(changedOneTimeRunsSchema);
+  await api.post(`${getRoutineApiPath(name)}/one-time-runs`, { json: body }).json(okSchema);
 }
 
 export async function cancelOneTimeRun(api: Api, name: RoutineName, at: string): Promise<void> {
   const body: OneTimeRunRequest = { at };
-  await api
-    .post(`${getRoutineApiPath(name)}/one-time-runs/cancel`, { json: body })
-    .json(changedOneTimeRunsSchema);
+  await api.post(`${getRoutineApiPath(name)}/one-time-runs/cancel`, { json: body }).json(okSchema);
 }
 
 // Empty text clears the notes.
 export async function saveRoutineMemory(api: Api, name: RoutineName, text: string): Promise<void> {
   const body: MemoryRequest = { text };
-  await api.put(`${getRoutineApiPath(name)}/memory`, { json: body }).json(savedMemorySchema);
+  await api.put(`${getRoutineApiPath(name)}/memory`, { json: body }).json(okSchema);
 }

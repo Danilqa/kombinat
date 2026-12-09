@@ -1,7 +1,8 @@
 import type { Api } from 'utils/api';
+import { okSchema } from 'utils/response';
 
 import type { RoutineName } from '../routine/ids';
-import { changedNotifyLevelSchema, inboxSchema, markedReadSchema } from './schemas';
+import { inboxSchema } from './schemas';
 import type { Inbox, InboxRunKey, NotifyLevel } from './types';
 
 export async function getInbox(api: Api): Promise<Inbox> {
@@ -9,7 +10,7 @@ export async function getInbox(api: Api): Promise<Inbox> {
 }
 
 export async function markRunsRead(api: Api, runs: InboxRunKey[]): Promise<void> {
-  await api.post('/api/inbox/read', { json: { runs } }).json(markedReadSchema);
+  await api.post('/api/inbox/read', { json: { runs } }).json(okSchema);
 }
 
 export async function setNotifyLevel(
@@ -19,5 +20,5 @@ export async function setNotifyLevel(
 ): Promise<void> {
   await api
     .put(`/api/inbox/notify/${encodeURIComponent(routine)}`, { json: { level } })
-    .json(changedNotifyLevelSchema);
+    .json(okSchema);
 }

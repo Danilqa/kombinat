@@ -5,11 +5,11 @@ import { Box, Text, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { WebhookCall, WebhookCallOutcome } from 'domains/webhook/types';
 import {
-  formatPayloadSize,
   getWebhookCallOutcomeLabel,
   getWebhookCallStatusLabel,
   getWebhookPath,
 } from 'domains/webhook/utils';
+import { formatBytes } from 'utils/number-format';
 import { getRunPath } from '@web-app/paths';
 
 function getStatusVariant(outcome: WebhookCallOutcome): BadgeVariant {
@@ -60,7 +60,7 @@ function WebhookCallRow({ routine, call }: WebhookCallRowProps) {
           isNumeric
           className="ml-auto shrink-0 pl-2 max-sm:ml-0 max-sm:basis-full max-sm:pl-0"
         >
-          <RelativeTime iso={call.receivedAt} /> · {formatPayloadSize(call.bytes)}
+          <RelativeTime iso={call.receivedAt} /> · {formatBytes(call.bytes)}
         </Text>
       </HStack>
       {call.reason !== null && (

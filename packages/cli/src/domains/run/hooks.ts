@@ -2,6 +2,7 @@ import fs from 'node:fs';
 
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
+import { MINUTE_MS } from 'utils/date-time';
 
 import type { HookEvent } from './event-log';
 import { withHookEnv } from './hook-env';
@@ -11,7 +12,7 @@ import type { ShellResult } from './shell';
 import { getRunLogFile, getRunsDir } from './storage';
 import { createUniqueRunId } from './unique-run-id';
 
-export const HOOK_TIMEOUT_MS = 3 * 60_000;
+export const HOOK_TIMEOUT_MS = 3 * MINUTE_MS;
 
 interface HookCommand {
   type: HookEvent['type'];
@@ -32,7 +33,7 @@ interface HookResult extends ShellResult {
 }
 
 function formatLimit(timeoutMs: number): string {
-  return `${timeoutMs / 60_000} minutes`;
+  return `${timeoutMs / MINUTE_MS} minutes`;
 }
 
 export async function runHookCommand({

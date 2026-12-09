@@ -3,13 +3,11 @@ import { createServer, type RequestListener, type Server } from 'node:http';
 import { test, type TestContext } from 'node:test';
 
 import { isHTTPError } from 'ky';
-import { z } from 'zod';
 
 import { createApi } from './api';
+import { okSchema } from './response';
 
 const NETWORK_ERROR_MESSAGE = 'daemon not reachable';
-
-const okSchema = z.object({ ok: z.literal(true) });
 
 function getPort(server: Server): number {
   const address = server.address();

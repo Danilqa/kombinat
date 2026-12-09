@@ -1,3 +1,5 @@
+import { formatCount } from 'utils/number-format';
+
 import type { RoutineName } from '../routine/ids';
 import type { RunId } from './ids';
 import type { RunWorktree, WorktreeBaseStep, WorktreeChanges } from './types';
@@ -6,15 +8,12 @@ export function getWorktreeBranch(routine: RoutineName, id: RunId): string {
   return `kombinat/${routine}-${id}`;
 }
 
-const countFiles = (count: number) => `${count} ${count === 1 ? 'file' : 'files'}`;
-const countCommits = (count: number) => `${count} ${count === 1 ? 'commit' : 'commits'}`;
-
 export function getWorktreeChangesLabel({ fileCount, commits, uncommitted }: WorktreeChanges) {
   if (fileCount === 0)
-    return commits === 0 ? 'No changes' : `No changes in ${countCommits(commits)}`;
-  const changed = `${countFiles(fileCount)} changed`;
+    return commits === 0 ? 'No changes' : `No changes in ${formatCount(commits, 'commit')}`;
+  const changed = `${formatCount(fileCount, 'file')} changed`;
   if (commits === 0) return `${changed}, not committed`;
-  const committed = `${changed} in ${countCommits(commits)}`;
+  const committed = `${changed} in ${formatCount(commits, 'commit')}`;
   return uncommitted === 0 ? committed : `${committed}, ${uncommitted} not committed`;
 }
 

@@ -1,3 +1,5 @@
+import { formatBytes, formatPercent } from 'utils/number-format';
+
 import { PRIMARY_ACCOUNT } from '../agent/ids';
 import { LOW_DISK_BYTES, LOW_USAGE_LEFT, STALE_TICK_MS } from './constants';
 import type {
@@ -9,13 +11,6 @@ import type {
   PlanUsage,
   UsageLimit,
 } from './types';
-
-const BYTE_UNITS = ['kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const;
-
-const percentFormatter = new Intl.NumberFormat('en', {
-  style: 'percent',
-  maximumFractionDigits: 0,
-});
 
 export function checkIsTickStale(status: DaemonStatus): boolean {
   if (status.lastTickAt === null) return true;
@@ -31,25 +26,12 @@ export function checkIsDiskLow(disk: DiskSpace): boolean {
   return disk.freeBytes < LOW_DISK_BYTES;
 }
 
-// Decimal units, as Finder and Disk Utility count them.
-export function formatBytes(bytes: number): string {
-  if (bytes < 1000) return `${Math.round(bytes)} B`;
-  const exponent = Math.min(BYTE_UNITS.length, Math.floor(Math.log10(bytes) / 3));
-  const value = bytes / 1000 ** exponent;
-  return new Intl.NumberFormat('en', {
-    style: 'unit',
-    unit: BYTE_UNITS[exponent - 1],
-    unitDisplay: 'short',
-    maximumFractionDigits: value < 10 ? 1 : 0,
-  }).format(value);
-}
-
 export function formatDiskSpace(disk: DiskSpace): string {
   return `${formatBytes(disk.freeBytes)} free of ${formatBytes(disk.totalBytes)}`;
 }
 
 export function formatCpuLoad(load: number | null): string {
-  return load === null ? '-' : percentFormatter.format(load);
+  return load === null ? '-' : formatPercent(load);
 }
 
 // A limit past its reset is left out: what was used since is unknown until the next run reports it.
@@ -107,7 +89,7 @@ export function getLeftRatio(limit: UsageLimit): number {
 }
 
 export function formatUsageLeft(limit: UsageLimit): string {
-  return percentFormatter.format(getLeftRatio(limit));
+  return formatPercent(getLeftRatio(limit));
 }
 
 export function checkIsUsageLow(limit: UsageLimit): boolean {

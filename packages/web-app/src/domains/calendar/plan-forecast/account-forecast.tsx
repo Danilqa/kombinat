@@ -4,28 +4,16 @@ import { Box, Text, HStack, Grid } from 'design-system/primitives';
 import { ESTIMATE_RUNS, MIN_FORECAST_USED_RATIO } from 'domains/calendar/constants';
 import type { PlanEstimate, PlanForecast, RoutineForecast } from 'domains/calendar/types';
 import { formatClock, formatRelativeCompact, formatSpan, formatWeekday } from 'utils/date-time';
+import { formatAddedShare, formatCount, formatPercent } from 'utils/number-format';
 import { getRoutinePath } from '@web-app/paths';
 import { ForecastBar } from './forecast-bar';
 
 const SHOWN_WAITING_RUNS = 5;
 const SHOWN_ROUTINES = 5;
 
-const percentFormatter = new Intl.NumberFormat('en', {
-  style: 'percent',
-  maximumFractionDigits: 0,
-});
-
-function formatShare(ratio: number): string {
-  return ratio > 0 && ratio < 0.005 ? '<1%' : `+${percentFormatter.format(ratio)}`;
-}
-
 function formatWeekTime(iso: string): string {
   const date = new Date(iso);
   return `${formatWeekday(date)} ${formatClock(date)}`;
-}
-
-function formatRunCount(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? '' : 's'}`;
 }
 
 interface LimitStatProps {
@@ -82,7 +70,7 @@ function WaitingRuns({ estimate }: WaitingRunsProps) {
   return (
     <Box as="section" className="min-w-0 space-y-2">
       <Text as="h3" variant="body-sm" weight="medium" tone="fg">
-        {formatRunCount(estimate.waitingRunCount, 'planned run')} would wait for the reset
+        {formatCount(estimate.waitingRunCount, 'planned run')} would wait for the reset
       </Text>
       <Box as="ul" className="space-y-1.5">
         {shown.map(run => (
@@ -133,7 +121,7 @@ function TopRoutines({ routines }: TopRoutinesProps) {
           <Grid key={routine.routine} as="li" gapX="3" className="grid-cols-fill-fit">
             <RoutineLink routine={routine.routine} />
             <Text variant="body-sm" tone="secondary" isNumeric>
-              {formatShare(routine.ratio)} · {formatRunCount(routine.runs, 'run')}
+              {formatAddedShare(routine.ratio)} · {formatCount(routine.runs, 'run')}
             </Text>
             <Box
               aria-hidden="true"
@@ -176,7 +164,7 @@ function EstimateNotes({ estimate }: EstimateNotesProps) {
       </Text>
       {estimate.unestimatedRuns > 0 && (
         <Text as="p">
-          {formatRunCount(estimate.unestimatedRuns, 'planned run')} of routines without past runs
+          {formatCount(estimate.unestimatedRuns, 'planned run')} of routines without past runs
           {estimate.unestimatedRuns === 1 ? ' isn’t' : ' aren’t'} counted.
         </Text>
       )}
@@ -206,7 +194,7 @@ export function AccountForecast({ forecast, label }: AccountForecastProps) {
       <Grid as="dl" gapX="6" gapY="4" className="grid-cols-2 sm:grid-cols-3">
         <Stat
           label="Used now"
-          value={percentFormatter.format(forecast.usedRatio)}
+          value={formatPercent(forecast.usedRatio)}
           note="of the weekly limit"
         />
         {estimate === null ? (
@@ -219,11 +207,11 @@ export function AccountForecast({ forecast, label }: AccountForecastProps) {
           <>
             <Stat
               label="At the reset"
-              value={`~${percentFormatter.format(forecast.usedRatio + estimate.plannedRatio)}`}
+              value={`~${formatPercent(forecast.usedRatio + estimate.plannedRatio)}`}
               note={
                 estimate.plannedRuns === 0
                   ? 'No planned runs before it'
-                  : `${formatShare(estimate.plannedRatio)} from ${formatRunCount(estimate.plannedRuns, 'planned run')}`
+                  : `${formatAddedShare(estimate.plannedRatio)} from ${formatCount(estimate.plannedRuns, 'planned run')}`
               }
             />
             <LimitStat forecast={forecast} estimate={estimate} />
@@ -233,7 +221,7 @@ export function AccountForecast({ forecast, label }: AccountForecastProps) {
       {estimate === null && (
         <Text as="p" variant="body-sm" tone="muted">
           {forecast.usedRatio < MIN_FORECAST_USED_RATIO
-            ? `Not enough of the weekly limit used to forecast yet. It starts once ${percentFormatter.format(MIN_FORECAST_USED_RATIO)} is used.`
+            ? `Not enough of the weekly limit used to forecast yet. It starts once ${formatPercent(MIN_FORECAST_USED_RATIO)} is used.`
             : 'No Claude runs this week to forecast from yet. It starts after the next one.'}
         </Text>
       )}

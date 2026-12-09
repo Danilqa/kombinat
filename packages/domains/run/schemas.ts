@@ -162,13 +162,7 @@ export const runMessageSchema = z.object({
   timing: messageTimingSchema.default('while_working'),
 });
 
-export const sentRunMessageSchema = z.object({ ok: z.literal(true) });
-
-export const removedWorktreeSchema = z.object({ ok: z.literal(true) });
-
 export const usageLimitWaitActionSchema = z.enum(['continue', 'stop']);
-
-export const sentWaitActionSchema = z.object({ ok: z.literal(true) });
 
 export const runsCursorSchema = z.string().brand<'RunsCursor'>();
 

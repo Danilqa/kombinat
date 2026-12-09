@@ -11,8 +11,7 @@ import {
   retryEndSchema,
   usageLimitEndSchema,
 } from 'domains/transcript/schemas';
-
-import { parseJson } from '../../utils/json';
+import { parseJson } from 'utils/json';
 
 export const hookEventSchema = z.object({
   type: z.enum(['check', 'poll', 'before_hook', 'after_hook']),

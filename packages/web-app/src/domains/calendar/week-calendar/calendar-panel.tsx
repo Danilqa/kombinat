@@ -4,14 +4,9 @@ import type { CalendarEntryId } from 'domains/calendar/ids';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { getCalendarEntryOverlapLabel } from 'domains/calendar/utils';
 import type { RoutineName } from 'domains/routine/ids';
+import { checkIsSameDay, checkIsWeekend } from 'utils/date-time';
 import { CalendarBlock } from './calendar-block';
-import {
-  checkIsSameDay,
-  checkIsWeekend,
-  getLengthForMinutes,
-  getMinutesIntoDay,
-  layoutDay,
-} from './calendar-layout';
+import { getLengthForMinutes, getMinutesIntoDay, layoutDay } from './calendar-layout';
 
 interface CurrentTimeLineProps {
   now: Date;

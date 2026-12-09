@@ -6,6 +6,7 @@ import { Button, CodeBlock, Icon } from 'design-system';
 import { Box, HStack, Text, Grid } from 'design-system/primitives';
 import { buildRunExport, getHiddenSecretsLabel, getRunExportFileName } from 'domains/run/export';
 import type { RunWithTranscript } from 'domains/run/types';
+import { MINUTE_MS } from 'utils/date-time';
 import { buildRunHtml } from './run-html';
 
 const COPIED_MS = 1500;
@@ -21,7 +22,7 @@ function downloadFile(name: string, content: string, type: string) {
   link.download = name;
   link.click();
   // Safari starts the download after the click returns. The URL has to outlive it.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  setTimeout(() => URL.revokeObjectURL(url), MINUTE_MS);
 }
 
 interface IncludeToggleProps {

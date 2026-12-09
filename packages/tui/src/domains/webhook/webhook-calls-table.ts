@@ -3,12 +3,12 @@ import { match } from 'ts-pattern';
 import type { RoutineName } from 'domains/routine/ids';
 import type { WebhookCall, WebhookCallOutcome } from 'domains/webhook/types';
 import {
-  formatPayloadSize,
   getWebhookCallOutcomeLabel,
   getWebhookCallStatusLabel,
   getWebhookPath,
 } from 'domains/webhook/utils';
 import { formatRelativeCompact } from 'utils/date-time';
+import { formatBytes } from 'utils/number-format';
 
 import { toContent } from '../../page-content';
 import type { ContentLine } from '../../page-content';
@@ -61,7 +61,7 @@ export function buildWebhookCallsTable(
         { line: [text(formatRelativeCompact(call.receivedAt, now), S.cyan)], width: 10 },
         { line: [text(getWebhookCallStatusLabel(call), style)], width: 6 },
         { line: [text(getWebhookCallOutcomeLabel(call.outcome), style)], width: 20 },
-        { line: [text(formatPayloadSize(call.bytes), S.magenta)], width: 8, align: 'right' },
+        { line: [text(formatBytes(call.bytes), S.magenta)], width: 8, align: 'right' },
       ]),
       ...[...reason, ...wrapWebhookBody(call.preview, detailWidth)].map(line => [indent, ...line]),
     ];

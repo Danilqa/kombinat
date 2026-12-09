@@ -12,6 +12,7 @@ import type { RunId } from 'domains/run/ids';
 
 import { config } from '../../config';
 import { readJsonFile, writeJsonFile } from '../../utils/json';
+import { unwrapFence } from '../../utils/markdown';
 
 const OPEN_TAG = '<routine-memory>';
 const CLOSE_TAG = '</routine-memory>';
@@ -141,10 +142,6 @@ export function checkHasMemoryChangedSince(
     change.runId !== runId &&
     new Date(change.at).getTime() > new Date(since).getTime()
   );
-}
-
-function unwrapFence(text: string): string {
-  return /^```[\w-]*\n(?<body>[\s\S]*)\n```$/.exec(text)?.groups?.['body']?.trim() ?? text;
 }
 
 // The notes are the last block of the agent's message. An empty block changes nothing.

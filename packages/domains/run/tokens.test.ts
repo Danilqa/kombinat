@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { listDayWindowDates } from 'utils/date-time';
+
+import { TOKEN_USAGE_DAYS } from './constants';
 import { makeRunRecord } from './mocks';
-import { buildTokenUsages, getTokenUsageDates, parseTokenCount } from './tokens';
+import { buildTokenUsages, parseTokenCount } from './tokens';
 import type { RunRecord } from './types';
 
 const tokens = (cacheRead: number) => ({ input: 1, output: 2, cacheWrite: 3, cacheRead });
@@ -24,16 +27,7 @@ test("sums the tokens of the last 7 days by local day, with each routine's share
     now,
   );
 
-  const dates = getTokenUsageDates(now);
-  assert.deepEqual(dates, [
-    '2026-11-14',
-    '2026-11-15',
-    '2026-11-16',
-    '2026-11-17',
-    '2026-11-18',
-    '2026-11-19',
-    '2026-11-20',
-  ]);
+  const dates = listDayWindowDates(now, TOKEN_USAGE_DAYS);
   assert.deepEqual(night, {
     runs: 3,
     counts: { input: 3, output: 6, cacheWrite: 9, cacheRead: 332 },

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { okSchema } from 'utils/response';
+
 import { accountNameSchema } from '../agent/ids';
 import { agentNameSchema } from '../agent/schemas';
 import { MAX_RUNS } from '../run/constants';
@@ -108,9 +110,7 @@ export const routineDetailSchema = routineSummarySchema.extend({
   chain: z.array(chainLinkSchema).default([]),
 });
 
-export const startedRunSchema = z.object({ ok: z.literal(true) });
-
-export const startedRunWithIdSchema = startedRunSchema.extend({ runId: runIdSchema });
+export const startedRunWithIdSchema = okSchema.extend({ runId: runIdSchema });
 
 const runCountSchema = z.int().min(1).max(MAX_RUNS);
 
@@ -123,13 +123,7 @@ export const startRunRequestSchema = z.object({
 
 export const oneTimeRunRequestSchema = z.object({ at: z.iso.datetime({ offset: true }) });
 
-export const cancelledQueuedRunsSchema = z.object({ ok: z.literal(true) });
-
-export const changedOneTimeRunsSchema = z.object({ ok: z.literal(true) });
-
 export const memoryRequestSchema = z.object({ text: z.string().max(MEMORY_MAX_LENGTH) });
-
-export const savedMemorySchema = z.object({ ok: z.literal(true) });
 
 const singleLineSchema = z
   .string()
@@ -147,8 +141,7 @@ export const addRoutineRequestSchema = z.object({
   prompt: z.string().trim().min(1),
 });
 
-export const addedRoutineSchema = z.object({
-  ok: z.literal(true),
+export const addedRoutineSchema = okSchema.extend({
   name: routineNameSchema,
   file: z.string(),
 });
