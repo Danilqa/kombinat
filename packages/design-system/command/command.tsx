@@ -38,11 +38,12 @@ const commandVariants = tv({
     input:
       'w-full border-b border-line bg-transparent font-normal text-fg placeholder:text-fg-muted focus-visible:shadow-none',
     empty: 'm-1.5 px-3 text-center text-body text-fg-muted',
+    list: 'scroll-py-1.5 overflow-x-hidden overflow-y-auto overscroll-contain p-1.5',
   },
   variants: {
     size: {
-      large: { input: 'h-14 px-4 text-title-md', empty: 'py-10' },
-      small: { input: 'h-10 px-3 text-body', empty: 'py-6' },
+      large: { input: 'h-14 px-4 text-title-md', empty: 'py-10', list: 'max-h-[min(26rem,60vh)]' },
+      small: { input: 'h-10 px-3 text-body', empty: 'py-6', list: 'max-h-[min(20rem,50vh)]' },
     },
   },
 });
@@ -88,14 +89,12 @@ interface CommandListProps extends React.ComponentProps<typeof CommandPrimitive.
 
 function CommandList({ className, ...props }: CommandListProps) {
   const isEmpty = useCommandState(state => state.filtered.count === 0);
+  const size = React.use(CommandSizeContext);
   return (
     <CommandPrimitive.List
       data-slot="command-list"
       hidden={isEmpty}
-      className={cn(
-        'max-h-[min(26rem,60vh)] scroll-py-1.5 overflow-x-hidden overflow-y-auto overscroll-contain p-1.5',
-        className,
-      )}
+      className={commandVariants({ size }).list({ className })}
       {...props}
     />
   );

@@ -31,3 +31,22 @@ export const Default: Story = {
     </Popover.Root>
   ),
 };
+
+export const Scrollable: Story = {
+  render: args => (
+    <Popover.Root {...args}>
+      <Popover.Trigger asChild>
+        <Button variant="secondary" size="small">
+          4 accounts
+        </Button>
+      </Popover.Trigger>
+      <Popover.Content isScrollable>
+        {['Work', 'Personal', 'Team', 'Night shift'].map(account => (
+          <p key={account} className="py-2">
+            {account}: 62% of the weekly limit left, resets on Monday
+          </p>
+        ))}
+      </Popover.Content>
+    </Popover.Root>
+  ),
+};

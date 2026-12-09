@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { EmptyState, RelativeTime, Table, Text, cn } from 'design-system';
+import type { ComponentProps } from 'react';
+import { EmptyState, RelativeTime, Table, Text } from 'design-system';
 import type { RunRecord } from 'domains/run/types';
 import { formatTokens, getTokenTotal, getTriggerLabel } from 'domains/run/utils';
 import { formatDayTime } from 'utils/date-time';
@@ -16,42 +17,44 @@ interface RunsTableProps {
   onEndReached: () => void;
 }
 
+type ColumnSize = Pick<ComponentProps<typeof Table.Head>, 'width' | 'phoneWidth'>;
+
 interface ColumnWidths {
   table: string;
-  routine: string;
-  status: string;
-  run: string;
-  trigger: string;
-  started: string;
-  duration: string;
-  turns: string;
-  tokens: string;
+  routine: ColumnSize;
+  status: ColumnSize;
+  run: ColumnSize;
+  trigger: ColumnSize;
+  started: ColumnSize;
+  duration: ColumnSize;
+  turns: ColumnSize;
+  tokens: ColumnSize;
 }
 
 // Phones give every column a share. The min width grows by the Tokens column's, which keeps the others as wide as before.
 const ALL_RUNS_WIDTHS: ColumnWidths = {
   table: 'min-w-210',
-  routine: 'max-sm:w-[20%]',
+  routine: { phoneWidth: '20%' },
   // Room for the longest status, Waiting for limit, beside the routine on a phone.
-  status: 'w-[16%] max-sm:w-[20%]',
-  run: 'w-[21%] max-sm:w-[25%]',
-  trigger: 'w-[10%]',
-  started: 'w-[13%] max-sm:w-[16%]',
-  duration: 'w-[9%] max-sm:w-[11%]',
-  turns: 'w-[7%] max-sm:w-[8%]',
-  tokens: 'w-[9%] max-sm:w-[10.5%]',
+  status: { width: '16%', phoneWidth: '20%' },
+  run: { width: '21%', phoneWidth: '25%' },
+  trigger: { width: '10%' },
+  started: { width: '13%', phoneWidth: '16%' },
+  duration: { width: '9%', phoneWidth: '11%' },
+  turns: { width: '7%', phoneWidth: '8%' },
+  tokens: { width: '9%', phoneWidth: '10.5%' },
 };
 
 const ROUTINE_RUNS_WIDTHS: ColumnWidths = {
   table: 'min-w-210 sm:min-w-190',
-  routine: '',
-  status: 'w-[16%]',
-  run: 'w-[25%]',
-  trigger: 'w-[12%]',
-  started: 'w-[13%] max-sm:w-[16%]',
-  duration: 'w-[11%]',
-  turns: 'w-[8%]',
-  tokens: 'w-[15%] max-sm:w-[8%]',
+  routine: {},
+  status: { width: '16%' },
+  run: { width: '25%' },
+  trigger: { width: '12%' },
+  started: { width: '13%', phoneWidth: '16%' },
+  duration: { width: '11%' },
+  turns: { width: '8%' },
+  tokens: { width: '15%', phoneWidth: '8%' },
 };
 
 export function RunsTable({ runs, total, hasRoutineColumn, onEndReached }: RunsTableProps) {
@@ -68,18 +71,20 @@ export function RunsTable({ runs, total, hasRoutineColumn, onEndReached }: RunsT
       onEndReached={onEndReached}
       header={
         <Table.Row>
-          {hasRoutineColumn && <Table.Head className={widths.routine}>Routine</Table.Head>}
-          <Table.Head className={widths.status}>Status</Table.Head>
-          <Table.Head className={widths.run}>Run</Table.Head>
-          <Table.Head className={cn(widths.trigger, 'max-sm:hidden')}>Trigger</Table.Head>
-          <Table.Head className={widths.started}>Started</Table.Head>
-          <Table.Head align="end" className={widths.duration}>
+          {hasRoutineColumn && <Table.Head {...widths.routine}>Routine</Table.Head>}
+          <Table.Head {...widths.status}>Status</Table.Head>
+          <Table.Head {...widths.run}>Run</Table.Head>
+          <Table.Head {...widths.trigger} className="max-sm:hidden">
+            Trigger
+          </Table.Head>
+          <Table.Head {...widths.started}>Started</Table.Head>
+          <Table.Head align="end" {...widths.duration}>
             Duration
           </Table.Head>
-          <Table.Head align="end" className={widths.turns}>
+          <Table.Head align="end" {...widths.turns}>
             Turns
           </Table.Head>
-          <Table.Head align="end" className={widths.tokens}>
+          <Table.Head align="end" {...widths.tokens}>
             Tokens
           </Table.Head>
         </Table.Row>

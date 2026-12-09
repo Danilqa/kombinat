@@ -314,19 +314,54 @@ const tableHeadVariants = tv({
       start: '',
       end: 'text-right',
     },
+    hasWidth: {
+      true: 'w-(--column-width)',
+      false: '',
+    },
+    hasPhoneWidth: {
+      true: 'max-sm:w-(--column-phone-width)',
+      false: '',
+    },
   },
 });
 
-interface TableHeadProps extends Omit<React.ComponentProps<'th'>, 'align'> {
-  align?: TableAlign;
+type ColumnWidth = `${number}%`;
+
+interface ColumnStyle extends React.CSSProperties {
+  '--column-width'?: ColumnWidth | undefined;
+  '--column-phone-width'?: ColumnWidth | undefined;
 }
 
-function TableHead({ className, align = 'start', ...props }: TableHeadProps) {
+interface TableHeadProps extends Omit<React.ComponentProps<'th'>, 'align'> {
+  align?: TableAlign;
+  width?: ColumnWidth;
+  phoneWidth?: ColumnWidth;
+}
+
+function TableHead({
+  className,
+  style,
+  align = 'start',
+  width,
+  phoneWidth,
+  ...props
+}: TableHeadProps) {
+  const columnStyle: ColumnStyle = {
+    ...style,
+    '--column-width': width,
+    '--column-phone-width': phoneWidth,
+  };
   return (
     <th
       data-slot="table-head"
       scope="col"
-      className={tableHeadVariants({ align, className })}
+      className={tableHeadVariants({
+        align,
+        hasWidth: width !== undefined,
+        hasPhoneWidth: phoneWidth !== undefined,
+        className,
+      })}
+      style={columnStyle}
       {...props}
     />
   );

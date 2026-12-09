@@ -65,7 +65,7 @@ interface DaemonStatusDetailsProps {
 
 function DaemonStatusDetails({ status }: DaemonStatusDetailsProps) {
   return (
-    <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+    <dl className="grid grid-cols-fit-fill gap-x-4 gap-y-1">
       <Text as="dt" tone="muted">
         Running
       </Text>
@@ -147,11 +147,7 @@ export function DaemonStatusIndicator() {
           </StatusPill>
         </Popover.Trigger>
         {/* Several accounts can be taller than a phone, so the popover scrolls. */}
-        <Popover.Content
-          side="bottom"
-          align="end"
-          className="max-h-(--radix-popover-content-available-height) overflow-y-auto"
-        >
+        <Popover.Content side="bottom" align="end" isScrollable>
           <Text as="p" weight="medium" className="mb-1.5">
             {appearance.label}
           </Text>

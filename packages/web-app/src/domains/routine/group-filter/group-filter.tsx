@@ -71,11 +71,7 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
           />
         </Button>
       </DropdownMenu.Trigger>
-      <DropdownMenu.Content
-        align="start"
-        collisionPadding={16}
-        className="max-w-[calc(100vw-2rem)]"
-      >
+      <DropdownMenu.Content align="start" collisionPadding={16} className="max-w-screen-inset">
         {hasSearch ? (
           <DropdownMenu.Search
             aria-label="Search groups"

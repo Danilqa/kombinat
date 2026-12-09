@@ -396,6 +396,69 @@
   );
 }
 
+@utility top-below-app-header {
+  top: var(--app-header-height, 0px);
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pr-safe {
+  padding-right: env(safe-area-inset-right);
+}
+
+@utility pl-safe {
+  padding-left: env(safe-area-inset-left);
+}
+
+@utility pb-safe-* {
+  padding-bottom: calc(var(--spacing) * --value(number) + env(safe-area-inset-bottom));
+}
+
+@utility bottom-safe-* {
+  bottom: calc(var(--spacing) * --value(number) + env(safe-area-inset-bottom));
+}
+
+@utility max-w-screen-inset {
+  max-width: calc(100vw - 2rem);
+}
+
+@utility max-h-floating {
+  max-height: min(
+    30rem,
+    calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+  );
+}
+
+@utility min-h-editor {
+  min-height: 60vh;
+}
+
+@utility max-w-bubble {
+  max-width: 85%;
+}
+
+@utility grid-cols-fit-fill {
+  grid-template-columns: max-content 1fr;
+}
+
+@utility grid-cols-fill-fit {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+@utility grid-cols-main-aside {
+  grid-template-columns: minmax(0, 1fr) 20rem;
+}
+
+@utility grid-cols-label-main {
+  grid-template-columns: 10rem minmax(0, 1fr);
+}
+
+@utility align-icon {
+  vertical-align: -2px;
+}
+
 @utility z-* {
   z-index: --value(--layer-*);
 }

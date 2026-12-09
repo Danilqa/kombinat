@@ -145,10 +145,7 @@ export function WeekCalendar() {
       <Text
         as="div"
         tone="fg"
-        className={cn(
-          '[--hour-height:48px] max-sm:[--hour-height:60px]',
-          isDetailed && '[--hour-height:120px]',
-        )}
+        className={isDetailed ? 'calendar-hours-detailed' : 'calendar-hours'}
       >
         <Box surface="page" className="sticky top-below-headers z-floating">
           <Box radius="top-xl" borderSide="x-top" border="default" surface="surface">
@@ -259,7 +256,7 @@ export function WeekCalendar() {
         </Box>
         <Box radius="bottom-xl" borderSide="x-bottom" border="default" surface="surface">
           <div className="py-2 pr-2">
-            <HStack borderSide="bottom" border="faint" className="h-[calc(var(--hour-height)*24)]">
+            <HStack borderSide="bottom" border="faint" className="h-calendar-day">
               <div className="relative w-12 shrink-0 sm:w-14">
                 {HOURS.map(hour => (
                   <Text

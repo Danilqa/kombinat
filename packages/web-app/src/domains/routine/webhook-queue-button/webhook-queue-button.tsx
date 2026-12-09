@@ -53,7 +53,7 @@ export function WebhookQueueButton({ routine, count, look = 'button' }: WebhookQ
         align="end"
         aria-label={`Webhook queue of ${routine}`}
         isFlush
-        className="w-96 max-w-[calc(100vw-2rem)]"
+        className="w-96 max-w-screen-inset"
         onClick={event => event.stopPropagation()}
       >
         <Box borderSide="bottom" border="default" className="px-3 py-2.5">

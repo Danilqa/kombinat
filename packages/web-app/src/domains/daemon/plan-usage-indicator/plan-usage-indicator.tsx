@@ -94,11 +94,7 @@ export function PlanUsageIndicator() {
         </StatusPill>
       </Popover.Trigger>
       {/* Several accounts can be taller than a phone, so the popover scrolls. */}
-      <Popover.Content
-        side="bottom"
-        align="end"
-        className="max-h-(--radix-popover-content-available-height) overflow-y-auto"
-      >
+      <Popover.Content side="bottom" align="end" isScrollable>
         <PlanUsageDetails status={data} />
       </Popover.Content>
     </Popover.Root>

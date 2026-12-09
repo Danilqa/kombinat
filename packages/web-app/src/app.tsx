@@ -20,7 +20,7 @@ function AppLayout() {
   useRunNotifications();
   const { pathname } = useLocation();
   return (
-    <div className="flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
+    <div className="flex min-h-dvh flex-col pr-safe pl-safe">
       <div className="flex-1 pb-20">
         <a href={`#${MAIN_ID}`} className="skip-link">
           Skip to content

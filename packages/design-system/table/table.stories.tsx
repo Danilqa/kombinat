@@ -115,10 +115,12 @@ function VirtualTableDemo() {
         totalCount={TOTAL_RUNS}
         header={
           <Table.Row>
-            <Table.Head className="w-[15%]">Run</Table.Head>
-            <Table.Head className="w-[40%]">Routine</Table.Head>
-            <Table.Head className="w-[25%]">Status</Table.Head>
-            <Table.Head align="end" className="w-[20%]">
+            <Table.Head width="15%">Run</Table.Head>
+            <Table.Head width="40%">Routine</Table.Head>
+            <Table.Head width="25%" phoneWidth="20%">
+              Status
+            </Table.Head>
+            <Table.Head align="end" width="20%" phoneWidth="25%">
               Duration
             </Table.Head>
           </Table.Row>

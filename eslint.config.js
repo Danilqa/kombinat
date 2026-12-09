@@ -111,19 +111,6 @@ const LAYOUT_CLASS = new RegExp(
   ].join('|')})$`,
 );
 
-const PRIMITIVE_CLASS = new RegExp(
-  `^(?:${[
-    'p[xytrblse]?-.+',
-    'h-.+|size-.+|aspect-.+',
-    'flex|inline-flex|grid|inline-grid|block|inline-block|contents|flow-root|table-.+',
-    'flex-(?:row|col)(?:-reverse)?|items-.+|justify-.+|content-.+|place-.+',
-    '(?:grid-cols|grid-rows|grid-flow|auto-cols|auto-rows)-.+',
-    'text-(?:left|right|center|start|end)|align-.+|line-clamp-.+|list-.+',
-    'resize(?:-.+)?|field-sizing-.+|cursor-.+|select-.+|appearance-.+|object-.+',
-    'tap-area|@container(?:/.+)?|\\[--[a-z-]+:.+\\]',
-  ].join('|')})$`,
-);
-
 const PRIMITIVES = new Set(['Box', 'Text', 'HStack', 'VStack', 'Input', 'Textarea']);
 
 const toUtility = className =>
@@ -133,7 +120,7 @@ const designSystemClassName = {
   meta: {
     type: 'suggestion',
     messages: {
-      look: '`{{className}}` changes how {{component}} looks. Use a variant of it, add one in design-system, or put the class on an element you own. A className on a design-system component only places it: margin, width, position, layer, visibility, flex and grid placement, overflow, wrapping and motion.',
+      look: '`{{className}}` changes how {{component}} looks. Use a variant of it or add one in design-system. A className on a design-system component only places it: margin, width, position, layer, visibility, flex and grid placement, overflow, wrapping and motion.',
     },
     schema: [],
   },
@@ -148,20 +135,12 @@ const designSystemClassName = {
       },
       JSXOpeningElement: node => {
         const name = context.sourceCode.getText(node.name);
-        if (!components.has(name.split('.')[0])) return;
+        if (!components.has(name.split('.')[0]) || PRIMITIVES.has(name)) return;
         const attribute = findClassNameAttribute(node);
         if (attribute === undefined) return;
-        const isPrimitive = PRIMITIVES.has(name);
         const className = collectStrings(attribute.value)
           .flatMap(value => value.split(/\s+/))
-          .find(item => {
-            const utility = toUtility(item);
-            return (
-              item !== '' &&
-              !LAYOUT_CLASS.test(utility) &&
-              !(isPrimitive && PRIMITIVE_CLASS.test(utility))
-            );
-          });
+          .find(item => item !== '' && !LAYOUT_CLASS.test(toUtility(item)));
         if (className !== undefined) {
           context.report({
             node: attribute,
@@ -247,10 +226,24 @@ const OPACITY_RESTRICTION = {
 };
 
 const LOOK_RESTRICTION = {
-  pattern: `${ANY_VARIANTS}(?:text-(?!(?:left|right|center|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$)[a-z]|bg-(?!(?:size|clip|origin|position|repeat|no-repeat|cover|contain|center|fixed|local|scroll)(?:-|$))|border|rounded|shadow|ring|outline|font-|tracking-|leading-|italic|not-italic|underline|no-underline|decoration|opacity-|fill-|stroke-|tabular-nums|uppercase|lowercase|capitalize|placeholder|eyebrow|backdrop|brightness|blur|divide-|from-|via-|to-|inset-ring|caret-|accent-)`,
+  pattern: `${ANY_VARIANTS}(?:text-(?!(?:left|right|center|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$)[a-z]|bg-(?!(?:size|clip|origin|position|repeat|no-repeat|cover|contain|center|fixed|local|scroll)(?:-|$))|border|rounded|shadow|ring|outline|font-|tracking-|leading-|italic|not-italic|underline|no-underline|decoration|opacity-|fill-|stroke-|tabular-nums|uppercase|lowercase|capitalize|placeholder|eyebrow|backdrop|brightness|blur|divide-|from-|via-|to-|inset-ring|caret-|accent-|drop-shadow|grayscale(?:-|$)|invert(?:-|$)|sepia(?:-|$)|saturate-|contrast-\\d|hue-rotate|mix-blend|bg-blend|text-shadow|mask-)`,
   message:
     'Give it its look through the design system: Text for type and colour, Box, HStack or VStack for a surface, or a component. The apps take only layout classes.',
 };
+
+const CLASS_PART = '(?:[^:\\[\\]()]|\\[[^\\]]*\\]|\\([^)]*\\))';
+
+const ARBITRARY_RESTRICTIONS = [
+  {
+    pattern: `^(?:${CLASS_PART}*:)*(?!transition-\\[)[^:\\[\\]()]*(?:\\[[^\\]]*\\]|\\([^)]*\\))${CLASS_PART}*$`,
+    message:
+      'Use a layout utility from design-system/styles/index.css or a prop of the component, not an arbitrary value.',
+  },
+  {
+    pattern: '(?:^|:)(?:@(?:min-|max-)?|min-|max-)\\[',
+    message: 'Use a named breakpoint or container size, not an arbitrary one.',
+  },
+];
 
 const restrictTailwindClasses = restrictions => ({
   ...TAILWIND_CORRECTNESS,
@@ -263,6 +256,7 @@ const TAILWIND_APP_TOKENS = restrictTailwindClasses([
   ...TOKEN_RESTRICTIONS,
   OPACITY_RESTRICTION,
   LOOK_RESTRICTION,
+  ...ARBITRARY_RESTRICTIONS,
 ]);
 
 const TAILWIND_ART_TOKENS = restrictTailwindClasses([...TOKEN_RESTRICTIONS, OPACITY_RESTRICTION]);
