@@ -437,7 +437,7 @@ const noOwnWebAppBarrel = folder => ({
 });
 
 const noOwnDomainBarrel = domain => ({
-  regex: String.raw`^(@web-app/domains/${domain}/|(\./|\.\./))components$`,
+  regex: String.raw`^(@web-app/domains/${domain}/components|(\./|(\.\./)+)components|\.\.)(/index)?/?$`,
   message:
     'Inside a domain, folders import each other by relative path, such as ../run-duration, never their own barrel.',
 });
@@ -600,6 +600,8 @@ const toPathPatterns = item => {
     }));
 };
 
+const toEntrySpecifier = entry => entry.replace(/(\/index)?\.tsx?$/, '');
+
 const toEntryPatterns = item => {
   const layering = toLayering(item);
   const folders = Object.entries(layering?.enteredThrough ?? {});
@@ -608,7 +610,7 @@ const toEntryPatterns = item => {
   const alternatives = folders.map(([folder, entries]) => {
     const files = entries
       .filter(entry => entry !== 'index.ts')
-      .map(entry => entry.replace(/\.tsx?$/, '').replaceAll('*', '[a-z-]+'));
+      .map(entry => toEntrySpecifier(entry).replaceAll('*', '[a-z-]+'));
     const folderPattern = folder.replaceAll('*', '[^/]+');
     return files.length > 0 ? `${folderPattern}(?!(${files.join('|')})$)` : folderPattern;
   });
@@ -616,7 +618,7 @@ const toEntryPatterns = item => {
     aliases.map(alias =>
       entries.includes('index.ts')
         ? `${alias}${folder.slice(0, -1)}`
-        : `${alias}${folder}${toListText(entries.map(entry => entry.replace(/\.tsx?$/, '')))}`,
+        : `${alias}${folder}${toListText(entries.map(toEntrySpecifier))}`,
     ),
   );
   return [
