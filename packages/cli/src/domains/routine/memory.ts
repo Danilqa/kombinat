@@ -5,14 +5,14 @@ import { match } from 'ts-pattern';
 
 import { MEMORY_MAX_LENGTH } from 'domains/routine/constants';
 import type { RoutineName } from 'domains/routine/ids';
+import { countChangedLines } from 'domains/routine/memory';
 import { memoryChangeSchema } from 'domains/routine/schemas';
 import type { MemoryChange, RoutineMemory } from 'domains/routine/types';
-import { countChangedLines } from 'domains/routine/utils';
 import type { RunId } from 'domains/run/ids';
+import { unwrapFence } from 'utils/markdown';
 
 import { config } from '../../config';
 import { readJsonFile, writeJsonFile } from '../../utils/json';
-import { unwrapFence } from '../../utils/markdown';
 
 const OPEN_TAG = '<routine-memory>';
 const CLOSE_TAG = '</routine-memory>';

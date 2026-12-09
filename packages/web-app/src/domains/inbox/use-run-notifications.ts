@@ -40,7 +40,7 @@ async function showNotification(notification: RunNotification, navigate: Navigat
 
 // Notifies of the runs that come into the inbox while the dashboard is open, as each routine asks.
 export function useRunNotifications() {
-  const { data } = useInbox();
+  const { data } = useInbox({ isPolling: true });
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const previousRuns = useRef<RunRecord[] | null>(null);

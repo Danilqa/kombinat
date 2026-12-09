@@ -10,7 +10,7 @@ import {
   oneTimeRunRequestSchema,
   routineDetailSchema,
   routineSummarySchema,
-  startedRunWithIdSchema,
+  startedRunSchema,
   startRunRequestSchema,
 } from './schemas';
 
@@ -37,7 +37,7 @@ export const ROUTINE_ROUTES = {
     method: 'POST',
     path: '/api/routines/:name/run',
     body: startRunRequestSchema,
-    response: startedRunWithIdSchema,
+    response: startedRunSchema,
   }),
   cancelQueuedRuns: defineRoute({
     method: 'POST',

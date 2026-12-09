@@ -4,7 +4,7 @@ import { HStack, Text, Box, VStack, Grid } from 'design-system/primitives';
 import { formatTokens, getTokenTotal } from 'domains/run/tokens';
 import type { TokenCounts, TokenDay, TokenUsage } from 'domains/run/types';
 import { formatDayMonth, formatWeekday, parseLocalDate } from 'utils/date-time';
-import { formatShare } from 'utils/number-format';
+import { formatCount, formatShare } from 'utils/number-format';
 
 interface TokenDayBarProps {
   day: TokenDay;
@@ -42,7 +42,7 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
   const [isOpen, setIsOpen] = useStoredBoolean(OPEN_KEY, false);
   const total = getTokenTotal(usage.counts);
   const maxDayTotal = Math.max(...usage.days.map(day => day.total));
-  const runsLabel = `${usage.runs} ${usage.runs === 1 ? 'run' : 'runs'}`;
+  const runsLabel = formatCount(usage.runs, 'run');
   return (
     <Box as="section">
       <SectionHeader.Root

@@ -111,7 +111,7 @@ export function RunPage() {
   const id = runIdSchema.parse(params.id ?? '');
   const isStarting = isMatching({ isStarting: true }, useLocation().state);
   const [, setTab] = useTabSearchParam(TABS);
-  const { data, error, isPending } = useRun(routine, id, { isStarting });
+  const { data, error, isPending } = useRun(routine, id, { isStarting, isPolling: true });
   useMarkRunRead(data?.run);
   const [isSharing, setIsSharing] = useState(false);
   const shareButtonRef = useRef<HTMLButtonElement>(null);

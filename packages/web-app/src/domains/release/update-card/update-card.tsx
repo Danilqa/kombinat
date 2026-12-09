@@ -59,7 +59,7 @@ function UpdateCommand({ command }: UpdateCommandProps) {
 export function UpdateCard() {
   const titleId = useId();
   const [isClosing, setIsClosing] = useState(false);
-  const { data } = useReleaseUpdate();
+  const { data } = useReleaseUpdate({ isPolling: true });
   const skipRelease = useSkipRelease();
   const offered = data === undefined ? null : getOfferedRelease(data);
   if (data === undefined || offered === null) return null;

@@ -37,7 +37,7 @@ interface RoutineViewProps {
 }
 
 function RoutineView({ routine, runNowRef }: RoutineViewProps) {
-  const runs = useRuns(routine.name, { latestRun: routine.lastRun });
+  const runs = useRuns(routine.name, { latestRun: routine.lastRun, isPolling: true });
   const { data: status } = useDaemonStatus();
   const hasAccount = checkShowsAccount(routine, status);
   const memory = routine.memoryNotes;

@@ -4,6 +4,7 @@
   "includeSubpathExports": true,
   "ignoreBinaries": ["loginctl", "ffmpeg", "ffprobe"],
   "ignoreIssues": {
+    "packages/promo/src/narration.ts": ["exports"],
     "packages/promo/src/stage/promo-api.ts": ["types"]
   },
   "workspaces": {

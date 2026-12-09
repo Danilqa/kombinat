@@ -4,10 +4,13 @@ import { test } from 'node:test';
 import { getMetricDayBars } from './metric-bars';
 
 test('a metric has a bar per day, named by its day and total, with the last day highlighted', () => {
-  const week = getMetricDayBars([
-    { date: '2026-12-08', total: 3 },
-    { date: '2026-12-09', total: 1250 },
-  ]);
+  const week = getMetricDayBars(
+    [
+      { date: '2026-12-08', total: 3 },
+      { date: '2026-12-09', total: 1250 },
+    ],
+    true,
+  );
   assert.deepEqual(
     week.map(({ label, caption, isHighlighted }) => [label, caption, isHighlighted]),
     [
@@ -17,6 +20,7 @@ test('a metric has a bar per day, named by its day and total, with the last day 
   );
   const month = getMetricDayBars(
     Array.from({ length: 8 }, (_, index) => ({ date: `2026-12-0${index + 1}`, total: index })),
+    false,
   );
   assert.deepEqual(
     month.map(bar => bar.caption),

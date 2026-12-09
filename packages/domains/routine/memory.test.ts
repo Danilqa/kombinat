@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { routineNameSchema } from './ids';
-import { decideSaveMemory } from './memory';
+import { countChangedLines, decideSaveMemory } from './memory';
 
 const ROUTINE = routineNameSchema.parse('pr-review');
 
@@ -38,4 +38,19 @@ test('notes that are not text or too long answer 400', () => {
     }),
     error,
   );
+});
+
+test('changed lines count what was added and removed, without blank lines, and a moved line as kept', () => {
+  const before = [
+    'Watch the deploys.',
+    '',
+    'Skip the staging ones.',
+    'Skip the staging ones.',
+  ].join('\n');
+  const after = ['Skip the staging ones.', 'Watch the deploys.', '', '', 'Name the author.'].join(
+    '\n',
+  );
+  assert.deepEqual(countChangedLines(before, after), { added: 1, removed: 1 });
+  assert.deepEqual(countChangedLines('', after), { added: 3, removed: 0 });
+  assert.deepEqual(countChangedLines(before, before), { added: 0, removed: 0 });
 });

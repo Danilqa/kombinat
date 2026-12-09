@@ -10,7 +10,7 @@ import {
   invalidateQueryKeys,
 } from '@web-app/query-keys';
 
-export function useReleaseUpdate({ isPolling = true }: PollingOptions = {}) {
+export function useReleaseUpdate({ isPolling = false }: PollingOptions = {}) {
   return useQuery({
     queryKey: RELEASES_QUERY_KEY,
     queryFn: () => getReleaseUpdate(api),

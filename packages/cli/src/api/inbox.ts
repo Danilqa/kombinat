@@ -6,7 +6,7 @@ import {
 } from 'domains/inbox/notifications';
 import { addReadRuns, decideMarkRunsRead, listUnreadRuns } from 'domains/inbox/unread-runs';
 import { routineNameSchema } from 'domains/routine/ids';
-import { checkIsApiError } from 'utils/response';
+import { checkIsApiError, failWith, ok, type ApiResponse } from 'utils/response';
 
 import {
   readInboxState,
@@ -17,8 +17,8 @@ import {
 import { loadRoutines } from '../domains/routine/storage';
 import type { Routine } from '../domains/routine/types';
 import { listAllRuns } from '../domains/run/storage';
-import { failWith, ok, withRoutine } from './response';
-import type { ApiHandlers, ApiResponse } from './response';
+import { withRoutine } from './response';
+import type { ApiHandlers } from './response';
 
 function getInbox(): ApiResponse {
   const routines = loadRoutines().map(routine => routine.name);

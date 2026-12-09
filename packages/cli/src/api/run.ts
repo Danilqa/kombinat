@@ -12,7 +12,7 @@ import type { RunRecord } from 'domains/run/types';
 import { decideWaitAction } from 'domains/run/wait-action';
 import { decideRemoveWorktree } from 'domains/run/worktree';
 import type { TranscriptItem } from 'domains/transcript/types';
-import { checkIsApiError } from 'utils/response';
+import { checkIsApiError, fail, failWith, ok, type ApiResponse } from 'utils/response';
 
 import type { Routine } from '../domains/routine/types';
 import { readRunEvents } from '../domains/run/event-log';
@@ -28,12 +28,12 @@ import {
 import { buildRunTranscript } from '../domains/run/transcript';
 import { requestWaitAction } from '../domains/run/usage-limit';
 import { reconcileWorktree, removeWorktree } from '../domains/run/worktree';
-import { fail, failWith, ok, withRoutine, withRun } from './response';
-import type { ApiHandlers, ApiResponse } from './response';
+import { withRoutine, withRun } from './response';
+import type { ApiHandlers } from './response';
 
 function getRunsPage(url: URL): ApiResponse {
   const query = parseRunsPageQuery(url.searchParams);
-  if (query === null) return fail(400, RUNS_CURSOR_ERROR);
+  if (query === null) return failWith(RUNS_CURSOR_ERROR);
   const toPage = (runs: RunRecord[]) =>
     ok(paginateRuns(filterRuns(runs, query.search), query.cursor));
   if (query.routine === null) return toPage(listAllRuns());

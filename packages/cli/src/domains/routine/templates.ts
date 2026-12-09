@@ -3,10 +3,7 @@ import path from 'node:path';
 
 import type { AgentName } from 'domains/agent/types';
 import type { RoutineName } from 'domains/routine/ids';
-import { getScheduleValueError } from 'domains/routine/utils';
-import { AGENT_KIND_ERROR } from 'domains/template/constants';
 import type { RoutineTemplate } from 'domains/template/types';
-import { checkCanUseAgent } from 'domains/template/utils';
 import { getErrorMessage } from 'utils/error';
 
 import { config } from '../../config';
@@ -73,14 +70,8 @@ export function addRoutineFromTemplate(
   choices: TemplateChoices,
   dir = config.routinesDir,
 ): AddedFromTemplate {
-  const schedule = choices.schedule.trim();
-  const scheduleError = getScheduleValueError(schedule);
-  if (scheduleError !== null) return { outcome: 'invalid', error: scheduleError };
-  if (!checkCanUseAgent(template, choices.agent)) {
-    return { outcome: 'invalid', error: AGENT_KIND_ERROR };
-  }
   const file = path.join(dir, `${choices.name}.md`);
-  const source = buildTemplateSource(template, { ...choices, schedule });
+  const source = buildTemplateSource(template, choices);
   let cwd: string;
   try {
     cwd = buildRoutine(file, source).cwd;

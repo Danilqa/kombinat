@@ -75,7 +75,7 @@ interface RunsQueryOptions extends PollingOptions {
 
 export function useRuns(
   routine: RoutineName | null,
-  { latestRun = null, isPolling = true }: RunsQueryOptions = {},
+  { latestRun = null, isPolling = false }: RunsQueryOptions = {},
 ): RunsQuery {
   const [endReachedAt, setEndReachedAt] = useState<number | null>(null);
   const { data, error, isPending, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
@@ -125,7 +125,7 @@ interface RunQueryOptions extends PollingOptions {
 export function useRun(
   routine: RoutineName,
   id: RunId,
-  { isStarting, isPolling = true }: RunQueryOptions,
+  { isStarting, isPolling = false }: RunQueryOptions,
 ) {
   return useQuery({
     queryKey: [...RUNS_QUERY_KEY, routine, id],

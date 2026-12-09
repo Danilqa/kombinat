@@ -4,6 +4,7 @@ import { checkHasAccount, listAccounts } from 'domains/agent/utils';
 import type { DAEMON_ROUTES } from 'domains/daemon/routes';
 import type { AccountStatus, DaemonStatus } from 'domains/daemon/types';
 import { checkIsRunAtWork } from 'domains/run/status';
+import { ok } from 'utils/response';
 
 import { config } from '../config';
 import { readPlanUsage } from '../domains/agent/storage';
@@ -13,7 +14,6 @@ import { countStartingRuns } from '../domains/run/launcher';
 import { getRunningRuns } from '../domains/run/storage';
 import { readSchedulerState } from '../domains/scheduler/storage';
 import { readCpuLoad, readDiskSpace } from '../features/machine-usage/machine-usage';
-import { ok } from './response';
 import type { ApiHandlers } from './response';
 
 function getAccountStatuses(routines: Routine[]): AccountStatus[] {

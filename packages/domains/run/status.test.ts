@@ -11,6 +11,7 @@ import {
   checkIsWaitingForSlot,
   getRetryTitle,
   getRunDurationMs,
+  getWaitCountdownLabel,
 } from './status';
 import type { RunStatus } from './types';
 
@@ -81,4 +82,13 @@ test('a waiting run waits for a slot once a minute has passed since the time it 
   assert.equal(checkIsWaitingForSlot(wait, continuesAt - 1000), false);
   assert.equal(checkIsWaitingForSlot(wait, continuesAt + 60_000), false);
   assert.equal(checkIsWaitingForSlot(wait, continuesAt + 60_001), true);
+});
+
+test('a wait counts down to its time until 10 s before it, and then says nothing', () => {
+  const wait = { continuesAt: '2026-10-06T12:00:00Z' };
+  const continuesAt = Date.parse(wait.continuesAt);
+  assert.equal(getWaitCountdownLabel(wait, continuesAt - 5 * 60_000), ', in 5 min.');
+  assert.equal(getWaitCountdownLabel(wait, continuesAt - 10_001), ', in 10 sec.');
+  assert.equal(getWaitCountdownLabel(wait, continuesAt - 10_000), '');
+  assert.equal(getWaitCountdownLabel(wait, continuesAt + 60_001), '');
 });

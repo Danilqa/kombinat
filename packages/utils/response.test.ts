@@ -4,7 +4,10 @@ import { test } from 'node:test';
 import {
   checkIsApiError,
   errorBodySchema,
+  fail,
+  failWith,
   NOT_FOUND_ERROR,
+  ok,
   okSchema,
   toApiError,
 } from './response';
@@ -28,4 +31,10 @@ test('an error of a request is its status and its text', () => {
 test('a decision is an error or what to do', () => {
   assert.equal(checkIsApiError(toApiError(400, 'Bad')), true);
   assert.equal(checkIsApiError({ runs: 2 }), false);
+});
+
+test('an answer is its status and its body, and a failed one carries the error text', () => {
+  assert.deepEqual(ok({ ok: true }), { status: 200, body: { ok: true } });
+  assert.deepEqual(fail(400, 'Bad'), { status: 400, body: { error: 'Bad' } });
+  assert.deepEqual(failWith(NOT_FOUND_ERROR), { status: 404, body: { error: 'Not found' } });
 });

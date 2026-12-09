@@ -1,6 +1,11 @@
+import { toApiError } from 'utils/response';
+
 export const MAX_CALENDAR_DAYS = 32;
 
-export const CALENDAR_RANGE_ERROR = `from and to must be ISO dates spanning at most ${MAX_CALENDAR_DAYS} days`;
+export const CALENDAR_RANGE_ERROR = toApiError(
+  400,
+  `from and to must be ISO dates spanning at most ${MAX_CALENDAR_DAYS} days`,
+);
 
 // How many of a routine's last runs estimate the length and the cost of its next one.
 export const ESTIMATE_RUNS = 5;

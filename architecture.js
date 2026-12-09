@@ -101,13 +101,18 @@ export const PACKAGE_LAYERS = [
     enteredThrough: {},
     layers: [
       { name: 'cli.ts', files: ['cli.ts'], neverImports: [] },
-      { name: 'server.ts', files: ['server.ts'], neverImports: [] },
+      { name: 'server.ts', files: ['server.ts', 'server.test.ts'], neverImports: [] },
       { name: 'api/', files: ['api/**'], neverImports: ['server.ts', 'cli.ts'] },
       { name: 'features/', files: ['features/**'], neverImports: ['api/', 'server.ts', 'cli.ts'] },
       {
         name: 'domains/',
         files: ['domains/**'],
         neverImports: ['api/', 'features/', 'server.ts', 'cli.ts'],
+      },
+      {
+        name: 'config.ts',
+        files: ['config.ts', 'config.test.ts'],
+        neverImports: ['domains/', 'features/', 'api/', 'server.ts', 'cli.ts'],
       },
       { name: 'utils/', files: ['utils/**'], neverImports: [], isUnderTheRest: true },
     ],
@@ -122,15 +127,26 @@ export const PACKAGE_LAYERS = [
       'domains/*/': ['components.ts', 'queries.ts', 'use-*.ts'],
     },
     layers: [
-      { name: 'the app', files: ['app.tsx', 'app-*.tsx'], neverImports: [] },
-      { name: 'pages/', files: ['pages/**'], neverImports: [] },
-      { name: 'layout/', files: ['layout/**'], neverImports: [] },
+      { name: 'main.tsx', files: ['main.tsx', 'pwa.e2e.ts'], neverImports: [] },
+      { name: 'the app', files: ['app.tsx', 'app-*.tsx'], neverImports: ['main.tsx'] },
+      { name: 'pages/', files: ['pages/**'], neverImports: ['main.tsx'] },
+      { name: 'layout/', files: ['layout/**'], neverImports: ['main.tsx'] },
       {
         name: 'hooks/',
         files: ['hooks/**'],
-        neverImports: ['domains/', 'pages/', 'layout/', 'the app'],
+        neverImports: ['domains/', 'pages/', 'layout/', 'the app', 'main.tsx'],
       },
-      { name: 'domains/', files: ['domains/**'], neverImports: ['pages/', 'layout/', 'the app'] },
+      {
+        name: 'domains/',
+        files: ['domains/**'],
+        neverImports: ['pages/', 'layout/', 'the app', 'main.tsx'],
+      },
+      {
+        name: 'the app-wide layer',
+        files: ['api.ts', 'paths.ts', 'polling.ts', 'query-keys.ts', 'customization.ts'],
+        neverImports: [],
+        isUnderTheRest: true,
+      },
     ],
   },
   {
@@ -138,10 +154,26 @@ export const PACKAGE_LAYERS = [
     hasRelativeImportsOnly: true,
     enteredThrough: {},
     layers: [
-      { name: 'the app', files: ['app.ts', 'app-*.ts'], neverImports: [] },
-      { name: 'pages/', files: ['pages/**'], neverImports: [] },
-      { name: 'domains/', files: ['domains/**'], neverImports: ['the app', 'pages/'] },
+      { name: 'index.ts', files: ['index.ts'], neverImports: [] },
+      {
+        name: 'the app',
+        files: ['app.ts', 'app-*.ts', 'app.test.ts'],
+        neverImports: ['index.ts'],
+      },
+      { name: 'pages/', files: ['pages/**'], neverImports: ['index.ts'] },
+      { name: 'domains/', files: ['domains/**'], neverImports: ['the app', 'pages/', 'index.ts'] },
+      {
+        name: 'page-content.ts',
+        files: ['page-content.ts'],
+        neverImports: ['domains/', 'pages/', 'the app', 'index.ts'],
+      },
       { name: 'terminal/', files: ['terminal/**'], neverImports: [], isUnderTheRest: true },
+      {
+        name: 'daemon-client.ts',
+        files: ['daemon-client.ts', 'daemon-client.test.ts'],
+        neverImports: [],
+        isUnderTheRest: true,
+      },
     ],
   },
   {
@@ -152,10 +184,12 @@ export const PACKAGE_LAYERS = [
       'domains/*/': ['components.ts', 'queries.ts', 'use-*.ts'],
     },
     layers: [
-      { name: 'pages/', files: ['pages/**'], neverImports: [] },
-      { name: 'layout/', files: ['layout/**'], neverImports: [] },
-      { name: 'domains/', files: ['domains/**'], neverImports: [] },
-      { name: 'demo-api/', files: ['demo-api/**'], neverImports: [] },
+      { name: 'main.tsx', files: ['main.tsx'], neverImports: [] },
+      { name: 'pages/', files: ['pages/**'], neverImports: ['main.tsx'] },
+      { name: 'layout/', files: ['layout/**'], neverImports: ['main.tsx'] },
+      { name: 'domains/', files: ['domains/**'], neverImports: ['main.tsx'] },
+      { name: 'demo-api/', files: ['demo-api/**'], neverImports: ['main.tsx'] },
+      { name: 'constants.ts', files: ['constants.ts'], neverImports: [], isUnderTheRest: true },
     ],
   },
 ];

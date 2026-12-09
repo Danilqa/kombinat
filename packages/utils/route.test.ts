@@ -22,12 +22,6 @@ const BOOKS = {
     response: z.array(z.string()),
   }),
   getBook: defineRoute({ method: 'GET', path: '/api/books/:id', body: null, response: z.string() }),
-  getNewBooks: defineRoute({
-    method: 'GET',
-    path: '/api/books/new',
-    body: null,
-    response: z.array(z.string()),
-  }),
   lendBook: defineRoute({
     method: 'POST',
     path: '/api/shelves/:shelf/books/:id/lend',
@@ -43,7 +37,6 @@ interface Visit {
 const HANDLERS: RouteHandlers<typeof BOOKS, Visit, string> = {
   getBooks: (_, visit) => `books for ${visit.reader}`,
   getBook: ({ id }) => `book ${id}`,
-  getNewBooks: () => 'new books',
   lendBook: ({ shelf, id }, visit) => `${id} from ${shelf} to ${visit.reader}`,
 };
 
@@ -126,17 +119,6 @@ test('a request goes to the handler of its route, with its params and the contex
       VISIT,
     ),
     '42 from top to ada',
-  );
-});
-
-test('a literal segment wins over a param where two routes match', () => {
-  assert.equal(
-    dispatchRoute(BOOKS, HANDLERS, { method: 'GET', segments: ['api', 'books', 'new'] }, VISIT),
-    'new books',
-  );
-  assert.equal(
-    dispatchRoute(BOOKS, HANDLERS, { method: 'GET', segments: ['api', 'books', 'old'] }, VISIT),
-    'book old',
   );
 });
 

@@ -1,3 +1,5 @@
+import { formatCount } from 'utils/number-format';
+
 interface SecretPattern {
   label: string;
   pattern: RegExp;
@@ -78,5 +80,5 @@ export function getHiddenSecretsLabel(hiddenSecrets: HiddenSecret[]): string {
   if (hiddenSecrets.length === 0) return 'Checked for API keys and other secrets: none found';
   const total = hiddenSecrets.reduce((sum, { count }) => sum + count, 0);
   const kinds = hiddenSecrets.map(({ label }) => label).join(', ');
-  return `Hid ${total} ${total === 1 ? 'secret' : 'secrets'}: ${kinds}`;
+  return `Hid ${formatCount(total, 'secret')}: ${kinds}`;
 }

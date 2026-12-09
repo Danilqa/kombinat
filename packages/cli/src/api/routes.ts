@@ -1,5 +1,5 @@
 import { API_ROUTES } from 'domains/api/routes';
-import { NOT_FOUND_ERROR } from 'utils/response';
+import { failWith, NOT_FOUND_ERROR, type ApiResponse } from 'utils/response';
 import { dispatchRoute } from 'utils/route';
 import type { RouteRequest } from 'utils/route';
 
@@ -9,8 +9,7 @@ import { DAEMON_HANDLERS } from './daemon';
 import { INBOX_HANDLERS } from './inbox';
 import { INSIGHTS_HANDLERS } from './insights';
 import { RELEASE_HANDLERS } from './release';
-import { failWith } from './response';
-import type { ApiContext, ApiHandlers, ApiResponse } from './response';
+import type { ApiContext, ApiHandlers } from './response';
 import { ROUTINE_HANDLERS } from './routine';
 import { RUN_HANDLERS } from './run';
 import { SETTINGS_HANDLERS } from './settings';

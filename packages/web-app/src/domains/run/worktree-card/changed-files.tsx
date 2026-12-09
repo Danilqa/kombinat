@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Box, HStack, Text } from 'design-system/primitives';
 import type { WorktreeChanges } from 'domains/run/types';
 import { getWorktreeChangesLabel } from 'domains/run/worktree';
+import { formatCount } from 'utils/number-format';
 
 const SHOWN_FILES = 5;
 
-const countMoreFiles = (count: number) => `${count} more ${count === 1 ? 'file' : 'files'}`;
+const countMoreFiles = (count: number) => formatCount(count, 'more file');
 
 interface LineCountsProps {
   added: number | null;

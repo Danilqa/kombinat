@@ -5,6 +5,7 @@ import { match } from 'ts-pattern';
 import { Badge, Button, Icon, Popover, Spinner } from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
+import { formatCount } from 'utils/number-format';
 import { WebhookQueueList } from '@web-app/domains/webhook/components';
 import { useRoutine } from '../queries';
 
@@ -67,7 +68,7 @@ export function WebhookQueueButton({ routine, count, look = 'button' }: WebhookQ
       >
         <Box borderSide="bottom" border="default" className="px-3 py-2.5">
           <Text as="div" weight="medium">
-            {shownCount} {shownCount === 1 ? 'webhook' : 'webhooks'} in queue
+            {formatCount(shownCount, 'webhook')} in queue
           </Text>
         </Box>
         {error && (

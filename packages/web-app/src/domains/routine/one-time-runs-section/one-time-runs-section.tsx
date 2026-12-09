@@ -3,6 +3,7 @@ import { Card, SectionHeader } from 'design-system';
 import { Box, Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { OneTimeRun } from 'domains/scheduler/types';
+import { formatCount } from 'utils/number-format';
 import { OneTimeRunsTable } from './one-time-runs-table';
 
 interface OneTimeRunsNoteProps {
@@ -13,8 +14,7 @@ interface OneTimeRunsNoteProps {
 function OneTimeRunsNote({ count }: OneTimeRunsNoteProps) {
   return (
     <SectionHeader.Aside>
-      {count} {count === 1 ? 'run' : 'runs'},{' '}
-      <Text className="max-sm:hidden">kept on this machine, </Text>
+      {formatCount(count, 'run')}, <Text className="max-sm:hidden">kept on this machine, </Text>
       not in git
     </SectionHeader.Aside>
   );

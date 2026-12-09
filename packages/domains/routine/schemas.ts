@@ -109,6 +109,8 @@ export const routineDetailSchema = routineSummarySchema.extend({
   chain: z.array(chainLinkSchema).default([]),
 });
 
+export const startedRunSchema = okSchema.extend({ runId: runIdSchema.optional() });
+
 export const startedRunWithIdSchema = okSchema.extend({ runId: runIdSchema });
 
 const runCountSchema = z.int().min(1).max(MAX_RUNS);

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import { routineNameSchema } from '../routine/ids';
 import { decideAddRoutine } from './add-routine';
+import { AGENT_KIND_ERROR } from './constants';
 import { routineTemplateIdSchema } from './ids';
 import type { RoutineTemplate } from './types';
 
@@ -66,5 +67,56 @@ test('a template that does not exist answers 404', () => {
   assert.deepEqual(decideAddRoutine(body, [TEMPLATE]), {
     status: 404,
     error: 'Unknown template write-poems',
+  });
+});
+
+test('a schedule that is neither a cron nor manual answers 400', () => {
+  const body = JSON.stringify({
+    template: 'review-pull-requests',
+    name: 'pr-review',
+    ...CHOICES,
+    schedule: 'every day',
+  });
+  assert.deepEqual(decideAddRoutine(body, [TEMPLATE]), {
+    status: 400,
+    error: 'every day is not a cron schedule or manual',
+  });
+});
+
+test('an agent template cannot become a command, and a command template keeps its agent', () => {
+  const command: RoutineTemplate = {
+    ...TEMPLATE,
+    id: routineTemplateIdSchema.parse('back-up-notes'),
+    agent: 'command',
+    command: 'rsync -a ~/notes ~/backup',
+  };
+  const error = { status: 400, error: AGENT_KIND_ERROR };
+  const toBody = (template: string, agent: string) =>
+    JSON.stringify({ template, name: 'swapped', ...CHOICES, agent });
+  assert.deepEqual(decideAddRoutine(toBody('review-pull-requests', 'command'), [TEMPLATE]), error);
+  assert.deepEqual(decideAddRoutine(toBody('back-up-notes', 'claude'), [command]), error);
+  assert.deepEqual(decideAddRoutine(toBody('review-pull-requests', 'codex'), [TEMPLATE]), {
+    template: TEMPLATE,
+    name: routineNameSchema.parse('swapped'),
+    choices: { ...CHOICES, agent: 'codex' },
+  });
+});
+
+test('the template is checked before the schedule, and the schedule before the agent', () => {
+  const toBody = (template: string) =>
+    JSON.stringify({
+      template,
+      name: 'pr-review',
+      ...CHOICES,
+      schedule: 'every day',
+      agent: 'command',
+    });
+  assert.deepEqual(decideAddRoutine(toBody('write-poems'), [TEMPLATE]), {
+    status: 404,
+    error: 'Unknown template write-poems',
+  });
+  assert.deepEqual(decideAddRoutine(toBody('review-pull-requests'), [TEMPLATE]), {
+    status: 400,
+    error: 'every day is not a cron schedule or manual',
   });
 });

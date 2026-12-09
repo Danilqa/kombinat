@@ -2,6 +2,7 @@ import { PageHeader, SectionHeader } from 'design-system';
 import { Text, Box, Grid } from 'design-system/primitives';
 import { ROUTINE_TEMPLATE_CATEGORIES, ROUTINE_TEMPLATES } from 'domains/template/templates';
 import { getTemplateCategoryLabel } from 'domains/template/utils';
+import { formatCount } from 'utils/number-format';
 import { TemplateCard } from '@web-app/domains/template/components';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH } from '@web-app/paths';
@@ -27,7 +28,7 @@ export function TemplatesPage() {
               <SectionHeader.Root
                 aside={
                   <SectionHeader.Aside>
-                    {templates.length} {templates.length === 1 ? 'template' : 'templates'}
+                    {formatCount(templates.length, 'template')}
                   </SectionHeader.Aside>
                 }
               >

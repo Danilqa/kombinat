@@ -1,8 +1,8 @@
 import type { RunMetrics } from 'domains/run/types';
 import { parseJson } from 'utils/json';
+import { unwrapFence } from 'utils/markdown';
 
 import { checkIsRecord } from '../../utils/json';
-import { unwrapFence } from '../../utils/markdown';
 
 const OPEN_TAG = '<run-metrics>';
 const CLOSE_TAG = '</run-metrics>';

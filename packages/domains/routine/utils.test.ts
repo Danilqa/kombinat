@@ -6,13 +6,11 @@ import { routineNameSchema } from './ids';
 import {
   checkHasWebhookOrPoll,
   checkShowsAccount,
-  countChangedLines,
   describeScheduleValue,
   getBudgetLabel,
   getGroupLabel,
   getDisabledRoutineError,
   getQueuedRunsPaceLabel,
-  getRoutineExistsError,
   getScheduleLabel,
   getScheduleValueError,
   getUnknownRoutineError,
@@ -70,8 +68,8 @@ test('a schedule reads as Manual or as its cron in words, also as a routine file
 
 test('the webhook of a routine is the path of its route, with the name encoded', () => {
   assert.equal(
-    getWebhookPath(routineNameSchema.parse('linear-triage')),
-    '/api/routines/linear-triage/webhook',
+    getWebhookPath(routineNameSchema.parse('linear triage/v2')),
+    '/api/routines/linear%20triage%2Fv2/webhook',
   );
 });
 
@@ -84,13 +82,6 @@ test('a routine that is not there answers 404, and a disabled one 409', () => {
   assert.deepEqual(getDisabledRoutineError(routine), {
     status: 409,
     error: 'pr-review is disabled, set enabled: true in its frontmatter',
-  });
-});
-
-test('a name that is taken answers 409', () => {
-  assert.deepEqual(getRoutineExistsError(routineNameSchema.parse('pr-review')), {
-    status: 409,
-    error: 'A routine named pr-review already exists. Choose another name',
   });
 });
 
@@ -142,19 +133,4 @@ test('a routine has a queue and a call log when it takes webhooks or polls', () 
     true,
   );
   assert.equal(checkHasWebhookOrPoll({ webhook: false, poll: null }), false);
-});
-
-test('changed lines count what was added and removed, without blank lines, and a moved line as kept', () => {
-  const before = [
-    'Watch the deploys.',
-    '',
-    'Skip the staging ones.',
-    'Skip the staging ones.',
-  ].join('\n');
-  const after = ['Skip the staging ones.', 'Watch the deploys.', '', '', 'Name the author.'].join(
-    '\n',
-  );
-  assert.deepEqual(countChangedLines(before, after), { added: 1, removed: 1 });
-  assert.deepEqual(countChangedLines('', after), { added: 3, removed: 0 });
-  assert.deepEqual(countChangedLines(before, before), { added: 0, removed: 0 });
 });

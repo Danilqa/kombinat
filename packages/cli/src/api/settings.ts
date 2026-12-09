@@ -1,12 +1,11 @@
 import type { SETTINGS_ROUTES } from 'domains/settings/routes';
 import { decideUpdateSettings } from 'domains/settings/utils';
-import { checkIsApiError } from 'utils/response';
+import { checkIsApiError, failWith, ok, type ApiResponse } from 'utils/response';
 
 import { deleteExpiredRuns } from '../domains/run/retention';
 import { readSettings, writeSettings } from '../domains/settings/storage';
 import { deleteExpiredWebhookCalls } from '../domains/webhook/call-log';
-import { failWith, ok } from './response';
-import type { ApiHandlers, ApiResponse } from './response';
+import type { ApiHandlers } from './response';
 
 function getSettings(): ApiResponse {
   return ok(readSettings());

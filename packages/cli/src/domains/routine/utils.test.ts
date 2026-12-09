@@ -3,8 +3,6 @@ import os from 'node:os';
 import { test } from 'node:test';
 
 import { routineNameSchema } from 'domains/routine/ids';
-import { getScheduleLabel } from 'domains/routine/utils';
-import { getRoutineNextRunAt } from 'domains/scheduler/utils';
 
 import {
   buildRoutine,
@@ -287,24 +285,6 @@ test('manual routines have no schedule', () => {
     '---\nname: demo\nschedule: manual\ncwd: /tmp\n---\nHello',
   );
   assert.equal(r.schedule, null);
-});
-
-test('the schedule gives the routine its label and its next run', () => {
-  const now = new Date('2026-09-30T10:00:00');
-  const weekdays = buildRoutine('/tmp/demo.md', routineFile('schedule: 0 8 * * 1-5'));
-  assert.equal(getScheduleLabel(weekdays.schedule), 'Weekdays at 08:00');
-  assert.equal(
-    getRoutineNextRunAt(weekdays, [], now),
-    new Date('2026-10-01T08:00:00').toISOString(),
-  );
-  const manual = buildRoutine('/tmp/demo.md', routineFile('schedule: manual'));
-  assert.equal(getScheduleLabel(manual.schedule), 'Manual');
-  assert.equal(getRoutineNextRunAt(manual, [], now), null);
-  const disabled = buildRoutine(
-    '/tmp/demo.md',
-    routineFile('schedule: 0 8 * * 1-5\nenabled: false'),
-  );
-  assert.equal(getRoutineNextRunAt(disabled, [], now), null);
 });
 
 test('rejects mismatching names and bad cron', () => {

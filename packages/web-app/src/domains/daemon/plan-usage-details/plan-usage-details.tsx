@@ -5,6 +5,7 @@ import { Box, Text, Grid } from 'design-system/primitives';
 import { checkIsUsageLow, formatUsageLeft, getLeftRatio } from 'domains/agent/plan-usage';
 import type { AccountLimits, DaemonStatus } from 'domains/daemon/types';
 import { checkHasSeveralAccounts, getAccountLimits } from 'domains/daemon/utils';
+import { formatCount } from 'utils/number-format';
 
 interface AccountLimitListProps {
   account: AccountLimits;
@@ -90,7 +91,7 @@ export function PlanUsageDetails({ status, className }: PlanUsageDetailsProps) {
                 <Text className="break-all">{account.label}</Text>
                 <Text weight="normal" tone="muted">
                   {' '}
-                  · {account.routines} {account.routines === 1 ? 'routine' : 'routines'}
+                  · {formatCount(account.routines, 'routine')}
                 </Text>
               </>
             ) : (

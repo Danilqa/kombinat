@@ -8,8 +8,8 @@ import {
   getNextDayBarIndex,
 } from 'design-system';
 import { HStack, Box, Text } from 'design-system/primitives';
-import { MAX_CAPTIONED_DAYS } from 'domains/insights/constants';
 import { formatDayMonth, formatWeekday, parseLocalDate } from 'utils/date-time';
+import { checkHasDayCaptions } from '../day-captions';
 
 export interface DayChartBar {
   date: string;
@@ -27,7 +27,7 @@ export function DayChartSection({ title, aside, bars }: DayChartSectionProps) {
   const maxTotal = Math.max(
     ...bars.map(bar => bar.segments.reduce((sum, segment) => sum + segment.value, 0)),
   );
-  const hasCaptions = bars.length <= MAX_CAPTIONED_DAYS;
+  const hasCaptions = checkHasDayCaptions(bars.length);
   const [first] = bars;
   const [focusedIndex, setFocusedIndex] = useState(bars.length - 1);
 

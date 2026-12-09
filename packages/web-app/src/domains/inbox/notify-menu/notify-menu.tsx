@@ -35,7 +35,7 @@ interface NotifyMenuProps {
 }
 
 export function NotifyMenu({ routine }: NotifyMenuProps) {
-  const { data } = useInbox();
+  const { data } = useInbox({ isPolling: true });
   const [access, requestPermission] = useNotificationPermission();
   const { mutate, error, isPending, variables, reset } = useSetNotifyLevel(routine);
   const level = isPending ? variables : (data?.notify[routine] ?? DEFAULT_NOTIFY_LEVEL);

@@ -59,7 +59,7 @@ export function AppHeader() {
   const { pathname } = useLocation();
   const headerRef = useRef<HTMLElement>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const unreadCount = useInbox().data?.runs.length ?? 0;
+  const unreadCount = useInbox({ isPolling: true }).data?.runs.length ?? 0;
   useHeightProperty(headerRef, '--app-header-height');
   useSearchShortcut(() => setIsSearchOpen(isOpen => !isOpen));
   // Below lg the nav takes a row of its own. Five tabs don't fit it on phones, so there the Inbox

@@ -5,7 +5,7 @@ import { api } from '@web-app/api';
 import { IDLE_POLL_MS, type PollingOptions } from '@web-app/polling';
 import { INSIGHTS_QUERY_KEY } from '@web-app/query-keys';
 
-export function useInsights(days: InsightsPeriod, { isPolling = true }: PollingOptions = {}) {
+export function useInsights(days: InsightsPeriod, { isPolling = false }: PollingOptions = {}) {
   return useQuery({
     queryKey: [...INSIGHTS_QUERY_KEY, days],
     queryFn: () => getInsights(api, days),

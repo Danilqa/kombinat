@@ -9,7 +9,7 @@ import { readNotificationAccess, useIsInstalledApp } from '@web-app/hooks';
 import { IDLE_POLL_MS, type PollingOptions } from '@web-app/polling';
 import { INBOX_QUERY_KEY, QUERY_KEYS_OF_INBOX, invalidateQueryKeys } from '@web-app/query-keys';
 
-export function useInbox({ isPolling = true }: PollingOptions = {}) {
+export function useInbox({ isPolling = false }: PollingOptions = {}) {
   const queryClient = useQueryClient();
   const isInstalledApp = useIsInstalledApp();
   const notify = queryClient.getQueryData<Inbox>(INBOX_QUERY_KEY)?.notify ?? {};

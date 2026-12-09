@@ -12,6 +12,7 @@ import type { Settings } from 'domains/settings/types';
 import { getRunRetentionLabel } from 'domains/settings/utils';
 import { formatDayTime } from 'utils/date-time';
 import { getErrorMessage } from 'utils/error';
+import { formatCount } from 'utils/number-format';
 
 import { bottomBar } from './app-bottom-bar';
 import { formatCopyright } from './app-copyright';
@@ -688,7 +689,7 @@ export class TuiApp {
     try {
       const file = await this.saveFile(getRunExportFileName(data.run, 'md'), markdown);
       const count = hiddenSecrets.reduce((sum, secret) => sum + secret.count, 0);
-      const hidden = count === 0 ? '' : `, hid ${count} ${count === 1 ? 'secret' : 'secrets'}`;
+      const hidden = count === 0 ? '' : `, hid ${formatCount(count, 'secret')}`;
       this.flash(`saved ${file}${hidden}`, 'ok');
     } catch (err) {
       this.flash(getErrorMessage(err), 'error');

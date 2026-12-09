@@ -32,7 +32,7 @@ function InsightsView({ insights }: InsightsViewProps) {
 export function InsightsPage() {
   const [tab, setTab] = useTabSearchParam(PERIOD_TABS, 'days');
   const days = insightsPeriodSchema.parse(Number(tab));
-  const { data, error, isPending } = useInsights(days);
+  const { data, error, isPending } = useInsights(days, { isPolling: true });
 
   return (
     <Tabs.Root value={tab} onValueChange={setTab} className="gap-0">

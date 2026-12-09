@@ -2,16 +2,16 @@ import { INSIGHTS_PERIOD_ERROR } from 'domains/insights/constants';
 import type { INSIGHTS_ROUTES } from 'domains/insights/routes';
 import { buildInsights, parseInsightsPeriod } from 'domains/insights/utils';
 import { getDayWindowStart } from 'utils/date-time';
+import { failWith, ok, type ApiResponse } from 'utils/response';
 
 import { loadRoutines } from '../domains/routine/storage';
 import { listRunsSince } from '../domains/run/storage';
 import { readSettings } from '../domains/settings/storage';
-import { fail, ok } from './response';
-import type { ApiHandlers, ApiResponse } from './response';
+import type { ApiHandlers } from './response';
 
 function getInsights(url: URL): ApiResponse {
   const days = parseInsightsPeriod(url.searchParams);
-  if (days === null) return fail(400, INSIGHTS_PERIOD_ERROR);
+  if (days === null) return failWith(INSIGHTS_PERIOD_ERROR);
   const now = new Date();
   const since = getDayWindowStart(now, days * 2);
   const runs = loadRoutines().flatMap(routine => listRunsSince(routine.name, since));

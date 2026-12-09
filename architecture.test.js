@@ -467,6 +467,17 @@ const findLayerFailures = (graph, architecture) =>
       architecture.packageLayers.flatMap(layering => toLayerFailures(edge, layering)),
     );
 
+const findUnlayeredFileFailures = (workspace, architecture) =>
+  architecture.packageLayers.flatMap(layering =>
+    [...workspace.sources.keys()]
+      .filter(file => file.startsWith(`${layering.folder}/`))
+      .filter(file => toLayer(layering, file) === undefined)
+      .map(
+        file =>
+          `${file} is in no layer of ${layering.folder}; add it to the files of the layer it belongs to in PACKAGE_LAYERS of architecture.js, a test to the layer of the code it tests, so that its imports are checked.`,
+      ),
+  );
+
 const checkIsUnchecked = (edge, architecture) =>
   architecture.uncheckedDynamicImports.some(
     item => item.file === edge.file && item.specifier === edge.specifier,
@@ -700,6 +711,7 @@ const toFixtureFailures = (sources, architecture = FIXTURE_ARCHITECTURE) => {
     ...findPackageFailures(graph, workspace, architecture),
     ...findDomainFailures(graph, architecture),
     ...findLayerFailures(graph, architecture),
+    ...findUnlayeredFileFailures(workspace, architecture),
     ...findResolutionFailures(graph, architecture),
     ...findFileCycleFailures(graph),
     ...findDomainCycleFailures(graph, architecture),
@@ -764,6 +776,18 @@ test('the checker rejects a relative import into another package and a layer abo
       "packages/cli/src/api/runs.ts:1 imports '../../../domains/run/status'",
       "packages/cli/src/api/runs.ts:2 imports '../server'",
     ],
+  );
+});
+
+test('the checker rejects a file of a layered package that is in no layer', () => {
+  const failures = toFixtureFailures({
+    'packages/cli/src/server.ts': '',
+    'packages/cli/src/config.ts': '',
+    'packages/cli/src/api/runs.ts': '',
+  });
+  assert.deepEqual(
+    failures.map(failure => failure.split(';')[0]),
+    ['packages/cli/src/config.ts is in no layer of packages/cli/src'],
   );
 });
 
@@ -833,6 +857,10 @@ test('a domain imports only the domains on the levels before its own', () => {
 
 test('the layers of cli, web-app, tui and website import only what architecture.js allows', () => {
   assertNoFailures(findLayerFailures(GRAPH, ARCHITECTURE));
+});
+
+test('every file of cli, web-app, tui and website is in a layer of architecture.js', () => {
+  assertNoFailures(findUnlayeredFileFailures(WORKSPACE, ARCHITECTURE));
 });
 
 test('every import resolves to a file, dynamic imports included', () => {

@@ -3,6 +3,7 @@ import { match, P } from 'ts-pattern';
 import type { RoutineName } from 'domains/routine/ids';
 import { getDisabledRoutineError } from 'domains/routine/utils';
 import { getErrorMessage } from 'utils/error';
+import { fail, failWith, ok, type ApiResponse } from 'utils/response';
 
 import type { Routine } from '../domains/routine/types';
 import { logWebhookCall } from '../domains/webhook/call-log';
@@ -10,8 +11,7 @@ import { WEBHOOK_GATE_TIMEOUT_MS } from '../domains/webhook/gate';
 import { WEBHOOK_QUEUE_LIMIT } from '../domains/webhook/queue';
 import { receiveWebhook } from '../domains/webhook/receive';
 import type { WebhookOutcome } from '../domains/webhook/receive';
-import { fail, failWith, ok } from './response';
-import type { ApiContext, ApiResponse } from './response';
+import type { ApiContext } from './response';
 
 // Linear treats anything but 200 as a failed delivery.
 function toWebhookResponse(

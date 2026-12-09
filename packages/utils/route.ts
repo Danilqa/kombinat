@@ -107,25 +107,14 @@ export function matchRoute<Target extends RouteTarget>(
   return checkHasRouteParams(route, params) ? params : null;
 }
 
-function countLiteralSegments(route: RouteTarget): number {
-  return toPathSegments(route.path).filter(segment => toParamName(segment) === null).length;
-}
-
 function findRouteKey<Routes extends RouteTable<Routes>>(
   routes: Routes,
   request: RouteRequest,
 ): Extract<keyof Routes, string> | null {
-  let found: Extract<keyof Routes, string> | null = null;
-  let foundLiterals = -1;
   for (const key in routes) {
-    const route = routes[key];
-    const literals = countLiteralSegments(route);
-    if (literals > foundLiterals && matchRoute(route, request) !== null) {
-      found = key;
-      foundLiterals = literals;
-    }
+    if (matchRoute(routes[key], request) !== null) return key;
   }
-  return found;
+  return null;
 }
 
 export function dispatchRoute<Routes extends RouteTable<Routes>, Context, Answer>(

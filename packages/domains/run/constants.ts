@@ -11,7 +11,10 @@ export const MAX_RUNS = 20;
 export const METRIC_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]*$/;
 export const MAX_METRICS = 12;
 export const RUN_NOT_FOUND_ERROR = toApiError(404, 'Run not found');
-export const RUNS_CURSOR_ERROR = `cursor must be one that ${RUN_ROUTES.getRunsPage.path} returned`;
+export const RUNS_CURSOR_ERROR = toApiError(
+  400,
+  `cursor must be one that ${RUN_ROUTES.getRunsPage.path} returned`,
+);
 
 export const RUN_ID_WORDS: readonly string[] = `
 acorn alpaca anchor anvil apple apricot apron atlas attic aurora avocado

@@ -1,12 +1,13 @@
 import { isMatching, match, P } from 'ts-pattern';
 
-import { MINUTE_MS } from 'utils/date-time';
+import { formatRelative, MINUTE_MS } from 'utils/date-time';
 
 import type { RunRetry, UsageLimitWait } from '../transcript/types';
 import type { RunRecord, RunStatus, RunTrigger } from './types';
 
 // The scheduler, which ticks every 30 s, continues a run at its first tick after the reset.
 const CONTINUE_GRACE_MS = MINUTE_MS;
+const SOON_MS = 10_000;
 
 export function getRunDurationMs(
   run: Pick<RunRecord, 'startedAt' | 'endedAt'>,
@@ -47,6 +48,15 @@ export function checkIsWaitingForSlot(
   now: number,
 ): boolean {
   return now - new Date(wait.continuesAt).getTime() > CONTINUE_GRACE_MS;
+}
+
+export function getWaitCountdownLabel(
+  wait: Pick<UsageLimitWait, 'continuesAt'>,
+  now: number,
+): string {
+  return new Date(wait.continuesAt).getTime() - now > SOON_MS
+    ? `, ${formatRelative(wait.continuesAt, now)}`
+    : '';
 }
 
 export function getShownRunStatus(run: Pick<RunRecord, 'status' | 'replyPid'>): RunStatus {

@@ -1,4 +1,7 @@
+import { toApiError, type ApiError } from 'utils/response';
+
 import { ROUTINE_NAME_PATTERN } from './constants';
+import type { RoutineName } from './ids';
 import type { RoutineSummary } from './types';
 
 type NamedRoutine = Pick<RoutineSummary, 'name'>;
@@ -20,4 +23,8 @@ export function getRoutineNameError(name: string, routines: NamedRoutine[]): str
     return 'A routine with this name exists. Choose another name';
   }
   return null;
+}
+
+export function getRoutineExistsError(routine: RoutineName): ApiError {
+  return toApiError(409, `A routine named ${routine} already exists. Choose another name`);
 }

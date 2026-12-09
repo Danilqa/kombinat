@@ -1,6 +1,7 @@
 import type { DayBarTone } from 'design-system';
 import type { InsightsDay } from 'domains/insights/types';
 import { formatTokens } from 'domains/run/tokens';
+import { formatCount } from 'utils/number-format';
 import type { DayChartBar } from './day-chart-section';
 
 function getBarTone(index: number, days: InsightsDay[]): DayBarTone {
@@ -23,7 +24,7 @@ export function getRunBars(days: InsightsDay[]): DayChartBar[] {
       { value: day.runs - day.failed, tone: getBarTone(index, days) },
     ],
     summary: [
-      `${day.runs} ${day.runs === 1 ? 'run' : 'runs'}`,
+      formatCount(day.runs, 'run'),
       ...(day.failed > 0 ? [`${day.failed} failed`] : []),
     ].join(', '),
   }));

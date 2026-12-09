@@ -3,6 +3,7 @@ import { requestRoute, type Api } from 'utils/api';
 import type { RunId } from '../run/ids';
 import type { RoutineName } from './ids';
 import { ROUTINE_ROUTES } from './routes';
+import { startedRunWithIdSchema } from './schemas';
 import type {
   AddRoutineRequest,
   AddedRoutine,
@@ -52,7 +53,9 @@ export async function startRoutineRunWithPrompt(
   // A prompt written for this run runs once, whatever number of runs the routine makes.
   const body: StartRunRequest = { prompt, runs: 1 };
   const route = ROUTINE_ROUTES.startRoutineRun;
-  const { runId } = await requestRoute(api, route, { name }, { json: body }).json(route.response);
+  const { runId } = await requestRoute(api, route, { name }, { json: body }).json(
+    startedRunWithIdSchema,
+  );
   return runId;
 }
 

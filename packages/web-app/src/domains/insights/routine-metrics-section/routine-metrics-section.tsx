@@ -13,7 +13,7 @@ interface RoutineMetricsSectionProps {
 const DAYS = 7;
 
 export function RoutineMetricsSection({ routine, names }: RoutineMetricsSectionProps) {
-  const { data: insights } = useInsights(DAYS);
+  const { data: insights } = useInsights(DAYS, { isPolling: true });
   if (insights === undefined) return null;
   const emptyDays = insights.daily.map(day => ({ date: day.date, total: 0 }));
   return (

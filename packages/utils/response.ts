@@ -18,3 +18,12 @@ export function checkIsApiError(decision: object): decision is ApiError {
 }
 
 export const NOT_FOUND_ERROR = toApiError(404, 'Not found');
+
+export interface ApiResponse {
+  status: number;
+  body: unknown;
+}
+
+export const ok = (body: unknown): ApiResponse => ({ status: 200, body });
+export const fail = (status: number, error: string): ApiResponse => ({ status, body: { error } });
+export const failWith = ({ status, error }: ApiError): ApiResponse => fail(status, error);

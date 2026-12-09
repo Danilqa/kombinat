@@ -43,3 +43,7 @@ export function quote(text: string): string {
     .map(line => (line ? `> ${line}` : '>'))
     .join('\n');
 }
+
+export function unwrapFence(text: string): string {
+  return /^```[\w-]*\n(?<body>[\s\S]*)\n```$/.exec(text)?.groups?.['body']?.trim() ?? text;
+}

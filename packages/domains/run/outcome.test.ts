@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { isMatching } from 'ts-pattern';
-
 import { makeRunRecord } from './mocks';
 import {
   checkHasFindings,
@@ -43,10 +41,33 @@ test('only a succeeded run that was not blocked has findings or is quiet, every 
     timed_out: ['needs_look', 'needs_look', 'needs_look', 'needs_look'],
     aborted: ['needs_look', 'needs_look', 'needs_look', 'needs_look'],
   });
-  for (const status of runStatusSchema.options) {
-    const run = makeRunRecord({ status, resultText: 'Opened 2 pull requests.' });
-    assert.equal(checkHasFindings(run), isMatching('findings', classifyRunOutcome(run)));
-  }
+});
+
+test('only a succeeded run that reports something and was not blocked has findings', () => {
+  const blocked = [{ tool: 'Bash', preview: 'git push', rules: [] }];
+  const findings = Object.fromEntries(
+    runStatusSchema.options.map(status => [
+      status,
+      checkHasFindings(makeRunRecord({ status, resultText: 'Opened 2 pull requests.' })),
+    ]),
+  );
+  assert.deepEqual(findings, {
+    running: false,
+    waiting: false,
+    retrying: false,
+    succeeded: true,
+    failed: false,
+    timed_out: false,
+    aborted: false,
+  });
+  const makeSucceededRun = (resultText: string | null) =>
+    makeRunRecord({ status: 'succeeded', resultText });
+  assert.equal(checkHasFindings(makeSucceededRun('Nothing to review.')), false);
+  assert.equal(checkHasFindings(makeSucceededRun(null)), false);
+  assert.equal(
+    checkHasFindings({ ...makeSucceededRun('Opened 2 pull requests.'), blockedActions: blocked }),
+    false,
+  );
 });
 
 test('the summary of a run is the first line of its error or result, without a heading mark', () => {

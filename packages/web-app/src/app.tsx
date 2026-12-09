@@ -17,7 +17,7 @@ function AppLayout() {
   const { announcement, footer, pages } = useCustomization();
   useFocusMainOnNavigate(MAIN_ID);
   useLiveUpdates();
-  useAppBadge(useInbox().data?.runs.length);
+  useAppBadge(useInbox({ isPolling: true }).data?.runs.length);
   useRunNotifications();
   const { pathname } = useLocation();
   return (

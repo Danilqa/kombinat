@@ -152,6 +152,7 @@ export function AddRoutineForm({
               <PromptFooter
                 template={template}
                 prompt={prompt}
+                isPromptBlank={isPromptBlank}
                 isSubmitted={isSubmitted}
                 onReset={() => setPrompt(template.prompt)}
               />

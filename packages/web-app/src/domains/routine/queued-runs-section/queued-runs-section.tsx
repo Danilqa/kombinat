@@ -5,6 +5,7 @@ import { Box, Text, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import { getQueuedRunsPaceLabel } from 'domains/routine/utils';
 import type { QueuedRun } from 'domains/run/types';
+import { formatCount } from 'utils/number-format';
 import { useCancelQueuedRuns } from '../queries';
 
 interface QueuedRunsSectionProps {
@@ -22,11 +23,7 @@ export function QueuedRunsSection({ routine, queuedRuns, runNowRef }: QueuedRuns
   return (
     <Box as="section">
       <SectionHeader.Root
-        aside={
-          <SectionHeader.Aside>
-            {count} {count === 1 ? 'run' : 'runs'}
-          </SectionHeader.Aside>
-        }
+        aside={<SectionHeader.Aside>{formatCount(count, 'run')}</SectionHeader.Aside>}
       >
         Queued
       </SectionHeader.Root>

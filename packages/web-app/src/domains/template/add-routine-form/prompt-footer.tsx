@@ -7,12 +7,18 @@ import type { RoutineTemplate } from 'domains/template/types';
 interface PromptFooterProps {
   template: RoutineTemplate;
   prompt: string;
+  isPromptBlank: boolean;
   isSubmitted: boolean;
   onReset: () => void;
 }
 
-export function PromptFooter({ template, prompt, isSubmitted, onReset }: PromptFooterProps) {
-  const isPromptBlank = prompt.trim() === '';
+export function PromptFooter({
+  template,
+  prompt,
+  isPromptBlank,
+  isSubmitted,
+  onReset,
+}: PromptFooterProps) {
   const isPromptChanged = prompt !== template.prompt;
   const promptHint = match(template.agent)
     .with('command', () => 'The command gets this text as its input')

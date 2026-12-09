@@ -6,10 +6,10 @@ import zlib from 'node:zlib';
 
 import { API_STREAM_ROUTES } from 'domains/api/routes';
 import { getErrorMessage } from 'utils/error';
+import { fail, type ApiResponse } from 'utils/response';
 import { getRoutePath, toPathSegments } from 'utils/route';
 
-import { fail } from './api/response';
-import type { ApiContext, ApiResponse } from './api/response';
+import type { ApiContext } from './api/response';
 import { routeApi } from './api/routes';
 import { config } from './config';
 import { deleteExpiredRuns, startCleanup } from './domains/run/retention';

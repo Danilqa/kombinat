@@ -1,9 +1,9 @@
 import { releaseVersionSchema } from 'domains/release/ids';
 import type { RELEASE_ROUTES } from 'domains/release/routes';
+import { fail, ok, type ApiResponse } from 'utils/response';
 
 import { getReleaseUpdate, skipRelease } from '../domains/release/releases';
-import { fail, ok } from './response';
-import type { ApiHandlers, ApiResponse } from './response';
+import type { ApiHandlers } from './response';
 
 async function getReleases(): Promise<ApiResponse> {
   return ok(await getReleaseUpdate());

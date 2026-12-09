@@ -25,6 +25,7 @@ export function SearchPanel({ onClose }: SearchPanelProps) {
   const [search, setSearch] = useState('');
   const [highlighted, setHighlighted] = useState('');
   const [highlightedFirst, setHighlightedFirst] = useState('');
+  const [startError, setStartError] = useState<Error | null>(null);
   const navigate = useNavigate();
   const trimmedSearch = search.trim();
   const runsSearch = useDebouncedValue(trimmedSearch, RUNS_SEARCH_DELAY_MS);
@@ -48,7 +49,7 @@ export function SearchPanel({ onClose }: SearchPanelProps) {
   const foundRuns =
     runs.data?.runs.slice(0, isSearching ? FOUND_RUNS_COUNT : RECENT_RUNS_COUNT) ?? [];
   const pages = navItems.filter(item => checkMatchesSearch(trimmedSearch, [item.label]));
-  const error = routines.error ?? runs.error;
+  const error = routines.error ?? runs.error ?? startError;
   const routineAndRunValues = isSearching
     ? [...foundRoutines.map(toRoutineValue), ...foundRuns.map(toRunValue)]
     : [...foundRuns.map(toRunValue), ...foundRoutines.map(toRoutineValue)];
@@ -136,6 +137,7 @@ export function SearchPanel({ onClose }: SearchPanelProps) {
                 routine={routine}
                 value={toRunNowValue(routine)}
                 onStarted={() => openPage(getRoutinePath(routine.name))}
+                onStartError={setStartError}
               />
             ))}
           </Command.Group>

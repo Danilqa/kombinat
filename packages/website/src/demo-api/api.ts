@@ -9,13 +9,18 @@ import { buildPlanForecasts } from 'domains/calendar/forecast';
 import { buildCalendar, parseCalendarRange } from 'domains/calendar/utils';
 import type { AccountStatus, DaemonStatus } from 'domains/daemon/types';
 import type { InboxState, NotifyLevels } from 'domains/inbox/types';
-import { changeNotifyLevel, decideNotifyLevel } from 'domains/inbox/notifications';
+import {
+  changeNotifyLevel,
+  decideNotifyLevel,
+  keepNotifyLevelsOf,
+} from 'domains/inbox/notifications';
 import { addReadRuns, decideMarkRunsRead, listUnreadRuns } from 'domains/inbox/unread-runs';
 import { INSIGHTS_PERIOD_ERROR } from 'domains/insights/constants';
 import { buildInsights, parseInsightsPeriod } from 'domains/insights/utils';
 import type { ReleaseUpdate } from 'domains/release/types';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
-import { decideSaveMemory } from 'domains/routine/memory';
+import { countChangedLines, decideSaveMemory } from 'domains/routine/memory';
+import { getRoutineExistsError } from 'domains/routine/name';
 import { decideCancelOneTimeRun, decideScheduleOneTimeRun } from 'domains/routine/one-time-runs';
 import { decideStartRun } from 'domains/routine/start-run';
 import { buildRoutineSummary, type RoutineSettings } from 'domains/routine/summary';
@@ -26,12 +31,7 @@ import type {
   RoutineSummary,
 } from 'domains/routine/types';
 import { listChain } from 'domains/routine/chain';
-import {
-  countChangedLines,
-  getRoutineExistsError,
-  getScheduleValueError,
-  getUnknownRoutineError,
-} from 'domains/routine/utils';
+import { getUnknownRoutineError } from 'domains/routine/utils';
 import { decideAllowBlockedActions } from 'domains/run/blocked-actions';
 import { RUN_NOT_FOUND_ERROR, RUNS_CURSOR_ERROR } from 'domains/run/constants';
 import { runIdSchema, type RunId } from 'domains/run/ids';
@@ -54,11 +54,9 @@ import { findExpiredWebhookCalls } from 'domains/webhook/utils';
 import type { OneTimeRun } from 'domains/scheduler/types';
 import { addOneTimeRun, listRoutineOneTimeRuns, removeOneTimeRun } from 'domains/scheduler/utils';
 import { decideAddRoutine } from 'domains/template/add-routine';
-import { AGENT_KIND_ERROR } from 'domains/template/constants';
 import { ROUTINE_TEMPLATES } from 'domains/template/templates';
-import { checkCanUseAgent } from 'domains/template/utils';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from 'utils/date-time';
-import { checkIsApiError, NOT_FOUND_ERROR, type ApiError } from 'utils/response';
+import { checkIsApiError, failWith, NOT_FOUND_ERROR, ok, type ApiResponse } from 'utils/response';
 import { dispatchRoute, toPathSegments } from 'utils/route';
 import type { RouteHandlers, RouteTable } from 'utils/route';
 
@@ -67,11 +65,6 @@ import { createDemoHistory } from './history';
 import { demoRoutines } from './sample';
 import type { DemoQueuedWebhook, DemoRoutine, DemoWebhookCall } from './sample/types';
 import { toTemplateRoutine } from './templates';
-
-export interface ApiResponse {
-  status: number;
-  body: unknown;
-}
 
 interface DemoRequest {
   url: URL;
@@ -105,11 +98,6 @@ const RELEASE_UPDATE: ReleaseUpdate = {
   skippedVersion: null,
   updateCommand: null,
 };
-
-const ok = (body: unknown): ApiResponse => ({ status: 200, body });
-const fail = (status: number, error: string): ApiResponse => ({ status, body: { error } });
-
-const failWith = ({ status, error }: ApiError): ApiResponse => fail(status, error);
 
 const respondNotInDemo = (): ApiResponse => failWith(NOT_FOUND_ERROR);
 
@@ -474,9 +462,6 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     const toAdd = decideAddRoutine(body, ROUTINE_TEMPLATES);
     if (checkIsApiError(toAdd)) return failWith(toAdd);
     const { template, name, choices } = toAdd;
-    if (!checkCanUseAgent(template, choices.agent)) return fail(400, AGENT_KIND_ERROR);
-    const scheduleError = getScheduleValueError(choices.schedule);
-    if (scheduleError !== null) return fail(400, scheduleError);
     if (routines.some(routine => routine.name === name)) {
       return failWith(getRoutineExistsError(name));
     }
@@ -563,7 +548,7 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
 
   function getRunsPage(url: URL, now: Date): ApiResponse {
     const query = parseRunsPageQuery(url.searchParams);
-    if (query === null) return fail(400, RUNS_CURSOR_ERROR);
+    if (query === null) return failWith(RUNS_CURSOR_ERROR);
     const toPage = (runs: RunRecord[]) =>
       ok(paginateRuns(filterRuns(runs, query.search), query.cursor));
     if (query.routine === null) return toPage(listRuns(now));
@@ -572,13 +557,13 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
 
   function getInsights(url: URL, now: Date): ApiResponse {
     const days = parseInsightsPeriod(url.searchParams);
-    if (days === null) return fail(400, INSIGHTS_PERIOD_ERROR);
+    if (days === null) return failWith(INSIGHTS_PERIOD_ERROR);
     return ok(buildInsights(listRuns(now), days, now, settings.runRetentionDays));
   }
 
   function getCalendar(url: URL, now: Date): ApiResponse {
     const range = parseCalendarRange(url.searchParams);
-    if (range === null) return fail(400, CALENDAR_RANGE_ERROR);
+    if (range === null) return failWith(CALENDAR_RANGE_ERROR);
     return ok(buildCalendar(routines, listRuns(now), oneTimeRuns, range.from, range.to, now));
   }
 
@@ -639,11 +624,10 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
           ? failWith(RUN_NOT_FOUND_ERROR)
           : allowBlockedActions(routine, run, now);
       }),
-    sendWaitAction: ({ routine: name, id, action }, { now }) =>
-      withRoutine(routineNameSchema.parse(name), routine => {
-        const run = findRun(routine.name, runIdSchema.parse(id), now);
-        return run === null ? failWith(RUN_NOT_FOUND_ERROR) : sendWaitAction(run, action, now);
-      }),
+    sendWaitAction: ({ routine, id, action }, { now }) => {
+      const run = findRun(routineNameSchema.parse(routine), runIdSchema.parse(id), now);
+      return run === null ? failWith(RUN_NOT_FOUND_ERROR) : sendWaitAction(run, action, now);
+    },
     removeRunWorktree: ({ routine, id }, { now }) => {
       const run = findRun(routineNameSchema.parse(routine), runIdSchema.parse(id), now);
       return run === null ? failWith(RUN_NOT_FOUND_ERROR) : removeWorktree(run);
@@ -668,7 +652,14 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     receiveWebhook: respondNotInDemo,
     getCalendar: (_, { url, now }) => getCalendar(url, now),
     getPlanForecasts: (_, { now }) => getPlanForecasts(now),
-    getInbox: (_, { now }) => ok({ runs: listUnreadRuns(listRuns(now), inbox), notify }),
+    getInbox: (_, { now }) =>
+      ok({
+        runs: listUnreadRuns(listRuns(now), inbox),
+        notify: keepNotifyLevelsOf(
+          notify,
+          routines.map(routine => routine.name),
+        ),
+      }),
     markRunsRead: (_, { body, now }) => markRunsRead(body, now),
     setNotifyLevel: ({ name }, { body }) =>
       withRoutine(routineNameSchema.parse(name), routine => setNotifyLevel(routine, body)),

@@ -3,7 +3,7 @@ import { RelativeTime } from 'design-system';
 import { Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineMemory } from 'domains/routine/types';
-import { getMemoryAuthorLabel, getMemoryChangeVerb } from 'domains/routine/utils';
+import { getMemoryAuthorLabel, getMemoryChangeVerb } from 'domains/routine/memory';
 import type { RunId } from 'domains/run/ids';
 import { getRunPath } from '@web-app/paths';
 

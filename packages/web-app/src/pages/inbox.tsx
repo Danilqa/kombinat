@@ -8,7 +8,7 @@ import { useInbox, useMarkRunsRead } from '@web-app/domains/inbox/queries';
 import { DocumentTitle } from '@web-app/layout';
 
 export function InboxPage() {
-  const { data, error, isPending } = useInbox();
+  const { data, error, isPending } = useInbox({ isPolling: true });
   const markRead = useMarkRunsRead();
   const runs = data?.runs ?? [];
 
