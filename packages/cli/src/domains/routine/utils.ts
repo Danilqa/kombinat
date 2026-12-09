@@ -4,7 +4,7 @@ import path from 'node:path';
 import { PRIMARY_ACCOUNT } from 'domains/agent/ids';
 import type { AgentName } from 'domains/agent/types';
 import { checkCanKeepMemory } from 'domains/agent/utils';
-import { ALL_GROUPS, ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
+import { ALL_GROUPS, NO_GROUP, ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import { listChainLoops } from 'domains/routine/utils';
 import { MAX_RETRIES, MAX_RUNS } from 'domains/run/constants';
@@ -162,6 +162,9 @@ function readGroup(data: Frontmatter): string | null {
   if (!ROUTINE_NAME_PATTERN.test(group)) throw new Error('group must be lowercase kebab-case');
   if (group === ALL_GROUPS) {
     throw new Error(`group cannot be ${ALL_GROUPS}, which shows every routine`);
+  }
+  if (group === NO_GROUP) {
+    throw new Error(`group cannot be ${NO_GROUP}, which shows the routines without a group`);
   }
   return group;
 }

@@ -6,6 +6,7 @@ import type { AgentName } from '../agent/types';
 import type { RunId } from '../run/ids';
 import type { RunRecord } from '../run/types';
 import { getRunStatusLabel, getShownRunStatus } from '../run/utils';
+import { ALL_GROUPS, NO_GROUP } from './constants';
 import type { RoutineName } from './ids';
 import type {
   ChainedRoutine,
@@ -25,6 +26,16 @@ interface ChangedLines {
 export function listGroups(routines: Pick<RoutineSummary, 'group'>[]): string[] {
   const groups = routines.flatMap(({ group }) => (group === null ? [] : [group]));
   return [...new Set(groups)].toSorted((a, b) => a.localeCompare(b));
+}
+
+export function listGroupRoutines<Routine extends Pick<RoutineSummary, 'group'>>(
+  routines: Routine[],
+  group: string,
+): Routine[] {
+  return match(group)
+    .with(ALL_GROUPS, () => routines)
+    .with(NO_GROUP, () => routines.filter(routine => routine.group === null))
+    .otherwise(() => routines.filter(routine => routine.group === group));
 }
 
 export function getGroupLabel(group: string): string {

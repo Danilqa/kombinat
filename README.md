@@ -149,7 +149,7 @@ To update them, see [packages/skills](packages/skills/README.md#install).
 - `after` is an optional shell command that runs last, whatever the outcome, for example to post failures to Slack. It gets the finished run on stdin and cannot change it, see [docs/hooks.md](docs/hooks.md). `routines/defaults.yaml` can give every routine the same one, and `after: false` turns that off, see [Default after hook](docs/hooks.md#default-after-hook).
 - `startsAfter` is another routine whose runs start this one, with their result, see [Chains](#chains).
 - `enabled: false` keeps the file but stops the schedule.
-- `group` is a name, such as `on-call`, that routines of one job share. The Routines page gets a Group filter that shows the routines of one group at a time.
+- `group` is a name, such as `on-call`, that routines of one job share. The Routines page gets a Group filter that shows the routines of one group at a time, or the routines without a group under No group.
 - `webhook: true` lets other apps start the routine with a request, see [docs/webhook.md](docs/webhook.md).
 - `memory: true` keeps notes that carry over between runs, see below. Off by default.
 

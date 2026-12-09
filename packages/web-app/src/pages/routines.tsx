@@ -2,9 +2,9 @@ import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Button, Card, ErrorState, LoadingState, PageHeader } from 'design-system';
-import { ALL_GROUPS } from 'domains/routine/constants';
+import { ALL_GROUPS, NO_GROUP } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
-import { listGroups } from 'domains/routine/utils';
+import { listGroupRoutines, listGroups } from 'domains/routine/utils';
 import { useCustomization } from '@web-app/customization';
 import { useRoutines } from '@web-app/domains/routine/queries';
 import { GroupFilter, RoutinesTable } from '@web-app/domains/routine/components';
@@ -62,9 +62,12 @@ export function RoutinesPage() {
   const { data, error, isPending } = useRoutines({ isPolling: true });
   const routines = data ?? [];
   const groups = listGroups(routines);
-  const [group, setGroup] = useTabSearchParam([ALL_GROUPS, ...groups], 'group');
-  const shownRoutines =
-    group === ALL_GROUPS ? routines : routines.filter(routine => routine.group === group);
+  const hasUngroupedRoutines = listGroupRoutines(routines, NO_GROUP).length > 0;
+  const [group, setGroup] = useTabSearchParam(
+    [ALL_GROUPS, ...groups, ...(hasUngroupedRoutines ? [NO_GROUP] : [])],
+    'group',
+  );
+  const shownRoutines = listGroupRoutines(routines, group);
 
   return (
     <div>

@@ -8,6 +8,7 @@ import {
   getGroupLabel,
   listChain,
   listChainLoops,
+  listGroupRoutines,
   listGroups,
 } from './utils';
 
@@ -92,4 +93,16 @@ test('a group reads as words, with its first letter in capitals', () => {
   assert.equal(getGroupLabel('release-train'), 'Release train');
   assert.equal(getGroupLabel('on-call'), 'On call');
   assert.equal(getGroupLabel('v2-checks'), 'V2 checks');
+});
+
+test('a group lists its own routines, all lists every routine and none the ones without a group', () => {
+  const routines = [
+    { name: 'skill-audit', group: 'skill-loop' },
+    { name: 'say-hello', group: null },
+    { name: 'on-call-triage', group: 'on-call' },
+  ];
+  const names = (group: string) => listGroupRoutines(routines, group).map(({ name }) => name);
+  assert.deepEqual(names('skill-loop'), ['skill-audit']);
+  assert.deepEqual(names('all'), ['skill-audit', 'say-hello', 'on-call-triage']);
+  assert.deepEqual(names('none'), ['say-hello']);
 });
