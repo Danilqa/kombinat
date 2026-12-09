@@ -52,6 +52,8 @@ An opacity on a colour, such as `bg-page/70`, is not allowed in the apps. A see-
 | `Markdown`                 | `size`, `listSpacing`                                                                                                                                                           |
 | `PageHeader.Title`         | `isMono`                                                                                                                                                                        |
 | `StatusDot`                | `tone`, from `getRunStatusTone` for a run                                                                                                                                       |
+| `StatusPill`               | `tone` (`muted`, `warning`), for a status in the app header that opens a popover                                                                                                |
+| `HelpTip`                  | `label`, and the tip as its children: a `?` that opens a tooltip on hover, focus or tap                                                                                         |
 
 A phone tap target smaller than 44px takes `tapArea` on a Button and the `tap-area` class anywhere else.
 
@@ -68,7 +70,7 @@ A `className` on a design-system component only places it:
 - `gap-*` and `space-*` between its children, overflow and text wrapping
 - motion: `animate-in`, `fade-in`, `transition-*`, `duration-*`, transforms and `group` markers
 
-Anything else, such as a colour, a text style, padding or a radius, is a variant of the component. The Radix parts without a look of their own, `Collapsible.Trigger`, `DropdownMenu.Trigger`, `Popover.Anchor`, `Popover.Trigger` and `Tooltip.Trigger`, are styled as the caller's own element.
+Anything else, such as a colour, a text style, padding or a radius, is a variant of the component. A Radix trigger takes the same rule: give it its look with `asChild` and a design-system component, such as `<Popover.Trigger asChild><StatusPill>`, or with an element you own.
 
 An element the caller owns, such as a `div` or a `span` around a component, takes any token class.
 

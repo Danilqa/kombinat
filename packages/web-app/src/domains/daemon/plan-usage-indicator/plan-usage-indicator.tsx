@@ -1,6 +1,6 @@
 import { Gauge } from 'lucide-react';
 
-import { Popover, cn, Icon } from 'design-system';
+import { Icon, Popover, StatusPill, cn } from 'design-system';
 import type { CurrentUsageLimit } from 'domains/daemon/types';
 import {
   checkHasSeveralAccounts,
@@ -75,25 +75,25 @@ export function PlanUsageIndicator() {
   const isEveryLow = accounts.every(({ isLow }) => isLow);
   return (
     <Popover.Root>
-      <Popover.Trigger
-        className={cn(
-          'flex h-8 animate-in items-center gap-1.5 rounded-full px-2.5 text-body-sm text-fg-muted tabular-nums transition-colors animation-duration-lg fade-in hover:bg-hover hover:text-fg data-[state=open]:bg-overlay max-md:hidden',
-          isEveryLow && 'text-warning',
-        )}
-      >
-        <Icon icon={Gauge} size="sm" className="shrink-0" />
-        <span className="whitespace-nowrap">
-          <AccountLeft account={first} hasName={hasSeveralAccounts} />
-          {second && (
-            <span className="lg:max-xl:hidden">
-              {' · '}
-              <AccountLeft account={second} hasName />
-            </span>
-          )}{' '}
-          left
-          <MoreAccounts count={rest.length} />
-          <span className="sr-only">, plan usage</span>
-        </span>
+      <Popover.Trigger asChild>
+        <StatusPill
+          tone={isEveryLow ? 'warning' : 'muted'}
+          className="animate-in animation-duration-lg fade-in max-md:hidden"
+        >
+          <Icon icon={Gauge} size="sm" className="shrink-0" />
+          <span className="whitespace-nowrap">
+            <AccountLeft account={first} hasName={hasSeveralAccounts} />
+            {second && (
+              <span className="lg:max-xl:hidden">
+                {' · '}
+                <AccountLeft account={second} hasName />
+              </span>
+            )}{' '}
+            left
+            <MoreAccounts count={rest.length} />
+            <span className="sr-only">, plan usage</span>
+          </span>
+        </StatusPill>
       </Popover.Trigger>
       {/* Several accounts can be taller than a phone, so the popover scrolls. */}
       <Popover.Content
