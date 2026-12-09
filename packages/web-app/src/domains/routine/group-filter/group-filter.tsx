@@ -1,8 +1,8 @@
 import { ChevronDown } from 'lucide-react';
 import { Button, DropdownMenu } from 'design-system';
-import { ALL_GROUPS } from 'domains/routine/constants';
+import { ALL_GROUPS, NO_GROUP } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
-import { getGroupLabel } from 'domains/routine/utils';
+import { getGroupLabel, listGroupRoutines } from 'domains/routine/utils';
 
 interface GroupOptionProps {
   value: string;
@@ -27,6 +27,7 @@ interface GroupFilterProps {
 }
 
 export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFilterProps) {
+  const ungroupedCount = listGroupRoutines(routines, NO_GROUP).length;
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
@@ -36,7 +37,7 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
           ) : (
             <>
               <span className="text-fg-muted">Group: </span>
-              <span className="truncate">{getGroupLabel(group)}</span>
+              <span className="truncate">{group === NO_GROUP ? 'None' : getGroupLabel(group)}</span>
             </>
           )}
           <ChevronDown
@@ -58,9 +59,12 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
               key={name}
               value={name}
               label={getGroupLabel(name)}
-              count={routines.filter(routine => routine.group === name).length}
+              count={listGroupRoutines(routines, name).length}
             />
           ))}
+          {ungroupedCount > 0 && (
+            <GroupOption value={NO_GROUP} label="No group" count={ungroupedCount} />
+          )}
         </DropdownMenu.RadioGroup>
       </DropdownMenu.Content>
     </DropdownMenu.Root>

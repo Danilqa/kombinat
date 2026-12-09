@@ -70,6 +70,19 @@ test('shows the routines of a group alone, picked from the group filter', async 
   await expect(page.getByRole('row')).toHaveCount(3);
 });
 
+test('lists the routines without a group under No group', async ({ page, kombinat }) => {
+  kombinat.addRoutine({ name: 'skill-audit', group: 'skill-loop' });
+  kombinat.addRoutine({ name: 'say-hello' });
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Group', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: /No group/ }).click();
+  await expect(page).toHaveURL(/\?group=none$/);
+  await expect(page.getByRole('button', { name: 'Group: None' })).toBeVisible();
+  await expect(page.getByRole('row')).toHaveCount(2);
+  await expect(page.getByRole('row', { name: /say-hello/ })).toBeVisible();
+});
+
 test('routines without groups show no group filter', async ({ page, kombinat }) => {
   kombinat.addRoutine({ name: 'say-hello' });
   await page.goto('/');
