@@ -2,17 +2,16 @@ import { Loader, RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
-import { Button, Callout, Icon, useLiveText, useLiveValue } from 'design-system';
+import { Button, Callout, Icon } from 'design-system';
 import { Text, HStack } from 'design-system/primitives';
 import { RETRY_DELAY_MINUTES } from 'domains/run/constants';
-import { checkIsWaitingForSlot, getAttemptLabel, getRunStatusLabel } from 'domains/run/status';
+import { getAttemptLabel, getRunStatusLabel } from 'domains/run/status';
 import type { RunRecord, UsageLimitWaitAction } from 'domains/run/types';
 import type { RunRetry } from 'domains/transcript/types';
 import { toPreview } from 'domains/transcript/utils';
-import { formatClockOrDayTime, formatRelative } from 'utils/date-time';
+import { formatClockOrDayTime } from 'utils/date-time';
 import { useSendWaitAction } from '../queries';
-
-const SOON_MS = 10_000;
+import { useWaitCountdown } from '../use-wait-countdown';
 
 interface RetryActionsProps {
   run: RunRecord;
@@ -90,12 +89,7 @@ interface RetryWaitTextProps {
 }
 
 function RetryWaitText({ retry }: RetryWaitTextProps) {
-  const countdown = useLiveText(now =>
-    new Date(retry.continuesAt).getTime() - now > SOON_MS
-      ? `, ${formatRelative(retry.continuesAt, now)}`
-      : '',
-  );
-  const isWaitingForSlot = useLiveValue(now => checkIsWaitingForSlot(retry, now));
+  const { countdown, isWaitingForSlot } = useWaitCountdown(retry);
   if (isWaitingForSlot) {
     return ' All run slots are taken. Kombinat retries as soon as another run finishes.';
   }

@@ -1,11 +1,18 @@
 import { useRef, useState, type SubmitEvent } from 'react';
-import { Loader, Play } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router';
-import { Button, ErrorState, Icon, LoadingState, PageHeader } from 'design-system';
+import { useNavigate } from 'react-router';
+import {
+  Button,
+  ErrorState,
+  InlineError,
+  LoadingState,
+  PageHeader,
+  PromptEditor,
+} from 'design-system';
 import { Text, Box, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
-import { PromptEditor, RoutinePicker } from '@web-app/domains/routine/components';
+import { RoutinePicker, RunButton } from '@web-app/domains/routine/components';
 import { useRoutines, useStartRoutineRunWithPrompt } from '@web-app/domains/routine/queries';
+import { useNavigateBack } from '@web-app/hooks';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { RUNS_PATH, getRunPath } from '@web-app/paths';
 
@@ -13,7 +20,6 @@ const FORM_ID = 'new-run';
 
 export function NewRunPage() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [routineName, setRoutineName] = useState<RoutineName | null>(null);
   const [prompt, setPrompt] = useState('');
   const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -41,10 +47,7 @@ export function NewRunPage() {
   }
 
   // Back to the page it was opened from, or to Runs when the page was opened by its URL.
-  function cancel() {
-    if (location.key === 'default') void navigate(RUNS_PATH);
-    else void navigate(-1);
-  }
+  const cancel = useNavigateBack(RUNS_PATH);
 
   return (
     <Box>
@@ -53,38 +56,18 @@ export function NewRunPage() {
         crumbs={[{ label: 'Runs', to: RUNS_PATH }, { label: 'New run' }]}
         aside={
           <HStack align="center" gap="2" className="min-w-0">
-            {startRun.error && (
-              <Text
-                role="alert"
-                variant="body-sm"
-                tone="negative"
-                className="max-w-56 animate-in truncate duration-md fade-in slide-in-from-right-1"
-                title={startRun.error.message}
-              >
-                {startRun.error.message}
-              </Text>
-            )}
+            {startRun.error && <InlineError message={startRun.error.message} />}
             <Button type="button" variant="tertiary" size="small" onClick={cancel}>
               Cancel
             </Button>
-            <Button
+            <RunButton
               type="submit"
               form={FORM_ID}
-              size="small"
+              label="Run"
+              isRunning={isRunning}
+              isPending={startRun.isPending}
               aria-disabled={isUnavailable || undefined}
-            >
-              {startRun.isPending || isRunning ? (
-                <Icon icon={Loader} size="sm" spin="regular" />
-              ) : (
-                <Icon
-                  icon={Play}
-                  size="sm"
-                  isFilled
-                  className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
-                />
-              )}
-              {isRunning ? 'Running' : 'Run'}
-            </Button>
+            />
           </HStack>
         }
       />
@@ -101,6 +84,8 @@ export function NewRunPage() {
         <Box as="form" id={FORM_ID} onSubmit={submit}>
           <PromptEditor
             value={prompt}
+            label="Prompt"
+            submitLabel="run"
             onChange={setPrompt}
             ref={promptRef}
             placeholder="What should the agent do?"

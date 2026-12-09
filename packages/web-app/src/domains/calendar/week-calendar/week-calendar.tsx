@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { match } from 'ts-pattern';
-import { Button, ErrorState, Icon, cn } from 'design-system';
+import { Button, ErrorState, Icon, cn, useIsPhone, useNow, useStoredBoolean } from 'design-system';
 import { Box, HStack, Text, Grid } from 'design-system/primitives';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { countOverlapPairs } from 'domains/calendar/utils';
@@ -13,7 +13,6 @@ import {
   getWeekdayIndex,
   getWeekStart,
 } from 'utils/date-time';
-import { useStoredBoolean } from '@web-app/hooks';
 import { useCalendarWeek } from '../queries';
 import {
   VIEW_DAYS,
@@ -30,8 +29,6 @@ import { CalendarPanel } from './calendar-panel';
 import { CalendarViewSwitch } from './calendar-view-switch';
 import { DayHeader } from './day-header';
 import { DayPicker } from './day-picker';
-import { useIsPhone } from './use-is-phone';
-import { useNow } from './use-now';
 import { useSwipePanels, type StepDirection } from './use-swipe-panels';
 
 const NOW_TICK_MS = MINUTE_MS;
@@ -189,10 +186,7 @@ export function WeekCalendar() {
                   aria-keyshortcuts="K"
                   onClick={() => showAdjacentPeriod(-1)}
                 >
-                  <Icon
-                    icon={ChevronLeft}
-                    className="transition-transform duration-md ease-out-quint group-hover/button:-translate-x-0.5"
-                  />
+                  <Icon icon={ChevronLeft} nudge="left" />
                 </Button>
                 <Button
                   variant="tertiary"
@@ -210,10 +204,7 @@ export function WeekCalendar() {
                   aria-keyshortcuts="J"
                   onClick={() => showAdjacentPeriod(1)}
                 >
-                  <Icon
-                    icon={ChevronRight}
-                    className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
-                  />
+                  <Icon icon={ChevronRight} nudge="right" />
                 </Button>
                 <CalendarOptions
                   isHighlightingOverlaps={isHighlightingOverlaps}

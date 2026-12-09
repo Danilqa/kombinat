@@ -1,4 +1,4 @@
-import { History, Loader, Play, Search, Workflow } from 'lucide-react';
+import { History, Play, Search, Workflow } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Badge, Command, Icon, Kbd, useDebouncedValue, useLiveText } from 'design-system';
@@ -116,6 +116,29 @@ function RunItem({ run, excerpt, onSelect }: RunItemProps) {
   );
 }
 
+interface RunsGroupProps {
+  runs: RunRecord[];
+  heading: string;
+  search: string;
+  onOpen: (run: RunRecord) => void;
+}
+
+function RunsGroup({ runs, heading, search, onOpen }: RunsGroupProps) {
+  if (runs.length === 0) return null;
+  return (
+    <Command.Group heading={heading}>
+      {runs.map(run => (
+        <RunItem
+          key={`${run.routine}/${run.id}`}
+          run={run}
+          excerpt={getRunExcerpt(run, search)}
+          onSelect={() => onOpen(run)}
+        />
+      ))}
+    </Command.Group>
+  );
+}
+
 interface RunNowItemProps {
   routine: RoutineSummary;
   isStarting: boolean;
@@ -130,7 +153,7 @@ function RunNowItem({ routine, isStarting, isDisabled, onSelect }: RunNowItemPro
       disabled={isDisabled || routine.running}
       onSelect={onSelect}
     >
-      {isStarting ? <Icon icon={Loader} spin="regular" /> : <Icon icon={Play} isFilled />}
+      <Icon icon={Play} isFilled isPending={isStarting} />
       <Text tone="fg" className="min-w-0 flex-1 truncate">
         Run <Text weight="medium">{routine.name}</Text> now
       </Text>
@@ -186,19 +209,6 @@ function SearchPanel({ onClose }: SearchPanelProps) {
     setHighlightedFirst(firstValue);
     setHighlighted(firstValue);
   }
-  const runsGroup = foundRuns.length > 0 && (
-    <Command.Group heading={isSearching ? 'Runs' : 'Recent runs'}>
-      {foundRuns.map(run => (
-        <RunItem
-          key={`${run.routine}/${run.id}`}
-          run={run}
-          excerpt={getRunExcerpt(run, runsSearch)}
-          onSelect={() => openPage(getRunPath(run.routine, run.id))}
-        />
-      ))}
-    </Command.Group>
-  );
-
   return (
     <Command.Root
       label="Search"
@@ -239,7 +249,14 @@ function SearchPanel({ onClose }: SearchPanelProps) {
         <Command.Empty>No results for “{trimmedSearch}”</Command.Empty>
       )}
       <Command.List>
-        {!isSearching && runsGroup}
+        {!isSearching && (
+          <RunsGroup
+            runs={foundRuns}
+            heading="Recent runs"
+            search={runsSearch}
+            onOpen={run => openPage(getRunPath(run.routine, run.id))}
+          />
+        )}
         {foundRoutines.length > 0 && (
           <Command.Group heading="Routines">
             {foundRoutines.map(routine => (
@@ -251,7 +268,14 @@ function SearchPanel({ onClose }: SearchPanelProps) {
             ))}
           </Command.Group>
         )}
-        {isSearching && runsGroup}
+        {isSearching && (
+          <RunsGroup
+            runs={foundRuns}
+            heading="Runs"
+            search={runsSearch}
+            onOpen={run => openPage(getRunPath(run.routine, run.id))}
+          />
+        )}
         {runNowRoutines.length > 0 && (
           <Command.Group heading="Actions">
             {runNowRoutines.map(routine => (

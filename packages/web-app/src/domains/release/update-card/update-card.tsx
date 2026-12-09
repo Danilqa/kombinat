@@ -1,31 +1,27 @@
 import { ArrowUpRight, Check, Copy, X } from 'lucide-react';
-import { useEffect, useId, useState, type AnimationEvent } from 'react';
+import { useId, useState, type AnimationEvent } from 'react';
+import { isMatching } from 'ts-pattern';
 
-import { Button, Icon, Markdown, checkPrefersReducedMotion, cn } from 'design-system';
+import {
+  Button,
+  Icon,
+  Markdown,
+  checkPrefersReducedMotion,
+  cn,
+  useCopyToClipboard,
+} from 'design-system';
 import { HStack, Text, VStack, Box } from 'design-system/primitives';
 import { getOfferedRelease } from 'domains/release/utils';
 import { formatDayMonth } from 'utils/date-time';
 import { useReleaseUpdate, useSkipRelease } from '../queries';
-
-const COPIED_MS = 1500;
 
 interface UpdateCommandProps {
   command: string;
 }
 
 function UpdateCommand({ command }: UpdateCommandProps) {
-  const [isCopied, setIsCopied] = useState(false);
-
-  useEffect(() => {
-    if (!isCopied) return;
-    const timeout = setTimeout(() => setIsCopied(false), COPIED_MS);
-    return () => clearTimeout(timeout);
-  }, [isCopied]);
-
-  async function copy() {
-    await navigator.clipboard.writeText(command);
-    setIsCopied(true);
-  }
+  const { state, copy } = useCopyToClipboard();
+  const isCopied = isMatching('copied', state);
 
   return (
     <HStack
@@ -50,7 +46,7 @@ function UpdateCommand({ command }: UpdateCommandProps) {
         variant="tertiary"
         size="icon-small"
         aria-label={isCopied ? 'Copied' : 'Copy the command'}
-        onClick={() => void copy()}
+        onClick={() => copy(command)}
       >
         {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
       </Button>

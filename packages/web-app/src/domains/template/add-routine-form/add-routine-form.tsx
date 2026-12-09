@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode, type SubmitEvent } from 'react';
 import { Loader, Plus, RotateCcw } from 'lucide-react';
 import { match } from 'ts-pattern';
-import { Button, Card, Icon, Input, SectionHeader, Select, cn } from 'design-system';
+import { Button, Card, Icon, Input, PromptEditor, SectionHeader, Select, cn } from 'design-system';
 import { Box, Text, Grid, HStack } from 'design-system/primitives';
 import { agentNameSchema } from 'domains/agent/schemas';
 import type { AgentName, AgentOption } from 'domains/agent/types';
@@ -10,7 +10,6 @@ import { ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
 import type { AddRoutineRequest, RoutineSummary } from 'domains/routine/types';
 import { describeScheduleValue } from 'domains/routine/utils';
 import type { RoutineTemplate } from 'domains/template/types';
-import { PromptEditor } from '@web-app/domains/routine/components';
 
 function getFreeName(template: RoutineTemplate, routines: RoutineSummary[]): string {
   const taken = new Set<string>(routines.map(routine => routine.name));
@@ -292,6 +291,7 @@ export function AddRoutineForm({
           <SectionHeader.Root>Prompt</SectionHeader.Root>
           <PromptEditor
             value={prompt}
+            label="Prompt"
             submitLabel="add"
             inputClassName="field-sizing-content min-h-48"
             onChange={setPrompt}

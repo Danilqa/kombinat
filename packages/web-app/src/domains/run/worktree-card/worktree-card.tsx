@@ -1,15 +1,14 @@
 import { Check, Copy, FolderGit2, GitBranch, Loader, Trash2 } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
-import { Button, Callout, Icon } from 'design-system';
+import { Button, Callout, Icon, useCopyToClipboard } from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
 import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord, RunWorktree, WorktreeChanges } from 'domains/run/types';
 import { getWorktreeChangesLabel } from 'domains/run/worktree';
 import { useRemoveRunWorktree } from '../queries';
 
-const COPIED_MS = 1500;
 const SHOWN_FILES = 5;
 
 const quoteForShell = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
@@ -112,24 +111,9 @@ interface CopyCommandButtonProps {
 }
 
 function CopyCommandButton({ label, command }: CopyCommandButtonProps) {
-  const [isCopied, setIsCopied] = useState(false);
-  const [hasFailed, setHasFailed] = useState(false);
-
-  useEffect(() => {
-    if (!isCopied) return;
-    const timeout = setTimeout(() => setIsCopied(false), COPIED_MS);
-    return () => clearTimeout(timeout);
-  }, [isCopied]);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(command);
-      setHasFailed(false);
-      setIsCopied(true);
-    } catch {
-      setHasFailed(true);
-    }
-  }
+  const { state, copy } = useCopyToClipboard();
+  const isCopied = isMatching('copied', state);
+  const hasFailed = isMatching('failed', state);
 
   return (
     <>
@@ -138,7 +122,7 @@ function CopyCommandButton({ label, command }: CopyCommandButtonProps) {
         size="small"
         phoneSize="large"
         title={command}
-        onClick={() => void copy()}
+        onClick={() => copy(command)}
       >
         {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
         {label}

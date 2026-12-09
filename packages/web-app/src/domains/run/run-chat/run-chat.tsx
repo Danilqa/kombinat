@@ -1,12 +1,17 @@
 import { useRef } from 'react';
-import { Spinner, useDebouncedValue } from 'design-system';
+import {
+  FindBar,
+  Spinner,
+  useDebouncedValue,
+  useStickToBottom,
+  useTextSearch,
+} from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
 import { checkCanMessageRun } from 'domains/run/messages';
 import { checkIsRunActive } from 'domains/run/status';
 import type { RunWithTranscript } from 'domains/run/types';
-import { TranscriptList, TranscriptSearch } from '@web-app/domains/transcript/components';
-import { useStickToBottom, useTextSearch } from '@web-app/hooks';
+import { TranscriptList } from '@web-app/domains/transcript/components';
 import { RunMessageForm } from '../run-message-form';
 
 const SEARCH_DELAY_MS = 150;
@@ -34,7 +39,8 @@ export function RunChat({
     <Box className="space-y-6">
       {searchValue !== null && (
         <HStack surface="page" justify="end" className="sticky top-below-headers z-sticky py-2">
-          <TranscriptSearch
+          <FindBar
+            label="Search the transcript"
             value={searchValue}
             matchCount={search === searchValue.trim() ? textSearch.count : null}
             current={textSearch.current}

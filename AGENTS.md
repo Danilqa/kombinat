@@ -57,8 +57,10 @@ architecture.test.js              Checks every import under packages/, resolved 
 packages/
   utils/                          Pure TypeScript that knows no business: api.ts, response.ts, error.ts, date-time.ts, number-format.ts, cron.ts, search.ts, json.ts.
   design-system/                  UI that knows no domain.
-    index.ts                      Re-exports every component and utils.ts. Other packages import `design-system`.
-    utils.ts                      `cn` and the hooks the components share.
+    index.ts                      Re-exports every component, hooks/, environment.ts and utils.ts. Other packages import `design-system`.
+    utils.ts                      The class engine: `tv`, `cn` and the merge config they share.
+    hooks/                        The hooks that know no domain and need neither react-router nor the installed app: a file per hook, or per pair such as `useLiveValue` and `useLiveText`.
+    environment.ts                `checkPrefersReducedMotion` and `checkIsApplePlatform`.
     DESIGN_SYSTEM.md              The guideline: tokens, components and their props, and the checks.
     .storybook/                   The Storybook config, its theme and its logo.
     vitest.config.ts              Runs every story as a test in Chromium, with its accessibility checks.
@@ -76,7 +78,7 @@ packages/
     polling.ts                    Every poll interval.
     paths.ts  customization.ts
     layout/                       The shell around the pages: app-header/, app-footer/, search-dialog/, breadcrumbs/, document-title/, nav-items.ts.
-    hooks/                        Hooks that know no domain.
+    hooks/                        Hooks that need react-router or the installed app.
     domains/<domain>/
       queries.ts                  The React Query hooks around the domain's requests.
       <component>/                One folder per component that knows the domain.
@@ -121,6 +123,7 @@ A part that two components use gets a folder of its own. A test of one component
 - A component that knows no domain goes in `design-system`. One that knows a domain goes in that domain's folder in `web-app`, the domain whose request or type it is built on, not the page it appears on. A component that calls a mutation goes in the domain of that request, and one that only displays goes in the domain of the type it shows.
 - A request goes in `packages/domains/<domain>/requests.ts`, and its hook in `packages/web-app/src/domains/<domain>/queries.ts`. Only `queries.ts` files call the requests and React Query, and only `utils/api.ts` imports ky: every client comes from its `createApi`.
 - A page puts domains together, so it goes in `pages/`, and what surrounds every page goes in `layout/`.
+- A hook that knows no domain goes in `packages/web-app/src/hooks/` when it needs react-router or the installed app, and in `packages/design-system/hooks/` otherwise, in a file of its own. One that knows a domain goes in that domain's folder as a `use-*.ts` file. A hook that only one component uses and that is about that component stays in its folder, such as `use-swipe-panels.ts` in `week-calendar/`.
 - A helper that knows no business goes in `packages/utils`, in the file of its topic, such as `date-time.ts` or `number-format.ts`. A new topic gets a new file, never a catch-all.
 - Every pure rule and label of a domain goes in `packages/domains/<domain>/`, whoever uses it, in the file named after its concept, such as `run/status.ts`, or in `utils.ts` in a small domain. The daemon half holds what needs node, files, processes or config.
 - A new domain gets a folder in `packages/domains`, and one in `cli`, `web-app` or `tui` only once that app has code for it.
@@ -187,7 +190,7 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 
 - `src/main.tsx` renders the web-app's `App`, exported as `web-app/app`, with this `customization`: the star bar of `src/layout/star-bar/` as the `announcement` above the header, the swipeable cards of `src/layout/welcome-banner/` as the `banner` under the header of the routines page, the web-app's `AppFooter` with Daniil Sitdikov as its owner as the `footer`, the changelog page of `src/pages/changelog.tsx` in `routes`, and "Demo routines" as the `routinesTitle` heading of that page. The build copies `index.html` to `404.html` so that GitHub Pages opens deep links.
 - The workers on the cards of the banner are the robots of the README banner. `src/layout/welcome-banner/drawings/` holds them as SVG files: a `worker-*.svg` faces right and has the centre of its head at the same point of every file, a `head-*.svg` is a head alone with its linework in the centre of the file, so it lines up with text as an icon does, a `tool-*.svg` comes with the hand that holds it, and a `mark-*.svg` and `hand.svg` are centred. `workers.tsx` places, mirrors and tilts a drawing by that point, and `worker-scenes.tsx` holds one scene per card: the workers stand behind the card's panel from the two-column layout up, and look in from the edges of the card on a phone. They peek out each time a card comes into view, and hold still for a reader who asked for reduced motion.
-- It imports the web-app only through its package exports: `web-app/app`, `web-app/paths`, `web-app/hooks` and `web-app/layout`. Every import inside the website is a relative path, through the barrels `layout/index.ts` and `domains/release/components.ts` as in the web-app.
+- It imports the web-app only through its package exports: `web-app/app`, `web-app/paths` and `web-app/layout`, and its stylesheet as `web-app/index.css`. Every import inside the website is a relative path, through the barrels `layout/index.ts` and `domains/release/components.ts` as in the web-app.
 - `src/demo-api/` answers the dashboard's `/api` requests in the browser, as `cli/src/api/` does: `install.ts` puts it in front of `fetch`, `api.ts` holds the state and the route table, and `history.ts` builds runs and skips from the schedules relative to now. `sample/` holds the sample data: one file per routine in `routines/`, with its run outcomes and transcripts, the types, the values several routines share and the builders of transcript steps.
 - `public/og-image.gif` is the link preview image. `index.html` names it by its full URL in the Open Graph tags, since apps that unfurl links do not resolve relative paths.
 - The changelog page reads the releases from the GitHub API in the browser, so a new release shows there without a deploy, and draws them with the components of `src/domains/release/`. Only the website has it: the dashboard shows newer releases in its update card.
@@ -210,7 +213,7 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 
 ### design-system
 
-- Other packages import the components from `design-system`, the primitives from `design-system/primitives` and the stylesheet as `design-system/styles.css`. Inside the package, a component imports another by its folder, such as `import { Tooltip } from '../tooltip'`, never the root barrel or the package name.
+- Other packages import the components from `design-system`, the primitives from `design-system/primitives` and the stylesheet as `design-system/styles.css`. Inside the package, a component imports another by its folder, such as `import { Tooltip } from '../tooltip'`, and a hook by its file, such as `../hooks/use-live-value`, never the root barrel, `../hooks` or the package name.
 - `styles/index.css` is the only place that defines tokens: colours, radii, text styles, font weights, shadows, the page width, animations, layers, durations and icon sizes. A literal token goes in the plain `@theme`, and one that points at another variable in `@theme inline`. The web-app's stylesheet adds only the geometry of the calendar, its hour heights and the widths at which a block hides its text, and the website's only the animations of its banner.
 - [DESIGN_SYSTEM.md](packages/design-system/DESIGN_SYSTEM.md) is the guideline of the UI, and Storybook shows it as its first page. Read it before you write UI: the tokens and scales, the props that set each component's look, what a caller's `className` may do, and the checks. ESLint, with `eslint-plugin-better-tailwindcss` and the `kombinat/design-system-class-name`, `kombinat/plain-element` and `kombinat/lucide-icon` rules, and `pnpm --filter design-system test:stories` enforce it. A change to a token, a variant or a rule goes into the guideline too.
 - A component's look is one `tv` from `utils.ts`, the `tv` of tailwind-variants with Kombinat's merge config: a `base`, its `variants`, and `slots` when the look spans several elements, such as `Callout`, `Command` and `DayBar`. A caller's `className` goes into the same call, so it merges with the variants. `cn` in `utils.ts` merges the classes of anything else with the same engine. The `twMergeConfig` there lists the custom names that can conflict with a Tailwind class: the text sizes, radii, shadows, easings, animations and container of `@theme`, the layers, durations and icon sizes, `bg-brand-flow` and the layout utilities, such as `top-below-*`, `pb-safe-*` and `grid-cols-fit-fill`. Add a new one of these there too. The stylesheet leaves `utils.ts` out of the class scan.

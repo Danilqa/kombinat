@@ -7,6 +7,7 @@ export * from './run-duration';
 export * from './run-message-form';
 export * from './run-metrics-section';
 export * from './run-output';
+export * from './run-row';
 export * from './run-share-menu';
 export * from './run-share-panel';
 export * from './run-status-badge';

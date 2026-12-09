@@ -10,6 +10,14 @@ import { useRoutine } from '../queries';
 
 type WebhookQueueButtonLook = 'button' | 'chip';
 
+interface RoutineLabelProps {
+  routine: RoutineName;
+}
+
+function RoutineLabel({ routine }: RoutineLabelProps) {
+  return <Text className="sr-only"> for {routine}</Text>;
+}
+
 interface WebhookQueueButtonProps {
   routine: RoutineName;
   count: number;
@@ -21,34 +29,34 @@ export function WebhookQueueButton({ routine, count, look = 'button' }: WebhookQ
   const { data, error } = useRoutine(routine, { isEnabled: isOpen });
   if (count === 0) return null;
   const shownCount = data?.queue.length ?? count;
-  const routineLabel = <Text className="sr-only"> for {routine}</Text>;
-  const trigger = match(look)
-    .with('button', () => (
-      <Button variant="tertiary" size="small">
-        <Icon icon={ListOrdered} size="sm" />
-        {count} in queue
-        {routineLabel}
-      </Button>
-    ))
-    .with('chip', () => (
-      <Badge asChild size="medium">
-        <Box
-          type="button"
-          as="button"
-          hoverTone="fg"
-          hoverEffect="brighten"
-          className="cursor-pointer transition-[color,filter]"
-        >
-          {count} queued
-          {routineLabel}
-        </Box>
-      </Badge>
-    ))
-    .exhaustive();
 
   return (
     <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
-      <Popover.Trigger asChild>{trigger}</Popover.Trigger>
+      <Popover.Trigger asChild>
+        {match(look)
+          .with('button', () => (
+            <Button variant="tertiary" size="small">
+              <Icon icon={ListOrdered} size="sm" />
+              {count} in queue
+              <RoutineLabel routine={routine} />
+            </Button>
+          ))
+          .with('chip', () => (
+            <Badge asChild size="medium">
+              <Box
+                type="button"
+                as="button"
+                hoverTone="fg"
+                hoverEffect="brighten"
+                className="cursor-pointer transition-[color,filter]"
+              >
+                {count} queued
+                <RoutineLabel routine={routine} />
+              </Box>
+            </Badge>
+          ))
+          .exhaustive()}
+      </Popover.Trigger>
       {/* Portaled clicks still bubble to the row link. */}
       <Popover.Content
         align="end"

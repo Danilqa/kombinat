@@ -1,7 +1,8 @@
 import { Copy, FileText, Share2 } from 'lucide-react';
-import { useEffect, useRef, useState, type Ref } from 'react';
+import { useRef, type Ref } from 'react';
+import { match } from 'ts-pattern';
 
-import { Button, DropdownMenu, Tooltip } from 'design-system';
+import { Button, DropdownMenu, Tooltip, useCopyToClipboard, type CopyState } from 'design-system';
 import { Text } from 'design-system/primitives';
 import { buildRunResultExport, getHiddenSecretsLabel } from 'domains/run/export';
 import type { RunRecord } from 'domains/run/types';
@@ -13,6 +14,24 @@ interface CopyNote {
   isError: boolean;
 }
 
+function getCopiedText(run: RunRecord): string {
+  const hiddenSecrets = buildRunResultExport(run)?.hiddenSecrets ?? [];
+  return hiddenSecrets.length === 0
+    ? 'Copied the result'
+    : `Copied the result. ${getHiddenSecretsLabel(hiddenSecrets)}`;
+}
+
+function getCopyNote(run: RunRecord, copyState: CopyState): CopyNote | null {
+  return match(copyState)
+    .with('idle', () => null)
+    .with('copied', () => ({ text: getCopiedText(run), isError: false }))
+    .with('failed', () => ({
+      text: 'Couldn’t copy. Export the whole run to download it.',
+      isError: true,
+    }))
+    .exhaustive();
+}
+
 interface RunShareMenuProps {
   run: RunRecord;
   onExport: () => void;
@@ -20,37 +39,22 @@ interface RunShareMenuProps {
 }
 
 export function RunShareMenu({ run, onExport, ref }: RunShareMenuProps) {
-  const [note, setNote] = useState<CopyNote | null>(null);
+  const { state, copy, reset } = useCopyToClipboard({ copiedMs: NOTE_MS, failedMs: NOTE_MS });
   // The menu holds focus until it has closed. The panel opens after that, to take it.
   const isExportingRef = useRef(false);
   const hasResult = run.resultText !== null;
+  const note = getCopyNote(run, state);
 
-  useEffect(() => {
-    if (note === null) return;
-    const timeout = setTimeout(() => setNote(null), NOTE_MS);
-    return () => clearTimeout(timeout);
-  }, [note]);
-
-  async function copyResult() {
+  function copyResult() {
     const result = buildRunResultExport(run);
-    if (result === null) return;
-    const text =
-      result.hiddenSecrets.length === 0
-        ? 'Copied the result'
-        : `Copied the result. ${getHiddenSecretsLabel(result.hiddenSecrets)}`;
-    try {
-      await navigator.clipboard.writeText(result.markdown);
-      setNote({ text, isError: false });
-    } catch {
-      setNote({ text: 'Couldn’t copy. Export the whole run to download it.', isError: true });
-    }
+    if (result !== null) copy(result.markdown);
   }
 
   return (
     <Tooltip.Root
       open={note !== null}
       onOpenChange={isOpen => {
-        if (!isOpen) setNote(null);
+        if (!isOpen) reset();
       }}
     >
       <DropdownMenu.Root>
@@ -72,7 +76,7 @@ export function RunShareMenu({ run, onExport, ref }: RunShareMenuProps) {
           }}
         >
           {hasResult && (
-            <DropdownMenu.Item onSelect={() => void copyResult()}>
+            <DropdownMenu.Item onSelect={copyResult}>
               <Copy aria-hidden="true" />
               Copy result as Markdown
             </DropdownMenu.Item>
@@ -80,7 +84,7 @@ export function RunShareMenu({ run, onExport, ref }: RunShareMenuProps) {
           <DropdownMenu.Item
             onSelect={() => {
               isExportingRef.current = true;
-              setNote(null);
+              reset();
             }}
           >
             <FileText aria-hidden="true" />

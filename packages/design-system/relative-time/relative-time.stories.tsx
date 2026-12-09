@@ -34,3 +34,7 @@ export const Earlier: Story = {
 export const Missing: Story = {
   args: { iso: null },
 };
+
+export const WithoutTooltip: Story = {
+  args: { hasTooltip: false, isFocusable: false },
+};

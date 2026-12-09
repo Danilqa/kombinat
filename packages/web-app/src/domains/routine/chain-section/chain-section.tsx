@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { ArrowDown, ArrowRight, ChevronDown } from 'lucide-react';
-import { Card, Icon, SectionHeader, cn } from 'design-system';
+import { Card, Icon, SectionHeader, cn, useStoredBoolean } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainLink } from 'domains/routine/types';
@@ -9,7 +9,6 @@ import {
   getChainConditionLabel,
   listChainLoops,
 } from 'domains/routine/chain';
-import { useStoredBoolean } from '@web-app/hooks';
 import { ChainNode } from './chain-node';
 import { ChainRunRow } from './chain-run-row';
 

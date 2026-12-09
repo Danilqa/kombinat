@@ -51,28 +51,32 @@ A primitive's `className` may also set padding, height and size, display, flex a
 
 ## Components and their props
 
-| Component                  | Props that set its look                                                                                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`                   | `variant`, `size` (`small`, `medium`, `nav`, `icon-small`, `icon-medium`), `phoneSize` (`small`, `medium`, `large`, `field`), `isIconOnPhone`, `tapArea`, `isActive`, `isGlass` |
-| `ButtonGroup`              | Holds Buttons with `segment="first"` and `segment="last"`, as in a split button                                                                                                 |
-| `Badge`                    | `variant`, `size`, `isMono`                                                                                                                                                     |
-| `Icon`                     | `size`, `tone`, `weight`, `spin`, `isFilled`, `isLineAligned`, `hoverTone`, `openTone`                                                                                          |
-| `Card.Root`                | `padding` (`none`, `small`, `medium`, `large`), `hasFocusBorder`                                                                                                                |
-| `Callout`                  | `tone` (`neutral`, `info`, `warning`) on the root, `icon` and `iconTone` on the title                                                                                           |
-| `Table.Head`, `Table.Cell` | `align`, and `tone` on a cell. `width` and `phoneWidth` on a head, as a percentage. The table sets `tabular-nums`, and a row with `onClick` gets the pointer                    |
-| `Input`, `Select`          | `isMono` for names and paths. Both are 44px tall on a phone. `look="bare"` and `variant` on an Input for one inside another field                                               |
-| `Textarea`                 | `variant` (`body`, `body-sm-relaxed`), `isMono`. It has no frame, so its container gives it one                                                                                 |
-| `NavPill`                  | `isActive`, around a link of the app header                                                                                                                                     |
-| `SegmentedControl`         | `isSelected` on each item                                                                                                                                                       |
-| `CodeBlock`, `Tooltip`     | `tone`, and `isMono` on a tooltip                                                                                                                                               |
-| `Popover.Content`          | `isFlush` for content that brings its own padding, such as a `Command`, and `isScrollable` for content that can be taller than the screen                                       |
-| `Command.Root`             | `size` (`large` in the search dialog, `small` in a popover), which also sets the height of its list                                                                             |
-| `DayBar`                   | `size`, and a `tone` on each segment                                                                                                                                            |
-| `Markdown`                 | `size`, `listSpacing`                                                                                                                                                           |
-| `PageHeader.Title`         | `isMono`                                                                                                                                                                        |
-| `StatusDot`                | `tone`, from `getRunStatusTone` for a run                                                                                                                                       |
-| `StatusPill`               | `tone` (`muted`, `warning`), for a status in the app header that opens a popover                                                                                                |
-| `HelpTip`                  | `label`, and the tip as its children: a `?` that opens a tooltip on hover, focus or tap                                                                                         |
+| Component                  | Props that set its look                                                                                                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                   | `variant`, `size` (`small`, `medium`, `nav`, `icon-small`, `icon-medium`), `phoneSize` (`small`, `medium`, `large`, `field`), `isIconOnPhone`, `tapArea`, `isActive`, `isGlass`           |
+| `ButtonGroup`              | Holds Buttons with `segment="first"` and `segment="last"`, as in a split button                                                                                                           |
+| `Badge`                    | `variant`, `size`, `isMono`                                                                                                                                                               |
+| `Icon`                     | `size`, `tone`, `weight`, `spin`, `isFilled`, `isLineAligned`, `hoverTone`, `openTone`, `nudge` (`left`, `right`, a step on hover of its Button), `isPending` (a spinning loader instead) |
+| `Card.Root`                | `padding` (`none`, `small`, `medium`, `large`), `hasFocusBorder`                                                                                                                          |
+| `Callout`                  | `tone` (`neutral`, `info`, `warning`) on the root, `icon` and `iconTone` on the title                                                                                                     |
+| `Table.Head`, `Table.Cell` | `align`, and `tone` on a cell. `width` and `phoneWidth` on a head, as a percentage. The table sets `tabular-nums`, and a row with `onClick` gets the pointer                              |
+| `Input`, `Select`          | `isMono` for names and paths. Both are 44px tall on a phone. `look="bare"` and `variant` on an Input for one inside another field                                                         |
+| `Textarea`                 | `variant` (`body`, `body-sm-relaxed`), `isMono`. It has no frame, so its container gives it one                                                                                           |
+| `NavPill`                  | `isActive`, around a link of the app header                                                                                                                                               |
+| `SegmentedControl`         | `isSelected` on each item                                                                                                                                                                 |
+| `CodeBlock`, `Tooltip`     | `tone`, and `isMono` on a tooltip                                                                                                                                                         |
+| `Popover.Content`          | `isFlush` for content that brings its own padding, such as a `Command`, and `isScrollable` for content that can be taller than the screen                                                 |
+| `Command.Root`             | `size` (`large` in the search dialog, `small` in a popover), which also sets the height of its list                                                                                       |
+| `DayBar`                   | `size`, and a `tone` on each segment                                                                                                                                                      |
+| `Markdown`                 | `size`, `listSpacing`                                                                                                                                                                     |
+| `PageHeader.Title`         | `isMono`                                                                                                                                                                                  |
+| `StatusDot`                | `tone`, from `getRunStatusTone` for a run                                                                                                                                                 |
+| `StatusPill`               | `tone` (`muted`, `warning`), for a status in the app header that opens a popover                                                                                                          |
+| `HelpTip`                  | `label`, and the tip as its children: a `?` that opens a tooltip on hover, focus or tap                                                                                                   |
+| `InlineError`              | `message`: one line beside the buttons it belongs to, cut with an ellipsis, with the whole message in its title                                                                           |
+| `RelativeTime`             | `isFocusable`, and `hasTooltip={false}` for a time inside a popover, without the tooltip of the exact time                                                                                |
+| `PromptEditor`             | `header`, `footer`, `label` and `submitLabel`: a monospaced textarea in a card that submits its form on ⌘↵ or Ctrl ↵                                                                      |
+| `FindBar`                  | `label`, `matchCount` and `current`: a find in page with the count of matches and buttons to move between them                                                                            |
 
 A phone tap target smaller than 44px takes `tapArea` on a Button and the `tap-area` class anywhere else.
 

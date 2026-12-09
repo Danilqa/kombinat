@@ -1,11 +1,10 @@
 import { Fragment } from 'react';
 
-import { HelpTip, cn } from 'design-system';
+import { HelpTip, RelativeTime, cn } from 'design-system';
 import { Box, Text, Grid } from 'design-system/primitives';
 import { checkIsUsageLow, formatUsageLeft, getLeftRatio } from 'domains/agent/plan-usage';
 import type { AccountLimits, DaemonStatus } from 'domains/daemon/types';
 import { checkHasSeveralAccounts, getAccountLimits } from 'domains/daemon/utils';
-import { LiveRelativeTime } from '../live-relative-time';
 
 interface AccountLimitListProps {
   account: AccountLimits;
@@ -25,7 +24,7 @@ function AccountLimitList({ account }: AccountLimitListProps) {
               <Text tone={isLow ? 'warning' : undefined}>{formatUsageLeft(limit)} left</Text>
               <Text tone="muted">
                 {' '}
-                · resets <LiveRelativeTime iso={limit.resetsAt} />
+                · resets <RelativeTime iso={limit.resetsAt} hasTooltip={false} />
               </Text>
               <Box
                 aria-hidden="true"
@@ -50,7 +49,7 @@ function AccountLimitList({ account }: AccountLimitListProps) {
         Updated
       </Text>
       <Text as="dd" isNumeric>
-        <LiveRelativeTime iso={account.updatedAt} />
+        <RelativeTime iso={account.updatedAt} hasTooltip={false} />
       </Text>
     </Grid>
   );

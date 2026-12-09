@@ -8,7 +8,15 @@ import {
 } from 'react';
 import { Eraser, Loader, Pencil, Undo2 } from 'lucide-react';
 import { Link } from 'react-router';
-import { Button, Card, EmptyState, Icon, Markdown, RelativeTime } from 'design-system';
+import {
+  Button,
+  Card,
+  EmptyState,
+  Icon,
+  Markdown,
+  PromptEditor,
+  RelativeTime,
+} from 'design-system';
 import { HStack, Text, Box } from 'design-system/primitives';
 import { MEMORY_MAX_LENGTH } from 'domains/routine/constants';
 import type { RoutineName } from 'domains/routine/ids';
@@ -16,7 +24,6 @@ import type { RoutineMemory } from 'domains/routine/types';
 import { getMemoryAuthorLabel, getMemoryChangeVerb } from 'domains/routine/utils';
 import type { RunId } from 'domains/run/ids';
 import { getRunPath } from '@web-app/paths';
-import { PromptEditor } from '../prompt-editor';
 import { useSaveRoutineMemory } from '../queries';
 
 const FORM_ID = 'memory-notes';
@@ -52,6 +59,21 @@ function MemoryChangeLine({ routine, memory, lastRunId }: MemoryChangeLineProps)
       )}
     </Text>
   );
+}
+
+interface MemoryStatusLineProps extends MemoryChangeLineProps {
+  error: Error | null;
+}
+
+function MemoryStatusLine({ error, ...props }: MemoryStatusLineProps) {
+  if (error) {
+    return (
+      <Text role="alert" tone="negative" className="min-w-0 wrap-break-word">
+        {error.message}
+      </Text>
+    );
+  }
+  return <MemoryChangeLine {...props} />;
 }
 
 interface MemoryPanelProps {
@@ -123,12 +145,6 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
     });
   }
 
-  const error = save.error && (
-    <Text role="alert" tone="negative" className="min-w-0 wrap-break-word">
-      {save.error.message}
-    </Text>
-  );
-
   if (draft !== null) {
     return (
       <Box
@@ -149,9 +165,12 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
           header={
             <>
               <Text className="min-w-48 flex-1">
-                {error ?? (
-                  <MemoryChangeLine routine={routine} memory={memory} lastRunId={lastRunId} />
-                )}
+                <MemoryStatusLine
+                  routine={routine}
+                  memory={memory}
+                  lastRunId={lastRunId}
+                  error={save.error}
+                />
               </Text>
               <HStack align="center" gap="2" className="ml-auto shrink-0">
                 <Button
@@ -205,7 +224,12 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
           className="gap-x-3 gap-y-1 px-6 py-2.5"
         >
           <Text className="min-w-48 flex-1">
-            {error ?? <MemoryChangeLine routine={routine} memory={memory} lastRunId={lastRunId} />}
+            <MemoryStatusLine
+              routine={routine}
+              memory={memory}
+              lastRunId={lastRunId}
+              error={save.error}
+            />
           </Text>
           <HStack align="center" gap="1" className="ml-auto shrink-0">
             <Button

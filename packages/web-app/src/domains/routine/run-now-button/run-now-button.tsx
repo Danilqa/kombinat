@@ -1,13 +1,22 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
-import { ChevronDown, Loader, Play, Repeat } from 'lucide-react';
+import { ChevronDown, Repeat } from 'lucide-react';
 import { match } from 'ts-pattern';
 
-import { Button, ButtonGroup, DropdownMenu, Icon, Popover, Tooltip } from 'design-system';
+import {
+  Button,
+  ButtonGroup,
+  DropdownMenu,
+  Icon,
+  InlineError,
+  Popover,
+  Tooltip,
+} from 'design-system';
 import { Text, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { StartRunRequest } from 'domains/routine/types';
 import { formatDayTime } from 'utils/date-time';
 import { useScheduleOneTimeRun, useStartRoutineRun } from '../queries';
+import { RunButton } from '../run-button';
 import { RunLaterForm } from './run-later-form';
 import { RunLaterMenuItems } from './run-later-menu-items';
 import { RunSeveralForm } from './run-several-form';
@@ -91,17 +100,7 @@ export function RunNowButton({
             : `Started ${startedCount} runs of ${routine}`)}
         {scheduledTime !== null && `${routine} runs once at ${scheduledTime}`}
       </Text>
-      {error && (
-        <Text
-          role="alert"
-          variant="body-sm"
-          tone="negative"
-          className="max-w-56 animate-in truncate duration-md fade-in slide-in-from-right-1"
-          title={error.message}
-        >
-          {error.message}
-        </Text>
-      )}
+      {error && <InlineError message={error.message} />}
       <Popover.Root
         open={openForm !== null}
         onOpenChange={isOpen => {
@@ -110,27 +109,18 @@ export function RunNowButton({
       >
         <Popover.Anchor asChild>
           <ButtonGroup>
-            <Button
+            <RunButton
               ref={ref}
               variant={variant}
-              size="small"
+              label="Run now"
+              isRunning={isRunning}
+              isPending={startRun.isPending}
               aria-disabled={isUnavailable || undefined}
               segment={menu ? 'first' : 'alone'}
               onClick={runNow}
             >
-              {isUnavailable ? (
-                <Icon icon={Loader} size="sm" spin="regular" />
-              ) : (
-                <Icon
-                  icon={Play}
-                  size="sm"
-                  isFilled
-                  className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
-                />
-              )}
-              {isRunning ? 'Running' : 'Run now'}
               <Text className="sr-only"> {routine}</Text>
-            </Button>
+            </RunButton>
             {menu && (
               <Tooltip.Root
                 open={scheduledTime !== null}

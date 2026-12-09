@@ -1,8 +1,8 @@
 import { Check, Copy, Loader, ShieldAlert } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { isMatching } from 'ts-pattern';
 
-import { Button, Callout, Icon } from 'design-system';
+import { Button, Callout, Icon, useCopyToClipboard } from 'design-system';
 import { Box, Text, HStack, VStack } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
 import { listBlockedRules } from 'domains/run/blocked-actions';
@@ -12,34 +12,15 @@ import type { BlockedAction, RunRecord } from 'domains/run/types';
 import { getWorktreeBaseStep } from 'domains/run/worktree';
 import { useAllowBlockedActions } from '../queries';
 
-const COPIED_MS = 1500;
 const VISIBLE_ACTIONS = 5;
-
-function useCopyText(text: string): [boolean, () => void] {
-  const [isCopied, setIsCopied] = useState(false);
-
-  useEffect(() => {
-    if (!isCopied) return;
-    const timeout = setTimeout(() => setIsCopied(false), COPIED_MS);
-    return () => clearTimeout(timeout);
-  }, [isCopied]);
-
-  function copy() {
-    navigator.clipboard.writeText(text).then(
-      () => setIsCopied(true),
-      () => undefined,
-    );
-  }
-
-  return [isCopied, copy];
-}
 
 interface AllowRuleProps {
   rule: string;
 }
 
 function AllowRule({ rule }: AllowRuleProps) {
-  const [isCopied, copy] = useCopyText(rule);
+  const { state, copy } = useCopyToClipboard();
+  const isCopied = isMatching('copied', state);
   return (
     <HStack as="span" align="center" gap="0.5" className="max-w-full min-w-0">
       <Box
@@ -60,7 +41,7 @@ function AllowRule({ rule }: AllowRuleProps) {
         className="shrink-0"
         aria-label={isCopied ? 'Copied' : `Copy the rule ${rule}`}
         title="Copy rule"
-        onClick={copy}
+        onClick={() => copy(rule)}
       >
         {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
       </Button>
@@ -117,7 +98,8 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
   const [isExpanded, setIsExpanded] = useState(false);
   const actions = run.blockedActions;
   const rules = listBlockedRules(actions);
-  const [isCopied, copyAll] = useCopyText(rules.map(rule => `"${rule}"`).join(',\n'));
+  const { state: copyState, copy } = useCopyToClipboard();
+  const isCopied = isMatching('copied', copyState);
   const { mutate, isPending, isSuccess, error } = useAllowBlockedActions(
     run.routine,
     run.id,
@@ -136,6 +118,10 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
 
   function allow() {
     if (!isBusy) mutate();
+  }
+
+  function copyAll() {
+    copy(rules.map(rule => `"${rule}"`).join(',\n'));
   }
 
   return (

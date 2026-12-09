@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { useHeightProperty } from '../utils';
+import { useHeightProperty } from '../hooks/use-height-property';
 
 interface SectionHeaderProps {
   children: ReactNode;
