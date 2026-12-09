@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Badge, Card, ErrorState, LoadingState, PageHeader, Text } from 'design-system';
+import { Badge, Card, ErrorState, LoadingState, PageHeader } from 'design-system';
+import { Text, Box, HStack } from 'design-system/primitives';
 import type { AgentName } from 'domains/agent/types';
 import { getAgentLabel } from 'domains/agent/utils';
 import { routineTemplateIdSchema } from 'domains/routine/ids';
@@ -41,14 +42,14 @@ function TemplateView({ template }: TemplateViewProps) {
 
   return (
     <>
-      <header className="mb-6 min-w-0 space-y-3">
-        <div className="space-y-1">
+      <Box as="header" className="mb-6 min-w-0 space-y-3">
+        <Box className="space-y-1">
           <PageHeader.Title>{template.title}</PageHeader.Title>
           <Text as="p" variant="body" tone="secondary" className="max-w-3xl">
             {template.description}
           </Text>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        </Box>
+        <HStack isWrapping align="center" gap="1.5">
           <Badge size="small">{getAgentLabel(agent)}</Badge>
           {model !== null && (
             <Badge size="small" isMono>
@@ -63,9 +64,9 @@ function TemplateView({ template }: TemplateViewProps) {
           {template.needs.map(need => (
             <TemplateNeedBadge key={need} need={need} />
           ))}
-        </div>
-      </header>
-      <div className="space-y-10">
+        </HStack>
+      </Box>
+      <Box className="space-y-10">
         <Card.Root>
           <TemplateSettings template={template} isTemplateAgent={agent === template.agent} />
         </Card.Root>
@@ -93,7 +94,7 @@ function TemplateView({ template }: TemplateViewProps) {
             }}
           />
         )}
-      </div>
+      </Box>
     </>
   );
 }
@@ -103,7 +104,7 @@ export function TemplatePage() {
   const template = findRoutineTemplate(id);
 
   return (
-    <div>
+    <Box>
       <DocumentTitle title={template?.title ?? 'Template'} />
       <Breadcrumbs
         crumbs={[
@@ -116,6 +117,6 @@ export function TemplatePage() {
       ) : (
         <TemplateView key={template.id} template={template} />
       )}
-    </div>
+    </Box>
   );
 }

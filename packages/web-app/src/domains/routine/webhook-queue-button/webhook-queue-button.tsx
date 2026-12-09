@@ -2,7 +2,8 @@ import { ListOrdered } from 'lucide-react';
 import { useState } from 'react';
 import { match } from 'ts-pattern';
 
-import { Badge, Box, Button, HStack, Icon, Popover, Spinner, Text } from 'design-system';
+import { Badge, Button, Icon, Popover, Spinner } from 'design-system';
+import { Box, HStack, Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import { WebhookQueueList } from '@web-app/domains/webhook/components';
 import { useRoutine } from '../queries';
@@ -20,7 +21,7 @@ export function WebhookQueueButton({ routine, count, look = 'button' }: WebhookQ
   const { data, error } = useRoutine(routine, { isEnabled: isOpen });
   if (count === 0) return null;
   const shownCount = data?.queue.length ?? count;
-  const routineLabel = <span className="sr-only"> for {routine}</span>;
+  const routineLabel = <Text className="sr-only"> for {routine}</Text>;
   const trigger = match(look)
     .with('button', () => (
       <Button variant="tertiary" size="small">

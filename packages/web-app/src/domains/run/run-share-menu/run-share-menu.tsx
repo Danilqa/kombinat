@@ -2,6 +2,7 @@ import { Copy, FileText, Share2 } from 'lucide-react';
 import { useEffect, useRef, useState, type Ref } from 'react';
 
 import { Button, DropdownMenu, Tooltip } from 'design-system';
+import { Text } from 'design-system/primitives';
 import { buildRunResultExport, getHiddenSecretsLabel } from 'domains/run/export';
 import type { RunRecord } from 'domains/run/types';
 
@@ -94,9 +95,9 @@ export function RunShareMenu({ run, onExport, ref }: RunShareMenuProps) {
       >
         {note?.text}
       </Tooltip.Content>
-      <span role="status" className="sr-only">
+      <Text role="status" className="sr-only">
         {note?.text}
-      </span>
+      </Text>
     </Tooltip.Root>
   );
 }

@@ -1,7 +1,8 @@
 import { History, Loader, Play, Search, Workflow } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Badge, Command, Icon, Kbd, Text, useDebouncedValue, useLiveText } from 'design-system';
+import { Badge, Command, Icon, Kbd, useDebouncedValue, useLiveText } from 'design-system';
+import { Text, HStack } from 'design-system/primitives';
 import type { RoutineSummary } from 'domains/routine/types';
 import type { RunRecord } from 'domains/run/types';
 import { formatRelativeCompact } from 'utils/date-time';
@@ -70,7 +71,7 @@ function RoutineItem({ routine, onSelect }: RoutineItemProps) {
         </Badge>
       )}
       <Badge size="small" className="max-w-40 max-sm:hidden">
-        <span className="truncate">{routine.scheduleHuman}</span>
+        <Text className="truncate">{routine.scheduleHuman}</Text>
       </Badge>
     </Command.Item>
   );
@@ -87,8 +88,8 @@ function RunItem({ run, excerpt, onSelect }: RunItemProps) {
   return (
     <Command.Item value={toRunValue(run)} onSelect={onSelect}>
       <History aria-hidden="true" />
-      <span className="min-w-0 flex-1">
-        <span className="flex items-baseline gap-2">
+      <Text className="min-w-0 flex-1">
+        <HStack as="span" align="baseline" gap="2">
           <Text weight="medium" tone="fg" className="max-w-3/5 shrink-0 truncate">
             {run.routine}
           </Text>
@@ -100,13 +101,13 @@ function RunItem({ run, excerpt, onSelect }: RunItemProps) {
           >
             {run.id}
           </Text>
-        </span>
+        </HStack>
         {excerpt !== null && (
           <Text variant="body-sm" tone="muted" className="block truncate">
             {excerpt}
           </Text>
         )}
-      </span>
+      </Text>
       <Text variant="body-sm" tone="muted" isNumeric className="shrink-0 max-sm:hidden">
         {startedAgo}
       </Text>
@@ -211,9 +212,16 @@ function SearchPanel({ onClose }: SearchPanelProps) {
           <Search aria-hidden="true" />
           Search
         </Badge>
-        <Text variant="body-sm" tone="muted" className="flex items-center gap-1.5 max-sm:hidden">
+        <HStack
+          as="span"
+          variant="body-sm"
+          tone="muted"
+          align="center"
+          gap="1.5"
+          className="max-sm:hidden"
+        >
           <Kbd>↵</Kbd> to open, <Kbd>esc</Kbd> to close
-        </Text>
+        </HStack>
       </Command.Header>
       <Command.Input
         value={search}

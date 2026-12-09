@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { PingingStatusDot, StatusDot } from './status-dot';
+import { HStack, Box } from '../primitives';
 
 const TONES = ['positive', 'negative', 'warning', 'info', 'ghost'] as const;
 
@@ -11,9 +12,9 @@ const meta = {
   argTypes: { tone: { control: 'select', options: TONES } },
   decorators: [
     Story => (
-      <div className="flex">
+      <HStack>
         <Story />
-      </div>
+      </HStack>
     ),
   ],
 } satisfies Meta<typeof StatusDot>;
@@ -26,22 +27,22 @@ export const Default: Story = {};
 
 export const Tones: Story = {
   render: () => (
-    <ul className="space-y-2 text-body text-fg">
+    <Box as="ul" variant="body" tone="fg" className="space-y-2">
       {TONES.map(tone => (
-        <li key={tone} className="flex items-center gap-2">
+        <HStack key={tone} as="li" align="center" gap="2">
           <StatusDot tone={tone} />
           {tone}
-        </li>
+        </HStack>
       ))}
-    </ul>
+    </Box>
   ),
 };
 
 export const Pinging: Story = {
   render: () => (
-    <div className="flex items-center gap-2 text-body text-fg">
+    <HStack variant="body" tone="fg" align="center" gap="2">
       <PingingStatusDot tone="info" isPinging />
       Running
-    </div>
+    </HStack>
   ),
 };

@@ -1,4 +1,5 @@
 import { SectionHeader } from 'design-system';
+import { Box, Grid } from 'design-system/primitives';
 import type { Insights } from 'domains/insights/types';
 import { formatInsightsChange } from 'domains/insights/utils';
 import { MetricCard, getMetricDayBars } from '../metric-card';
@@ -11,13 +12,13 @@ export function InsightsMetricsSection({ insights }: InsightsMetricsSectionProps
   const { metrics, days } = insights;
   if (metrics.length === 0) return null;
   return (
-    <section>
+    <Box as="section">
       <SectionHeader.Root
         aside={<SectionHeader.Aside>What the runs reported, per day</SectionHeader.Aside>}
       >
         Metrics
       </SectionHeader.Root>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <Grid gap="4" className="md:grid-cols-2 xl:grid-cols-3">
         {metrics.map(metric => (
           <MetricCard
             key={`${metric.routine} ${metric.name}`}
@@ -28,7 +29,7 @@ export function InsightsMetricsSection({ insights }: InsightsMetricsSectionProps
             bars={getMetricDayBars(metric.daily)}
           />
         ))}
-      </div>
-    </section>
+      </Grid>
+    </Box>
   );
 }

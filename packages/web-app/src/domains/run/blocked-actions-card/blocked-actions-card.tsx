@@ -2,7 +2,8 @@ import { Check, Copy, Loader, ShieldAlert } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { isMatching } from 'ts-pattern';
 
-import { Box, Button, Callout, Icon, Text } from 'design-system';
+import { Button, Callout, Icon } from 'design-system';
+import { Box, Text, HStack, VStack } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { BlockedAction, RunRecord } from 'domains/run/types';
 import {
@@ -42,7 +43,7 @@ interface AllowRuleProps {
 function AllowRule({ rule }: AllowRuleProps) {
   const [isCopied, copy] = useCopyText(rule);
   return (
-    <span className="flex max-w-full min-w-0 items-center gap-0.5">
+    <HStack as="span" align="center" gap="0.5" className="max-w-full min-w-0">
       <Box
         as="code"
         radius="md"
@@ -65,7 +66,7 @@ function AllowRule({ rule }: AllowRuleProps) {
       >
         {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
       </Button>
-    </span>
+    </HStack>
   );
 }
 
@@ -75,8 +76,8 @@ interface BlockedActionRowProps {
 
 function BlockedActionRow({ action }: BlockedActionRowProps) {
   return (
-    <li className="flex flex-col gap-1.5 py-2.5 pr-1.5 pl-3 sm:flex-row sm:items-center sm:gap-4">
-      <div className="min-w-0 flex-1">
+    <VStack as="li" gap="1.5" className="py-2.5 pr-1.5 pl-3 sm:flex-row sm:items-center sm:gap-4">
+      <Box className="min-w-0 flex-1">
         <Text as="p" variant="caption" tone="muted">
           {action.tool}
         </Text>
@@ -90,13 +91,19 @@ function BlockedActionRow({ action }: BlockedActionRowProps) {
         >
           {action.preview}
         </Text>
-      </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:max-w-1/2 sm:justify-end">
+      </Box>
+      <HStack
+        isWrapping
+        align="center"
+        gapX="2"
+        gapY="1"
+        className="min-w-0 sm:max-w-1/2 sm:justify-end"
+      >
         {action.rules.map(rule => (
           <AllowRule key={rule} rule={rule} />
         ))}
-      </div>
-    </li>
+      </HStack>
+    </VStack>
   );
 }
 
@@ -166,8 +173,15 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
           Show {hiddenCount} more
         </Button>
       )}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:pl-6">
-        <div className="flex items-center gap-2">
+      <HStack
+        isWrapping
+        align="center"
+        justify="between"
+        gapX="4"
+        gapY="3"
+        className="mt-4 sm:pl-6"
+      >
+        <HStack align="center" gap="2">
           {checkCanContinueRun(run) && (
             <Button
               variant="secondary"
@@ -184,7 +198,7 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
             {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
             {isCopied ? 'Copied' : hasOneRule ? 'Copy the rule' : 'Copy all rules'}
           </Button>
-        </div>
+        </HStack>
         <Text as="p" variant="caption" tone="muted">
           To allow {isOne ? 'it' : 'them'} in every run, add {hasOneRule ? 'the rule' : 'the rules'}{' '}
           to{' '}
@@ -209,7 +223,7 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
               </>
             ))}
         </Text>
-      </div>
+      </HStack>
       {error && (
         <Text
           role="alert"

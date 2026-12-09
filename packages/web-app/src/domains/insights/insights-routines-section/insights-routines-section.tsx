@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { Box, Card, EmptyState, SectionHeader, Table, Text } from 'design-system';
+import { Card, EmptyState, SectionHeader, Table } from 'design-system';
+import { Box, Text } from 'design-system/primitives';
 import type { Insights, InsightsRoutine } from 'domains/insights/types';
 import { formatTokens, formatTokenShare } from 'domains/run/utils';
 import { formatDuration } from 'utils/date-time';
@@ -68,7 +69,7 @@ interface InsightsRoutinesSectionProps {
 export function InsightsRoutinesSection({ insights }: InsightsRoutinesSectionProps) {
   const { routines, days } = insights;
   return (
-    <section>
+    <Box as="section">
       <SectionHeader.Root>Routines by tokens</SectionHeader.Root>
       <Card.Root className="overflow-visible">
         {routines.length === 0 ? (
@@ -99,6 +100,6 @@ export function InsightsRoutinesSection({ insights }: InsightsRoutinesSectionPro
           </Table.Root>
         )}
       </Card.Root>
-    </section>
+    </Box>
   );
 }

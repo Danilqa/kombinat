@@ -1,5 +1,6 @@
 import type { KeyboardEvent, ReactNode, Ref } from 'react';
-import { Card, HStack, Kbd, Textarea, cn } from 'design-system';
+import { Card, Kbd, Textarea, cn } from 'design-system';
+import { HStack } from 'design-system/primitives';
 import { isApplePlatform } from '@web-app/hooks';
 
 const SUBMIT_SHORTCUT_LABEL = isApplePlatform ? '⌘↵' : 'Ctrl ↵';
@@ -79,9 +80,9 @@ export function PromptEditor({
         className={cn('px-6 py-2.5', !footer && 'justify-end max-sm:hidden')}
       >
         {footer}
-        <span className="flex shrink-0 items-center gap-1.5 max-sm:hidden">
+        <HStack as="span" align="center" gap="1.5" className="shrink-0 max-sm:hidden">
           <Kbd>{SUBMIT_SHORTCUT_LABEL}</Kbd> to {submitLabel}
-        </span>
+        </HStack>
       </HStack>
     </Card.Root>
   );

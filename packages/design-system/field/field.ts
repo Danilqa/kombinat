@@ -1,4 +1,4 @@
-import { textVariants } from '../text/text-variants';
+import { textVariants } from '../primitives/text/text-variants';
 import { tv } from '../utils';
 
 export const fieldVariants = tv({

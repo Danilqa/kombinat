@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
-import { Icon, PageHeader, Text } from 'design-system';
+import { Icon, PageHeader } from 'design-system';
+import { Text, HStack, Box } from 'design-system/primitives';
 
 interface Crumb {
   label: string;
@@ -16,13 +17,15 @@ interface CrumbLabelProps {
 function CrumbLabel({ crumb, hasBackArrow }: CrumbLabelProps) {
   if (crumb.to) {
     return (
-      <Text
+      <HStack
         asChild
         variant="nav"
         weight="medium"
         tone="muted"
         hoverTone="fg"
-        className="group flex min-w-0 items-center gap-1.5 py-1 transition-colors"
+        align="center"
+        gap="1.5"
+        className="group min-w-0 py-1 transition-colors"
       >
         <Link to={crumb.to}>
           {hasBackArrow && (
@@ -32,9 +35,9 @@ function CrumbLabel({ crumb, hasBackArrow }: CrumbLabelProps) {
               className="shrink-0 transition-transform duration-md ease-out-quint group-hover:-translate-x-0.5"
             />
           )}
-          <span className="truncate">{crumb.label}</span>
+          <Text className="truncate">{crumb.label}</Text>
         </Link>
-      </Text>
+      </HStack>
     );
   }
   return (
@@ -52,25 +55,25 @@ interface BreadcrumbsProps {
 export function Breadcrumbs({ crumbs, aside }: BreadcrumbsProps) {
   return (
     <PageHeader.Bar>
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <nav aria-label="Breadcrumb" className="min-w-0">
-          <ol className="flex min-w-0 items-center gap-2">
+      <HStack isWrapping align="center" justify="between" gapX="6" gapY="2" className="min-h-8">
+        <Box aria-label="Breadcrumb" as="nav" className="min-w-0">
+          <HStack as="ol" align="center" gap="2" className="min-w-0">
             {crumbs.map((crumb, index) => (
-              <li key={crumb.label} className="flex min-w-0 items-center gap-2">
+              <HStack key={crumb.label} as="li" align="center" gap="2" className="min-w-0">
                 {index > 0 && (
                   <Icon icon={ChevronRight} size="sm" tone="faint" className="shrink-0" />
                 )}
                 <CrumbLabel crumb={crumb} hasBackArrow={index === 0} />
-              </li>
+              </HStack>
             ))}
-          </ol>
-        </nav>
+          </HStack>
+        </Box>
         {aside && (
-          <div className="ml-auto flex max-w-full min-w-0 items-center justify-end gap-3">
+          <HStack align="center" justify="end" gap="3" className="ml-auto max-w-full min-w-0">
             {aside}
-          </div>
+          </HStack>
         )}
-      </div>
+      </HStack>
     </PageHeader.Bar>
   );
 }

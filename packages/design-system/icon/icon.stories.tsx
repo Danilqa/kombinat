@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Check, ChevronDown, Loader, Play, RotateCcw } from 'lucide-react';
 import { Icon } from './icon';
+import { HStack } from '../primitives';
 
 const meta = {
   title: 'Components/Icon',
@@ -36,18 +37,18 @@ export const Playground: Story = {};
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex items-center gap-4 text-fg">
+    <HStack tone="fg" align="center" gap="4">
       <Icon icon={Check} size="2xs" />
       <Icon icon={Check} size="xs" />
       <Icon icon={Check} size="sm" />
       <Icon icon={Check} size="md" />
-    </div>
+    </HStack>
   ),
 };
 
 export const Tones: Story = {
   render: () => (
-    <div className="flex items-center gap-4">
+    <HStack align="center" gap="4">
       <Icon icon={RotateCcw} size="md" tone="fg" />
       <Icon icon={RotateCcw} size="md" tone="secondary" />
       <Icon icon={RotateCcw} size="md" tone="muted" />
@@ -56,24 +57,24 @@ export const Tones: Story = {
       <Icon icon={RotateCcw} size="md" tone="negative" />
       <Icon icon={RotateCcw} size="md" tone="warning" />
       <Icon icon={RotateCcw} size="md" tone="info" />
-    </div>
+    </HStack>
   ),
 };
 
 export const Spinning: Story = {
   render: () => (
-    <div className="flex items-center gap-4 text-fg-muted">
+    <HStack tone="muted" align="center" gap="4">
       <Icon icon={Loader} size="sm" spin="regular" />
       <Icon icon={Loader} size="sm" spin="slow" />
-    </div>
+    </HStack>
   ),
 };
 
 export const LineAligned: Story = {
   render: () => (
-    <p className="flex max-w-xs items-start gap-2 text-body text-fg">
+    <HStack as="p" variant="body" tone="fg" align="start" gap="2" className="max-w-xs">
       <Icon icon={ChevronDown} size="md" tone="info" isLineAligned className="shrink-0" />
       The icon centres on the first line of a text that wraps onto a second line.
-    </p>
+    </HStack>
   ),
 };

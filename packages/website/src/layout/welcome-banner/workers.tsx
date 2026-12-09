@@ -1,4 +1,5 @@
 import { cn } from 'design-system';
+import { Text } from 'design-system/primitives';
 import hand from './drawings/hand.svg';
 
 type Facing = 'left' | 'right';
@@ -53,7 +54,7 @@ function PeekingDrawing({
   className,
 }: PeekingDrawingProps) {
   return (
-    <span className={cn('absolute', className)}>
+    <Text className={cn('absolute', className)}>
       <img
         src={drawing}
         alt=""
@@ -68,7 +69,7 @@ function PeekingDrawing({
           animationDelay: `${delay}ms`,
         }}
       />
-    </span>
+    </Text>
   );
 }
 

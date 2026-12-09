@@ -38,7 +38,10 @@ const preview: Preview = {
     backgrounds: { disabled: true },
     docs: {
       theme,
-      source: { transform: (code: string) => code.replace(SERIALIZED_COMPONENT, '$1') },
+      source: {
+        type: 'dynamic',
+        transform: (code: string) => code.replace(SERIALIZED_COMPONENT, '$1'),
+      },
     },
     options: { storySort: { order: ['Guidelines', 'Foundations', 'Primitives', 'Components'] } },
   },

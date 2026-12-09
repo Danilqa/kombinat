@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { ArrowDown, ArrowRight, ChevronDown } from 'lucide-react';
-import { Box, Card, HStack, Icon, SectionHeader, Text, cn } from 'design-system';
+import { Card, Icon, SectionHeader, cn } from 'design-system';
+import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainLink } from 'domains/routine/types';
 import { formatChainRunsSummary, listChainLoops } from 'domains/routine/utils';
@@ -50,24 +51,26 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
   const [isLastRunsOpen, setIsLastRunsOpen] = useStoredBoolean(LAST_RUNS_OPEN_KEY, false);
   const [loop] = listChainLoops(chain);
   return (
-    <section>
+    <Box as="section">
       <SectionHeader.Root
         aside={<SectionHeader.Aside>{chain.length} routines</SectionHeader.Aside>}
       >
         Chain
       </SectionHeader.Root>
       <Card.Root>
-        <ol
+        <VStack
           aria-label="Routines in the order they start"
-          className="flex flex-col gap-2 p-4 sm:flex-row sm:flex-wrap sm:items-center"
+          as="ol"
+          gap="2"
+          className="p-4 sm:flex-row sm:flex-wrap sm:items-center"
         >
           {chain.map((link, index) => (
-            <li key={link.name} className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+            <VStack key={link.name} as="li" gap="2" className="min-w-0 sm:flex-row sm:items-center">
               {index > 0 && <ChainStep link={link} previous={chain[index - 1]} />}
               <ChainNode link={link} current={routine} />
-            </li>
+            </VStack>
           ))}
-        </ol>
+        </VStack>
         <Box borderSide="top" border="faint">
           <HStack
             variant="body-sm"
@@ -76,7 +79,7 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
             gap="2"
             className={cn('min-w-0 px-4', isLastRunsOpen ? 'pt-3' : 'py-3')}
           >
-            <h3 id={lastRunsId} className="shrink-0">
+            <Text id={lastRunsId} as="h3" className="shrink-0">
               <HStack
                 type="button"
                 aria-expanded={isLastRunsOpen}
@@ -100,24 +103,24 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
                   )}
                 />
               </HStack>
-            </h3>
+            </Text>
             {!isLastRunsOpen && (
-              <span className="ml-auto truncate pl-2">{formatChainRunsSummary(chain)}</span>
+              <Text className="ml-auto truncate pl-2">{formatChainRunsSummary(chain)}</Text>
             )}
           </HStack>
           {isLastRunsOpen && (
-            <div id={lastRunsPanelId} className="animate-in duration-md fade-in">
-              <ul aria-labelledby={lastRunsId}>
+            <Box id={lastRunsPanelId} className="animate-in duration-md fade-in">
+              <Box as="ul" aria-labelledby={lastRunsId}>
                 {chain.map(link => (
                   <ChainRunRow key={link.name} link={link} />
                 ))}
-              </ul>
+              </Box>
               {!loop && (
                 <Text as="p" variant="body-sm" tone="muted" className="px-4 pb-3">
                   Each run gets the result of the run before it, below its prompt.
                 </Text>
               )}
-            </div>
+            </Box>
           )}
           {loop && (
             <Text as="p" variant="body-sm" tone="negative" className="px-4 pb-3">
@@ -127,6 +130,6 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
           )}
         </Box>
       </Card.Root>
-    </section>
+    </Box>
   );
 }

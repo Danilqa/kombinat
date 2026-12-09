@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Check } from 'lucide-react';
 import { Icon } from '../icon';
+import { Grid, Box, HStack, Text } from '../primitives';
 
 interface IconStep {
   size: '2xs' | 'xs' | 'sm' | 'md';
@@ -17,18 +18,22 @@ const SIZES: IconStep[] = [
 
 function IconScale() {
   return (
-    <dl className="grid max-w-3xl grid-cols-[8rem_3rem_1fr] items-center gap-x-6 gap-y-3">
+    <Grid as="dl" align="center" gapX="6" gapY="3" className="max-w-3xl grid-cols-[8rem_3rem_1fr]">
       {SIZES.map(step => (
-        <div key={step.size} className="contents">
-          <dt className="flex items-center gap-3 font-mono text-body-sm text-fg">
+        <Box key={step.size} className="contents">
+          <HStack as="dt" font="mono" variant="body-sm" tone="fg" align="center" gap="3">
             <Icon icon={Check} size={step.size} />
             {step.size}
-          </dt>
-          <dd className="font-mono text-body-sm text-fg-muted">{step.px}px</dd>
-          <dd className="text-body text-fg-secondary">{step.use}</dd>
-        </div>
+          </HStack>
+          <Text as="dd" font="mono" variant="body-sm" tone="muted">
+            {step.px}px
+          </Text>
+          <Text as="dd" variant="body" tone="secondary">
+            {step.use}
+          </Text>
+        </Box>
       ))}
-    </dl>
+    </Grid>
   );
 }
 

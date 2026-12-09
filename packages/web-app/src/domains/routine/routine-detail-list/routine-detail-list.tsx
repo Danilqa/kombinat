@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router';
-import { type DetailEntry, DetailList, RelativeTime, Text } from 'design-system';
+import { type DetailEntry, DetailList, RelativeTime } from 'design-system';
+import { Text } from 'design-system/primitives';
 import { getAccountLabel } from 'domains/agent/utils';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainLink, RoutineSummary } from 'domains/routine/types';

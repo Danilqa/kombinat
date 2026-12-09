@@ -1,16 +1,8 @@
 import { ArrowUpRight, Check, Copy, X } from 'lucide-react';
 import { useEffect, useId, useState, type AnimationEvent } from 'react';
 
-import {
-  Button,
-  HStack,
-  Icon,
-  Markdown,
-  Text,
-  VStack,
-  checkPrefersReducedMotion,
-  cn,
-} from 'design-system';
+import { Button, Icon, Markdown, checkPrefersReducedMotion, cn } from 'design-system';
+import { HStack, Text, VStack, Box } from 'design-system/primitives';
 import { getOfferedRelease } from 'domains/release/utils';
 import { formatDayMonth } from 'utils/date-time';
 import { useReleaseUpdate, useSkipRelease } from '../queries';
@@ -112,15 +104,15 @@ export function UpdateCard() {
           : 'animate-in duration-lg fade-in-0 slide-in-from-bottom-2',
       )}
     >
-      <header className="flex items-start gap-3 py-3 pr-2 pl-4">
-        <div className="min-w-0 flex-1">
+      <HStack as="header" align="start" gap="3" className="py-3 pr-2 pl-4">
+        <Box className="min-w-0 flex-1">
           <Text id={titleId} as="h2" variant="body" weight="medium">
             Kombinat {version} is available
           </Text>
           <Text as="p" tone="muted">
             You have {data.installedVersion}
           </Text>
-        </div>
+        </Box>
         <Button
           variant="tertiary"
           size="icon-small"
@@ -130,7 +122,7 @@ export function UpdateCard() {
         >
           <Icon icon={X} size="md" />
         </Button>
-      </header>
+      </HStack>
       <VStack
         tabIndex={0}
         role="region"
@@ -141,20 +133,20 @@ export function UpdateCard() {
         className="min-h-0 overflow-y-auto px-4 py-3"
       >
         {data.releases.map(release => (
-          <section key={release.version}>
+          <Box as="section" key={release.version}>
             <HStack as="h3" variant="caption" tone="muted" align="baseline" justify="between">
               <Text weight="medium" tone="secondary">
                 {release.version}
               </Text>
-              <time dateTime={release.publishedAt}>
+              <Text as="time" dateTime={release.publishedAt}>
                 {formatDayMonth(new Date(release.publishedAt))}
-              </time>
+              </Text>
             </HStack>
             {release.notes && <Markdown source={release.notes} minHeadingLevel={3} size="small" />}
-          </section>
+          </Box>
         ))}
       </VStack>
-      <footer className="flex flex-col gap-2 px-4 py-3">
+      <VStack as="footer" gap="2" className="px-4 py-3">
         {data.updateCommand !== null && (
           <>
             <Text as="p" tone="muted">
@@ -179,7 +171,7 @@ export function UpdateCard() {
             className="transition-transform duration-md ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
           />
         </Text>
-      </footer>
+      </VStack>
     </VStack>
   );
 }

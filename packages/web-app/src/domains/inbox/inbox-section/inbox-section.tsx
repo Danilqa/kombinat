@@ -1,4 +1,5 @@
-import { Box, Card, SectionHeader } from 'design-system';
+import { Card, SectionHeader } from 'design-system';
+import { Box } from 'design-system/primitives';
 import type { InboxSection as InboxSectionData } from 'domains/inbox/types';
 import { getInboxGroupLabel } from 'domains/inbox/utils';
 import { InboxRunRow } from './inbox-run-row';
@@ -10,7 +11,7 @@ interface InboxSectionProps {
 export function InboxSection({ section: { group, runs } }: InboxSectionProps) {
   const label = getInboxGroupLabel(group);
   return (
-    <section aria-label={label}>
+    <Box as="section" aria-label={label}>
       <SectionHeader.Root aside={<SectionHeader.Aside>{runs.length}</SectionHeader.Aside>}>
         {label}
       </SectionHeader.Root>
@@ -21,6 +22,6 @@ export function InboxSection({ section: { group, runs } }: InboxSectionProps) {
           ))}
         </Box>
       </Card.Root>
-    </section>
+    </Box>
   );
 }

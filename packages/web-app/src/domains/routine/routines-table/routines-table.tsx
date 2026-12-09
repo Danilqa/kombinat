@@ -1,6 +1,7 @@
 import { UserRound, Webhook } from 'lucide-react';
 import { Link } from 'react-router';
-import { Badge, EmptyState, Icon, RelativeTime, Table, Text, Tooltip } from 'design-system';
+import { Badge, EmptyState, Icon, RelativeTime, Table, Tooltip } from 'design-system';
+import { Text, Box, HStack } from 'design-system/primitives';
 import { checkHasAccount, getAccountLabel, listAccounts } from 'domains/agent/utils';
 import type { RoutineSummary } from 'domains/routine/types';
 import { checkHasWebhookOrPoll } from 'domains/routine/utils';
@@ -31,7 +32,7 @@ function ScheduleCell({ routine }: ScheduleCellProps) {
       {routine.schedule ? (
         <Tooltip.Root>
           <Tooltip.Trigger asChild>
-            <span>{routine.scheduleHuman}</span>
+            <Text>{routine.scheduleHuman}</Text>
           </Tooltip.Trigger>
           <Tooltip.Content isMono>{routine.schedule}</Tooltip.Content>
         </Tooltip.Root>
@@ -89,8 +90,8 @@ function AgentCell({ routine, hasSeveralAccounts }: AgentCellProps) {
           title={`Runs on the ${account} account`}
         >
           <UserRound aria-hidden="true" />
-          <span className="sr-only">Account </span>
-          <span className="truncate">{account}</span>
+          <Text className="sr-only">Account </Text>
+          <Text className="truncate">{account}</Text>
         </Badge>
       )}
     </>
@@ -104,8 +105,8 @@ interface LastRunCellProps {
 function LastRunCell({ routine }: LastRunCellProps) {
   const { lastRun, lastSkip } = routine;
   return (
-    <div className="space-y-1">
-      <div className="flex items-start gap-1.5">
+    <Box className="space-y-1">
+      <HStack align="start" gap="1.5">
         {lastRun ? (
           <Link
             to={getRunPath(lastRun.routine, lastRun.id)}
@@ -120,13 +121,13 @@ function LastRunCell({ routine }: LastRunCellProps) {
           <Text tone="muted">Never run</Text>
         )}
         <WebhookQueueButton routine={routine.name} count={routine.queuedWebhooks} look="chip" />
-      </div>
+      </HStack>
       {lastSkip && (
         <Text as="div" variant="body-sm" tone="muted">
           Skipped <RelativeTime iso={lastSkip.at} /> ({getSkipReasonLabel(lastSkip.reason)})
         </Text>
       )}
-    </div>
+    </Box>
   );
 }
 
@@ -142,7 +143,7 @@ function RoutineTokens({ usage, maxTotal }: RoutineTokensProps) {
   return (
     <Text as="div" variant="body-sm" tone="muted" isNumeric>
       <Text tone={isTop ? 'warning' : undefined}>{formatTokens(total)}</Text> tokens in 7 days
-      {isTop && <span className="sr-only">, the most of all routines</span>}
+      {isTop && <Text className="sr-only">, the most of all routines</Text>}
     </Text>
   );
 }
@@ -183,7 +184,7 @@ export function RoutinesTable({ routines }: RoutinesTableProps) {
           <Table.Head>Agent</Table.Head>
           <Table.Head>Last run</Table.Head>
           <Table.Head className="w-0">
-            <span className="sr-only">Actions</span>
+            <Text className="sr-only">Actions</Text>
           </Table.Head>
         </Table.Row>
       </Table.Header>
@@ -191,7 +192,7 @@ export function RoutinesTable({ routines }: RoutinesTableProps) {
         {routines.map(routine => (
           <Table.Row key={routine.name} onClick={getRowClickHandler(getRoutinePath(routine.name))}>
             <Table.Cell className="max-sm:min-w-44 max-sm:whitespace-normal">
-              <div className="flex items-center gap-2">
+              <HStack align="center" gap="2">
                 <Text
                   asChild
                   variant="body"
@@ -206,7 +207,7 @@ export function RoutinesTable({ routines }: RoutinesTableProps) {
                     Disabled
                   </Badge>
                 )}
-              </div>
+              </HStack>
               {routine.tokenUsage && (
                 <RoutineTokens usage={routine.tokenUsage} maxTotal={maxTokenTotal} />
               )}
@@ -215,9 +216,9 @@ export function RoutinesTable({ routines }: RoutinesTableProps) {
               tone="secondary"
               className="w-full min-w-48 whitespace-normal max-md:hidden"
             >
-              <div className="line-clamp-2" title={routine.description}>
+              <Box className="line-clamp-2" title={routine.description}>
                 {routine.description}
-              </div>
+              </Box>
             </Table.Cell>
             <Table.Cell className="min-w-36 whitespace-normal max-sm:min-w-56">
               <ScheduleCell routine={routine} />

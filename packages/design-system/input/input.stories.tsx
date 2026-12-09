@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Input } from './input';
+import { Box, HStack } from '../primitives';
 
 const meta = {
   title: 'Components/Input',
@@ -12,9 +13,9 @@ const meta = {
   },
   decorators: [
     Story => (
-      <div className="max-w-xs">
+      <Box className="max-w-xs">
         <Story />
-      </div>
+      </Box>
     ),
   ],
 } satisfies Meta<typeof Input>;
@@ -37,9 +38,9 @@ export const Bare: Story = {
   args: { look: 'bare', variant: 'body', placeholder: 'Search the transcript' },
   decorators: [
     Story => (
-      <div className="flex h-9 items-center rounded-md border border-line px-2.5">
+      <HStack radius="md" borderSide="all" border="default" align="center" className="h-9 px-2.5">
         <Story />
-      </div>
+      </HStack>
     ),
   ],
 };

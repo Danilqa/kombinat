@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { HelpTip } from './help-tip';
+import { Text } from '../primitives';
 
 const meta = {
   title: 'Components/HelpTip',
@@ -16,9 +17,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: args => (
-    <p className="text-body text-fg-secondary">
+    <Text as="p" variant="body" tone="secondary">
       Claude, weekly limit
       <HelpTip {...args} className="ml-1.5" />
-    </p>
+    </Text>
   ),
 };

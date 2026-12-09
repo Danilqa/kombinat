@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Text, VStack } from 'design-system';
+import { Text, VStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainLink } from 'domains/routine/types';
 import { getRoutinePath } from '@web-app/paths';

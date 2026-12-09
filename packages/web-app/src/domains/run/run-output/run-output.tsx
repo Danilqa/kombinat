@@ -1,4 +1,5 @@
-import { CodeBlock, Markdown, Separator, Text } from 'design-system';
+import { CodeBlock, Markdown, Separator } from 'design-system';
+import { Text, Box } from 'design-system/primitives';
 import type { RunRecord } from 'domains/run/types';
 
 interface RunOutputProps {
@@ -7,26 +8,26 @@ interface RunOutputProps {
 
 export function RunOutput({ run }: RunOutputProps) {
   return (
-    <div className="space-y-4 p-4">
+    <Box className="space-y-4 p-4">
       {run.error && (
-        <div>
+        <Box>
           <Text as="div" variant="eyebrow" className="mb-2">
             Error
           </Text>
           <CodeBlock label="Run error" tone="negative" className="max-h-80">
             {run.error}
           </CodeBlock>
-        </div>
+        </Box>
       )}
       {run.error && run.resultText && <Separator />}
       {run.resultText && (
-        <div>
+        <Box>
           <Text as="div" variant="eyebrow" className="mb-2">
             Result
           </Text>
           <Markdown source={run.resultText} minHeadingLevel={2} />
-        </div>
+        </Box>
       )}
-    </div>
+    </Box>
   );
 }

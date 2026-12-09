@@ -38,7 +38,7 @@ type BoxElement =
 interface BoxOwnProps<Element extends BoxElement> extends VariantProps<typeof boxVariants> {
   as?: Element;
   asChild?: boolean;
-  className?: string;
+  className?: string | undefined;
 }
 
 type BoxProps<Element extends BoxElement = 'div'> = BoxOwnProps<Element> &
@@ -81,36 +81,38 @@ export function Box<Element extends BoxElement = 'div'>({
   return (
     <Comp
       data-slot="box"
-      className={boxVariants({
-        variant,
-        tone,
-        weight,
-        font,
-        leading,
-        isNumeric,
-        hoverTone,
-        groupHoverTone,
-        isUnderlined,
-        hasHoverUnderline,
-        surface,
-        hoverSurface,
-        focusSurface,
-        groupHoverSurface,
-        border,
-        borderSide,
-        isDashed,
-        hoverBorder,
-        focusBorder,
-        focusWithinBorder,
-        divider,
-        radius,
-        shadow,
-        focusShadow,
-        focusRing,
-        hasInnerFocusRing,
-        hoverEffect,
-        className,
-      })}
+      className={
+        boxVariants({
+          variant,
+          tone,
+          weight,
+          font,
+          leading,
+          isNumeric,
+          hoverTone,
+          groupHoverTone,
+          isUnderlined,
+          hasHoverUnderline,
+          surface,
+          hoverSurface,
+          focusSurface,
+          groupHoverSurface,
+          border,
+          borderSide,
+          isDashed,
+          hoverBorder,
+          focusBorder,
+          focusWithinBorder,
+          divider,
+          radius,
+          shadow,
+          focusShadow,
+          focusRing,
+          hasInnerFocusRing,
+          hoverEffect,
+          className,
+        }) || undefined
+      }
       {...props}
     />
   );

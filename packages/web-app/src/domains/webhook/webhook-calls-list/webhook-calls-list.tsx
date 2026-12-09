@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';
-import { Badge, type BadgeVariant, Box, EmptyState, RelativeTime, Text } from 'design-system';
+import { Badge, type BadgeVariant, EmptyState, RelativeTime } from 'design-system';
+import { Box, Text, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { WebhookCall, WebhookCallOutcome } from 'domains/webhook/types';
 import {
@@ -32,8 +33,8 @@ function WebhookCallRow({ routine, call }: WebhookCallRowProps) {
     .with('queued', () => null)
     .otherwise(() => call.runId);
   return (
-    <li className="space-y-1.5 px-4 py-3">
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+    <Box as="li" className="space-y-1.5 px-4 py-3">
+      <HStack isWrapping align="center" gapX="2" gapY="1" className="min-w-0">
         <Badge variant={getStatusVariant(call.outcome)} size="small">
           {getWebhookCallStatusLabel(call)}
         </Badge>
@@ -61,7 +62,7 @@ function WebhookCallRow({ routine, call }: WebhookCallRowProps) {
         >
           <RelativeTime iso={call.receivedAt} /> · {formatPayloadSize(call.bytes)}
         </Text>
-      </div>
+      </HStack>
       {call.reason !== null && (
         <Text as="p" variant="body-sm" tone="negative" className="wrap-break-word">
           {call.reason}
@@ -82,7 +83,7 @@ function WebhookCallRow({ routine, call }: WebhookCallRowProps) {
           {call.preview}
         </Text>
       )}
-    </li>
+    </Box>
   );
 }
 

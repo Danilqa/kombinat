@@ -1,4 +1,5 @@
 import { SectionHeader } from 'design-system';
+import { Box, Grid } from 'design-system/primitives';
 import { formatInsightsChange } from 'domains/insights/utils';
 import type { RoutineName } from 'domains/routine/ids';
 import { MetricCard, getMetricDayBars } from '../metric-card';
@@ -16,11 +17,11 @@ export function RoutineMetricsSection({ routine, names }: RoutineMetricsSectionP
   if (insights === undefined) return null;
   const emptyDays = insights.daily.map(day => ({ date: day.date, total: 0 }));
   return (
-    <section>
+    <Box as="section">
       <SectionHeader.Root aside={<SectionHeader.Aside>Last {DAYS} days</SectionHeader.Aside>}>
         Metrics
       </SectionHeader.Root>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <Grid gap="4" className="md:grid-cols-2 xl:grid-cols-3">
         {names.map(name => {
           const metric = insights.metrics.find(
             candidate => candidate.routine === routine && candidate.name === name,
@@ -40,7 +41,7 @@ export function RoutineMetricsSection({ routine, names }: RoutineMetricsSectionP
             />
           );
         })}
-      </div>
-    </section>
+      </Grid>
+    </Box>
   );
 }

@@ -2,16 +2,8 @@ import { Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { isMatching, P } from 'ts-pattern';
-import {
-  Button,
-  Card,
-  ErrorState,
-  LoadingState,
-  PageHeader,
-  Separator,
-  Tabs,
-  Text,
-} from 'design-system';
+import { Button, Card, ErrorState, LoadingState, PageHeader, Separator, Tabs } from 'design-system';
+import { Text, HStack, Box } from 'design-system/primitives';
 import { routineNameSchema } from 'domains/routine/ids';
 import { runIdSchema } from 'domains/run/ids';
 import type { RunWithTranscript } from 'domains/run/types';
@@ -66,7 +58,7 @@ function RunView({ run, transcript }: RunViewProps) {
 
   return (
     <Tabs.Root value={tab} onValueChange={handleTabChange} className="gap-4">
-      <div className="flex items-center justify-between gap-2">
+      <HStack align="center" justify="between" gap="2">
         <Tabs.List>
           <Tabs.Trigger value="information">Information</Tabs.Trigger>
           <Tabs.Trigger value="transcript">
@@ -88,10 +80,10 @@ function RunView({ run, transcript }: RunViewProps) {
             onClick={() => (isSearchOpen ? handleSearchClose() : setSearchValue(''))}
           >
             <Search aria-hidden="true" />
-            <span className="sr-only">Search the transcript</span>
+            <Text className="sr-only">Search the transcript</Text>
           </Button>
         )}
-      </div>
+      </HStack>
       <Tabs.Content value="information" className="space-y-10">
         <Card.Root>
           <RunDetailList run={run} />
@@ -148,7 +140,7 @@ export function RunPage() {
   }
 
   return (
-    <div>
+    <Box>
       <DocumentTitle title={`${routine} run ${id}`} />
       <Breadcrumbs
         crumbs={[
@@ -160,7 +152,7 @@ export function RunPage() {
         }
       />
       {/* The title comes from the route, so the page has its heading while loading and on errors too. */}
-      <header className="mb-6 flex max-w-full flex-wrap items-center gap-3">
+      <HStack as="header" isWrapping align="center" gap="3" className="mb-6 max-w-full">
         <PageHeader.Title isMono className="max-w-full">
           {id}
         </PageHeader.Title>
@@ -168,7 +160,7 @@ export function RunPage() {
         {data && data.run.blockedActions.length > 0 && (
           <BlockedBadge count={data.run.blockedActions.length} />
         )}
-      </header>
+      </HStack>
       {data && isSharing && (
         <RunSharePanel
           ref={sharePanelRef}
@@ -204,6 +196,6 @@ export function RunPage() {
         <WorktreeCard run={data.run} worktree={data.run.worktree} />
       )}
       {data && <RunView run={data.run} transcript={data.transcript} />}
-    </div>
+    </Box>
   );
 }

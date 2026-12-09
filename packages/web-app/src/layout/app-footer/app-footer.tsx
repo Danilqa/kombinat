@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
-import { Box, Icon, Text } from 'design-system';
+import { Icon } from 'design-system';
+import { Box, Text, VStack } from 'design-system/primitives';
 import type { ReactNode } from 'react';
 import { CHANGELOG_URL, GITHUB_REPO_URL } from 'domains/release/constants';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
@@ -51,11 +52,16 @@ interface AppFooterProps {
 
 export function AppFooter({ owner = 'Kombinat' }: AppFooterProps) {
   return (
-    <footer className="mx-auto flex w-full max-w-page flex-col items-center gap-5 px-4 pb-10 sm:px-6">
+    <VStack
+      as="footer"
+      align="center"
+      gap="5"
+      className="mx-auto w-full max-w-page px-4 pb-10 sm:px-6"
+    >
       <Box aria-hidden="true" as="span" surface="line-fade" className="h-px w-full max-w-md" />
       <Text as="p" variant="caption" weight="normal" tone="muted">
         <Copyright owner={owner} />
       </Text>
-    </footer>
+    </VStack>
   );
 }

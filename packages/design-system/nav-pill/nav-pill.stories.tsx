@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { HStack } from '../stack';
+import { HStack } from '../primitives';
 import { NavPill } from './nav-pill';
 
 const meta = {

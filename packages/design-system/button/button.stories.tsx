@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button, ButtonGroup } from './button';
 import { ChevronDown, MoreHorizontal, Play } from 'lucide-react';
+import { HStack, Text } from '../primitives';
 
 const meta = {
   title: 'Components/Button',
@@ -35,7 +36,7 @@ export const Playground: Story = {};
 
 export const Variants: Story = {
   render: args => (
-    <div className="flex flex-wrap items-center gap-2">
+    <HStack isWrapping align="center" gap="2">
       <Button {...args} variant="primary">
         Primary
       </Button>
@@ -45,7 +46,7 @@ export const Variants: Story = {
       <Button {...args} variant="tertiary">
         Tertiary
       </Button>
-    </div>
+    </HStack>
   ),
 };
 
@@ -94,7 +95,7 @@ export const AriaDisabled: Story = {
 
 export const Segments: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <HStack isWrapping align="center" gap="3">
       <ButtonGroup>
         <Button size="small" segment="first">
           <Play aria-hidden="true" />
@@ -113,13 +114,13 @@ export const Segments: Story = {
           <ChevronDown aria-hidden="true" />
         </Button>
       </ButtonGroup>
-    </div>
+    </HStack>
   ),
 };
 
 export const PhoneSizes: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <HStack isWrapping align="center" gap="2">
       <Button size="small" phoneSize="large">
         Large on a phone
       </Button>
@@ -131,9 +132,9 @@ export const PhoneSizes: Story = {
       </Button>
       <Button size="small" isIconOnPhone tapArea="around">
         <Play aria-hidden="true" />
-        <span className="max-sm:sr-only">Icon only on a phone</span>
+        <Text className="max-sm:sr-only">Icon only on a phone</Text>
       </Button>
-    </div>
+    </HStack>
   ),
 };
 

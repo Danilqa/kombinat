@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Box, EmptyState, ErrorState, Icon, LoadingState, PageHeader, Text } from 'design-system';
+import { EmptyState, ErrorState, Icon, LoadingState, PageHeader } from 'design-system';
+import { Box, Text } from 'design-system/primitives';
 import { DocumentTitle } from 'web-app/layout';
 import { RELEASES_URL } from '../constants';
 import { useChangelog } from '../domains/release/queries';
@@ -32,7 +33,7 @@ export function ChangelogPage() {
   }, [hasOlderReleases, visibleCount]);
 
   return (
-    <div>
+    <Box>
       <DocumentTitle title="Changelog" />
       <PageHeader.Root
         title="Changelog"
@@ -66,15 +67,16 @@ export function ChangelogPage() {
         ) : (
           <Box as="ol" divider="faint">
             {data.slice(0, visibleCount).map((release, index) => (
-              <li
+              <Box
+                as="li"
                 key={release.version}
                 ref={index === visibleCount - 1 ? lastReleaseRef : undefined}
               >
                 <ReleaseEntry release={release} isLatest={index === 0} />
-              </li>
+              </Box>
             ))}
           </Box>
         ))}
-    </div>
+    </Box>
   );
 }

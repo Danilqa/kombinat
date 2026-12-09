@@ -1,6 +1,7 @@
 import { Star, X } from 'lucide-react';
 import { useState, type TransitionEvent } from 'react';
 import { Icon, checkPrefersReducedMotion, cn } from 'design-system';
+import { Grid, Box, Text } from 'design-system/primitives';
 import { useStoredBoolean } from 'web-app/hooks';
 import { REPO_URL } from '../../constants';
 
@@ -22,16 +23,16 @@ export function StarBar() {
   }
 
   return (
-    <div
+    <Grid
       inert={isClosing}
       onTransitionEnd={finishClosing}
       className={cn(
-        'grid transition-[grid-template-rows] duration-lg ease-out-quint',
+        'transition-[grid-template-rows] duration-lg ease-out-quint',
         isClosing ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]',
       )}
     >
-      <div className="overflow-hidden">
-        <div className="relative bg-linear-to-r from-brand-violet via-brand-pink to-brand-peach text-page">
+      <Box className="overflow-hidden">
+        <Box className="relative bg-linear-to-r from-brand-violet via-brand-pink to-brand-peach text-page">
           <a
             href={REPO_URL}
             target="_blank"
@@ -44,11 +45,11 @@ export function StarBar() {
               isFilled
               className="shrink-0 transition-transform duration-xl ease-out-quint group-hover:scale-125 group-hover:rotate-72"
             />
-            <span>
-              <span className="max-sm:hidden">Support the project by giving it a star on </span>
-              <span className="sm:hidden">Give it a star on </span>
-              <span className="underline">GitHub</span>
-            </span>
+            <Text>
+              <Text className="max-sm:hidden">Support the project by giving it a star on </Text>
+              <Text className="sm:hidden">Give it a star on </Text>
+              <Text className="underline">GitHub</Text>
+            </Text>
           </a>
           <button
             type="button"
@@ -62,8 +63,8 @@ export function StarBar() {
               className="transition-transform duration-lg ease-out-quint group-hover:rotate-90"
             />
           </button>
-        </div>
-      </div>
-    </div>
+        </Box>
+      </Box>
+    </Grid>
   );
 }

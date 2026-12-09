@@ -1,4 +1,4 @@
-import { tv } from '../utils';
+import { tv } from '../../utils';
 
 export const textVariants = tv({
   variants: {

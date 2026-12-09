@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Box, Text, Grid } from '../primitives';
 
 interface Duration {
   name: string;
@@ -22,26 +23,38 @@ const DURATIONS: Duration[] = [
 
 function MotionScale() {
   return (
-    <div className="space-y-4">
-      <p className="max-w-xl text-body text-fg-secondary">
+    <Box className="space-y-4">
+      <Text as="p" variant="body" tone="secondary" className="max-w-xl">
         Hover a row to play its duration with ease-out-quint. delay-* and animation-duration-* take
         the same steps.
-      </p>
-      <dl className="grid max-w-3xl grid-cols-[8rem_4rem_1fr_12rem] items-center gap-x-6 gap-y-3">
+      </Text>
+      <Grid
+        as="dl"
+        align="center"
+        gapX="6"
+        gapY="3"
+        className="max-w-3xl grid-cols-[8rem_4rem_1fr_12rem]"
+      >
         {DURATIONS.map(duration => (
-          <div key={duration.name} className="group contents">
-            <dt className="font-mono text-body-sm text-fg">{duration.name}</dt>
-            <dd className="font-mono text-body-sm text-fg-muted">{duration.ms}ms</dd>
-            <dd className="text-body text-fg-secondary">{duration.use}</dd>
-            <dd className="h-3 rounded-full bg-raised">
-              <div
+          <Box key={duration.name} className="group contents">
+            <Text as="dt" font="mono" variant="body-sm" tone="fg">
+              {duration.name}
+            </Text>
+            <Text as="dd" font="mono" variant="body-sm" tone="muted">
+              {duration.ms}ms
+            </Text>
+            <Text as="dd" variant="body" tone="secondary">
+              {duration.use}
+            </Text>
+            <Box as="dd" radius="full" surface="raised" className="h-3">
+              <Box
                 className={`size-3 rounded-full bg-info transition-transform ease-out-quint group-hover:translate-x-44 ${duration.className}`}
               />
-            </dd>
-          </div>
+            </Box>
+          </Box>
         ))}
-      </dl>
-    </div>
+      </Grid>
+    </Box>
   );
 }
 

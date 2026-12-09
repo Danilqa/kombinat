@@ -1,4 +1,4 @@
-import { Box } from 'design-system';
+import { Box, Grid } from 'design-system/primitives';
 import { checkIsSameDay } from './calendar-layout';
 import { DayHeader } from './day-header';
 
@@ -11,7 +11,7 @@ interface DayPickerProps {
 
 export function DayPicker({ days, selectedIndex, now, onSelect }: DayPickerProps) {
   return (
-    <div className="grid grid-cols-7 gap-1 px-2 py-1 sm:hidden">
+    <Grid gap="1" className="grid-cols-7 px-2 py-1 sm:hidden">
       {days.map((day, index) => {
         const isToday = checkIsSameDay(day, now);
         const isSelected = index === selectedIndex;
@@ -32,6 +32,6 @@ export function DayPicker({ days, selectedIndex, now, onSelect }: DayPickerProps
           </Box>
         );
       })}
-    </div>
+    </Grid>
   );
 }

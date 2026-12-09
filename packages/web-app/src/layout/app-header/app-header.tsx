@@ -2,10 +2,8 @@ import { Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import {
-  Box,
   BrandMark,
   Button,
-  HStack,
   Icon,
   Kbd,
   NavPill,
@@ -13,6 +11,7 @@ import {
   cn,
   useHeightProperty,
 } from 'design-system';
+import { Box, HStack, Text } from 'design-system/primitives';
 import { DaemonStatusIndicator, PlanUsageIndicator } from '@web-app/domains/daemon/components';
 import { InboxIconLink, UnreadBadge } from '@web-app/domains/inbox/components';
 import { useInbox } from '@web-app/domains/inbox/queries';
@@ -49,7 +48,7 @@ function NavLinkItem({ item, pathname, unreadCount }: NavLinkItemProps) {
         data-active={isActive || undefined}
       >
         <Icon icon={item.icon} size="sm" className="shrink-0" />
-        <span className={cn(item.to === INSIGHTS_PATH && 'max-sm:sr-only')}>{item.label}</span>
+        <Text className={cn(item.to === INSIGHTS_PATH && 'max-sm:sr-only')}>{item.label}</Text>
         {unreadCount > 0 && <UnreadBadge count={unreadCount} className="ml-0.5" />}
       </Link>
     </NavPill>
@@ -67,14 +66,19 @@ export function AppHeader() {
   // moves up beside the search and Insights keeps only its icon.
   return (
     <>
-      <div aria-hidden="true" className="scroll-fade top-below-app-header" />
+      <Box aria-hidden="true" className="scroll-fade top-below-app-header" />
       <Box
         as="header"
         ref={headerRef}
         surface="frosted"
         className="sticky top-0 z-overlay mb-6 pt-safe"
       >
-        <div className="mx-auto flex max-w-page flex-wrap items-center gap-2 px-4 pt-4 pb-3 sm:gap-y-3 sm:px-6 sm:pt-6 sm:pb-4">
+        <HStack
+          isWrapping
+          align="center"
+          gap="2"
+          className="mx-auto max-w-page px-4 pt-4 pb-3 sm:gap-y-3 sm:px-6 sm:pt-6 sm:pb-4"
+        >
           <HStack
             asChild
             radius="md"
@@ -89,20 +93,24 @@ export function AppHeader() {
               Kombinat
             </Link>
           </HStack>
-          <nav aria-label="Main" className="relative max-lg:order-last max-lg:w-full">
+          <Box aria-label="Main" as="nav" className="relative max-lg:order-last max-lg:w-full">
             <SlidingPill activeSelector="[data-active]" />
-            <ul className="flex items-center gap-1">
+            <HStack as="ul" align="center" gap="1">
               {navItems.map(item => (
-                <li key={item.to} className={cn(item.to === INBOX_PATH && 'max-sm:hidden')}>
+                <Box
+                  key={item.to}
+                  as="li"
+                  className={cn(item.to === INBOX_PATH && 'max-sm:hidden')}
+                >
                   <NavLinkItem
                     item={item}
                     pathname={pathname}
                     unreadCount={item.to === INBOX_PATH ? unreadCount : 0}
                   />
-                </li>
+                </Box>
               ))}
-            </ul>
-          </nav>
+            </HStack>
+          </Box>
           <InboxIconLink pathname={pathname} unreadCount={unreadCount} className="sm:hidden" />
           <Button
             variant="tertiary"
@@ -126,7 +134,7 @@ export function AppHeader() {
           />
           <DaemonStatusIndicator />
           <PlanUsageIndicator />
-        </div>
+        </HStack>
         <SearchDialog open={isSearchOpen} onOpenChange={setIsSearchOpen} />
       </Box>
     </>

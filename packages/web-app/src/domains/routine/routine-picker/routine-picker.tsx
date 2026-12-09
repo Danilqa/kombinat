@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, ChevronDown, Workflow } from 'lucide-react';
-import { Button, Command, Icon, Popover, Text, cn } from 'design-system';
+import { Button, Command, Icon, Popover, cn } from 'design-system';
+import { Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineSummary } from 'domains/routine/types';
 import { checkMatchesSearch } from 'utils/search';
@@ -90,7 +91,7 @@ export function RoutinePicker({
                 value={routine.name}
                 onSelect={() => choose(routine.name)}
               >
-                <span className="min-w-0 flex-1">
+                <Text className="min-w-0 flex-1">
                   <Text weight="medium" tone="fg" className="block truncate">
                     {routine.name}
                   </Text>
@@ -99,7 +100,7 @@ export function RoutinePicker({
                       {routine.description}
                     </Text>
                   )}
-                </span>
+                </Text>
                 {routine.running && (
                   <Text variant="body-sm" tone="muted">
                     Running

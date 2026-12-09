@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button, PageHeader } from 'design-system';
+import { Box, HStack } from 'design-system/primitives';
 import { useRuns } from '@web-app/domains/run/queries';
 import { RunsList } from '@web-app/domains/run/components';
 import { RunRetentionMenu } from '@web-app/domains/settings/components';
@@ -11,12 +12,12 @@ export function RunsPage() {
   const runs = useRuns(null);
 
   return (
-    <div>
+    <Box>
       <DocumentTitle title="Runs" />
       <PageHeader.Root
         title="Runs"
         aside={
-          <div className="flex items-center gap-2">
+          <HStack align="center" gap="2">
             {runs.data && (
               <PageHeader.Aside>
                 {runs.data.total} {runs.data.total === 1 ? 'run' : 'runs'}
@@ -29,10 +30,10 @@ export function RunsPage() {
                 New run
               </Link>
             </Button>
-          </div>
+          </HStack>
         }
       />
       <RunsList runs={runs} hasRoutineColumn />
-    </div>
+    </Box>
   );
 }

@@ -1,5 +1,6 @@
 import { match } from 'ts-pattern';
-import { HStack, Text, type BoxVariantProps } from 'design-system';
+import type { BoxVariantProps } from 'design-system/primitives';
+import { HStack, Text, VStack } from 'design-system/primitives';
 import { formatWeekday } from 'utils/date-time';
 import { checkIsWeekend } from './calendar-layout';
 
@@ -34,7 +35,7 @@ interface DayHeaderProps {
 export function DayHeader({ day, isToday }: DayHeaderProps) {
   const tone = getDayTone(day, isToday);
   return (
-    <span className="flex flex-col items-center gap-1 py-2.5">
+    <VStack as="span" align="center" gap="1" className="py-2.5">
       <Text variant="caption" tone={dayHeaderLooks[tone].tone}>
         {formatWeekday(day)}
       </Text>
@@ -50,6 +51,6 @@ export function DayHeader({ day, isToday }: DayHeaderProps) {
       >
         {day.getDate()}
       </HStack>
-    </span>
+    </VStack>
   );
 }

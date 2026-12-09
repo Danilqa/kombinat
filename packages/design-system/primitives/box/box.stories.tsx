@@ -58,18 +58,20 @@ export const Radius: Story = {
   render: () => (
     <HStack gap="3" isWrapping>
       {RADII.map(radius => (
-        <Box
+        <HStack
           key={radius}
           surface="raised"
           border="strong"
           borderSide="all"
           radius={radius}
-          className="flex size-16 items-center justify-center"
+          align="center"
+          justify="center"
+          className="size-16"
         >
           <Text variant="body-sm" font="mono">
             {radius}
           </Text>
-        </Box>
+        </HStack>
       ))}
     </HStack>
   ),

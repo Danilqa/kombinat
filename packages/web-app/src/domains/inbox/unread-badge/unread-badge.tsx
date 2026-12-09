@@ -1,4 +1,5 @@
-import { Box, cn } from 'design-system';
+import { cn } from 'design-system';
+import { Box, Text } from 'design-system/primitives';
 
 interface UnreadBadgeProps {
   count: number;
@@ -21,8 +22,8 @@ export function UnreadBadge({ count, max = Infinity, className }: UnreadBadgePro
         className,
       )}
     >
-      <span aria-hidden="true">{count > max ? `${max}+` : count}</span>
-      <span className="sr-only"> {count} unread</span>
+      <Text aria-hidden="true">{count > max ? `${max}+` : count}</Text>
+      <Text className="sr-only"> {count} unread</Text>
     </Box>
   );
 }

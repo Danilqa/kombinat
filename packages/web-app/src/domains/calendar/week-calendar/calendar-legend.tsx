@@ -1,4 +1,5 @@
-import { Box, HStack, Icon } from 'design-system';
+import { Icon } from 'design-system';
+import { Box, HStack } from 'design-system/primitives';
 import { getBlockStyle, getBlockSurface, type BlockVariant } from './block-styles';
 
 interface LegendItem {
@@ -55,13 +56,18 @@ export function CalendarLegend({ isHighlightingOverlaps }: CalendarLegendProps) 
       className="gap-x-5 gap-y-2 px-4 py-3"
     >
       {legendItems.map(item => (
-        <span key={item.label} className="flex items-center gap-1.5">
+        <HStack key={item.label} as="span" align="center" gap="1.5">
           <LegendSwatch variant={item.variant} />
           {item.label}
-        </span>
+        </HStack>
       ))}
       {isHighlightingOverlaps && (
-        <span className="flex animate-in items-center gap-1.5 duration-md fade-in slide-in-from-left-1">
+        <HStack
+          as="span"
+          align="center"
+          gap="1.5"
+          className="animate-in duration-md fade-in slide-in-from-left-1"
+        >
           <Box
             as="span"
             radius="full"
@@ -70,7 +76,7 @@ export function CalendarLegend({ isHighlightingOverlaps }: CalendarLegendProps) 
             className="size-1.5"
           />
           Overlaps another routine
-        </span>
+        </HStack>
       )}
     </HStack>
   );

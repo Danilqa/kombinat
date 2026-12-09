@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Button, Card, ErrorState, LoadingState, PageHeader } from 'design-system';
+import { Text, HStack, Box } from 'design-system/primitives';
 import { ALL_GROUPS, NO_GROUP } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
 import { listGroupRoutines, listGroups } from 'domains/routine/utils';
@@ -26,20 +27,20 @@ function RoutinesHeader({ title, count, filter }: RoutinesHeaderProps) {
         count === undefined ? undefined : (
           <>
             {count}
-            <span className="sr-only"> {count === 1 ? 'routine' : 'routines'}</span>
+            <Text className="sr-only"> {count === 1 ? 'routine' : 'routines'}</Text>
           </>
         )
       }
       aside={
-        <div className="flex min-w-0 items-center gap-3 max-sm:contents">
-          {filter && <div className="min-w-0 max-sm:order-last max-sm:w-full">{filter}</div>}
+        <HStack align="center" gap="3" className="min-w-0 max-sm:contents">
+          {filter && <Box className="min-w-0 max-sm:order-last max-sm:w-full">{filter}</Box>}
           <Button asChild size="small" isIconOnPhone tapArea="around">
             <Link to={TEMPLATES_PATH}>
               <Plus aria-hidden="true" />
-              <span className="max-sm:sr-only">New routine</span>
+              <Text className="max-sm:sr-only">New routine</Text>
             </Link>
           </Button>
-        </div>
+        </HStack>
       }
     />
   );
@@ -70,7 +71,7 @@ export function RoutinesPage() {
   const shownRoutines = listGroupRoutines(routines, group);
 
   return (
-    <div>
+    <Box>
       <DocumentTitle title="Routines" />
       <RoutinesHeader
         title={routinesTitle}
@@ -89,6 +90,6 @@ export function RoutinesPage() {
       {error && <ErrorState message={error.message} />}
       {isPending && <LoadingState />}
       {data && <RoutinesCard routines={shownRoutines} />}
-    </div>
+    </Box>
   );
 }

@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { Box, Button, Card, ErrorState, Icon, LoadingState, Text, cn } from 'design-system';
+import { Button, Card, ErrorState, Icon, LoadingState, cn } from 'design-system';
+import { Box, Text } from 'design-system/primitives';
 import { getAccountLabel } from 'domains/agent/utils';
 import { checkHasWeeklyLimit } from 'domains/daemon/utils';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
@@ -77,15 +78,16 @@ function PlanForecastPanel({ isOpen }: PlanForecastPanelProps) {
   const hasWeeklyLimit = useHasWeeklyLimit();
   if (!isOpen || !hasWeeklyLimit) return null;
   return (
-    <section
+    <Box
       id={PANEL_ID}
       aria-label="Plan forecast"
+      as="section"
       className="mb-4 animate-in duration-md fade-in"
     >
       <Card.Root>
         <ForecastList isPolling={isOpen} />
       </Card.Root>
-    </section>
+    </Box>
   );
 }
 

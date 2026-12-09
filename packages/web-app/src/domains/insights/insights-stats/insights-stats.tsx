@@ -1,4 +1,5 @@
 import { Card, Stat } from 'design-system';
+import { Grid } from 'design-system/primitives';
 import type { Insights, InsightsTotals } from 'domains/insights/types';
 import {
   formatFailedShare,
@@ -22,7 +23,7 @@ export function InsightsStats({ insights }: InsightsStatsProps) {
       : formatInsightsChange(value, pick(previous), days);
   return (
     <Card.Root>
-      <dl className="grid grid-cols-2 gap-6 p-4 md:grid-cols-4">
+      <Grid as="dl" gap="6" className="grid-cols-2 p-4 md:grid-cols-4">
         <Stat
           label="Tokens"
           value={formatTokens(current.tokens)}
@@ -49,7 +50,7 @@ export function InsightsStats({ insights }: InsightsStatsProps) {
                 : 'Only aborted runs'
           }
         />
-      </dl>
+      </Grid>
     </Card.Root>
   );
 }

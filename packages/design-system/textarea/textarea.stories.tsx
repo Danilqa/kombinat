@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Textarea } from './textarea';
+import { Box } from '../primitives';
 
 const meta = {
   title: 'Components/Textarea',
@@ -17,9 +18,9 @@ const meta = {
   },
   decorators: [
     Story => (
-      <div className="max-w-md rounded-lg border border-line p-3">
+      <Box radius="lg" borderSide="all" border="default" className="max-w-md p-3">
         <Story />
-      </div>
+      </Box>
     ),
   ],
 } satisfies Meta<typeof Textarea>;

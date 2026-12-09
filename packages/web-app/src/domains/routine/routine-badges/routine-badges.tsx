@@ -1,6 +1,7 @@
 import { match } from 'ts-pattern';
 
-import { Badge, StatusDot, type StatusDotTone, Text } from 'design-system';
+import { Badge, StatusDot, type StatusDotTone } from 'design-system';
+import { Text, HStack } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { RoutineSummary } from 'domains/routine/types';
 
@@ -30,7 +31,7 @@ interface RoutineBadgesProps {
 export function RoutineBadges({ routine }: RoutineBadgesProps) {
   const enabledBadge = enabledBadges[getEnabledState(routine)];
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <HStack isWrapping align="center" gap="1.5">
       <Badge size="small" variant={enabledBadge.tone}>
         <StatusDot tone={enabledBadge.tone} />
         {enabledBadge.label}
@@ -56,6 +57,6 @@ export function RoutineBadges({ routine }: RoutineBadgesProps) {
       {routine.permissionMode !== null && (
         <Badge size="small">Permission {routine.permissionMode}</Badge>
       )}
-    </div>
+    </HStack>
   );
 }

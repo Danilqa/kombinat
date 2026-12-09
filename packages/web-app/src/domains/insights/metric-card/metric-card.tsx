@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router';
-import { Card, DayBar, Text, cn, getNextDayBarIndex } from 'design-system';
+import { Card, DayBar, cn, getNextDayBarIndex } from 'design-system';
+import { Text, HStack, Box } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import { formatMetric, getMetricLabel } from 'domains/run/utils';
 import { getRoutinePath } from '@web-app/paths';
@@ -37,8 +38,8 @@ export function MetricCard({ name, routine, value, note, bars }: MetricCardProps
 
   return (
     <Card.Root padding="small" className="gap-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+      <HStack align="start" justify="between" gap="3">
+        <Box className="min-w-0">
           <Text as="h3" variant="body" weight="medium" tone="fg" className="truncate" title={name}>
             {label}
           </Text>
@@ -53,19 +54,20 @@ export function MetricCard({ name, routine, value, note, bars }: MetricCardProps
               <Link to={getRoutinePath(routine)}>{routine}</Link>
             </Text>
           )}
-        </div>
-        <div className="shrink-0 text-right">
+        </Box>
+        <Box className="shrink-0 text-right">
           <Text as="div" variant="title-sm" weight="medium" tone="fg" isNumeric>
             {formatMetric(value)}
           </Text>
           <Text as="div" variant="body-sm" tone="muted">
             {note}
           </Text>
-        </div>
-      </div>
-      <ol
+        </Box>
+      </HStack>
+      <HStack
         aria-label={label}
-        className={cn('flex', hasCaptions ? 'gap-1.5 sm:gap-2' : 'gap-0.5')}
+        as="ol"
+        className={cn(hasCaptions ? 'gap-1.5 sm:gap-2' : 'gap-0.5')}
         onKeyDown={moveFocus}
       >
         {bars.map((bar, index) => (
@@ -79,7 +81,7 @@ export function MetricCard({ name, routine, value, note, bars }: MetricCardProps
             tabIndex={index === focusedIndex ? 0 : -1}
           />
         ))}
-      </ol>
+      </HStack>
     </Card.Root>
   );
 }

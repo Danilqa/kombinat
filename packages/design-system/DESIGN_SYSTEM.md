@@ -7,7 +7,7 @@ Its Storybook shows every token and component: https://kombinat.tech/design-syst
 ## The rules
 
 1. **A class uses a token.** Colours, text styles, radii, shadows, layers, durations and icon sizes come from `styles/index.css`. Tailwind's own palette and scales do not exist here: `bg-red-500`, `text-sm` and `font-bold` are not classes.
-2. **A look comes from props.** A caller picks a variant, such as `<Button size="small" phoneSize="large">`, or builds from the primitives `Box`, `Text`, `HStack` and `VStack`, such as `<Text variant="body-sm" tone="muted">`. A `className` in the apps only lays things out.
+2. **A look comes from props.** A caller picks a variant, such as `<Button size="small" phoneSize="large">`, or builds from the primitives `Box`, `Text`, `HStack`, `VStack` and `Grid`, such as `<Text variant="body-sm" tone="muted">`. A `className` in the apps only lays things out.
 3. **A missing look is a new variant.** When no variant fits, add one to the component, with a story. Do not patch the component from the outside.
 4. **An icon is an `Icon`.** Its size, colour and stroke come from props.
 5. **Lint and the story tests check all of this.** `pnpm validate` and CI fail on a rule that is broken. There is no `eslint-disable`.
@@ -35,14 +35,15 @@ An opacity on a colour, such as `bg-page/70`, is not allowed in the apps. A see-
 
 ## Primitives
 
-The primitives take the tokens as props, so a plain element in the apps never needs a colour, text or border class.
+The primitives take the tokens as props. They live in `primitives/` and are imported from `design-system/primitives`, apart from the components. The apps and the stories build every container and every piece of text from them, so they have no `div`, `span`, `p`, `ul` or heading of their own.
 
 | Primitive | Renders             | Props that set its look                                                                                                                                                        |
 | --------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Text`    | a `span`            | `variant` (a text style, `body-sm-relaxed` or `eyebrow`), `tone`, `weight`, `font`, `leading`, `isNumeric`, `isUnderlined`, `hasHoverUnderline`, `hoverTone`, `groupHoverTone` |
 | `Box`     | a `div`             | All of `Text`'s, and `surface`, `border` with `borderSide` and `isDashed`, `radius`, `shadow`, `divider`, `focusRing`, `hasInnerFocusRing` and their hover and focus states    |
-| `HStack`  | a `div`, `flex`     | All of `Box`'s, and `gap`, `align`, `justify` and `isWrapping`                                                                                                                 |
+| `HStack`  | a `div`, `flex`     | All of `Box`'s, and `gap`, `gapX`, `gapY`, `align`, `justify` and `isWrapping`                                                                                                 |
 | `VStack`  | a `div`, `flex-col` | The same as `HStack`                                                                                                                                                           |
+| `Grid`    | a `div`, `grid`     | All of `Box`'s, and `gap`, `gapX`, `gapY` and `align`. Its columns come from a `grid-cols-*` class, such as `grid-cols-fit-fill` or `sm:grid-cols-2`                           |
 
 Each takes `as`, such as `<Text as="h2">` or `<HStack as="label">`, or `asChild` to give its look to its one child, such as a router `Link`.
 
@@ -90,7 +91,7 @@ A `className` on a design-system component only places it:
 
 Anything else, such as a colour, a text style, padding or a radius, is a variant of the component. A Radix trigger takes the same rule: give it its look with `asChild` and a design-system component, such as `<Popover.Trigger asChild><StatusPill>`, or with an element you own.
 
-A plain element in the apps, such as a `div`, `td` or `svg`, takes layout classes only: no colour, text style, border, radius or shadow. Use a primitive or a component instead.
+A container or text element in the apps is a primitive: `<Box as="ul">`, `<Text as="h2">`, `<HStack as="label">`. What stays plain, such as a `button`, `a`, `img`, `svg`, `input` or a table cell, takes layout classes only: no colour, text style, border, radius or shadow.
 
 No class in the apps takes an arbitrary value, such as `w-[15%]`, `grid-cols-[max-content_1fr]` or `@max-[32px]:`. A layout that comes back gets a named utility in `styles/index.css`, a column width is a prop of `Table.Head`, and the geometry of one domain, such as the calendar's hour height, is a named utility or variant in the app's stylesheet. Only `transition-[…]` keeps its list of properties.
 
@@ -99,7 +100,7 @@ The website's welcome banner and star bar are drawings, so their elements may ta
 ## Adding a variant or a component
 
 1. Add the variant to the component's `tv`, with literal class names, so Tailwind finds them. A look that spans several elements of one component takes `slots`.
-2. Give it a story. A component with more than one kind of variant has an `AllVariants` story.
+2. Give it a story, built from the primitives. A component with more than one kind of variant has an `AllVariants` story. Storybook shows each story's code as the JSX it renders, with namespace parts as `Callout.Title` and icons by name.
 3. Add a new token to `styles/index.css` first, and to the `twMergeConfig` in `utils.ts` when its name can conflict with a Tailwind class.
 4. A new component gets its own folder with an `index.ts` and its stories, and goes into the root `index.ts`.
 5. Run `pnpm validate` and `pnpm --filter design-system test:stories`.
@@ -127,6 +128,7 @@ The published Storybook carries the same component list at https://kombinat.tech
   - in the apps, a class that sets a look rather than a layout;
   - in the apps, an arbitrary value or an arbitrary breakpoint or container size.
 - **`kombinat/design-system-class-name`** fails on a `className` that changes how a design-system component looks. The primitives skip it, since the apps' look ban covers them.
+- **`kombinat/plain-element`** fails on a `div`, `span`, `p`, list, heading or other container or text element in the apps and the stories.
 - **`kombinat/lucide-icon`** fails on a lucide icon that takes a `className`, `strokeWidth`, `size` or `color`. An icon inside a Button, a menu item or a command item can stay bare, since they size it.
 - **`pnpm --filter design-system test:stories`** renders every story in Chromium and fails on any accessibility violation that axe finds. CI runs it in the website build job.
 - **`pnpm test:visual`** compares every story and the main website pages with their screenshots in Playwright's Docker image, and fails on one pixel of difference. A change to a look takes `pnpm test:visual --update-snapshots` and the new screenshots in the same PR.

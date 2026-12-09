@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router';
-import { Box } from 'design-system';
+import { Box, VStack } from 'design-system/primitives';
 import { AppProviders } from '@web-app/app-providers';
 import { AppRoutes } from '@web-app/app-routes';
 import { useCustomization, type Customization } from '@web-app/customization';
@@ -20,8 +20,8 @@ function AppLayout() {
   useRunNotifications();
   const { pathname } = useLocation();
   return (
-    <div className="flex min-h-dvh flex-col pr-safe pl-safe">
-      <div className="flex-1 pb-20">
+    <VStack className="min-h-dvh pr-safe pl-safe">
+      <Box className="flex-1 pb-20">
         <a href={`#${MAIN_ID}`} className="skip-link">
           Skip to content
         </a>
@@ -35,14 +35,14 @@ function AppLayout() {
           focusRing="hidden"
           className="mx-auto max-w-page px-4 sm:px-6"
         >
-          <div key={pathname} className="animate-in duration-sm ease-out-quint fade-in">
+          <Box key={pathname} className="animate-in duration-sm ease-out-quint fade-in">
             <AppRoutes />
-          </div>
+          </Box>
         </Box>
-      </div>
+      </Box>
       {footer === undefined ? <AppFooter /> : footer}
       <UpdateCard />
-    </div>
+    </VStack>
   );
 }
 

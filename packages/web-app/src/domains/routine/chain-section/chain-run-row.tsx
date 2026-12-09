@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { RelativeTime, Text, VStack } from 'design-system';
+import { RelativeTime } from 'design-system';
+import { Text, VStack, HStack, Box } from 'design-system/primitives';
 import { getInboxRunSummary } from 'domains/inbox/utils';
 import type { ChainLink } from 'domains/routine/types';
 import { RunStatusBadge } from '@web-app/domains/run/components';
@@ -13,19 +14,19 @@ export function ChainRunRow({ link }: ChainRunRowProps) {
   const run = link.lastRun;
   if (run === null) {
     return (
-      <li className="flex min-w-0 items-center gap-2 px-4 py-3">
+      <HStack as="li" align="center" gap="2" className="min-w-0 px-4 py-3">
         <Text variant="body" weight="medium" tone="fg" className="truncate">
           {link.name}
         </Text>
         <Text variant="body-sm" tone="muted" className="ml-auto shrink-0 pl-2">
           No runs yet
         </Text>
-      </li>
+      </HStack>
     );
   }
   const summary = getInboxRunSummary(run);
   return (
-    <li>
+    <Box as="li">
       <VStack
         asChild
         hoverSurface="hover"
@@ -34,7 +35,7 @@ export function ChainRunRow({ link }: ChainRunRowProps) {
         className="min-w-0 px-4 py-3 transition-colors"
       >
         <Link to={getRunPath(run.routine, run.id)}>
-          <span className="flex min-w-0 items-center gap-2">
+          <HStack as="span" align="center" gap="2" className="min-w-0">
             <Text variant="body" weight="medium" tone="fg" className="truncate">
               {link.name}
             </Text>
@@ -42,7 +43,7 @@ export function ChainRunRow({ link }: ChainRunRowProps) {
             <Text variant="body-sm" tone="muted" className="ml-auto shrink-0 pl-2">
               <RelativeTime iso={run.endedAt ?? run.startedAt} />
             </Text>
-          </span>
+          </HStack>
           {summary && (
             <Text variant="body-sm" tone="secondary" className="truncate" title={summary}>
               {summary}
@@ -50,6 +51,6 @@ export function ChainRunRow({ link }: ChainRunRowProps) {
           )}
         </Link>
       </VStack>
-    </li>
+    </Box>
   );
 }

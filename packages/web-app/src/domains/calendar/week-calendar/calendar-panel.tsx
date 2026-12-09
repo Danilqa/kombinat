@@ -1,4 +1,5 @@
-import { Box, cn } from 'design-system';
+import { cn } from 'design-system';
+import { Box, Grid } from 'design-system/primitives';
 import type { CalendarEntryId } from 'domains/calendar/ids';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { getCalendarEntryOverlapLabel } from 'domains/calendar/utils';
@@ -55,7 +56,7 @@ function DayColumn({ dayTime, entries, now, routinesById, isDetailed }: DayColum
     >
       {/* One fade per day when its runs arrive, not hundreds of block fades at once. */}
       {positioned.length > 0 && (
-        <div className="absolute inset-0 z-raised animate-in duration-sm ease-out-quint fade-in">
+        <Box className="absolute inset-0 z-raised animate-in duration-sm ease-out-quint fade-in">
           {positioned.map(item => (
             <CalendarBlock
               key={item.entry.id}
@@ -64,7 +65,7 @@ function DayColumn({ dayTime, entries, now, routinesById, isDetailed }: DayColum
               isDetailed={isDetailed}
             />
           ))}
-        </div>
+        </Box>
       )}
       {now && <CurrentTimeLine now={now} dayStart={day} />}
     </Box>
@@ -90,11 +91,11 @@ export function CalendarPanel({
 }: CalendarPanelProps) {
   const routinesById = new Map(entries.map(entry => [entry.id, entry.routine]));
   return (
-    <div
+    <Grid
       inert={!isCurrent}
       aria-hidden={!isCurrent || undefined}
       className={cn(
-        'grid size-full shrink-0 snap-center snap-always',
+        'size-full shrink-0 snap-center snap-always',
         days.length === 1 ? 'grid-cols-1' : 'grid-cols-7',
       )}
     >
@@ -108,6 +109,6 @@ export function CalendarPanel({
           isDetailed={isDetailed}
         />
       ))}
-    </div>
+    </Grid>
   );
 }

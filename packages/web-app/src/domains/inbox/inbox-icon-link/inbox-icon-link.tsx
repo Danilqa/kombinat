@@ -1,6 +1,7 @@
 import { Inbox } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button, cn } from 'design-system';
+import { Text } from 'design-system/primitives';
 import { INBOX_PATH } from '@web-app/paths';
 import { UnreadBadge } from '../unread-badge';
 
@@ -22,7 +23,7 @@ export function InboxIconLink({ pathname, unreadCount, className }: InboxIconLin
     >
       <Link to={INBOX_PATH} aria-current={isActive ? 'page' : undefined}>
         <Inbox aria-hidden="true" />
-        <span className="sr-only">Inbox</span>
+        <Text className="sr-only">Inbox</Text>
         {unreadCount > 0 && (
           <UnreadBadge count={unreadCount} max={99} className="absolute -top-1 left-4" />
         )}

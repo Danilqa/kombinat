@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';
-import { Box, HStack, Icon, Text, VStack, cn } from 'design-system';
+import { Icon, cn } from 'design-system';
+import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { getCalendarEntryTitle } from 'domains/calendar/utils';
 import { getRunStatusLabel } from 'domains/run/utils';
@@ -82,14 +83,14 @@ export function CalendarBlock({ positioned, overlapLabel, isDetailed }: Calendar
               className={cn('shrink-0', isDetailed && 'mt-0.75')}
             />
           )}
-          <span
+          <Text
             className={cn(
               isDetailed ? 'line-clamp-2 wrap-break-word' : 'truncate',
               style.icon ? 'narrower-than-icon-title:hidden' : 'narrower-than-title:hidden',
             )}
           >
             {entry.routine}
-          </span>
+          </Text>
           {overlapLabel && (
             <Box
               aria-hidden="true"

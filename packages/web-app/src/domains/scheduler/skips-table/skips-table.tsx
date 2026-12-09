@@ -1,4 +1,5 @@
-import { RelativeTime, Table, Text } from 'design-system';
+import { RelativeTime, Table } from 'design-system';
+import { Text } from 'design-system/primitives';
 import type { Skip } from 'domains/scheduler/types';
 import { getSkipReasonLabel } from 'domains/scheduler/utils';
 

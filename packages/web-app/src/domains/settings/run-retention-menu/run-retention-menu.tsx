@@ -1,6 +1,7 @@
 import { Settings } from 'lucide-react';
 
-import { Button, DropdownMenu, Icon, Text } from 'design-system';
+import { Button, DropdownMenu, Icon } from 'design-system';
+import { Text } from 'design-system/primitives';
 import { RUN_RETENTION_DAYS_OPTIONS } from 'domains/settings/constants';
 import { getRunRetentionLabel } from 'domains/settings/utils';
 import { useSettings, useUpdateRunRetention } from '../queries';

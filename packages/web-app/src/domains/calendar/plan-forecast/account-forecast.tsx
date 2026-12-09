@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { Box, Stat, Text } from 'design-system';
+import { Stat } from 'design-system';
+import { Box, Text, HStack, Grid } from 'design-system/primitives';
 import { ESTIMATE_RUNS, MIN_FORECAST_USED_RATIO } from 'domains/calendar/constants';
 import type { PlanEstimate, PlanForecast, RoutineForecast } from 'domains/calendar/types';
 import { formatClock, formatRelativeCompact, formatSpan, formatWeekday } from 'utils/date-time';
@@ -79,13 +80,19 @@ function WaitingRuns({ estimate }: WaitingRunsProps) {
   const shown = estimate.waitingRuns.slice(0, SHOWN_WAITING_RUNS);
   const hiddenCount = estimate.waitingRunCount - shown.length;
   return (
-    <section className="min-w-0 space-y-2">
+    <Box as="section" className="min-w-0 space-y-2">
       <Text as="h3" variant="body-sm" weight="medium" tone="fg">
         {formatRunCount(estimate.waitingRunCount, 'planned run')} would wait for the reset
       </Text>
-      <ul className="space-y-1.5">
+      <Box as="ul" className="space-y-1.5">
         {shown.map(run => (
-          <li key={`${run.routine}:${run.start}`} className="flex min-w-0 items-baseline gap-3">
+          <HStack
+            key={`${run.routine}:${run.start}`}
+            as="li"
+            align="baseline"
+            gap="3"
+            className="min-w-0"
+          >
             <Text
               dateTime={run.start}
               as="time"
@@ -97,15 +104,15 @@ function WaitingRuns({ estimate }: WaitingRunsProps) {
               {formatWeekTime(run.start)}
             </Text>
             <RoutineLink routine={run.routine} />
-          </li>
+          </HStack>
         ))}
-      </ul>
+      </Box>
       {hiddenCount > 0 && (
         <Text as="p" variant="body-sm" tone="muted">
           and {hiddenCount} more
         </Text>
       )}
-    </section>
+    </Box>
   );
 }
 
@@ -117,13 +124,13 @@ function TopRoutines({ routines }: TopRoutinesProps) {
   const shown = routines.slice(0, SHOWN_ROUTINES);
   const largest = shown[0]?.ratio ?? 0;
   return (
-    <section className="min-w-0 space-y-2">
+    <Box as="section" className="min-w-0 space-y-2">
       <Text as="h3" variant="body-sm" weight="medium" tone="fg">
         Most of the forecast
       </Text>
-      <ul className="space-y-2">
+      <Box as="ul" className="space-y-2">
         {shown.map(routine => (
-          <li key={routine.routine} className="grid grid-cols-fill-fit gap-x-3">
+          <Grid key={routine.routine} as="li" gapX="3" className="grid-cols-fill-fit">
             <RoutineLink routine={routine.routine} />
             <Text variant="body-sm" tone="secondary" isNumeric>
               {formatShare(routine.ratio)} · {formatRunCount(routine.runs, 'run')}
@@ -143,10 +150,10 @@ function TopRoutines({ routines }: TopRoutinesProps) {
                 style={{ width: largest === 0 ? 0 : `${(routine.ratio / largest) * 100}%` }}
               />
             </Box>
-          </li>
+          </Grid>
         ))}
-      </ul>
-    </section>
+      </Box>
+    </Box>
   );
 }
 
@@ -163,18 +170,20 @@ function EstimateNotes({ estimate }: EstimateNotesProps) {
       tone="muted"
       className="space-y-1 pt-3"
     >
-      <p>
+      <Text as="p">
         Estimated from each routine’s last {ESTIMATE_RUNS} runs and what this week’s runs used so
         far. Your own Claude sessions count too.
-      </p>
+      </Text>
       {estimate.unestimatedRuns > 0 && (
-        <p>
+        <Text as="p">
           {formatRunCount(estimate.unestimatedRuns, 'planned run')} of routines without past runs
           {estimate.unestimatedRuns === 1 ? ' isn’t' : ' aren’t'} counted.
-        </p>
+        </Text>
       )}
       {estimate.waitingRunCount > 0 && (
-        <p>To stay under the limit, move a run, pick a smaller model or use another account.</p>
+        <Text as="p">
+          To stay under the limit, move a run, pick a smaller model or use another account.
+        </Text>
       )}
     </Box>
   );
@@ -188,13 +197,13 @@ interface AccountForecastProps {
 export function AccountForecast({ forecast, label }: AccountForecastProps) {
   const { estimate } = forecast;
   return (
-    <section className="space-y-4 p-4">
+    <Box as="section" className="space-y-4 p-4">
       {label !== null && (
         <Text as="h3" variant="body" weight="medium" tone="fg" className="break-all">
           {label}
         </Text>
       )}
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+      <Grid as="dl" gapX="6" gapY="4" className="grid-cols-2 sm:grid-cols-3">
         <Stat
           label="Used now"
           value={percentFormatter.format(forecast.usedRatio)}
@@ -220,7 +229,7 @@ export function AccountForecast({ forecast, label }: AccountForecastProps) {
             <LimitStat forecast={forecast} estimate={estimate} />
           </>
         )}
-      </dl>
+      </Grid>
       {estimate === null && (
         <Text as="p" variant="body-sm" tone="muted">
           {forecast.usedRatio < MIN_FORECAST_USED_RATIO
@@ -232,14 +241,14 @@ export function AccountForecast({ forecast, label }: AccountForecastProps) {
         <>
           <ForecastBar usedRatio={forecast.usedRatio} plannedRatio={estimate.plannedRatio} />
           {(estimate.waitingRunCount > 0 || estimate.routines.length > 0) && (
-            <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
+            <Grid gapX="8" gapY="5" className="md:grid-cols-2">
               {estimate.waitingRunCount > 0 && <WaitingRuns estimate={estimate} />}
               {estimate.routines.length > 0 && <TopRoutines routines={estimate.routines} />}
-            </div>
+            </Grid>
           )}
           <EstimateNotes estimate={estimate} />
         </>
       )}
-    </section>
+    </Box>
   );
 }

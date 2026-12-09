@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FolderGit2, Hourglass, ShieldAlert } from 'lucide-react';
 import * as Callout from './callout';
+import { VStack } from '../primitives';
 
 const meta = {
   title: 'Components/Callout',
@@ -27,7 +28,7 @@ export const Default: Story = {
 
 export const Tones: Story = {
   render: () => (
-    <div className="flex max-w-xl flex-col gap-3">
+    <VStack gap="3" className="max-w-xl">
       <Callout.Root aria-labelledby="neutral-title">
         <Callout.Title id="neutral-title" icon={FolderGit2} iconTone="info">
           Ran in its own worktree
@@ -46,6 +47,6 @@ export const Tones: Story = {
         </Callout.Title>
         <Callout.Description>Nobody was there to approve it.</Callout.Description>
       </Callout.Root>
-    </div>
+    </VStack>
   ),
 };

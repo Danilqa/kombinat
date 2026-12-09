@@ -1,7 +1,8 @@
 import { useState, type SubmitEvent } from 'react';
 import { Loader, Play, RotateCcw } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { Button, ErrorState, Icon, LoadingState, PageHeader, Text } from 'design-system';
+import { Button, ErrorState, Icon, LoadingState, PageHeader } from 'design-system';
+import { Text, Box, HStack } from 'design-system/primitives';
 import { routineNameSchema } from 'domains/routine/ids';
 import { PromptEditor } from '@web-app/domains/routine/components';
 import { useRoutine, useStartRoutineRunWithPrompt } from '@web-app/domains/routine/queries';
@@ -35,7 +36,7 @@ export function ChangePromptPage() {
   }
 
   return (
-    <div>
+    <Box>
       <DocumentTitle title={`Change prompt of ${name}`} />
       <Breadcrumbs
         crumbs={[
@@ -44,7 +45,7 @@ export function ChangePromptPage() {
         ]}
         aside={
           data && (
-            <div className="flex min-w-0 items-center gap-2">
+            <HStack align="center" gap="2" className="min-w-0">
               {startRun.error && (
                 <Text
                   role="alert"
@@ -88,31 +89,31 @@ export function ChangePromptPage() {
                 )}
                 {data.running ? 'Running' : 'Run'}
               </Button>
-            </div>
+            </HStack>
           )
         }
       />
-      <header className="mb-6 space-y-1">
+      <Box as="header" className="mb-6 space-y-1">
         <PageHeader.Title>Change prompt and run</PageHeader.Title>
         <Text as="p" variant="body" tone="secondary" className="max-w-3xl">
           The prompt below runs once. The routine file stays as it is.
         </Text>
-      </header>
+      </Box>
       {error && <ErrorState message={error.message} />}
       {isPending && <LoadingState />}
       {data && (
-        <form id={FORM_ID} onSubmit={submit}>
+        <Box as="form" id={FORM_ID} onSubmit={submit}>
           <PromptEditor
             value={prompt}
             onChange={setChangedPrompt}
             footer={
-              <span className="min-w-0 truncate">
+              <Text className="min-w-0 truncate">
                 {isChanged ? 'Changed for this run' : data.file}
-              </span>
+              </Text>
             }
           />
-        </form>
+        </Box>
       )}
-    </div>
+    </Box>
   );
 }

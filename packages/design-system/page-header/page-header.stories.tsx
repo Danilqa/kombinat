@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '../button';
 import * as PageHeader from './page-header';
 import { Plus } from 'lucide-react';
+import { HStack } from '../primitives';
 
 const meta = {
   title: 'Components/PageHeader',
@@ -34,10 +35,10 @@ export const WithAside: Story = {
 export const Custom: Story = {
   render: () => (
     <PageHeader.Bar>
-      <div className="flex items-center gap-2">
+      <HStack align="center" gap="2">
         <PageHeader.Title>weekly-report</PageHeader.Title>
         <PageHeader.Aside>#42</PageHeader.Aside>
-      </div>
+      </HStack>
     </PageHeader.Bar>
   ),
 };

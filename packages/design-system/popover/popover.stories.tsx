@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '../button';
 import * as Popover from './popover';
+import { Text } from '../primitives';
 
 const meta = {
   title: 'Components/Popover',
@@ -42,9 +43,9 @@ export const Scrollable: Story = {
       </Popover.Trigger>
       <Popover.Content isScrollable>
         {['Work', 'Personal', 'Team', 'Night shift'].map(account => (
-          <p key={account} className="py-2">
+          <Text key={account} as="p" className="py-2">
             {account}: 62% of the weekly limit left, resets on Monday
-          </p>
+          </Text>
         ))}
       </Popover.Content>
     </Popover.Root>

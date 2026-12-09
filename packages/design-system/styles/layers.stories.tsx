@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Grid, Box, Text } from '../primitives';
 
 interface Layer {
   name: string;
@@ -24,15 +25,27 @@ const LAYERS: Layer[] = [
 
 function LayerScale() {
   return (
-    <dl className="grid max-w-3xl grid-cols-[8rem_3rem_1fr] items-baseline gap-x-6 gap-y-3">
+    <Grid
+      as="dl"
+      align="baseline"
+      gapX="6"
+      gapY="3"
+      className="max-w-3xl grid-cols-[8rem_3rem_1fr]"
+    >
       {LAYERS.map(layer => (
-        <div key={layer.name} className="contents">
-          <dt className="font-mono text-body-sm text-fg">{layer.name}</dt>
-          <dd className="font-mono text-body-sm text-fg-muted">{layer.value}</dd>
-          <dd className="text-body text-fg-secondary">{layer.use}</dd>
-        </div>
+        <Box key={layer.name} className="contents">
+          <Text as="dt" font="mono" variant="body-sm" tone="fg">
+            {layer.name}
+          </Text>
+          <Text as="dd" font="mono" variant="body-sm" tone="muted">
+            {layer.value}
+          </Text>
+          <Text as="dd" variant="body" tone="secondary">
+            {layer.use}
+          </Text>
+        </Box>
       ))}
-    </dl>
+    </Grid>
   );
 }
 

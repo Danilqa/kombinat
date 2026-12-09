@@ -2,7 +2,8 @@ import { Hourglass, Loader } from 'lucide-react';
 import { useId, useState } from 'react';
 import { isMatching } from 'ts-pattern';
 
-import { Button, Callout, Icon, Text, useLiveText, useLiveValue } from 'design-system';
+import { Button, Callout, Icon, useLiveText, useLiveValue } from 'design-system';
+import { Text, HStack } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { RunRecord, UsageLimitWait, UsageLimitWaitAction } from 'domains/run/types';
 import { checkIsWaitingForSlot } from 'domains/run/utils';
@@ -68,8 +69,15 @@ export function UsageLimitCard({ run, wait }: UsageLimitCardProps) {
           </>
         )}
       </Callout.Description>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:pl-6">
-        <div className="flex items-center gap-2">
+      <HStack
+        isWrapping
+        align="center"
+        justify="between"
+        gapX="4"
+        gapY="3"
+        className="mt-4 sm:pl-6"
+      >
+        <HStack align="center" gap="2">
           <Button
             variant="secondary"
             size="small"
@@ -90,14 +98,14 @@ export function UsageLimitCard({ run, wait }: UsageLimitCardProps) {
             {isStopping && <Icon icon={Loader} size="sm" spin="regular" />}
             {isStopping ? 'Stopping…' : 'Stop waiting'}
           </Button>
-        </div>
+        </HStack>
         <Text as="p" variant="caption" tone="muted">
           <Text as="code" font="mono" tone="secondary">
             onUsageLimit: fail
           </Text>{' '}
           in the routine fails the run instead
         </Text>
-      </div>
+      </HStack>
       {error && (
         <Text
           role="alert"

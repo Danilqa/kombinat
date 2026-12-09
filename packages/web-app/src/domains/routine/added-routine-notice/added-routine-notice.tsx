@@ -1,4 +1,5 @@
-import { Badge, HStack, Text } from 'design-system';
+import { Badge } from 'design-system';
+import { HStack, Text } from 'design-system/primitives';
 
 interface AddedRoutineNoticeProps {
   file: string;

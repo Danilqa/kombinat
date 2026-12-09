@@ -3,7 +3,8 @@ import { useId, useState } from 'react';
 import type { KeyboardEvent, SyntheticEvent } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
-import { Box, Button, Icon, Text, Textarea } from 'design-system';
+import { Button, Icon, Textarea } from 'design-system';
+import { Box, Text, HStack } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { RunRecord } from 'domains/run/types';
 import { checkIsRunActive, checkIsRunWaiting, getActiveRunMessageTiming } from 'domains/run/utils';
@@ -89,10 +90,10 @@ export function RunMessageForm({ run, onSent }: RunMessageFormProps) {
       focusWithinBorder="strong"
       className="p-2 transition-colors"
     >
-      <div className="flex items-end gap-2">
-        <label htmlFor={id} className="sr-only">
+      <HStack align="end" gap="2">
+        <Text htmlFor={id} as="label" className="sr-only">
           Message
-        </label>
+        </Text>
         <Textarea
           id={id}
           rows={1}
@@ -114,11 +115,11 @@ export function RunMessageForm({ run, onSent }: RunMessageFormProps) {
           ) : (
             <Icon icon={ArrowUp} size="md" weight="bold" />
           )}
-          <span className="sr-only">Send message</span>
+          <Text className="sr-only">Send message</Text>
         </Button>
-      </div>
+      </HStack>
       {copy.hint !== null && (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pl-2">
+        <HStack isWrapping align="center" justify="between" gapX="3" gapY="1" className="pl-2">
           <Text id={hintId} as="p" variant="caption" tone="muted" className="py-1">
             {copy.hint}
           </Text>
@@ -136,7 +137,7 @@ export function RunMessageForm({ run, onSent }: RunMessageFormProps) {
               After this run ends
             </Button>
           )}
-        </div>
+        </HStack>
       )}
       {error && (
         <Text

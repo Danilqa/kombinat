@@ -1,5 +1,5 @@
 import type { ReleaseImage } from 'domains/release/types';
-import { Box } from 'design-system';
+import { Box, HStack } from 'design-system/primitives';
 
 interface ReleaseImagesProps {
   images: ReleaseImage[];
@@ -9,7 +9,7 @@ interface ReleaseImagesProps {
 // than stack.
 export function ReleaseImages({ images }: ReleaseImagesProps) {
   return (
-    <div className="flex flex-wrap items-start gap-3">
+    <HStack isWrapping align="start" gap="3">
       {images.map(({ src, alt, width }) => (
         <Box
           as="img"
@@ -26,6 +26,6 @@ export function ReleaseImages({ images }: ReleaseImagesProps) {
           className={width === null ? 'min-h-20 w-full' : 'min-h-20 min-w-0 flex-1 basis-0'}
         />
       ))}
-    </div>
+    </HStack>
   );
 }

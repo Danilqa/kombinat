@@ -1,6 +1,7 @@
 import { useId, useState, type SubmitEvent } from 'react';
 
-import { Button, Input, Text } from 'design-system';
+import { Button, Input } from 'design-system';
+import { Text, Box, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import { getTomorrowMorning } from 'domains/scheduler/utils';
 
@@ -43,8 +44,8 @@ export function RunLaterForm({ routine, isPending, error, onSubmit, onCancel }: 
   }
 
   return (
-    <form noValidate onSubmit={submit} className="w-64 max-w-full space-y-3 py-1">
-      <div className="space-y-1.5">
+    <Box noValidate onSubmit={submit} as="form" className="w-64 max-w-full space-y-3 py-1">
+      <Box className="space-y-1.5">
         <Text
           htmlFor={inputId}
           as="label"
@@ -73,15 +74,15 @@ export function RunLaterForm({ routine, isPending, error, onSubmit, onCancel }: 
             {shownError}
           </Text>
         )}
-      </div>
-      <div className="flex justify-end gap-2">
+      </Box>
+      <HStack justify="end" gap="2">
         <Button type="button" variant="tertiary" size="small" onClick={onCancel}>
           Cancel
         </Button>
         <Button type="submit" size="small" aria-disabled={isPending || undefined}>
           Schedule run
         </Button>
-      </div>
-    </form>
+      </HStack>
+    </Box>
   );
 }
