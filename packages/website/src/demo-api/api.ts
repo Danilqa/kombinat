@@ -8,21 +8,22 @@ import { CALENDAR_RANGE_ERROR } from 'domains/calendar/constants';
 import { buildPlanForecasts } from 'domains/calendar/forecast';
 import { buildCalendar, parseCalendarRange } from 'domains/calendar/utils';
 import type { AccountStatus, DaemonStatus } from 'domains/daemon/types';
-import { NOTIFY_LEVELS } from 'domains/inbox/constants';
-import { markReadRequestSchema, notifyRequestSchema } from 'domains/inbox/schemas';
 import type { InboxState, NotifyLevels } from 'domains/inbox/types';
-import { addReadRuns, changeNotifyLevel, listUnreadRuns } from 'domains/inbox/utils';
+import {
+  addReadRuns,
+  changeNotifyLevel,
+  decideMarkRunsRead,
+  decideNotifyLevel,
+  listUnreadRuns,
+} from 'domains/inbox/utils';
 import { INSIGHTS_PERIOD_ERROR } from 'domains/insights/constants';
 import { buildInsights, parseInsightsPeriod } from 'domains/insights/utils';
 import type { ReleaseUpdate } from 'domains/release/types';
-import { MEMORY_MAX_LENGTH } from 'domains/routine/constants';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
-import {
-  addRoutineRequestSchema,
-  memoryRequestSchema,
-  oneTimeRunRequestSchema,
-  startRunRequestSchema,
-} from 'domains/routine/schemas';
+import { decideSaveMemory } from 'domains/routine/memory';
+import { decideCancelOneTimeRun, decideScheduleOneTimeRun } from 'domains/routine/one-time-runs';
+import { decideStartRun } from 'domains/routine/start-run';
+import { buildRoutineSummary, type RoutineSettings } from 'domains/routine/summary';
 import type {
   ChainLink,
   RoutineDetail,
@@ -30,38 +31,39 @@ import type {
   RoutineSummary,
 } from 'domains/routine/types';
 import { listChain } from 'domains/routine/chain';
-import { countChangedLines, describeScheduleValue, getScheduleLabel } from 'domains/routine/utils';
-import { buildAllowMessage, listBlockedRules } from 'domains/run/blocked-actions';
-import { MAX_RUNS, RUNS_CURSOR_ERROR } from 'domains/run/constants';
+import {
+  countChangedLines,
+  getRoutineExistsError,
+  getScheduleValueError,
+  getUnknownRoutineError,
+} from 'domains/routine/utils';
+import { decideAllowBlockedActions } from 'domains/run/blocked-actions';
+import { RUN_NOT_FOUND_ERROR, RUNS_CURSOR_ERROR } from 'domains/run/constants';
 import { runIdSchema, type RunId } from 'domains/run/ids';
-import { checkCanContinueRun, getActiveRunMessageTiming } from 'domains/run/messages';
+import { decideRunMessage } from 'domains/run/messages';
 import { findExpiredRuns } from 'domains/run/retention';
 import { createRunId } from 'domains/run/run-id';
 import { filterRuns, paginateRuns, parseRunsPageQuery } from 'domains/run/runs-page';
-import { runMessageSchema, usageLimitWaitActionSchema } from 'domains/run/schemas';
-import { checkIsRunActive, checkIsRunAtWork, checkIsRunWaiting } from 'domains/run/status';
+import { checkIsRunActive, checkIsRunAtWork } from 'domains/run/status';
 import { buildTokenUsages } from 'domains/run/tokens';
 import type { QueuedRun, RunRecord, TokenUsage } from 'domains/run/types';
+import { decideWaitAction } from 'domains/run/wait-action';
+import { decideRemoveWorktree } from 'domains/run/worktree';
 import { DEFAULT_SETTINGS } from 'domains/settings/constants';
-import { settingsSchema } from 'domains/settings/schemas';
 import type { Settings } from 'domains/settings/types';
+import { decideUpdateSettings } from 'domains/settings/utils';
+import type { MessageTiming } from 'domains/transcript/types';
 import { webhookCallIdSchema } from 'domains/webhook/ids';
 import type { QueuedWebhook, WebhookCall } from 'domains/webhook/types';
 import { findExpiredWebhookCalls } from 'domains/webhook/utils';
-import type { OneTimeRun, Skip } from 'domains/scheduler/types';
-import {
-  addOneTimeRun,
-  checkHasOneTimeRun,
-  getOneTimeRunError,
-  getRoutineNextRunAt,
-  listRoutineOneTimeRuns,
-  removeOneTimeRun,
-} from 'domains/scheduler/utils';
+import type { OneTimeRun } from 'domains/scheduler/types';
+import { addOneTimeRun, listRoutineOneTimeRuns, removeOneTimeRun } from 'domains/scheduler/utils';
+import { decideAddRoutine } from 'domains/template/add-routine';
 import { AGENT_KIND_ERROR } from 'domains/template/constants';
-import { findRoutineTemplate } from 'domains/template/templates';
+import { ROUTINE_TEMPLATES } from 'domains/template/templates';
 import { checkCanUseAgent } from 'domains/template/utils';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from 'utils/date-time';
-import { parseJson } from 'utils/json';
+import { checkIsApiError, NOT_FOUND_ERROR, type ApiError } from 'utils/response';
 import { dispatchRoute, toPathSegments } from 'utils/route';
 import type { RouteHandlers, RouteTable } from 'utils/route';
 
@@ -112,7 +114,9 @@ const RELEASE_UPDATE: ReleaseUpdate = {
 const ok = (body: unknown): ApiResponse => ({ status: 200, body });
 const fail = (status: number, error: string): ApiResponse => ({ status, body: { error } });
 
-const respondNotInDemo = (): ApiResponse => fail(404, 'Not found');
+const failWith = ({ status, error }: ApiError): ApiResponse => fail(status, error);
+
+const respondNotInDemo = (): ApiResponse => failWith(NOT_FOUND_ERROR);
 
 function createFreeRunId(at: Date, taken: Set<RunId>): RunId {
   const id = createRunId(at, candidate => taken.has(candidate));
@@ -158,31 +162,18 @@ function toOneTimeRun(routine: DemoRoutine, minutesAhead: number, loadedAt: Date
   return { routine: routine.name, at: at.toISOString() };
 }
 
-function toRoutineSummary(
-  routine: DemoRoutine,
-  runs: RunRecord[],
-  skips: Skip[],
-  queue: QueuedWebhook[],
-  oneTimeRuns: OneTimeRun[],
-  tokenUsage: TokenUsage | null,
-  hasQueuedRuns: boolean,
-  now: Date,
-): RoutineSummary {
-  const { schedule, enabled } = routine;
+function toRoutineSettings(routine: DemoRoutine): RoutineSettings {
   return {
     name: routine.name,
     description: routine.description,
-    schedule,
-    scheduleHuman: getScheduleLabel(schedule),
-    nextRunAt: getRoutineNextRunAt(routine, oneTimeRuns, now),
-    enabled,
+    schedule: routine.schedule,
+    enabled: routine.enabled,
     group: null,
     webhook: routine.webhook ?? false,
     webhookGate: routine.webhookGate ?? null,
     poll: null,
     pollMinutes: null,
     check: routine.check?.command ?? null,
-    queuedWebhooks: queue.length,
     agent: routine.agent,
     account: null,
     model: routine.model,
@@ -198,11 +189,6 @@ function toRoutineSummary(
     worktree: routine.worktree ?? false,
     maxBudgetUsd: routine.maxBudgetUsd,
     maxBudgetTokens: routine.maxBudgetTokens ?? null,
-    file: `routines/${routine.name}.md`,
-    running: hasQueuedRuns || runs.some(checkIsRunActive),
-    lastRun: runs[0] ?? null,
-    lastSkip: skips.at(-1) ?? null,
-    tokenUsage,
     memory: checkHasMemory(routine),
     metrics: [],
     startsAfter: routine.startsAfter ?? null,
@@ -337,16 +323,18 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     tokenUsages = getTokenUsages(now, runs),
   ): RoutineSummary {
     const routineRuns = runs.filter(run => run.routine === routine.name);
-    return toRoutineSummary(
-      routine,
-      routineRuns,
-      history.listSkips(routine, now),
-      listQueue(routine, routineRuns),
-      listRoutineOneTimeRuns(oneTimeRuns, routine.name),
-      tokenUsages.get(routine.name) ?? null,
-      queuedRuns.some(queued => queued.routine === routine.name),
+    return buildRoutineSummary({
+      settings: toRoutineSettings(routine),
+      runs: routineRuns,
+      oneTimeRuns: listRoutineOneTimeRuns(oneTimeRuns, routine.name),
+      lastSkip: history.listSkips(routine, now).at(-1) ?? null,
+      queuedWebhooks: listQueue(routine, routineRuns).length,
+      tokenUsage: tokenUsages.get(routine.name) ?? null,
+      isStarting: false,
+      hasQueuedRuns: queuedRuns.some(queued => queued.routine === routine.name),
+      file: `routines/${routine.name}.md`,
       now,
-    );
+    });
   }
 
   function withRoutine(
@@ -354,7 +342,7 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     respond: (routine: DemoRoutine) => ApiResponse,
   ): ApiResponse {
     const routine = routines.find(candidate => candidate.name === name);
-    return routine === undefined ? fail(404, `Unknown routine ${name}`) : respond(routine);
+    return routine === undefined ? failWith(getUnknownRoutineError(name)) : respond(routine);
   }
 
   // The demo team runs every routine on one Claude subscription, and its session is nearly used up.
@@ -445,53 +433,33 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     }
   }
 
-  function parseOneTimeRun(routine: DemoRoutine, body: string): OneTimeRun | null {
-    const request = oneTimeRunRequestSchema.safeParse(parseJson(body));
-    if (!request.success) return null;
-    return { routine: routine.name, at: new Date(request.data.at).toISOString() };
-  }
-
   function scheduleOneTimeRun(routine: DemoRoutine, body: string, now: Date): ApiResponse {
-    const oneTimeRun = parseOneTimeRun(routine, body);
-    if (oneTimeRun === null) return fail(400, 'The body must be JSON with an ISO time in at');
-    if (!routine.enabled) {
-      return fail(409, `${routine.name} is disabled, set enabled: true in its frontmatter`);
-    }
-    const error = getOneTimeRunError(oneTimeRuns, oneTimeRun, now);
-    if (error !== null) return fail(400, error);
-    oneTimeRuns = addOneTimeRun(oneTimeRuns, oneTimeRun);
+    const change = decideScheduleOneTimeRun(body, {
+      routine: routine.name,
+      isEnabled: routine.enabled,
+      oneTimeRuns,
+      now,
+    });
+    if (checkIsApiError(change)) return failWith(change);
+    oneTimeRuns = change.oneTimeRuns;
     return ok({ ok: true });
   }
 
   function cancelOneTimeRun(routine: DemoRoutine, body: string): ApiResponse {
-    const oneTimeRun = parseOneTimeRun(routine, body);
-    if (oneTimeRun === null) return fail(400, 'The body must be JSON with an ISO time in at');
-    if (!checkHasOneTimeRun(oneTimeRuns, oneTimeRun)) {
-      return fail(
-        404,
-        `${routine.name} has no run scheduled at that time, it may have started already`,
-      );
-    }
-    oneTimeRuns = removeOneTimeRun(oneTimeRuns, oneTimeRun);
+    const change = decideCancelOneTimeRun(body, { routine: routine.name, oneTimeRuns });
+    if (checkIsApiError(change)) return failWith(change);
+    oneTimeRuns = change.oneTimeRuns;
     return ok({ ok: true });
   }
 
   function saveMemory(routine: DemoRoutine, body: string, now: Date): ApiResponse {
-    if (!checkHasMemory(routine)) {
-      return fail(
-        409,
-        `${routine.name} has no memory. It needs agent claude or codex and memory: true`,
-      );
-    }
-    const request = memoryRequestSchema.safeParse(parseJson(body));
-    if (!request.success) {
-      return fail(
-        400,
-        `The body must be JSON with notes of at most ${MEMORY_MAX_LENGTH} characters in text`,
-      );
-    }
+    const notes = decideSaveMemory(body, {
+      routine: routine.name,
+      hasMemory: checkHasMemory(routine),
+    });
+    if (checkIsApiError(notes)) return failWith(notes);
     const before = memories.get(routine.name)?.text ?? '';
-    const text = request.data.text.replace(/\r\n/g, '\n').trim();
+    const text = notes.text.replace(/\r\n/g, '\n').trim();
     if (text !== before) {
       memories.set(routine.name, {
         text,
@@ -508,23 +476,14 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
   }
 
   function addRoutine(body: string, now: Date): ApiResponse {
-    const request = addRoutineRequestSchema.safeParse(parseJson(body));
-    if (!request.success) {
-      return fail(
-        400,
-        'The body must be JSON with a template, a lowercase kebab-case name, a folder, a schedule, an agent, a model or null and a prompt',
-      );
-    }
-    const { template: id, ...choices } = request.data;
-    const template = findRoutineTemplate(id);
-    if (template === null) return fail(404, `Unknown template ${id}`);
+    const toAdd = decideAddRoutine(body, ROUTINE_TEMPLATES);
+    if (checkIsApiError(toAdd)) return failWith(toAdd);
+    const { template, name, choices } = toAdd;
     if (!checkCanUseAgent(template, choices.agent)) return fail(400, AGENT_KIND_ERROR);
-    if (describeScheduleValue(choices.schedule) === null) {
-      return fail(400, `${choices.schedule} is not a cron schedule or manual`);
-    }
-    const name = routineNameSchema.parse(choices.name);
+    const scheduleError = getScheduleValueError(choices.schedule);
+    if (scheduleError !== null) return fail(400, scheduleError);
     if (routines.some(routine => routine.name === name)) {
-      return fail(409, `A routine named ${name} already exists. Choose another name`);
+      return failWith(getRoutineExistsError(name));
     }
     const routine = toTemplateRoutine(template, { ...choices, name });
     routines.push(routine);
@@ -535,20 +494,16 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
   }
 
   function startRun(routine: DemoRoutine, body: string, now: Date): ApiResponse {
-    const request = body === '' ? null : startRunRequestSchema.safeParse(parseJson(body));
-    if (request?.success === false) {
-      return fail(
-        400,
-        `The body must be JSON, with a prompt that isn't blank and runs and maxParallel from 1 to ${MAX_RUNS}`,
-      );
-    }
-    const runs = request?.data.runs ?? routine.runs ?? 1;
-    const maxParallel = request?.data.maxParallel ?? Math.min(routine.maxParallel ?? 1, runs);
-    if (maxParallel > runs) return fail(400, `maxParallel must be at most runs, which is ${runs}`);
-    const isQueued = queuedRuns.some(queued => queued.routine === routine.name);
-    if (isQueued || listRoutineRuns(routine, now).some(checkIsRunActive)) {
-      return fail(409, `${routine.name} is already running`);
-    }
+    const start = decideStartRun(body, {
+      routine: routine.name,
+      runs: routine.runs ?? 1,
+      maxParallel: routine.maxParallel ?? 1,
+      checkIsRunning: () =>
+        queuedRuns.some(queued => queued.routine === routine.name) ||
+        listRoutineRuns(routine, now).some(checkIsRunActive),
+    });
+    if (checkIsApiError(start)) return failWith(start);
+    const { runs, maxParallel } = start;
     const runId = history.startRun(routine, now);
     const taken = new Set([runId, ...listRoutineRuns(routine, now).map(run => run.id)]);
     queuedRuns = [
@@ -572,52 +527,41 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
   }
 
   function sendMessage(routine: DemoRoutine, run: RunRecord, body: string, now: Date): ApiResponse {
-    const message = runMessageSchema.safeParse(parseJson(body));
-    if (!message.success) return fail(400, 'The message needs text');
-    if (checkIsRunActive(run)) {
-      const timing = getActiveRunMessageTiming(run.agent, message.data.timing);
-      if (timing === null) return fail(409, `This ${run.agent} run has no session to continue`);
-      history.sendMessage(routine.name, run.id, message.data.text, timing, now);
-      return { status: 202, body: { ok: true } };
-    }
-    if (!checkCanContinueRun(run)) {
-      return fail(409, `This ${run.agent} run has no session to continue`);
-    }
-    if (listRoutineRuns(routine, now).some(checkIsRunActive)) {
-      return fail(409, `${routine.name} is running, send the message once it is done`);
-    }
-    history.sendMessage(routine.name, run.id, message.data.text, 'after_run', now);
+    const plan = decideRunMessage(body, {
+      routine: routine.name,
+      run,
+      checkIsRoutineRunning: () => listRoutineRuns(routine, now).some(checkIsRunActive),
+    });
+    if (checkIsApiError(plan)) return failWith(plan);
+    const timing = match(plan)
+      .with({ delivery: 'queue' }, queued => queued.timing)
+      .with({ delivery: 'reply' }, (): MessageTiming => 'after_run')
+      .exhaustive();
+    history.sendMessage(routine.name, run.id, plan.text, timing, now);
     return { status: 202, body: { ok: true } };
   }
 
   function allowBlockedActions(routine: DemoRoutine, run: RunRecord, now: Date): ApiResponse {
-    const rules = listBlockedRules(run.blockedActions);
-    if (rules.length === 0) return fail(409, 'This run has no blocked actions to allow');
-    if (!checkCanContinueRun(run)) {
-      return fail(409, `This ${run.agent} run has no session to continue`);
-    }
-    if (listRoutineRuns(routine, now).some(checkIsRunActive)) {
-      return fail(409, `${routine.name} is running, try again once it is done`);
-    }
-    history.allowBlockedActions(routine.name, run.id, buildAllowMessage(rules), now);
+    const allowed = decideAllowBlockedActions({
+      routine: routine.name,
+      run,
+      checkIsRoutineRunning: () => listRoutineRuns(routine, now).some(checkIsRunActive),
+    });
+    if (checkIsApiError(allowed)) return failWith(allowed);
+    history.allowBlockedActions(routine.name, run.id, allowed.message, now);
     return { status: 202, body: { ok: true } };
   }
 
   function sendWaitAction(run: RunRecord, action: string, now: Date): ApiResponse {
-    const parsed = usageLimitWaitActionSchema.safeParse(action);
-    if (!parsed.success) return fail(404, 'Not found');
-    if (!checkIsRunWaiting(run)) {
-      return fail(409, 'This run is not waiting for a usage limit or a retry');
-    }
-    history.sendWaitAction(run.routine, run.id, parsed.data, now);
+    const request = decideWaitAction(action, { run, isRunnerAlive: true });
+    if (checkIsApiError(request)) return failWith(request);
+    history.sendWaitAction(run.routine, run.id, request.action, now);
     return { status: 202, body: { ok: true } };
   }
 
   function removeWorktree(run: RunRecord): ApiResponse {
-    if (run.worktree === null) return fail(404, 'This run has no worktree');
-    if (checkIsRunActive(run)) {
-      return fail(409, 'The run is still working in its worktree. Remove it once the run is done');
-    }
+    const removal = decideRemoveWorktree(run);
+    if (checkIsApiError(removal)) return failWith(removal);
     history.removeWorktree(run.routine, run.id);
     return ok({ ok: true });
   }
@@ -651,27 +595,23 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
   }
 
   function updateSettings(body: string): ApiResponse {
-    const parsed = settingsSchema.safeParse(parseJson(body));
-    if (!parsed.success) {
-      return fail(400, 'runRetentionDays must be a whole number of days or null');
-    }
-    settings = parsed.data;
+    const change = decideUpdateSettings(body);
+    if (checkIsApiError(change)) return failWith(change);
+    settings = change.settings;
     return ok(settings);
   }
 
   function markRunsRead(body: string, now: Date): ApiResponse {
-    const request = markReadRequestSchema.safeParse(parseJson(body));
-    if (!request.success) return fail(400, 'The body must list runs with their routine and id');
-    inbox = addReadRuns(inbox, request.data.runs, listRuns(now));
+    const request = decideMarkRunsRead(body);
+    if (checkIsApiError(request)) return failWith(request);
+    inbox = addReadRuns(inbox, request.runs, listRuns(now));
     return ok({ ok: true });
   }
 
   function setNotifyLevel(routine: DemoRoutine, body: string): ApiResponse {
-    const request = notifyRequestSchema.safeParse(parseJson(body));
-    if (!request.success) {
-      return fail(400, `level must be one of ${NOTIFY_LEVELS.join(', ')}`);
-    }
-    notify = changeNotifyLevel(notify, routine.name, request.data.level);
+    const request = decideNotifyLevel(body);
+    if (checkIsApiError(request)) return failWith(request);
+    notify = changeNotifyLevel(notify, routine.name, request.level);
     return ok({ ok: true });
   }
 
@@ -685,31 +625,33 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     getRunsPage: (_, { url, now }) => getRunsPage(url, now),
     getRun: ({ routine, id }, { now }) => {
       const run = findRun(routineNameSchema.parse(routine), runIdSchema.parse(id), now);
-      return run === null ? fail(404, 'Run not found') : ok(run);
+      return run === null ? failWith(RUN_NOT_FOUND_ERROR) : ok(run);
     },
     getRunTranscript: ({ routine, id }, { now }) => {
       const run = findRun(routineNameSchema.parse(routine), runIdSchema.parse(id), now);
       const transcript = run && history.getTranscript(run.routine, run.id, now);
-      return transcript === null ? fail(404, 'Run not found') : ok(transcript);
+      return transcript === null ? failWith(RUN_NOT_FOUND_ERROR) : ok(transcript);
     },
     sendRunMessage: ({ routine: name, id }, { body, now }) =>
       withRoutine(routineNameSchema.parse(name), routine => {
         const run = findRun(routine.name, runIdSchema.parse(id), now);
-        return run === null ? fail(404, 'Run not found') : sendMessage(routine, run, body, now);
+        return run === null ? failWith(RUN_NOT_FOUND_ERROR) : sendMessage(routine, run, body, now);
       }),
     allowBlockedActions: ({ routine: name, id }, { now }) =>
       withRoutine(routineNameSchema.parse(name), routine => {
         const run = findRun(routine.name, runIdSchema.parse(id), now);
-        return run === null ? fail(404, 'Run not found') : allowBlockedActions(routine, run, now);
+        return run === null
+          ? failWith(RUN_NOT_FOUND_ERROR)
+          : allowBlockedActions(routine, run, now);
       }),
     sendWaitAction: ({ routine: name, id, action }, { now }) =>
       withRoutine(routineNameSchema.parse(name), routine => {
         const run = findRun(routine.name, runIdSchema.parse(id), now);
-        return run === null ? fail(404, 'Run not found') : sendWaitAction(run, action, now);
+        return run === null ? failWith(RUN_NOT_FOUND_ERROR) : sendWaitAction(run, action, now);
       }),
     removeRunWorktree: ({ routine, id }, { now }) => {
       const run = findRun(routineNameSchema.parse(routine), runIdSchema.parse(id), now);
-      return run === null ? fail(404, 'Run not found') : removeWorktree(run);
+      return run === null ? failWith(RUN_NOT_FOUND_ERROR) : removeWorktree(run);
     },
     getRoutines: (_, { now }) => {
       const runs = listRuns(now);
@@ -745,7 +687,7 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
       startQueuedRuns(now);
       return (
         dispatchRoute(API_ROUTES, handlers, { method, segments }, { url, body, now }) ??
-        fail(404, 'Not found')
+        failWith(NOT_FOUND_ERROR)
       );
     },
   };

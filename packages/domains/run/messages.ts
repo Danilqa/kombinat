@@ -1,9 +1,33 @@
 import { match } from 'ts-pattern';
 
+import { parseJson } from 'utils/json';
+import { toApiError, type ApiError } from 'utils/response';
+
 import type { AgentName } from '../agent/types';
+import type { RoutineName } from '../routine/ids';
 import type { MessageTiming } from '../transcript/types';
+import { RUN_ROUTES } from './routes';
 import { checkIsRunActive } from './status';
 import type { RunRecord } from './types';
+
+export interface RunMessageFacts {
+  routine: RoutineName;
+  run: Pick<RunRecord, 'agent' | 'status' | 'replyPid' | 'resumeCommand'>;
+  checkIsRoutineRunning: () => boolean;
+}
+
+export interface QueuedRunMessage {
+  delivery: 'queue';
+  text: string;
+  timing: MessageTiming;
+}
+
+export interface ReplyRunMessage {
+  delivery: 'reply';
+  text: string;
+}
+
+export type RunMessagePlan = QueuedRunMessage | ReplyRunMessage;
 
 // Only an agent that resumes sessions gives a run a resume command, and it needs the session.
 export function checkCanContinueRun(run: Pick<RunRecord, 'resumeCommand'>): boolean {
@@ -30,4 +54,24 @@ export function checkCanMessageRun(
   return checkIsRunActive(run)
     ? getActiveRunMessageTiming(run.agent, 'while_working') !== null
     : checkCanContinueRun(run);
+}
+
+export function getNoSessionError(agent: AgentName): ApiError {
+  return toApiError(409, `This ${agent} run has no session to continue`);
+}
+
+export function decideRunMessage(body: string, facts: RunMessageFacts): ApiError | RunMessagePlan {
+  const message = RUN_ROUTES.sendRunMessage.body.safeParse(parseJson(body));
+  if (!message.success) return toApiError(400, 'The message needs text');
+  const { run } = facts;
+  if (checkIsRunActive(run)) {
+    const timing = getActiveRunMessageTiming(run.agent, message.data.timing);
+    if (timing === null) return getNoSessionError(run.agent);
+    return { delivery: 'queue', text: message.data.text, timing };
+  }
+  if (!checkCanContinueRun(run)) return getNoSessionError(run.agent);
+  if (facts.checkIsRoutineRunning()) {
+    return toApiError(409, `${facts.routine} is running, send the message once it is done`);
+  }
+  return { delivery: 'reply', text: message.data.text };
 }

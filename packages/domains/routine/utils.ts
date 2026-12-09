@@ -1,6 +1,7 @@
 import { match } from 'ts-pattern';
 
 import { describeCron, parseCron } from 'utils/cron';
+import { toApiError, type ApiError } from 'utils/response';
 import { getRoutePath } from 'utils/route';
 
 import { RETRY_DELAY_MINUTES } from '../run/constants';
@@ -25,6 +26,18 @@ export function checkHasWebhookOrPoll(routine: WebhookSettings): boolean {
 
 export function getWebhookPath(routine: RoutineName): string {
   return getRoutePath(ROUTINE_ROUTES.receiveWebhook, { name: routine });
+}
+
+export function getUnknownRoutineError(routine: RoutineName): ApiError {
+  return toApiError(404, `Unknown routine ${routine}`);
+}
+
+export function getDisabledRoutineError(routine: RoutineName): ApiError {
+  return toApiError(409, `${routine} is disabled, set enabled: true in its frontmatter`);
+}
+
+export function getRoutineExistsError(routine: RoutineName): ApiError {
+  return toApiError(409, `A routine named ${routine} already exists. Choose another name`);
 }
 
 export function listGroups(routines: Pick<RoutineSummary, 'group'>[]): string[] {
@@ -93,6 +106,12 @@ export function describeScheduleValue(schedule: string): string | null {
     return null;
   }
   return getScheduleLabel(value);
+}
+
+export function getScheduleValueError(schedule: string): string | null {
+  return describeScheduleValue(schedule) === null
+    ? `${schedule} is not a cron schedule or manual`
+    : null;
 }
 
 export function getRetriesLabel(retries: number): string {

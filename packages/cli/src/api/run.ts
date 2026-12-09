@@ -1,17 +1,18 @@
 import { isMatching, match } from 'ts-pattern';
 
 import { routineNameSchema } from 'domains/routine/ids';
-import { buildAllowMessage, listBlockedRules } from 'domains/run/blocked-actions';
+import { decideAllowBlockedActions } from 'domains/run/blocked-actions';
 import { RUNS_CURSOR_ERROR } from 'domains/run/constants';
 import { runIdSchema } from 'domains/run/ids';
-import { checkCanContinueRun, getActiveRunMessageTiming } from 'domains/run/messages';
+import { decideRunMessage } from 'domains/run/messages';
 import type { RUN_ROUTES } from 'domains/run/routes';
 import { filterRuns, paginateRuns, parseRunsPageQuery } from 'domains/run/runs-page';
-import { runMessageSchema, usageLimitWaitActionSchema } from 'domains/run/schemas';
-import { checkIsRunActive, checkIsRunWaiting } from 'domains/run/status';
+import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
+import { decideWaitAction } from 'domains/run/wait-action';
+import { decideRemoveWorktree } from 'domains/run/worktree';
 import type { TranscriptItem } from 'domains/transcript/types';
-import { parseJson } from 'utils/json';
+import { checkIsApiError } from 'utils/response';
 
 import type { Routine } from '../domains/routine/types';
 import { readRunEvents } from '../domains/run/event-log';
@@ -27,7 +28,7 @@ import {
 import { buildRunTranscript } from '../domains/run/transcript';
 import { requestWaitAction } from '../domains/run/usage-limit';
 import { reconcileWorktree, removeWorktree } from '../domains/run/worktree';
-import { fail, ok, withRoutine, withRun } from './response';
+import { fail, failWith, ok, withRoutine, withRun } from './response';
 import type { ApiHandlers, ApiResponse } from './response';
 
 export function getRunsPage(url: URL): ApiResponse {
@@ -44,11 +45,9 @@ export function getRun(run: RunRecord): ApiResponse {
 }
 
 export async function removeRunWorktree(run: RunRecord): Promise<ApiResponse> {
-  const { worktree } = run;
-  if (worktree === null) return fail(404, 'This run has no worktree');
-  if (checkIsRunActive(run)) {
-    return fail(409, 'The run is still working in its worktree. Remove it once the run is done');
-  }
+  const removal = decideRemoveWorktree(run);
+  if (checkIsApiError(removal)) return failWith(removal);
+  const { worktree } = removal;
   if (!isMatching({ state: 'present' }, worktree)) return ok({ ok: true });
   return match(await removeWorktree(worktree))
     .with({ outcome: 'has_changes' }, () =>
@@ -57,59 +56,53 @@ export async function removeRunWorktree(run: RunRecord): Promise<ApiResponse> {
         `The worktree has changes that aren't committed. Commit them, or delete them with git worktree remove --force ${worktree.path}`,
       ),
     )
-    .with({ outcome: 'removed' }, removal => {
+    .with({ outcome: 'removed' }, removed => {
       // Read again, so a reply that started meanwhile keeps its pid.
       const latest = readRunRecord(run.routine, run.id) ?? run;
-      writeRunRecord({ ...latest, worktree: removal.worktree });
+      writeRunRecord({ ...latest, worktree: removed.worktree });
       return ok({ ok: true });
     })
     .exhaustive();
 }
 
 export function sendMessage(routine: Routine, run: RunRecord, body: Buffer): ApiResponse {
-  const message = runMessageSchema.safeParse(parseJson(body.toString('utf8')));
-  if (!message.success) return fail(400, 'The message needs text');
-  if (checkIsRunActive(run)) {
-    const timing = getActiveRunMessageTiming(run.agent, message.data.timing);
-    if (timing === null) return fail(409, `This ${run.agent} run has no session to continue`);
-    queueMessage(run, { text: message.data.text, source: 'dashboard', timing });
-    return { status: 202, body: { ok: true } };
-  }
-  if (!checkCanContinueRun(run)) {
-    return fail(409, `This ${run.agent} run has no session to continue`);
-  }
-  if (checkIsRunning(routine.name)) {
-    return fail(409, `${routine.name} is running, send the message once it is done`);
-  }
-  startDetachedReply(run, { text: message.data.text, source: 'dashboard' });
+  const plan = decideRunMessage(body.toString('utf8'), {
+    routine: routine.name,
+    run,
+    checkIsRoutineRunning: () => checkIsRunning(routine.name),
+  });
+  if (checkIsApiError(plan)) return failWith(plan);
+  match(plan)
+    .with({ delivery: 'queue' }, ({ text, timing }) => {
+      queueMessage(run, { text, source: 'dashboard', timing });
+    })
+    .with({ delivery: 'reply' }, ({ text }) => {
+      startDetachedReply(run, { text, source: 'dashboard' });
+    })
+    .exhaustive();
   return { status: 202, body: { ok: true } };
 }
 
 // The reply gets the rules for this session only. The routine's own settings stay as they are.
 export function allowBlockedActions(routine: Routine, run: RunRecord): ApiResponse {
-  const rules = listBlockedRules(run.blockedActions);
-  if (rules.length === 0) return fail(409, 'This run has no blocked actions to allow');
-  if (!checkCanContinueRun(run)) {
-    return fail(409, `This ${run.agent} run has no session to continue`);
-  }
-  if (checkIsRunning(routine.name)) {
-    return fail(409, `${routine.name} is running, try again once it is done`);
-  }
+  const allowed = decideAllowBlockedActions({
+    routine: routine.name,
+    run,
+    checkIsRoutineRunning: () => checkIsRunning(routine.name),
+  });
+  if (checkIsApiError(allowed)) return failWith(allowed);
   startDetachedReply(run, {
-    text: buildAllowMessage(rules),
+    text: allowed.message,
     source: 'dashboard',
-    allowedTools: rules,
+    allowedTools: allowed.rules,
   });
   return { status: 202, body: { ok: true } };
 }
 
 export function sendWaitAction(run: RunRecord, action: string): ApiResponse {
-  const parsed = usageLimitWaitActionSchema.safeParse(action);
-  if (!parsed.success) return fail(404, 'Not found');
-  if (!checkIsRunWaiting(run) || !checkIsProcessAlive(run.pid)) {
-    return fail(409, 'This run is not waiting for a usage limit or a retry');
-  }
-  requestWaitAction(run, parsed.data);
+  const request = decideWaitAction(action, { run, isRunnerAlive: checkIsProcessAlive(run.pid) });
+  if (checkIsApiError(request)) return failWith(request);
+  requestWaitAction(run, request.action);
   return { status: 202, body: { ok: true } };
 }
 

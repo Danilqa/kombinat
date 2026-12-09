@@ -1,11 +1,20 @@
 import { isMatching, match } from 'ts-pattern';
 
+import { parseJson } from 'utils/json';
+import { toApiError, type ApiError } from 'utils/response';
+
 import type { RoutineName } from '../routine/ids';
 import { getBlockedLabel } from '../run/blocked-actions';
 import { classifyRunOutcome } from '../run/outcome';
 import { checkIsRunActive, getRunStatusLabel } from '../run/status';
 import type { RunRecord } from '../run/types';
-import { DEFAULT_NOTIFY_LEVEL, INBOX_GROUPS, MAX_RUN_NOTIFICATIONS } from './constants';
+import {
+  DEFAULT_NOTIFY_LEVEL,
+  INBOX_GROUPS,
+  MAX_RUN_NOTIFICATIONS,
+  NOTIFY_LEVELS,
+} from './constants';
+import { INBOX_ROUTES } from './routes';
 import { notifyLevelsSchema } from './schemas';
 import type {
   Inbox,
@@ -175,4 +184,24 @@ export function buildRunNotifications(runs: RunRecord[]): RunNotification[] {
     countRunsInGroup(grouped.length, group),
   );
   return [{ title: `${runs.length} runs finished`, body: `${counts.join(', ')}.`, run: null }];
+}
+
+export interface RunsToMarkRead {
+  runs: InboxRunKey[];
+}
+
+export interface NotifyLevelChoice {
+  level: NotifyLevel;
+}
+
+export function decideMarkRunsRead(body: string): ApiError | RunsToMarkRead {
+  const request = INBOX_ROUTES.markRunsRead.body.safeParse(parseJson(body));
+  if (!request.success) return toApiError(400, 'The body must list runs with their routine and id');
+  return request.data;
+}
+
+export function decideNotifyLevel(body: string): ApiError | NotifyLevelChoice {
+  const request = INBOX_ROUTES.setNotifyLevel.body.safeParse(parseJson(body));
+  if (!request.success) return toApiError(400, `level must be one of ${NOTIFY_LEVELS.join(', ')}`);
+  return request.data;
 }

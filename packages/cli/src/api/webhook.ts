@@ -1,6 +1,7 @@
 import { match, P } from 'ts-pattern';
 
 import type { RoutineName } from 'domains/routine/ids';
+import { getDisabledRoutineError } from 'domains/routine/utils';
 import { getErrorMessage } from 'utils/error';
 
 import type { Routine } from '../domains/routine/types';
@@ -9,7 +10,7 @@ import { WEBHOOK_GATE_TIMEOUT_MS } from '../domains/webhook/gate';
 import { WEBHOOK_QUEUE_LIMIT } from '../domains/webhook/queue';
 import { receiveWebhook } from '../domains/webhook/receive';
 import type { WebhookOutcome } from '../domains/webhook/receive';
-import { fail, ok } from './response';
+import { fail, failWith, ok } from './response';
 import type { ApiContext, ApiResponse } from './response';
 
 // Linear treats anything but 200 as a failed delivery.
@@ -34,9 +35,7 @@ function toWebhookResponse(
       context.log(`webhookGate of ${name} timed out`);
       return fail(504, `webhookGate took longer than ${WEBHOOK_GATE_TIMEOUT_MS / 1000} s`);
     })
-    .with({ outcome: 'disabled' }, () =>
-      fail(409, `${name} is disabled, set enabled: true in its frontmatter`),
-    )
+    .with({ outcome: 'disabled' }, () => failWith(getDisabledRoutineError(name)))
     .with({ outcome: 'queue_full' }, () =>
       fail(429, `${name} already has ${WEBHOOK_QUEUE_LIMIT} webhooks waiting`),
     )

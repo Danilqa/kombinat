@@ -1,8 +1,14 @@
 import { formatCount } from 'utils/number-format';
+import { toApiError, type ApiError } from 'utils/response';
 
 import type { RoutineName } from '../routine/ids';
 import type { RunId } from './ids';
-import type { RunWorktree, WorktreeBaseStep, WorktreeChanges } from './types';
+import { checkIsRunActive } from './status';
+import type { RunRecord, RunWorktree, WorktreeBaseStep, WorktreeChanges } from './types';
+
+export interface WorktreeRemoval {
+  worktree: RunWorktree;
+}
 
 export function getWorktreeBranch(routine: RoutineName, id: RunId): string {
   return `kombinat/${routine}-${id}`;
@@ -26,4 +32,17 @@ export function getCheckoutCwd({ checkout, path, cwd }: RunWorktree): string {
 export function getWorktreeBaseStep({ base, baseCommit }: RunWorktree): WorktreeBaseStep {
   if (base === baseCommit.slice(0, 7)) return { verb: 'commit', branch: null };
   return { verb: base.startsWith('origin/') ? 'push' : 'commit', branch: base };
+}
+
+export function decideRemoveWorktree(
+  run: Pick<RunRecord, 'worktree' | 'status' | 'replyPid'>,
+): ApiError | WorktreeRemoval {
+  if (run.worktree === null) return toApiError(404, 'This run has no worktree');
+  if (checkIsRunActive(run)) {
+    return toApiError(
+      409,
+      'The run is still working in its worktree. Remove it once the run is done',
+    );
+  }
+  return { worktree: run.worktree };
 }

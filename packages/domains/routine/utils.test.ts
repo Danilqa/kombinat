@@ -6,7 +6,11 @@ import {
   describeScheduleValue,
   getBudgetLabel,
   getGroupLabel,
+  getDisabledRoutineError,
+  getRoutineExistsError,
   getScheduleLabel,
+  getScheduleValueError,
+  getUnknownRoutineError,
   getWebhookPath,
   listGroupRoutines,
   listGroups,
@@ -63,4 +67,29 @@ test('the webhook of a routine is the path of its route, with the name encoded',
     getWebhookPath(routineNameSchema.parse('linear-triage')),
     '/api/routines/linear-triage/webhook',
   );
+});
+
+test('a routine that is not there answers 404, and a disabled one 409', () => {
+  const routine = routineNameSchema.parse('pr-review');
+  assert.deepEqual(getUnknownRoutineError(routine), {
+    status: 404,
+    error: 'Unknown routine pr-review',
+  });
+  assert.deepEqual(getDisabledRoutineError(routine), {
+    status: 409,
+    error: 'pr-review is disabled, set enabled: true in its frontmatter',
+  });
+});
+
+test('a name that is taken answers 409', () => {
+  assert.deepEqual(getRoutineExistsError(routineNameSchema.parse('pr-review')), {
+    status: 409,
+    error: 'A routine named pr-review already exists. Choose another name',
+  });
+});
+
+test('a schedule that is neither a cron nor manual has an error', () => {
+  assert.equal(getScheduleValueError('manual'), null);
+  assert.equal(getScheduleValueError('0 9 * * 1-5'), null);
+  assert.equal(getScheduleValueError('every day'), 'every day is not a cron schedule or manual');
 });

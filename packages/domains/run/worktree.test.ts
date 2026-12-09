@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { getCheckoutCwd, getWorktreeBaseStep, getWorktreeChangesLabel } from './worktree';
+import { makeRunRecord } from './mocks';
+import type { RunWorktree } from './types';
+import {
+  decideRemoveWorktree,
+  getCheckoutCwd,
+  getWorktreeBaseStep,
+  getWorktreeChangesLabel,
+} from './worktree';
 
 test('the changes of a worktree say how many files changed and what is not committed', () => {
   const label = (fileCount: number, commits: number, uncommitted: number) =>
@@ -51,5 +58,34 @@ test('a change reaches the next worktrees by the step their base needs', () => {
   assert.deepEqual(getWorktreeBaseStep({ ...worktree, base: '3f2a1bc' }), {
     verb: 'commit',
     branch: null,
+  });
+});
+
+const WORKTREE: RunWorktree = {
+  branch: 'kombinat/pr-review-run-1',
+  path: '/state/worktrees/pr-review/run-1',
+  cwd: '/state/worktrees/pr-review/run-1',
+  checkout: '/Users/ada/app',
+  base: 'origin/main',
+  baseCommit: '4f2a9c1d',
+  changes: null,
+  state: 'present',
+};
+
+test('the worktree of an ended run can be removed', () => {
+  assert.deepEqual(
+    decideRemoveWorktree(makeRunRecord({ status: 'succeeded', worktree: WORKTREE })),
+    { worktree: WORKTREE },
+  );
+});
+
+test('a run without a worktree answers 404, and one still at work 409', () => {
+  assert.deepEqual(decideRemoveWorktree(makeRunRecord({ status: 'succeeded' })), {
+    status: 404,
+    error: 'This run has no worktree',
+  });
+  assert.deepEqual(decideRemoveWorktree(makeRunRecord({ worktree: WORKTREE })), {
+    status: 409,
+    error: 'The run is still working in its worktree. Remove it once the run is done',
   });
 });

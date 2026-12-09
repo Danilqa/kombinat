@@ -10,6 +10,8 @@ import {
   addReadRuns,
   buildRunNotifications,
   changeNotifyLevel,
+  decideMarkRunsRead,
+  decideNotifyLevel,
   groupInboxRuns,
   keepNotifyLevelsOf,
   listRunsToNotify,
@@ -203,4 +205,23 @@ test('a renamed or deleted routine loses its level, so no tab keeps polling for 
   const levels: NotifyLevels = { [triage]: 'failures', [deleted]: 'every_run' };
 
   assert.deepEqual(keepNotifyLevelsOf(levels, [triage]), { [triage]: 'failures' });
+});
+
+test('marking runs read takes the keys of the runs from the body', () => {
+  const key = { routine: routineNameSchema.parse('pr-review'), id: runIdSchema.parse('run-1') };
+  assert.deepEqual(decideMarkRunsRead(JSON.stringify({ runs: [key] })), { runs: [key] });
+});
+
+test('marking no runs, or runs without their routine, answers 400', () => {
+  const error = { status: 400, error: 'The body must list runs with their routine and id' };
+  assert.deepEqual(decideMarkRunsRead('{"runs":[]}'), error);
+  assert.deepEqual(decideMarkRunsRead('{"runs":[{"id":"run-1"}]}'), error);
+});
+
+test('a notify level comes from the body, and any other answers 400', () => {
+  assert.deepEqual(decideNotifyLevel('{"level":"failures"}'), { level: 'failures' });
+  assert.deepEqual(decideNotifyLevel('{"level":"sometimes"}'), {
+    status: 400,
+    error: 'level must be one of failures_and_findings, failures, every_run, never',
+  });
 });

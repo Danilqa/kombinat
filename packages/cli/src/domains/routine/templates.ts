@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import type { AgentName } from 'domains/agent/types';
 import type { RoutineName } from 'domains/routine/ids';
-import { describeScheduleValue } from 'domains/routine/utils';
+import { getScheduleValueError } from 'domains/routine/utils';
 import { AGENT_KIND_ERROR } from 'domains/template/constants';
 import type { RoutineTemplate } from 'domains/template/types';
 import { checkCanUseAgent } from 'domains/template/utils';
@@ -74,9 +74,8 @@ export function addRoutineFromTemplate(
   dir = config.routinesDir,
 ): AddedFromTemplate {
   const schedule = choices.schedule.trim();
-  if (describeScheduleValue(schedule) === null) {
-    return { outcome: 'invalid', error: `${schedule} is not a cron schedule or manual` };
-  }
+  const scheduleError = getScheduleValueError(schedule);
+  if (scheduleError !== null) return { outcome: 'invalid', error: scheduleError };
   if (!checkCanUseAgent(template, choices.agent)) {
     return { outcome: 'invalid', error: AGENT_KIND_ERROR };
   }

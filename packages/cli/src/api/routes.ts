@@ -1,4 +1,5 @@
 import { API_ROUTES } from 'domains/api/routes';
+import { NOT_FOUND_ERROR } from 'utils/response';
 import { dispatchRoute } from 'utils/route';
 import type { RouteRequest } from 'utils/route';
 
@@ -8,7 +9,7 @@ import { DAEMON_HANDLERS } from './daemon';
 import { INBOX_HANDLERS } from './inbox';
 import { INSIGHTS_HANDLERS } from './insights';
 import { RELEASE_HANDLERS } from './release';
-import { fail } from './response';
+import { failWith } from './response';
 import type { ApiContext, ApiHandlers, ApiResponse } from './response';
 import { ROUTINE_HANDLERS } from './routine';
 import { RUN_HANDLERS } from './run';
@@ -30,5 +31,5 @@ export function routeApi(
   request: RouteRequest,
   context: ApiContext,
 ): ApiResponse | Promise<ApiResponse> {
-  return dispatchRoute(API_ROUTES, API_HANDLERS, request, context) ?? fail(404, 'Not found');
+  return dispatchRoute(API_ROUTES, API_HANDLERS, request, context) ?? failWith(NOT_FOUND_ERROR);
 }

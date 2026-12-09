@@ -1,14 +1,14 @@
-import { NOTIFY_LEVELS } from 'domains/inbox/constants';
 import type { INBOX_ROUTES } from 'domains/inbox/routes';
-import { markReadRequestSchema, notifyRequestSchema } from 'domains/inbox/schemas';
 import {
   addReadRuns,
   changeNotifyLevel,
+  decideMarkRunsRead,
+  decideNotifyLevel,
   keepNotifyLevelsOf,
   listUnreadRuns,
 } from 'domains/inbox/utils';
 import { routineNameSchema } from 'domains/routine/ids';
-import { parseJson } from 'utils/json';
+import { checkIsApiError } from 'utils/response';
 
 import {
   readInboxState,
@@ -19,7 +19,7 @@ import {
 import { loadRoutines } from '../domains/routine/storage';
 import type { Routine } from '../domains/routine/types';
 import { listAllRuns } from '../domains/run/storage';
-import { fail, ok, withRoutine } from './response';
+import { failWith, ok, withRoutine } from './response';
 import type { ApiHandlers, ApiResponse } from './response';
 
 export function getInbox(): ApiResponse {
@@ -31,20 +31,18 @@ export function getInbox(): ApiResponse {
 }
 
 export function markRunsRead(body: Buffer): ApiResponse {
-  const request = markReadRequestSchema.safeParse(parseJson(body.toString('utf8')));
-  if (!request.success) return fail(400, 'The body must list runs with their routine and id');
+  const request = decideMarkRunsRead(body.toString('utf8'));
+  if (checkIsApiError(request)) return failWith(request);
   const state = readInboxState();
-  const next = addReadRuns(state, request.data.runs, listAllRuns());
+  const next = addReadRuns(state, request.runs, listAllRuns());
   if (JSON.stringify(next) !== JSON.stringify(state)) writeInboxState(next);
   return ok({ ok: true });
 }
 
 export function setNotifyLevel(routine: Routine, body: Buffer): ApiResponse {
-  const request = notifyRequestSchema.safeParse(parseJson(body.toString('utf8')));
-  if (!request.success) {
-    return fail(400, `level must be one of ${NOTIFY_LEVELS.join(', ')}`);
-  }
-  writeNotifyLevels(changeNotifyLevel(readNotifyLevels(), routine.name, request.data.level));
+  const request = decideNotifyLevel(body.toString('utf8'));
+  if (checkIsApiError(request)) return failWith(request);
+  writeNotifyLevels(changeNotifyLevel(readNotifyLevels(), routine.name, request.level));
   return ok({ ok: true });
 }
 
