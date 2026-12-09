@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { Card, SectionHeader, DayBar, Stat, cn } from 'design-system';
+import { Card, DayBar, Icon, SectionHeader, Stat, cn } from 'design-system';
 import type { TokenCounts, TokenDay, TokenUsage } from 'domains/run/types';
 import { formatTokens, formatTokenShare, getTokenTotal, parseLocalDate } from 'domains/run/utils';
 import { formatDayMonth, formatWeekday } from 'utils/date-time';
@@ -16,7 +16,7 @@ function TokenDayBar({ day, maxTotal, isToday }: TokenDayBarProps) {
   return (
     <DayBar
       label={`${formatWeekday(date)} ${formatDayMonth(date)}: ${formatTokens(day.total)} tokens`}
-      segments={[{ value: day.total, className: isToday ? 'bg-fg' : 'bg-fg-faint' }]}
+      segments={[{ value: day.total, tone: isToday ? 'strong' : 'faint' }]}
       maxTotal={maxTotal}
       caption={formatWeekday(date)}
     />
@@ -59,10 +59,13 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
           className="group tap-area flex cursor-pointer items-center gap-1.5 rounded-sm transition-colors hover:text-fg"
         >
           Tokens, last 7 days
-          <ChevronDown
-            aria-hidden="true"
+          <Icon
+            icon={ChevronDown}
+            size="md"
+            tone="muted"
+            hoverTone="fg"
             className={cn(
-              'icon-md text-fg-muted transition-[rotate,color] duration-md ease-out-quint group-hover:text-fg',
+              'transition-[rotate,color] duration-md ease-out-quint',
               isOpen && 'rotate-180',
             )}
           />

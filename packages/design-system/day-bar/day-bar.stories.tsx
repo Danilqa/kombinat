@@ -20,8 +20,8 @@ const meta = {
   args: {
     label: 'Fri: 14 succeeded, 2 failed',
     segments: [
-      { value: 14, className: 'bg-positive' },
-      { value: 2, className: 'bg-negative' },
+      { value: 14, tone: 'faint' },
+      { value: 2, tone: 'negative' },
     ],
     maxTotal: 16,
     caption: 'Fri',
@@ -46,7 +46,7 @@ export const Empty: Story = {
 export const Week: Story = {
   decorators: [
     Story => (
-      <Card.Root className="max-w-md p-4">
+      <Card.Root padding="small" className="max-w-md">
         <Story />
       </Card.Root>
     ),
@@ -58,12 +58,12 @@ export const Week: Story = {
           key={day}
           label={`${day}: ${succeeded} succeeded, ${failed} failed`}
           segments={[
-            { value: succeeded, className: 'bg-positive' },
-            { value: failed, className: 'bg-negative' },
+            { value: succeeded, tone: 'faint' },
+            { value: failed, tone: 'negative' },
           ]}
           maxTotal={MAX_TOTAL}
           caption={day}
-          className="h-32"
+          size="large"
         />
       ))}
     </ol>

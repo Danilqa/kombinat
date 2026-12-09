@@ -1,7 +1,7 @@
 import { useId, useState, type SubmitEvent } from 'react';
 import { match } from 'ts-pattern';
 
-import { Button, cn } from 'design-system';
+import { Button, Input, cn } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import type { StartRunRequest } from 'domains/routine/types';
 import { MAX_RUNS } from 'domains/run/constants';
@@ -71,7 +71,7 @@ export function RunSeveralForm({
           Run {routine}
         </label>
         <div className="flex items-center gap-2">
-          <input
+          <Input
             id={inputId}
             type="number"
             inputMode="numeric"
@@ -85,7 +85,7 @@ export function RunSeveralForm({
               setValue(event.target.value);
               setInputError(null);
             }}
-            className="h-8 w-20 rounded-md border border-line bg-page px-2.5 text-body-sm text-fg tabular-nums focus-visible:border-line-strong aria-invalid:border-negative max-sm:h-11"
+            className="w-20"
           />
           <span className="text-body-sm text-fg-secondary">times</span>
         </div>

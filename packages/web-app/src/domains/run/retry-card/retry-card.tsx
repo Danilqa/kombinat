@@ -2,7 +2,7 @@ import { Loader, RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
-import { Button, cn, useLiveText, useLiveValue } from 'design-system';
+import { Button, Callout, Icon, useLiveText, useLiveValue } from 'design-system';
 import { RETRY_DELAY_MINUTES } from 'domains/run/constants';
 import type { RunRecord, RunRetry, UsageLimitWaitAction } from 'domains/run/types';
 import { checkIsWaitingForSlot, getAttemptLabel, getRunStatusLabel } from 'domains/run/utils';
@@ -36,21 +36,21 @@ function RetryActions({ run, retry }: RetryActionsProps) {
           <Button
             variant="secondary"
             size="small"
-            className="max-sm:h-9"
+            phoneSize="large"
             aria-disabled={isBusy || undefined}
             onClick={() => act('continue')}
           >
-            {isRetrying && <Loader aria-hidden="true" className="icon-sm spin-in-place" />}
+            {isRetrying && <Icon icon={Loader} size="sm" spin="regular" />}
             {isRetrying ? 'Retrying…' : 'Retry now'}
           </Button>
           <Button
             variant="tertiary"
             size="small"
-            className="max-sm:h-9"
+            phoneSize="large"
             aria-disabled={isBusy || undefined}
             onClick={() => act('stop')}
           >
-            {isStopping && <Loader aria-hidden="true" className="icon-sm spin-in-place" />}
+            {isStopping && <Icon icon={Loader} size="sm" spin="regular" />}
             {isStopping ? 'Stopping…' : 'Stop retrying'}
           </Button>
         </div>
@@ -122,18 +122,11 @@ export function RetryCard({ run, retry }: RetryCardProps) {
   const isRetrying = isMatching('retrying', run.status);
   const error = toPreview(retry.error);
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(
-        'mb-6 rounded-xl border bg-surface p-4 sm:p-5',
-        isRetrying ? 'border-info/30' : 'border-line',
-      )}
-    >
-      <h2 id={titleId} className="flex items-start gap-2 text-body font-medium text-fg">
-        <RotateCcw aria-hidden="true" className="icon-md shrink-0 text-info icon-lh" />
+    <Callout.Root tone={isRetrying ? 'info' : 'neutral'} aria-labelledby={titleId} className="mb-6">
+      <Callout.Title id={titleId} icon={RotateCcw} iconTone="info">
         {getTitle(run, retry)}
-      </h2>
-      <p className="mt-1 text-body-sm wrap-anywhere text-fg-muted sm:pl-6">
+      </Callout.Title>
+      <Callout.Description className="wrap-anywhere">
         Attempt {retry.attempt - 1} stopped at{' '}
         <time dateTime={retry.stoppedAt} className="text-fg-secondary tabular-nums">
           {formatClockOrDayTime(retry.stoppedAt)}
@@ -147,8 +140,8 @@ export function RetryCard({ run, retry }: RetryCardProps) {
         ) : (
           ` Attempt ${retry.attempt} started over.`
         )}
-      </p>
+      </Callout.Description>
       {isRetrying && <RetryActions run={run} retry={retry} />}
-    </section>
+    </Callout.Root>
   );
 }

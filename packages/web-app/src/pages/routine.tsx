@@ -158,7 +158,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
           )}
         </Tabs.Content>
         <Tabs.Content value="prompt">
-          <Card.Root className="p-6">
+          <Card.Root padding="large">
             <Markdown source={routine.prompt} minHeadingLevel={2} />
           </Card.Root>
         </Tabs.Content>

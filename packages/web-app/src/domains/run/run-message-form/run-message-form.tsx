@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import type { KeyboardEvent, SyntheticEvent } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
-import { Button } from 'design-system';
+import { Button, Icon } from 'design-system';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { RunRecord } from 'domains/run/types';
 import { checkIsRunActive, checkIsRunWaiting, getActiveRunMessageTiming } from 'domains/run/utils';
@@ -99,13 +99,13 @@ export function RunMessageForm({ run, onSent }: RunMessageFormProps) {
         <Button
           type="submit"
           size="icon-small"
-          className="max-sm:size-8"
+          phoneSize="medium"
           aria-disabled={isUnavailable || undefined}
         >
           {isPending ? (
-            <Loader aria-hidden="true" className="icon-sm spin-in-place" />
+            <Icon icon={Loader} size="sm" spin="regular" />
           ) : (
-            <ArrowUp aria-hidden="true" className="icon-md" strokeWidth={2.5} />
+            <Icon icon={ArrowUp} size="md" weight="bold" />
           )}
           <span className="sr-only">Send message</span>
         </Button>
@@ -123,7 +123,7 @@ export function RunMessageForm({ run, onSent }: RunMessageFormProps) {
               isActive={isAfterRun}
               aria-pressed={isAfterRun}
               onClick={() => setIsAfterRun(value => !value)}
-              className="tap-area"
+              tapArea="around"
             >
               <Clock aria-hidden="true" />
               After this run ends

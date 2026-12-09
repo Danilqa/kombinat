@@ -43,10 +43,9 @@ export function InboxRunRow({ run, group }: InboxRunRowProps) {
             <span className="truncate text-body font-medium text-fg">{run.routine}</span>
             {appearance.hasStatusBadge && <RunStatusBadge run={run} />}
             {blockedCount > 0 && <BlockedBadge count={blockedCount} className="max-sm:hidden" />}
-            <RelativeTime
-              iso={run.endedAt ?? run.startedAt}
-              className="ml-auto shrink-0 pl-2 text-body-sm text-fg-muted"
-            />
+            <span className="ml-auto shrink-0 pl-2 text-body-sm text-fg-muted">
+              <RelativeTime iso={run.endedAt ?? run.startedAt} />
+            </span>
           </span>
           {/* A phone has no room for a second badge beside the routine and its status. */}
           {(summary || blockedCount > 0) && (

@@ -16,9 +16,9 @@ export function InboxIconLink({ pathname, unreadCount, className }: InboxIconLin
     <Button
       asChild
       variant="tertiary"
-      size="small"
+      size="icon-medium"
       isActive={isActive}
-      className={cn('relative mr-2 size-8 px-0', className)}
+      className={cn('relative mr-2', className)}
     >
       <Link to={INBOX_PATH} aria-current={isActive ? 'page' : undefined}>
         <Inbox aria-hidden="true" />

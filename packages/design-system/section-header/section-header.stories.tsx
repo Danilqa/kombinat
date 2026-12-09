@@ -19,8 +19,8 @@ export const WithContent: Story = {
   render: args => (
     <section className="max-w-xl">
       <SectionHeader.Root {...args} />
-      <Card.Root className="p-4 text-body text-fg-prose">
-        The header sticks while its section scrolls.
+      <Card.Root padding="small">
+        <p className="text-body text-fg-prose">The header sticks while its section scrolls.</p>
       </Card.Root>
     </section>
   ),

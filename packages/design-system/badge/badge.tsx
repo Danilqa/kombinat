@@ -19,10 +19,15 @@ const badgeVariants = cva(
         medium: 'rounded-md px-2 text-body-sm',
         small: 'rounded-sm px-1.5 text-caption',
       },
+      isMono: {
+        true: 'font-mono',
+        false: '',
+      },
     },
     defaultVariants: {
       variant: 'neutral',
       size: 'medium',
+      isMono: false,
     },
   },
 );
@@ -35,6 +40,7 @@ function Badge({
   className,
   variant = 'neutral',
   size = 'medium',
+  isMono = false,
   asChild = false,
   ...props
 }: BadgeProps) {
@@ -44,7 +50,7 @@ function Badge({
     <Comp
       data-slot="badge"
       data-variant={variant}
-      className={cn(badgeVariants({ variant, size }), className)}
+      className={cn(badgeVariants({ variant, size, isMono }), className)}
       {...props}
     />
   );

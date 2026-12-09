@@ -3,12 +3,21 @@ import { cn, useHeightProperty } from '../utils';
 
 interface PageHeaderTitleProps {
   children: ReactNode;
+  isMono?: boolean;
   className?: string;
 }
 
-function PageHeaderTitle({ children, className }: PageHeaderTitleProps) {
+function PageHeaderTitle({ children, isMono = false, className }: PageHeaderTitleProps) {
   return (
-    <h1 className={cn('min-w-0 text-title-lg wrap-anywhere text-fg', className)}>{children}</h1>
+    <h1
+      className={cn(
+        'min-w-0 text-title-lg wrap-anywhere text-fg',
+        isMono && 'font-mono',
+        className,
+      )}
+    >
+      {children}
+    </h1>
   );
 }
 

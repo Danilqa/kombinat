@@ -100,3 +100,15 @@ function CommandDialogDemo() {
 export const Dialog: Story = {
   render: () => <CommandDialogDemo />,
 };
+
+export const Small: Story = {
+  render: args => (
+    <Command.Root
+      {...args}
+      size="small"
+      className="max-w-xs overflow-hidden rounded-lg border border-line bg-raised"
+    >
+      <CommandContent />
+    </Command.Root>
+  ),
+};

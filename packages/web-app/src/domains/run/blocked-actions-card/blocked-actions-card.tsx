@@ -2,7 +2,7 @@ import { Check, Copy, Loader, ShieldAlert } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { isMatching } from 'ts-pattern';
 
-import { Button } from 'design-system';
+import { Button, Callout, Icon } from 'design-system';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { BlockedAction, RunRecord } from 'domains/run/types';
 import {
@@ -49,7 +49,8 @@ function AllowRule({ rule }: AllowRuleProps) {
       <Button
         variant="tertiary"
         size="icon-small"
-        className="shrink-0 max-sm:size-9"
+        phoneSize="large"
+        className="shrink-0"
         aria-label={isCopied ? 'Copied' : `Copy the rule ${rule}`}
         title="Copy rule"
         onClick={copy}
@@ -116,19 +117,15 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
   }
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className="mb-6 rounded-xl border border-warning/30 bg-surface p-4 sm:p-5"
-    >
-      <h2 id={titleId} className="flex items-start gap-2 text-body font-medium text-fg">
-        <ShieldAlert aria-hidden="true" className="icon-md shrink-0 text-warning icon-lh" />
+    <Callout.Root tone="warning" aria-labelledby={titleId} className="mb-6">
+      <Callout.Title id={titleId} icon={ShieldAlert} iconTone="warning">
         {isOne ? '1 action was blocked' : `${actions.length} actions were blocked`}
-      </h2>
-      <p className="mt-1 text-body-sm text-fg-muted sm:pl-6">
+      </Callout.Title>
+      <Callout.Description>
         Nobody was there to approve {isOne ? 'it' : 'them'}, and {getAgentLabel(run.agent)} went on
         without {isOne ? 'it' : 'them'}.
         {isMatching('succeeded', run.status) && ' The run still counts as succeeded.'}
-      </p>
+      </Callout.Description>
       <ul className="mt-4 divide-y divide-line-faint rounded-lg border border-line-faint sm:ml-6">
         {visible.map(action => (
           <BlockedActionRow key={`${action.tool}\n${action.preview}`} action={action} />
@@ -138,7 +135,8 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
         <Button
           variant="tertiary"
           size="small"
-          className="mt-2 max-sm:h-9 sm:ml-6"
+          phoneSize="large"
+          className="mt-2 sm:ml-6"
           onClick={() => setIsExpanded(true)}
         >
           Show {hiddenCount} more
@@ -150,15 +148,15 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
             <Button
               variant="secondary"
               size="small"
-              className="max-sm:h-9"
+              phoneSize="large"
               aria-disabled={isBusy || undefined}
               onClick={allow}
             >
-              {isContinuing && <Loader aria-hidden="true" className="icon-sm spin-in-place" />}
+              {isContinuing && <Icon icon={Loader} size="sm" spin="regular" />}
               {isContinuing ? 'Continuing…' : 'Allow and continue'}
             </Button>
           )}
-          <Button variant="tertiary" size="small" className="max-sm:h-9" onClick={copyAll}>
+          <Button variant="tertiary" size="small" phoneSize="large" onClick={copyAll}>
             {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
             {isCopied ? 'Copied' : hasOneRule ? 'Copy the rule' : 'Copy all rules'}
           </Button>
@@ -188,6 +186,6 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
           {error.message}
         </p>
       )}
-    </section>
+    </Callout.Root>
   );
 }

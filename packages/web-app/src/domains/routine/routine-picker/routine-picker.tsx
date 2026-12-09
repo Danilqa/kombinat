@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, ChevronDown, Workflow } from 'lucide-react';
-import { Button, Command, Popover, cn } from 'design-system';
+import { Button, Command, Popover, cn, Icon } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineSummary } from 'domains/routine/types';
 import { checkMatchesSearch } from 'utils/search';
@@ -43,33 +43,35 @@ export function RoutinePicker({
           variant="secondary"
           size="small"
           aria-label={value === null ? 'Choose a routine' : `Routine ${value}`}
-          className="tap-area max-w-full min-w-0 shrink-0"
+          tapArea="around"
+          className="max-w-full min-w-0 shrink-0"
         >
-          <Workflow aria-hidden="true" className="text-fg-muted" />
+          <Icon icon={Workflow} tone="muted" />
           <span className={cn('truncate', value === null && 'text-fg-secondary')}>
             {value ?? 'Choose a routine'}
           </span>
-          <ChevronDown
-            aria-hidden="true"
-            className="text-fg-muted transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180"
+          <Icon
+            icon={ChevronDown}
+            tone="muted"
+            className="transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180"
           />
         </Button>
       </Popover.Trigger>
       <Popover.Content
         align="start"
         collisionPadding={12}
-        className="w-80 max-w-[calc(100vw-1.5rem)] p-0"
+        isFlush
+        className="w-80 max-w-[calc(100vw-1.5rem)]"
       >
-        <Command.Root shouldFilter={false}>
+        <Command.Root size="small" shouldFilter={false}>
           <Command.Input
             aria-label="Search routines"
             placeholder="Search routines"
             value={search}
             onValueChange={setSearch}
-            className="h-10 px-3 text-body"
           />
           <Command.List className="max-h-[min(20rem,50vh)]">
-            <Command.Empty className="py-6">
+            <Command.Empty>
               {routines.length === 0 ? (
                 <>
                   No routines yet. Add a markdown file to{' '}
@@ -94,7 +96,7 @@ export function RoutinePicker({
                   )}
                 </span>
                 {routine.running && <span className="text-body-sm text-fg-muted">Running</span>}
-                <Check aria-hidden="true" className={cn(routine.name !== value && 'invisible')} />
+                <Icon icon={Check} className={cn(routine.name !== value && 'invisible')} />
               </Command.Item>
             ))}
           </Command.List>

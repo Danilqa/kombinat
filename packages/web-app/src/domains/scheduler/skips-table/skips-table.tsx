@@ -22,10 +22,10 @@ export function SkipsTable({ skips }: SkipsTableProps) {
             <Table.Cell>
               <RelativeTime iso={skip.at} isFocusable />
             </Table.Cell>
-            <Table.Cell className="text-fg-secondary">
+            <Table.Cell tone="secondary">
               <RelativeTime iso={skip.scheduledFor} isFocusable />
             </Table.Cell>
-            <Table.Cell className="text-fg-secondary">
+            <Table.Cell tone="secondary">
               {getSkipReasonLabel(skip.reason)}
               {skip.checkOutput && (
                 <pre

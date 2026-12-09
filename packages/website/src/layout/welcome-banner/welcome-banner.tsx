@@ -37,7 +37,7 @@ import {
 } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Button, Carousel, Conveyor, cn, type ConveyorItem } from 'design-system';
+import { Button, Carousel, Conveyor, cn, type ConveyorItem, Icon } from 'design-system';
 import { routineNameSchema } from 'domains/routine/ids';
 import { CALENDAR_PATH, ROUTINES_PATH, RUNS_PATH, getRoutinePath } from 'web-app/paths';
 import { NPM_URL, REPO_URL } from '../../constants';
@@ -171,8 +171,8 @@ function ExternalLink({ href, children, ...props }: ExternalLinkProps) {
   return (
     <a href={href} target="_blank" rel="noreferrer" {...props}>
       {children}
-      <ArrowUpRight
-        aria-hidden="true"
+      <Icon
+        icon={ArrowUpRight}
         className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5"
       />
     </a>
@@ -244,15 +244,18 @@ function ReasonList() {
 function ExploreLinks() {
   return (
     <ul className="grid grid-cols-2 gap-2">
-      {EXPLORE_LINKS.map(({ to, icon: Icon, title, caption }) => (
+      {EXPLORE_LINKS.map(({ to, icon, title, caption }) => (
         <li key={to}>
           <Link
             to={to}
-            className="group flex h-full flex-col gap-2 rounded-xl border border-line bg-page/60 p-3 transition-[translate,border-color,background-color] duration-md ease-out-quint hover:-translate-y-0.5 hover:border-line-strong hover:bg-raised active:translate-y-0"
+            className="group flex h-full flex-col gap-2 rounded-xl border border-line bg-glass-light p-3 transition-[translate,border-color,background-color] duration-md ease-out-quint hover:-translate-y-0.5 hover:border-line-strong hover:bg-raised active:translate-y-0"
           >
             <Icon
-              aria-hidden="true"
-              className="icon-md text-fg-muted transition-[color,scale] duration-md ease-out-quint group-hover:scale-110 group-hover:text-fg"
+              icon={icon}
+              size="md"
+              tone="muted"
+              hoverTone="fg"
+              className="transition-[color,scale] duration-md ease-out-quint group-hover:scale-110"
             />
             <span className="flex flex-col">
               <span className="text-body font-medium text-fg">{title}</span>
@@ -270,8 +273,8 @@ function HowToInstallButton() {
   return (
     <Button variant="secondary" size="small" isGlass onClick={() => scrollTo(INSTALL_SLIDE_INDEX)}>
       How to install
-      <ArrowRight
-        aria-hidden="true"
+      <Icon
+        icon={ArrowRight}
         className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
       />
     </Button>
@@ -312,8 +315,8 @@ function CarouselControls({ slides }: CarouselControlsProps) {
           aria-label="Previous card"
           onClick={scrollPrev}
         >
-          <ChevronLeft
-            aria-hidden="true"
+          <Icon
+            icon={ChevronLeft}
             className="transition-transform duration-md ease-out-quint group-hover/button:-translate-x-0.5"
           />
         </Button>
@@ -321,8 +324,8 @@ function CarouselControls({ slides }: CarouselControlsProps) {
           {selectedIndex + 1} / {slides.length}
         </span>
         <Button variant="tertiary" size="icon-small" aria-label="Next card" onClick={scrollNext}>
-          <ChevronRight
-            aria-hidden="true"
+          <Icon
+            icon={ChevronRight}
             className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
           />
         </Button>
@@ -397,8 +400,8 @@ export function WelcomeBanner() {
               <Button asChild variant="secondary" size="small" isGlass>
                 <Link to={getRoutinePath(routineNameSchema.parse('on-call-engineer'))}>
                   See its runs
-                  <ArrowRight
-                    aria-hidden="true"
+                  <Icon
+                    icon={ArrowRight}
                     className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
                   />
                 </Link>
@@ -482,7 +485,8 @@ export function WelcomeBanner() {
               key={slide.label}
               index={index}
               aria-label={`${index + 1} of ${slides.length}: ${slide.label}`}
-              className="group/slide px-4 sm:px-6"
+              hasPageGutter
+              className="group/slide"
             >
               {slide.content}
             </Carousel.Item>

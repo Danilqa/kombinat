@@ -36,7 +36,7 @@ export function MetricCard({ name, routine, value, note, bars }: MetricCardProps
   }
 
   return (
-    <Card.Root className="gap-4 p-4">
+    <Card.Root padding="small" className="gap-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-body font-medium text-fg" title={name}>
@@ -67,12 +67,10 @@ export function MetricCard({ name, routine, value, note, bars }: MetricCardProps
           <DayBar
             key={bar.key}
             label={bar.label}
-            segments={[
-              { value: bar.value, className: bar.isHighlighted ? 'bg-fg' : 'bg-fg-faint' },
-            ]}
+            segments={[{ value: bar.value, tone: bar.isHighlighted ? 'strong' : 'faint' }]}
             maxTotal={maxTotal}
             caption={bar.caption}
-            className="h-20"
+            size="medium"
             tabIndex={index === focusedIndex ? 0 : -1}
           />
         ))}

@@ -2,7 +2,7 @@ import { Check, Copy, Download, FileCode, Loader, ShieldAlert, ShieldCheck, X } 
 import { useEffect, useId, useState, type KeyboardEvent, type Ref } from 'react';
 import { isMatching } from 'ts-pattern';
 
-import { Button, CodeBlock, cn } from 'design-system';
+import { Button, CodeBlock, cn, Icon } from 'design-system';
 import { buildRunExport, getHiddenSecretsLabel, getRunExportFileName } from 'domains/run/export';
 import type { RunWithTranscript } from 'domains/run/types';
 import { buildRunHtml } from './run-html';
@@ -35,7 +35,7 @@ function IncludeToggle({ label, isOn, onToggle }: IncludeToggleProps) {
       variant="secondary"
       size="small"
       aria-pressed={isOn}
-      className={cn('max-sm:h-9', !isOn && 'text-fg-muted')}
+      phoneSize="large"
       onClick={onToggle}
     >
       {isOn && <Check aria-hidden="true" />}
@@ -116,11 +116,12 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
         <Button
           variant="tertiary"
           size="icon-small"
-          className="-mt-1 -mr-1 max-sm:size-9"
+          phoneSize="large"
+          className="-mt-1 -mr-1"
           aria-label="Close"
           onClick={onClose}
         >
-          <X aria-hidden="true" className="icon-md" />
+          <Icon icon={X} size="md" />
         </Button>
       </header>
       <div role="group" aria-label="Include" className="mt-4 flex flex-wrap items-center gap-2">
@@ -153,9 +154,9 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
         )}
       >
         {hasHiddenSecrets ? (
-          <ShieldAlert aria-hidden="true" className="icon-sm shrink-0 icon-lh" />
+          <Icon icon={ShieldAlert} size="sm" isLineAligned className="shrink-0" />
         ) : (
-          <ShieldCheck aria-hidden="true" className="icon-sm shrink-0 icon-lh" />
+          <Icon icon={ShieldCheck} size="sm" isLineAligned className="shrink-0" />
         )}
         <span className="min-w-0">{hiddenSecretsLabel}</span>
       </p>
@@ -163,21 +164,17 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
         <Button
           variant="tertiary"
           size="small"
-          className="max-sm:h-9"
+          phoneSize="large"
           aria-disabled={isBuildingHtml || undefined}
           onClick={() => void downloadHtml()}
         >
-          {isBuildingHtml ? (
-            <Loader aria-hidden="true" className="spin-in-place" />
-          ) : (
-            <FileCode aria-hidden="true" />
-          )}
+          {isBuildingHtml ? <Icon icon={Loader} spin="regular" /> : <FileCode aria-hidden="true" />}
           Download HTML
         </Button>
         <Button
           variant="tertiary"
           size="small"
-          className="max-sm:h-9"
+          phoneSize="large"
           onClick={() =>
             downloadFile(getRunExportFileName(run, 'md'), markdown, 'text/markdown;charset=utf-8')
           }
@@ -188,7 +185,8 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
         <Button
           variant="primary"
           size="small"
-          className="max-sm:col-span-2 max-sm:h-9"
+          phoneSize="large"
+          className="max-sm:col-span-2"
           onClick={() => void copy()}
         >
           {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}

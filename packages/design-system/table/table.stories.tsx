@@ -35,12 +35,16 @@ function buildRuns(count: number): Run[] {
 function RunCells({ run }: RunCellsProps) {
   return (
     <>
-      <Table.Cell className="font-mono text-body-sm text-fg-muted">#{run.id}</Table.Cell>
+      <Table.Cell>
+        <span className="font-mono text-body-sm text-fg-muted">#{run.id}</span>
+      </Table.Cell>
       <Table.Cell>{run.routine}</Table.Cell>
       <Table.Cell>
         <Badge variant={run.variant}>{run.status}</Badge>
       </Table.Cell>
-      <Table.Cell className="text-right text-fg-secondary">{run.duration}</Table.Cell>
+      <Table.Cell align="end" tone="secondary">
+        {run.duration}
+      </Table.Cell>
     </>
   );
 }
@@ -76,7 +80,7 @@ export const Default: Story = {
             <Table.Head className="w-20">Run</Table.Head>
             <Table.Head>Routine</Table.Head>
             <Table.Head>Status</Table.Head>
-            <Table.Head className="text-right">Duration</Table.Head>
+            <Table.Head align="end">Duration</Table.Head>
           </Table.Row>
         </Table.Header>
         <Table.Body>
@@ -89,7 +93,7 @@ export const Default: Story = {
         <Table.Footer>
           <Table.Row>
             <Table.Cell colSpan={3}>6 runs</Table.Cell>
-            <Table.Cell className="text-right">14m 30s</Table.Cell>
+            <Table.Cell align="end">14m 30s</Table.Cell>
           </Table.Row>
         </Table.Footer>
         <Table.Caption>The last runs of every routine</Table.Caption>
@@ -114,7 +118,9 @@ function VirtualTableDemo() {
             <Table.Head className="w-[15%]">Run</Table.Head>
             <Table.Head className="w-[40%]">Routine</Table.Head>
             <Table.Head className="w-[25%]">Status</Table.Head>
-            <Table.Head className="w-[20%] text-right">Duration</Table.Head>
+            <Table.Head align="end" className="w-[20%]">
+              Duration
+            </Table.Head>
           </Table.Row>
         }
         computeItemKey={run => run.id}

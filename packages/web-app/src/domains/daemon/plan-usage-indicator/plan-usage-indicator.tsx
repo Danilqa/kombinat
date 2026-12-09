@@ -1,6 +1,6 @@
 import { Gauge } from 'lucide-react';
 
-import { Popover, cn } from 'design-system';
+import { Popover, cn, Icon } from 'design-system';
 import type { CurrentUsageLimit } from 'domains/daemon/types';
 import {
   checkHasSeveralAccounts,
@@ -81,7 +81,7 @@ export function PlanUsageIndicator() {
           isEveryLow && 'text-warning',
         )}
       >
-        <Gauge aria-hidden="true" className="icon-sm shrink-0" />
+        <Icon icon={Gauge} size="sm" className="shrink-0" />
         <span className="whitespace-nowrap">
           <AccountLeft account={first} hasName={hasSeveralAccounts} />
           {second && (

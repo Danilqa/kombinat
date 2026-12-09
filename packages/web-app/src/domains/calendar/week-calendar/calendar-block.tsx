@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';
-import { cn } from 'design-system';
+import { Icon, cn } from 'design-system';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { getCalendarEntryTitle } from 'domains/calendar/utils';
 import { getRunStatusLabel } from 'domains/run/utils';
@@ -36,7 +36,6 @@ export function CalendarBlock({ positioned, overlapLabel, isDetailed }: Calendar
   const style = getBlockStyle(getBlockVariant(entry));
   const hasTimeLabel = isDetailed || height >= MIN_TIME_LABEL_MINUTES;
   const title = getCalendarEntryTitle(entry, overlapLabel);
-  const Icon = style.icon?.component;
   return (
     <Link
       to={getEntryHref(entry)}
@@ -62,22 +61,19 @@ export function CalendarBlock({ positioned, overlapLabel, isDetailed }: Calendar
           overlapLabel && 'pr-2.5',
         )}
       >
-        {Icon && (
+        {style.icon && (
           <Icon
-            aria-hidden="true"
-            strokeWidth={3}
-            className={cn(
-              'icon-2xs shrink-0',
-              isDetailed && 'mt-0.75',
-              style.icon?.className,
-              style.iconMotionClassName,
-            )}
+            icon={style.icon.component}
+            size="2xs"
+            tone={style.icon.tone}
+            spin={style.isIconSpinning ? 'slow' : 'none'}
+            className={cn('shrink-0', isDetailed && 'mt-0.75')}
           />
         )}
         <span
           className={cn(
             isDetailed ? 'line-clamp-2 wrap-break-word' : 'truncate',
-            Icon ? '@max-[32px]:hidden' : '@max-[18px]:hidden',
+            style.icon ? '@max-[32px]:hidden' : '@max-[18px]:hidden',
           )}
         >
           {entry.routine}

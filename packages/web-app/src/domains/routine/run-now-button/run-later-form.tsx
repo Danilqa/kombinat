@@ -1,6 +1,6 @@
 import { useId, useState, type SubmitEvent } from 'react';
 
-import { Button } from 'design-system';
+import { Button, Input } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import { getTomorrowMorning } from 'domains/scheduler/utils';
 
@@ -48,7 +48,7 @@ export function RunLaterForm({ routine, isPending, error, onSubmit, onCancel }: 
         <label htmlFor={inputId} className="block text-body-sm font-medium wrap-break-word text-fg">
           Run {routine} once at
         </label>
-        <input
+        <Input
           id={inputId}
           type="datetime-local"
           value={value}
@@ -60,7 +60,6 @@ export function RunLaterForm({ routine, isPending, error, onSubmit, onCancel }: 
             setValue(event.target.value);
             setInputError(null);
           }}
-          className="h-8 w-full rounded-md border border-line bg-page px-2.5 text-body-sm text-fg tabular-nums focus-visible:border-line-strong aria-invalid:border-negative max-sm:h-11"
         />
         {shownError !== null && (
           <p id={errorId} role="alert" className="text-body-sm text-negative">

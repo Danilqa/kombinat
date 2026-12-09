@@ -1,6 +1,6 @@
 import { Ban, Check, Clock, Hourglass, Loader, RotateCcw, X } from 'lucide-react';
 import { P, match } from 'ts-pattern';
-import { cn } from 'design-system';
+import { cn, type IconTone } from 'design-system';
 import type { CalendarEntry } from 'domains/calendar/types';
 import type { RunStatus, RunStatusTone } from 'domains/run/types';
 import { getRunStatusTone } from 'domains/run/utils';
@@ -10,12 +10,12 @@ export type BlockVariant = 'planned' | 'plannedDefault' | RunStatus;
 interface BlockStyle {
   className: string;
   icon: BlockIcon | null;
-  iconMotionClassName?: string;
+  isIconSpinning?: boolean;
 }
 
 interface BlockIcon {
   component: typeof Check;
-  className: string;
+  tone: IconTone;
 }
 
 // Opaque tints, so the current-time line passes behind a block instead of through its text.
@@ -27,12 +27,12 @@ const toneSurfaceClassNames: Record<RunStatusTone, string> = {
   ghost: 'bg-neutral-tint shadow-stripe-neutral',
 };
 
-const toneIconClassNames: Record<RunStatusTone, string> = {
-  positive: 'text-positive',
-  negative: 'text-negative',
-  warning: 'text-warning',
-  info: 'text-info',
-  ghost: 'text-fg-muted',
+const toneIconTones: Record<RunStatusTone, IconTone> = {
+  positive: 'positive',
+  negative: 'negative',
+  warning: 'warning',
+  info: 'info',
+  ghost: 'muted',
 };
 
 // The icon repeats the outcome that the tint shows, so it does not depend on colour alone.
@@ -61,7 +61,7 @@ export function getBlockSurfaceClassName(variant: BlockVariant): string {
 function getBlockIcon(status: RunStatus): BlockIcon {
   return {
     component: statusIcons[status],
-    className: toneIconClassNames[getRunStatusTone(status)],
+    tone: toneIconTones[getRunStatusTone(status)],
   };
 }
 
@@ -75,7 +75,7 @@ export function getBlockStyle(variant: BlockVariant): BlockStyle {
     .with('running', (status): BlockStyle => ({
       className: cn(surfaceClassName, tintedBlockClassName, 'animate-soft-pulse'),
       icon: getBlockIcon(status),
-      iconMotionClassName: 'spin-in-place [--spin-duration:2s]',
+      isIconSpinning: true,
     }))
     .with(P.string, (status): BlockStyle => ({
       className: cn(surfaceClassName, tintedBlockClassName),

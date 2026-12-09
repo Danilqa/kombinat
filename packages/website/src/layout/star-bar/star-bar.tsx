@@ -1,6 +1,6 @@
 import { Star, X } from 'lucide-react';
 import { useState, type TransitionEvent } from 'react';
-import { checkPrefersReducedMotion, cn } from 'design-system';
+import { checkPrefersReducedMotion, cn, Icon } from 'design-system';
 import { useStoredBoolean } from 'web-app/hooks';
 import { REPO_URL } from '../../constants';
 
@@ -38,9 +38,11 @@ export function StarBar() {
             rel="noreferrer"
             className="group flex min-h-9 items-center justify-center gap-1.5 px-10 py-2 text-center text-body-sm font-medium transition-[filter] hover:brightness-110"
           >
-            <Star
-              aria-hidden="true"
-              className="icon-sm shrink-0 fill-current transition-transform duration-xl ease-out-quint group-hover:scale-125 group-hover:rotate-72"
+            <Icon
+              icon={Star}
+              size="sm"
+              isFilled
+              className="shrink-0 transition-transform duration-xl ease-out-quint group-hover:scale-125 group-hover:rotate-72"
             />
             <span>
               <span className="max-sm:hidden">Support the project by giving it a star on </span>
@@ -52,11 +54,12 @@ export function StarBar() {
             type="button"
             aria-label="Close"
             onClick={close}
-            className="group absolute top-1/2 right-2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-page/10"
+            className="group absolute top-1/2 right-2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-shade"
           >
-            <X
-              aria-hidden="true"
-              className="icon-md transition-transform duration-lg ease-out-quint group-hover:rotate-90"
+            <Icon
+              icon={X}
+              size="md"
+              className="transition-transform duration-lg ease-out-quint group-hover:rotate-90"
             />
           </button>
         </div>

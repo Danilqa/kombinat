@@ -2,18 +2,33 @@ import { useState } from 'react';
 import { Tooltip } from '../tooltip';
 import { cn } from '../utils';
 
+export type DayBarTone = 'strong' | 'faint' | 'negative';
+
+type DayBarSize = 'small' | 'medium' | 'large';
+
 export interface DayBarSegment {
   value: number;
-  className: string;
+  tone: DayBarTone;
 }
+
+const toneClassNames: Record<DayBarTone, string> = {
+  strong: 'bg-fg',
+  faint: 'bg-fg-faint',
+  negative: 'bg-negative',
+};
+
+const sizeClassNames: Record<DayBarSize, string> = {
+  small: 'h-16',
+  medium: 'h-20',
+  large: 'h-32',
+};
 
 interface DayBarProps {
   label: string;
-  // Bottom first, each with a className of its own.
   segments: DayBarSegment[];
   maxTotal: number;
   caption: string | null;
-  className?: string;
+  size?: DayBarSize;
   tabIndex?: number;
 }
 
@@ -22,7 +37,7 @@ export function DayBar({
   segments,
   maxTotal,
   caption,
-  className,
+  size = 'small',
   tabIndex = 0,
 }: DayBarProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -43,8 +58,8 @@ export function DayBar({
             aria-label={label}
             tabIndex={tabIndex}
             className={cn(
-              'flex h-16 w-full cursor-default flex-col-reverse gap-px rounded-sm',
-              className,
+              'flex w-full cursor-default flex-col-reverse gap-px rounded-sm',
+              sizeClassNames[size],
             )}
           >
             {total === 0 ? (
@@ -54,8 +69,8 @@ export function DayBar({
                 .filter(segment => segment.value > 0)
                 .map(segment => (
                   <div
-                    key={segment.className}
-                    className={cn('w-full rounded-sm', segment.className)}
+                    key={segment.tone}
+                    className={cn('w-full rounded-sm', toneClassNames[segment.tone])}
                     style={{ height: `max(${(segment.value / maxTotal) * 100}%, 2px)` }}
                   />
                 ))

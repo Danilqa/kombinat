@@ -124,7 +124,6 @@ export function DaemonStatusIndicator() {
             aria-hidden="true"
             tone={appearance.tone}
             isPinging={checkHasRunning(data)}
-            className="transition-colors duration-lg forced-colors:bg-[CanvasText]"
           />
           <DaemonStatusSummary health={health} status={data} />
           <span className="sr-only">, daemon status</span>

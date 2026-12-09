@@ -48,8 +48,10 @@ export const Default: Story = {
             aria-label={`${index + 1} of ${SLIDES.length}: ${title}`}
             className="px-2"
           >
-            <Card.Root className="flex h-40 items-center justify-center text-title-sm text-fg">
-              {title}
+            <Card.Root className="h-40">
+              <p className="flex h-full items-center justify-center text-title-sm text-fg">
+                {title}
+              </p>
             </Card.Root>
           </Carousel.Item>
         ))}

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '../button';
+import { Icon } from '../icon';
 import * as Collapsible from './collapsible';
 import { ChevronDown } from 'lucide-react';
 
@@ -23,8 +24,8 @@ export const Default: Story = {
       <Collapsible.Trigger asChild>
         <Button variant="tertiary" size="small" className="group">
           Show the steps
-          <ChevronDown
-            aria-hidden="true"
+          <Icon
+            icon={ChevronDown}
             className="transition-transform group-data-[state=open]:rotate-180"
           />
         </Button>

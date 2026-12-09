@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { Button, Card, ErrorState, LoadingState, cn } from 'design-system';
+import { Button, Card, ErrorState, Icon, LoadingState, cn } from 'design-system';
 import { getAccountLabel } from 'domains/agent/utils';
 import { checkHasWeeklyLimit } from 'domains/daemon/utils';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
@@ -33,8 +33,8 @@ function PlanForecastToggle({ isOpen, onOpenChange }: PlanForecastToggleProps) {
       onClick={() => onOpenChange(!isOpen)}
     >
       Plan forecast
-      <ChevronDown
-        aria-hidden="true"
+      <Icon
+        icon={ChevronDown}
         className={cn('transition-transform duration-md ease-out-quint', isOpen && 'rotate-180')}
       />
     </Button>

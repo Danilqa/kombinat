@@ -37,13 +37,13 @@ export function RoutineBadges({ routine }: RoutineBadgesProps) {
       </Badge>
       <Badge size="small">{routine.scheduleHuman}</Badge>
       {routine.schedule && (
-        <Badge size="small" className="font-mono">
+        <Badge size="small" isMono>
           {routine.schedule}
         </Badge>
       )}
       <Badge size="small">{getAgentLabel(routine.agent)}</Badge>
       {routine.model !== null && (
-        <Badge size="small" className="font-mono">
+        <Badge size="small" isMono>
           {routine.model}
         </Badge>
       )}

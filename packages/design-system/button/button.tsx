@@ -13,14 +13,37 @@ const buttonVariants = cva(
         primary:
           'bg-fg text-page aria-disabled:bg-fg/40 aria-pressed:bg-fg/80 interactive:hover:bg-fg/90 interactive:active:bg-fg/80',
         secondary:
-          'border border-line bg-raised text-fg aria-disabled:text-fg/40 interactive:hover:bg-overlay',
+          'border border-line bg-raised text-fg aria-disabled:text-fg/40 aria-[pressed=false]:text-fg-muted interactive:hover:bg-overlay',
         tertiary:
           'text-fg-secondary aria-disabled:text-fg-secondary/40 interactive:hover:bg-hover interactive:hover:text-fg interactive:active:bg-pressed',
       },
       size: {
         small: 'h-7 gap-1.5 px-3 text-body-sm',
         medium: 'h-8 gap-1.5 px-4 text-body',
+        nav: 'h-7 gap-1.5 px-3 text-nav-sm',
         'icon-small': 'size-7',
+        'icon-medium': 'size-8',
+      },
+      phoneSize: {
+        same: '',
+        small: 'max-sm:h-7',
+        medium: 'max-sm:h-8',
+        large: 'max-sm:h-9',
+        field: 'max-sm:h-11',
+      },
+      isIconOnPhone: {
+        true: 'max-sm:px-0',
+        false: '',
+      },
+      tapArea: {
+        none: '',
+        around: 'tap-area',
+        vertical: 'tap-area max-sm:after:inset-x-0',
+      },
+      segment: {
+        alone: '',
+        first: 'rounded-r-none pr-2.5 interactive:active:scale-100',
+        last: 'rounded-l-none pr-2 pl-1.5 interactive:active:scale-100',
       },
       isActive: {
         true: '',
@@ -43,10 +66,24 @@ const buttonVariants = cva(
         isGlass: true,
         className: 'border-line-strong bg-fg/6 backdrop-blur-md interactive:hover:bg-fg/12',
       },
+      { variant: 'primary', segment: 'last', className: 'border-l border-page/25' },
+      { variant: 'secondary', segment: 'last', className: '-ml-px' },
+      { size: ['icon-small', 'icon-medium'], phoneSize: 'small', className: 'max-sm:w-7' },
+      { size: ['icon-small', 'icon-medium'], phoneSize: 'medium', className: 'max-sm:w-8' },
+      { size: ['icon-small', 'icon-medium'], phoneSize: 'large', className: 'max-sm:w-9' },
+      { isIconOnPhone: true, phoneSize: 'small', className: 'max-sm:w-7' },
+      { isIconOnPhone: true, phoneSize: 'medium', className: 'max-sm:w-8' },
+      { isIconOnPhone: true, phoneSize: 'large', className: 'max-sm:w-9' },
+      { isIconOnPhone: true, phoneSize: 'same', size: ['small', 'nav'], className: 'max-sm:w-7' },
+      { isIconOnPhone: true, phoneSize: 'same', size: 'medium', className: 'max-sm:w-8' },
     ],
     defaultVariants: {
       variant: 'primary',
       size: 'medium',
+      phoneSize: 'same',
+      isIconOnPhone: false,
+      tapArea: 'none',
+      segment: 'alone',
       isActive: false,
       isGlass: false,
     },
@@ -61,6 +98,10 @@ function Button({
   className,
   variant = 'primary',
   size = 'medium',
+  phoneSize = 'same',
+  isIconOnPhone = false,
+  tapArea = 'none',
+  segment = 'alone',
   isActive = false,
   isGlass = false,
   asChild = false,
@@ -74,10 +115,28 @@ function Button({
       data-variant={variant}
       data-size={size}
       data-active={isActive || undefined}
-      className={cn(buttonVariants({ variant, size, isActive, isGlass, className }))}
+      className={cn(
+        buttonVariants({
+          variant,
+          size,
+          phoneSize,
+          isIconOnPhone,
+          tapArea,
+          segment,
+          isActive,
+          isGlass,
+          className,
+        }),
+      )}
       {...props}
     />
   );
 }
 
-export { Button, buttonVariants };
+interface ButtonGroupProps extends React.ComponentProps<'div'> {}
+
+function ButtonGroup({ className, ...props }: ButtonGroupProps) {
+  return <div data-slot="button-group" className={cn('flex', className)} {...props} />;
+}
+
+export { Button, ButtonGroup, buttonVariants };

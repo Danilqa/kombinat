@@ -73,14 +73,19 @@ export function RunsTable({ runs, total, hasRoutineColumn, onEndReached }: RunsT
           <Table.Head className={widths.run}>Run</Table.Head>
           <Table.Head className={cn(widths.trigger, 'max-sm:hidden')}>Trigger</Table.Head>
           <Table.Head className={widths.started}>Started</Table.Head>
-          <Table.Head className={cn(widths.duration, 'text-right')}>Duration</Table.Head>
-          <Table.Head className={cn(widths.turns, 'text-right')}>Turns</Table.Head>
-          <Table.Head className={cn(widths.tokens, 'text-right')}>Tokens</Table.Head>
+          <Table.Head align="end" className={widths.duration}>
+            Duration
+          </Table.Head>
+          <Table.Head align="end" className={widths.turns}>
+            Turns
+          </Table.Head>
+          <Table.Head align="end" className={widths.tokens}>
+            Tokens
+          </Table.Head>
         </Table.Row>
       }
       computeItemKey={run => `${run.routine}/${run.id}`}
       getRowProps={run => ({
-        className: 'cursor-pointer',
         onClick: getRowClickHandler(getRunPath(run.routine, run.id)),
       })}
       renderCells={run => (
@@ -113,20 +118,20 @@ export function RunsTable({ runs, total, hasRoutineColumn, onEndReached }: RunsT
               {run.id}
             </Link>
           </Table.Cell>
-          <Table.Cell className="text-fg-secondary max-sm:hidden">
+          <Table.Cell tone="secondary" className="max-sm:hidden">
             {getTriggerLabel(run.trigger)}
           </Table.Cell>
-          <Table.Cell className="text-fg-secondary">
+          <Table.Cell tone="secondary">
             <RelativeTime iso={run.startedAt} className="block w-fit" />
             <span aria-hidden="true" className="block text-body-sm text-fg-muted tabular-nums">
               {formatDayTime(run.startedAt)}
             </span>
           </Table.Cell>
-          <Table.Cell className="text-right text-fg tabular-nums">
+          <Table.Cell align="end">
             <RunDuration run={run} />
           </Table.Cell>
-          <Table.Cell className="text-right text-fg tabular-nums">{run.numTurns ?? '-'}</Table.Cell>
-          <Table.Cell className="text-right text-fg tabular-nums">
+          <Table.Cell align="end">{run.numTurns ?? '-'}</Table.Cell>
+          <Table.Cell align="end">
             {run.tokens === null ? '-' : formatTokens(getTokenTotal(run.tokens))}
           </Table.Cell>
         </>

@@ -50,13 +50,35 @@ function MarkdownTable({ children }: MarkdownTableProps) {
 
 const components: Components = { table: MarkdownTable };
 
+type MarkdownSize = 'medium' | 'small';
+
+type MarkdownListSpacing = 'default' | 'none';
+
+const sizeClassNames: Record<MarkdownSize, string> = {
+  medium: '',
+  small: 'text-body-sm prose-ul:my-1 prose-ul:pl-4',
+};
+
+const listSpacingClassNames: Record<MarkdownListSpacing, string> = {
+  default: '',
+  none: 'prose-ul:my-0',
+};
+
 interface MarkdownProps {
   source: string;
   minHeadingLevel: HeadingLevel;
+  size?: MarkdownSize;
+  listSpacing?: MarkdownListSpacing;
   className?: string;
 }
 
-export function Markdown({ source, minHeadingLevel, className }: MarkdownProps) {
+export function Markdown({
+  source,
+  minHeadingLevel,
+  size = 'medium',
+  listSpacing = 'default',
+  className,
+}: MarkdownProps) {
   const remarkPlugins: Options['remarkPlugins'] = [
     remarkGfm,
     remarkBreaks,
@@ -72,6 +94,8 @@ export function Markdown({ source, minHeadingLevel, className }: MarkdownProps) 
         'prose-pre:rounded-lg prose-pre:border prose-pre:border-line-faint prose-pre:bg-raised prose-pre:p-3 prose-pre:font-mono prose-pre:text-body-sm prose-pre:text-fg-prose',
         'prose-code:rounded-sm prose-code:bg-neutral-soft prose-code:px-1 prose-code:py-0.5 prose-code:font-mono prose-code:text-body-sm prose-code:font-normal prose-code:text-fg prose-code:before:content-none prose-code:after:content-none',
         '[&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-inherit',
+        sizeClassNames[size],
+        listSpacingClassNames[listSpacing],
         className,
       )}
     >

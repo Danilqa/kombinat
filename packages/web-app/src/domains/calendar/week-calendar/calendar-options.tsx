@@ -1,5 +1,5 @@
 import { Ellipsis } from 'lucide-react';
-import { Button, DropdownMenu } from 'design-system';
+import { Button, DropdownMenu, Icon } from 'design-system';
 
 interface CalendarOptionsProps {
   isHighlightingOverlaps: boolean;
@@ -16,7 +16,10 @@ export function CalendarOptions({
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <Button variant="tertiary" size="icon-small" aria-label="Calendar options">
-          <Ellipsis className="transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-90" />
+          <Icon
+            icon={Ellipsis}
+            className="transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-90"
+          />
         </Button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Content>

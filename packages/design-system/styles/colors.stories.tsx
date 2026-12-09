@@ -21,6 +21,9 @@ const GROUPS: SwatchGroup[] = [
       { name: 'hover', className: 'bg-hover' },
       { name: 'pressed', className: 'bg-pressed' },
       { name: 'scrim', className: 'bg-scrim' },
+      { name: 'glass', className: 'bg-glass' },
+      { name: 'glass-light', className: 'bg-glass-light' },
+      { name: 'shade', className: 'bg-shade' },
     ],
   },
   {
@@ -53,6 +56,7 @@ const GROUPS: SwatchGroup[] = [
       { name: 'warning-soft', className: 'bg-warning-soft' },
       { name: 'info-soft', className: 'bg-info-soft' },
       { name: 'neutral-soft', className: 'bg-neutral-soft' },
+      { name: 'info-line', className: 'bg-info-line' },
     ],
   },
   {

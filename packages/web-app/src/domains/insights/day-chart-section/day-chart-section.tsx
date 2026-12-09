@@ -44,7 +44,7 @@ export function DayChartSection({ title, aside, bars }: DayChartSectionProps) {
   return (
     <section>
       <SectionHeader.Root aside={aside}>{title}</SectionHeader.Root>
-      <Card.Root className="gap-1.5 p-4">
+      <Card.Root padding="small" className="gap-1.5">
         <ol
           aria-label={title}
           className={cn('flex', hasCaptions ? 'gap-1.5 sm:gap-2' : 'gap-0.5')}
@@ -59,7 +59,7 @@ export function DayChartSection({ title, aside, bars }: DayChartSectionProps) {
                 segments={bar.segments}
                 maxTotal={maxTotal}
                 caption={hasCaptions ? formatWeekday(date) : null}
-                className="h-32"
+                size="large"
                 tabIndex={index === focusedIndex ? 0 : -1}
               />
             );

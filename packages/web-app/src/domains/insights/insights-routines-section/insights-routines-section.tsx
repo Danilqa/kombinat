@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Card, EmptyState, Table, SectionHeader, cn } from 'design-system';
+import { Card, EmptyState, Table, SectionHeader } from 'design-system';
 import type { Insights, InsightsRoutine } from 'domains/insights/types';
 import { formatTokens, formatTokenShare } from 'domains/run/utils';
 import { formatDuration } from 'utils/date-time';
@@ -29,7 +29,7 @@ function RoutineRow({ routine }: RoutineRowProps) {
   const getRowClickHandler = useRowLink();
   const path = getRoutinePath(routine.routine);
   return (
-    <Table.Row className="cursor-pointer" onClick={getRowClickHandler(path)}>
+    <Table.Row onClick={getRowClickHandler(path)}>
       <Table.Cell className="w-full max-w-0">
         <Link
           to={path}
@@ -40,22 +40,17 @@ function RoutineRow({ routine }: RoutineRowProps) {
         </Link>
         <ShareBar share={routine.share} />
       </Table.Cell>
-      <Table.Cell className="text-right tabular-nums">
+      <Table.Cell align="end">
         {routine.tokens === null ? '-' : formatTokens(routine.tokens)}
       </Table.Cell>
-      <Table.Cell className="text-right text-fg-secondary tabular-nums max-sm:hidden">
+      <Table.Cell align="end" tone="secondary" className="max-sm:hidden">
         {routine.tokens === null ? '-' : formatTokenShare(routine.share)}
       </Table.Cell>
-      <Table.Cell className="text-right tabular-nums">{routine.runs}</Table.Cell>
-      <Table.Cell
-        className={cn(
-          'text-right tabular-nums',
-          routine.failed > 0 ? 'text-negative' : 'text-fg-secondary',
-        )}
-      >
+      <Table.Cell align="end">{routine.runs}</Table.Cell>
+      <Table.Cell align="end" tone={routine.failed > 0 ? 'negative' : 'secondary'}>
         {routine.failed}
       </Table.Cell>
-      <Table.Cell className="text-right text-fg-secondary tabular-nums max-md:hidden">
+      <Table.Cell align="end" tone="secondary" className="max-md:hidden">
         {formatDuration(routine.averageRunMs)}
       </Table.Cell>
     </Table.Row>
@@ -81,11 +76,15 @@ export function InsightsRoutinesSection({ insights }: InsightsRoutinesSectionPro
             <Table.Header>
               <Table.Row>
                 <Table.Head>Routine</Table.Head>
-                <Table.Head className="text-right">Tokens</Table.Head>
-                <Table.Head className="text-right max-sm:hidden">Share</Table.Head>
-                <Table.Head className="text-right">Runs</Table.Head>
-                <Table.Head className="text-right">Failed</Table.Head>
-                <Table.Head className="text-right max-md:hidden">Average run time</Table.Head>
+                <Table.Head align="end">Tokens</Table.Head>
+                <Table.Head align="end" className="max-sm:hidden">
+                  Share
+                </Table.Head>
+                <Table.Head align="end">Runs</Table.Head>
+                <Table.Head align="end">Failed</Table.Head>
+                <Table.Head align="end" className="max-md:hidden">
+                  Average run time
+                </Table.Head>
               </Table.Row>
             </Table.Header>
             <Table.Body>

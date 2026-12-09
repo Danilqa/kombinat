@@ -1,7 +1,7 @@
 import { History, Loader, Play, Search, Workflow } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Badge, Command, Kbd, useDebouncedValue, useLiveText } from 'design-system';
+import { Badge, Command, Kbd, useDebouncedValue, useLiveText, Icon } from 'design-system';
 import type { RoutineSummary } from 'domains/routine/types';
 import type { RunRecord } from 'domains/run/types';
 import { formatRelativeCompact } from 'utils/date-time';
@@ -116,11 +116,7 @@ function RunNowItem({ routine, isStarting, isDisabled, onSelect }: RunNowItemPro
       disabled={isDisabled || routine.running}
       onSelect={onSelect}
     >
-      {isStarting ? (
-        <Loader aria-hidden="true" className="spin-in-place" />
-      ) : (
-        <Play aria-hidden="true" className="fill-current" />
-      )}
+      {isStarting ? <Icon icon={Loader} spin="regular" /> : <Icon icon={Play} isFilled />}
       <span className="min-w-0 flex-1 truncate text-fg">
         Run <span className="font-medium">{routine.name}</span> now
       </span>

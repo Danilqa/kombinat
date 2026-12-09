@@ -15,7 +15,7 @@ export function ChainNode({ link, current }: ChainNodeProps) {
   const className = cn(
     'flex min-w-0 flex-col gap-0.5 rounded-md border px-3 py-2 sm:max-w-64',
     isCurrent
-      ? 'border-info/60 bg-info-tint'
+      ? 'border-info-line bg-info-tint'
       : 'border-line transition-colors hover:bg-hover focus-visible:bg-hover',
   );
   const content = (

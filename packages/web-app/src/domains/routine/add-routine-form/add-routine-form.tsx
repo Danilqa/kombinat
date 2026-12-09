@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode, type SubmitEvent } from 'react';
-import { ChevronDown, Loader, Plus, RotateCcw } from 'lucide-react';
+import { Loader, Plus, RotateCcw } from 'lucide-react';
 import { match } from 'ts-pattern';
-import { Button, Card, SectionHeader, cn } from 'design-system';
+import { Button, Card, Icon, Input, SectionHeader, Select, cn } from 'design-system';
 import { agentNameSchema } from 'domains/agent/schemas';
 import type { AgentName, AgentOption } from 'domains/agent/types';
 import { getAgentLabel } from 'domains/agent/utils';
@@ -9,9 +9,6 @@ import { ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
 import type { AddRoutineRequest, RoutineSummary, RoutineTemplate } from 'domains/routine/types';
 import { describeScheduleValue } from 'domains/routine/utils';
 import { PromptEditor } from '../prompt-editor';
-
-const INPUT_CLASS_NAME =
-  'h-8 w-full rounded-md border border-line bg-page px-2.5 font-mono text-body-sm text-fg placeholder:text-fg-faint focus-visible:border-line-strong aria-invalid:border-negative max-sm:h-11';
 
 function getFreeName(template: RoutineTemplate, routines: RoutineSummary[]): string {
   const taken = new Set<string>(routines.map(routine => routine.name));
@@ -60,35 +57,6 @@ function Field({ id, label, hint, error, children }: FieldProps) {
   );
 }
 
-interface SelectProps {
-  id: string;
-  value: string;
-  isInvalid: boolean;
-  onChange: (value: string) => void;
-  children: ReactNode;
-}
-
-function Select({ id, value, isInvalid, onChange, children }: SelectProps) {
-  return (
-    <div className="relative">
-      <select
-        id={id}
-        value={value}
-        onChange={event => onChange(event.target.value)}
-        aria-invalid={isInvalid}
-        aria-describedby={`${id}-hint`}
-        className={cn(INPUT_CLASS_NAME, 'appearance-none pr-8')}
-      >
-        {children}
-      </select>
-      <ChevronDown
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-2.5 icon-sm -translate-y-1/2 text-fg-muted"
-      />
-    </div>
-  );
-}
-
 // The template's model stays in the list even when the machine doesn't name it.
 function getModels(option: AgentOption | undefined, model: string | null): string[] {
   const models = option?.models ?? [];
@@ -112,12 +80,13 @@ interface SubmitProps {
 function Submit({ isPending, error, className }: SubmitProps) {
   return (
     <div className={cn('space-y-3', className)}>
-      <Button type="submit" className="w-full max-sm:h-11" aria-disabled={isPending || undefined}>
-        {isPending ? (
-          <Loader aria-hidden="true" className="icon-sm spin-in-place" />
-        ) : (
-          <Plus aria-hidden="true" />
-        )}
+      <Button
+        type="submit"
+        phoneSize="field"
+        className="w-full"
+        aria-disabled={isPending || undefined}
+      >
+        {isPending ? <Icon icon={Loader} size="sm" spin="regular" /> : <Plus aria-hidden="true" />}
         Add routine
       </Button>
       {error !== null && (
@@ -208,14 +177,14 @@ export function AddRoutineForm({
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-6">
         <section className="min-w-0 lg:col-start-2 lg:row-start-1">
           <SectionHeader.Root>Add to your routines</SectionHeader.Root>
-          <Card.Root className="gap-4 p-5">
+          <Card.Root padding="medium" className="gap-4">
             <Field
               id={nameId}
               label="Name"
               hint={`routines/${name}.md`}
               error={typedName === null && !isSubmitted ? null : nameError}
             >
-              <input
+              <Input
                 id={nameId}
                 value={name}
                 onChange={event => setTypedName(event.target.value)}
@@ -224,11 +193,11 @@ export function AddRoutineForm({
                 spellCheck={false}
                 aria-invalid={(typedName !== null || isSubmitted) && nameError !== null}
                 aria-describedby={`${nameId}-hint`}
-                className={INPUT_CLASS_NAME}
+                isMono
               />
             </Field>
             <Field id={cwdId} label="Working directory" hint={template.folderHint} error={cwdError}>
-              <input
+              <Input
                 id={cwdId}
                 value={cwd}
                 onChange={event => setCwd(event.target.value)}
@@ -238,11 +207,11 @@ export function AddRoutineForm({
                 spellCheck={false}
                 aria-invalid={cwdError !== null}
                 aria-describedby={`${cwdId}-hint`}
-                className={INPUT_CLASS_NAME}
+                isMono
               />
             </Field>
             <Field id={scheduleId} label="Schedule" hint={scheduleLabel} error={scheduleError}>
-              <input
+              <Input
                 id={scheduleId}
                 value={schedule}
                 onChange={event => setSchedule(event.target.value)}
@@ -251,7 +220,7 @@ export function AddRoutineForm({
                 spellCheck={false}
                 aria-invalid={scheduleError !== null}
                 aria-describedby={`${scheduleId}-hint`}
-                className={INPUT_CLASS_NAME}
+                isMono
               />
             </Field>
             {hasAgentChoice && (
@@ -269,8 +238,10 @@ export function AddRoutineForm({
                   <Select
                     id={agentId}
                     value={agent}
-                    isInvalid={isAgentMissing}
-                    onChange={value => onAgentChange(agentNameSchema.parse(value))}
+                    onChange={event => onAgentChange(agentNameSchema.parse(event.target.value))}
+                    aria-invalid={isAgentMissing}
+                    aria-describedby={`${agentId}-hint`}
+                    isMono
                   >
                     {agents.map(option => (
                       <option
@@ -293,8 +264,12 @@ export function AddRoutineForm({
                   <Select
                     id={modelId}
                     value={model ?? ''}
-                    isInvalid={false}
-                    onChange={value => onModelChange(value === '' ? null : value)}
+                    onChange={event =>
+                      onModelChange(event.target.value === '' ? null : event.target.value)
+                    }
+                    aria-invalid={false}
+                    aria-describedby={`${modelId}-hint`}
+                    isMono
                   >
                     {(model === null || agent !== template.agent) && (
                       <option value="">Default</option>

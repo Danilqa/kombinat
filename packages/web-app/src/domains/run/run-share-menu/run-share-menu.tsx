@@ -55,7 +55,7 @@ export function RunShareMenu({ run, onExport, ref }: RunShareMenuProps) {
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
           <Tooltip.Trigger asChild>
-            <Button ref={ref} variant="secondary" size="small" className="tap-area">
+            <Button ref={ref} variant="secondary" size="small" tapArea="around">
               <Share2 aria-hidden="true" />
               Share
             </Button>
@@ -89,7 +89,8 @@ export function RunShareMenu({ run, onExport, ref }: RunShareMenuProps) {
       </DropdownMenu.Root>
       <Tooltip.Content
         collisionPadding={8}
-        className={note?.isError ? 'max-w-64 text-negative' : 'max-w-64'}
+        tone={note?.isError ? 'negative' : 'default'}
+        className="max-w-64"
       >
         {note?.text}
       </Tooltip.Content>

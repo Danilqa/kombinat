@@ -29,11 +29,29 @@ function CommandDialog({ title, children, ...props }: CommandDialogProps) {
   );
 }
 
-interface CommandProps extends React.ComponentProps<typeof CommandPrimitive> {}
+type CommandSize = 'large' | 'small';
 
-function Command({ className, ...props }: CommandProps) {
+const CommandSizeContext = React.createContext<CommandSize>('large');
+
+const inputSizeClassNames: Record<CommandSize, string> = {
+  large: 'h-14 px-4 text-title-md',
+  small: 'h-10 px-3 text-body',
+};
+
+const emptySizeClassNames: Record<CommandSize, string> = {
+  large: 'py-10',
+  small: 'py-6',
+};
+
+interface CommandProps extends React.ComponentProps<typeof CommandPrimitive> {
+  size?: CommandSize;
+}
+
+function Command({ className, size = 'large', ...props }: CommandProps) {
   return (
-    <CommandPrimitive data-slot="command" className={cn('flex flex-col', className)} {...props} />
+    <CommandSizeContext value={size}>
+      <CommandPrimitive data-slot="command" className={cn('flex flex-col', className)} {...props} />
+    </CommandSizeContext>
   );
 }
 
@@ -52,11 +70,13 @@ function CommandHeader({ className, ...props }: CommandHeaderProps) {
 interface CommandInputProps extends React.ComponentProps<typeof CommandPrimitive.Input> {}
 
 function CommandInput({ className, ...props }: CommandInputProps) {
+  const size = React.use(CommandSizeContext);
   return (
     <CommandPrimitive.Input
       data-slot="command-input"
       className={cn(
-        'h-14 w-full border-b border-line bg-transparent px-4 text-title-md font-normal text-fg placeholder:text-fg-muted focus-visible:shadow-none',
+        'w-full border-b border-line bg-transparent font-normal text-fg placeholder:text-fg-muted focus-visible:shadow-none',
+        inputSizeClassNames[size],
         className,
       )}
       {...props}
@@ -82,10 +102,15 @@ function CommandList({ className, ...props }: CommandListProps) {
 interface CommandEmptyProps extends React.ComponentProps<typeof CommandPrimitive.Empty> {}
 
 function CommandEmpty({ className, ...props }: CommandEmptyProps) {
+  const size = React.use(CommandSizeContext);
   return (
     <CommandPrimitive.Empty
       data-slot="command-empty"
-      className={cn('px-3 py-10 text-center text-body text-fg-muted', className)}
+      className={cn(
+        'px-3 text-center text-body text-fg-muted',
+        emptySizeClassNames[size],
+        className,
+      )}
       {...props}
     />
   );
