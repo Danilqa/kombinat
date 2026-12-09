@@ -2,7 +2,7 @@ import { isMatching } from 'ts-pattern';
 
 import { checkHasAccount, listAccounts } from 'domains/agent/utils';
 import type { AccountStatus, DaemonStatus } from 'domains/daemon/types';
-import { checkIsRunAtWork } from 'domains/run/utils';
+import { checkIsRunAtWork } from 'domains/run/status';
 
 import { config } from '../config';
 import { readPlanUsage } from '../domains/agent/storage';

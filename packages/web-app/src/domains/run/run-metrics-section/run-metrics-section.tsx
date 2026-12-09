@@ -1,7 +1,7 @@
 import { Card, DetailList, SectionHeader } from 'design-system';
 import { Box } from 'design-system/primitives';
+import { formatMetric, getMetricLabel } from 'domains/run/metrics';
 import type { RunMetrics } from 'domains/run/types';
-import { formatMetric, getMetricLabel } from 'domains/run/utils';
 
 interface RunMetricsSectionProps {
   metrics: RunMetrics;

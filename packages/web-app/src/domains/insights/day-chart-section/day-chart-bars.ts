@@ -1,6 +1,6 @@
 import type { DayBarTone } from 'design-system';
 import type { InsightsDay } from 'domains/insights/types';
-import { formatTokens } from 'domains/run/utils';
+import { formatTokens } from 'domains/run/tokens';
 import type { DayChartBar } from './day-chart-section';
 
 function getBarTone(index: number, days: InsightsDay[]): DayBarTone {

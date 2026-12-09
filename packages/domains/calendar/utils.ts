@@ -4,9 +4,9 @@ import { cronRunsBetween } from 'utils/cron';
 import { formatClock, formatDayMonth, formatWeekday } from 'utils/date-time';
 
 import type { RoutineName } from '../routine/ids';
+import { getRunStatusLabel } from '../run/status';
 import type { RunRecord } from '../run/types';
 import type { OneTimeRun } from '../scheduler/types';
-import { getRunStatusLabel } from '../run/utils';
 import { ESTIMATE_RUNS, MAX_CALENDAR_DAYS } from './constants';
 import { calendarEntryIdSchema, type CalendarEntryId } from './ids';
 import type {
@@ -83,7 +83,7 @@ function median(values: number[]): number | null {
   return (lower + upper) / 2;
 }
 
-function checkIsFinishedRun(run: RunRecord, routine: RoutineName): boolean {
+function checkCanEstimateFromRun(run: RunRecord, routine: RoutineName): boolean {
   return run.routine === routine && run.endedAt !== null && !isMatching({ status: 'aborted' }, run);
 }
 
@@ -93,7 +93,7 @@ export function estimatePlannedMinutes(
 ): PlannedLength {
   const finished = runs
     .flatMap(run =>
-      checkIsFinishedRun(run, routine.name) && run.endedAt !== null
+      checkCanEstimateFromRun(run, routine.name) && run.endedAt !== null
         ? [(new Date(run.endedAt).getTime() - new Date(run.startedAt).getTime()) / 60_000]
         : [],
     )
@@ -110,7 +110,9 @@ export function estimatePlannedMinutes(
 // The typical cost of a run, from the last runs that reported one, newest first as runs come.
 export function estimateRunCost(routine: RoutineName, runs: RunRecord[]): number | null {
   const costs = runs
-    .flatMap(run => (checkIsFinishedRun(run, routine) && run.costUsd !== null ? [run.costUsd] : []))
+    .flatMap(run =>
+      checkCanEstimateFromRun(run, routine) && run.costUsd !== null ? [run.costUsd] : [],
+    )
     .slice(0, ESTIMATE_RUNS);
   return median(costs);
 }

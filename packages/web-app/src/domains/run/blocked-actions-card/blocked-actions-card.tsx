@@ -5,13 +5,11 @@ import { isMatching } from 'ts-pattern';
 import { Button, Callout, Icon } from 'design-system';
 import { Box, Text, HStack, VStack } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
+import { listBlockedRules } from 'domains/run/blocked-actions';
+import { checkCanContinueRun } from 'domains/run/messages';
+import { checkIsRunActive } from 'domains/run/status';
 import type { BlockedAction, RunRecord } from 'domains/run/types';
-import {
-  checkCanContinueRun,
-  checkIsRunActive,
-  getWorktreeBaseStep,
-  listBlockedRules,
-} from 'domains/run/utils';
+import { getWorktreeBaseStep } from 'domains/run/worktree';
 import { useAllowBlockedActions } from '../queries';
 
 const COPIED_MS = 1500;

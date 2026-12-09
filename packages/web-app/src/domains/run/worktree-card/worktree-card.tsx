@@ -4,8 +4,9 @@ import { isMatching, match } from 'ts-pattern';
 
 import { Button, Callout, Icon } from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
+import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord, RunWorktree, WorktreeChanges } from 'domains/run/types';
-import { checkIsRunActive, getWorktreeChangesLabel } from 'domains/run/utils';
+import { getWorktreeChangesLabel } from 'domains/run/worktree';
 import { useRemoveRunWorktree } from '../queries';
 
 const COPIED_MS = 1500;

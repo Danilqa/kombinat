@@ -1,7 +1,7 @@
 import { ShieldAlert } from 'lucide-react';
 
 import { Badge } from 'design-system';
-import { getBlockedLabel } from 'domains/run/utils';
+import { getBlockedLabel } from 'domains/run/blocked-actions';
 
 interface BlockedBadgeProps {
   count: number;

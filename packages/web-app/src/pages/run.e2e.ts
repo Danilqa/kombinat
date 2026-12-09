@@ -1,7 +1,7 @@
 import { routineNameSchema } from 'domains/routine/ids';
 import { startedRunWithIdSchema } from 'domains/routine/schemas';
+import { createRunId } from 'domains/run/run-id';
 import { runsPageSchema } from 'domains/run/schemas';
-import { createRunId } from 'domains/run/utils';
 import { expect, test } from 'e2e/web-app';
 
 const REPLY_TIMEOUT_MS = 25_000;

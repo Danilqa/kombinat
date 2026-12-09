@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { Card, DayBar, cn, getNextDayBarIndex } from 'design-system';
 import { Text, HStack, Box } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
-import { formatMetric, getMetricLabel } from 'domains/run/utils';
+import { formatMetric, getMetricLabel } from 'domains/run/metrics';
 import { getRoutinePath } from '@web-app/paths';
 
 export interface MetricBar {

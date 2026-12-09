@@ -9,8 +9,8 @@ import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import { listChainLoops } from 'domains/routine/utils';
 import { MAX_METRICS, MAX_RETRIES, MAX_RUNS, METRIC_NAME_PATTERN } from 'domains/run/constants';
 import { chainConditionSchema } from 'domains/run/schemas';
+import { parseTokenCount } from 'domains/run/tokens';
 import type { ChainCondition } from 'domains/run/types';
-import { parseTokenCount } from 'domains/run/utils';
 import { describeCron, nextCronRun, parseCron } from 'utils/cron';
 import { getErrorMessage } from 'utils/error';
 

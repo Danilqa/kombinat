@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { makeRunRecord } from './mocks';
+import {
+  checkHasRunEnded,
+  checkHasRunFailed,
+  checkIsRunActive,
+  checkIsRunAtWork,
+  getRunDurationMs,
+} from './status';
+import type { RunStatus } from './types';
+
+const STATUSES: RunStatus[] = [
+  'running',
+  'waiting',
+  'retrying',
+  'succeeded',
+  'failed',
+  'timed_out',
+  'aborted',
+];
+
+test('a run is active while it runs and while it replies to a message', () => {
+  assert.equal(checkIsRunActive(makeRunRecord({ status: 'running' })), true);
+  assert.equal(checkIsRunActive(makeRunRecord({ status: 'succeeded', replyPid: 42 })), true);
+  assert.equal(checkIsRunActive(makeRunRecord({ status: 'failed' })), false);
+});
+
+test('a run that waits for a usage limit or its next attempt is active but not at work', () => {
+  assert.equal(checkIsRunActive(makeRunRecord({ status: 'waiting' })), true);
+  assert.equal(checkIsRunAtWork(makeRunRecord({ status: 'waiting' })), false);
+  assert.equal(checkIsRunActive(makeRunRecord({ status: 'retrying' })), true);
+  assert.equal(checkIsRunAtWork(makeRunRecord({ status: 'retrying' })), false);
+  assert.equal(checkIsRunAtWork(makeRunRecord({ status: 'succeeded', replyPid: 42 })), true);
+});
+
+test('a run has ended once it stops running and waiting, even while it replies', () => {
+  const ended = STATUSES.filter(status => checkHasRunEnded({ status }));
+  assert.deepEqual(ended, ['succeeded', 'failed', 'timed_out', 'aborted']);
+  assert.equal(checkHasRunEnded(makeRunRecord({ status: 'succeeded', replyPid: 42 })), true);
+});
+
+test('a run has failed when it ended in any other way than success', () => {
+  const failed = STATUSES.filter(status => checkHasRunFailed({ status }));
+  assert.deepEqual(failed, ['failed', 'timed_out', 'aborted']);
+});
+
+test('a running run lasts until now, and one that started after now has lasted nothing yet', () => {
+  const startedAt = '2026-11-10T09:00:00.000Z';
+  const now = Date.parse(startedAt);
+  assert.equal(getRunDurationMs({ startedAt, endedAt: null }, now + 90_000), 90_000);
+  assert.equal(getRunDurationMs({ startedAt, endedAt: null }, now - 700), 0);
+});

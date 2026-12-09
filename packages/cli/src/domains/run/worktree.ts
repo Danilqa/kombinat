@@ -7,8 +7,9 @@ import { isMatching, P } from 'ts-pattern';
 
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
+import { checkIsRunActive } from 'domains/run/status';
 import type { ChangedFile, RunRecord, RunWorktree, WorktreeChanges } from 'domains/run/types';
-import { checkIsRunActive, getWorktreeBranch } from 'domains/run/utils';
+import { getWorktreeBranch } from 'domains/run/worktree';
 import { getErrorMessage } from 'utils/error';
 
 import { config } from '../../config';

@@ -1,17 +1,11 @@
 import { isMatching, match } from 'ts-pattern';
 
+import { getBlockedLabel } from 'domains/run/blocked-actions';
+import { getMetricsLabel } from 'domains/run/metrics';
+import { checkIsWaitingForSlot, getRunDurationMs, getTriggerLabel } from 'domains/run/status';
+import { formatTokens, getTokenTotal } from 'domains/run/tokens';
 import type { BlockedAction, RunRecord, RunRetry, RunWorktree } from 'domains/run/types';
-import {
-  checkIsWaitingForSlot,
-  formatTokens,
-  getMetricsLabel,
-  getBlockedLabel,
-  getRunDurationMs,
-  getTokenTotal,
-  getTriggerLabel,
-  getWorktreeBaseStep,
-  getWorktreeChangesLabel,
-} from 'domains/run/utils';
+import { getWorktreeBaseStep, getWorktreeChangesLabel } from 'domains/run/worktree';
 import { getUsageLimitLabel, toPreview } from 'domains/transcript/utils';
 import { formatDuration } from 'utils/date-time';
 

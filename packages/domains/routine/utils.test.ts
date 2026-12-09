@@ -5,6 +5,7 @@ import { routineNameSchema, type RoutineName } from './ids';
 import type { ChainedRoutine } from './types';
 import {
   formatChainRunsSummary,
+  getBudgetLabel,
   getGroupLabel,
   listChain,
   listChainLoops,
@@ -105,4 +106,13 @@ test('a group lists its own routines, all lists every routine and none the ones 
   assert.deepEqual(names('skill-loop'), ['skill-audit']);
   assert.deepEqual(names('all'), ['skill-audit', 'say-hello', 'on-call-triage']);
   assert.deepEqual(names('none'), ['say-hello']);
+});
+
+test('a budget says its dollars, its tokens or both, and a token limit never reads rounded', () => {
+  assert.equal(getBudgetLabel(null, null), null);
+  assert.equal(getBudgetLabel(2, null), '$2.00');
+  assert.equal(getBudgetLabel(null, 2_000_000), '2M tokens');
+  assert.equal(getBudgetLabel(1.5, 750_000), '$1.50 or 750K tokens');
+  assert.equal(getBudgetLabel(null, 1_250_000), '1.25M tokens');
+  assert.equal(getBudgetLabel(null, 1_234_567), '1,234,567 tokens');
 });

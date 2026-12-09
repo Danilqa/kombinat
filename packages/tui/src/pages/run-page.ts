@@ -1,7 +1,7 @@
 import { match } from 'ts-pattern';
 
+import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
-import { checkIsRunActive } from 'domains/run/utils';
 import type { TranscriptItem } from 'domains/transcript/types';
 
 import { runHeaderLines } from '../domains/run/run-header';

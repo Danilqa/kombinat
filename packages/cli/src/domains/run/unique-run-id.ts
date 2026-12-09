@@ -2,7 +2,7 @@ import fs from 'node:fs';
 
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
-import { createRunId } from 'domains/run/utils';
+import { createRunId } from 'domains/run/run-id';
 
 import { listRoutineQueuedRuns } from './queued-runs';
 import { getQueuedWebhookRunId, getRunsDir, getWebhookQueueDir } from './storage';

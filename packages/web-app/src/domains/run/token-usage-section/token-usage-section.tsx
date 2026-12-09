@@ -1,9 +1,9 @@
 import { ChevronDown } from 'lucide-react';
 import { Card, DayBar, Icon, SectionHeader, Stat, cn } from 'design-system';
 import { HStack, Text, Box, VStack, Grid } from 'design-system/primitives';
+import { formatTokens, formatTokenShare, getTokenTotal } from 'domains/run/tokens';
 import type { TokenCounts, TokenDay, TokenUsage } from 'domains/run/types';
-import { formatTokens, formatTokenShare, getTokenTotal, parseLocalDate } from 'domains/run/utils';
-import { formatDayMonth, formatWeekday } from 'utils/date-time';
+import { formatDayMonth, formatWeekday, parseLocalDate } from 'utils/date-time';
 import { useStoredBoolean } from '@web-app/hooks';
 
 interface TokenDayBarProps {

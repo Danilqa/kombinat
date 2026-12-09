@@ -1,15 +1,16 @@
-import { isMatching, P } from 'ts-pattern';
+import { isMatching } from 'ts-pattern';
+
+import { toLocalDate } from 'utils/date-time';
 
 import type { RoutineName } from '../routine/ids';
-import type { RunRecord } from '../run/types';
+import { checkHasRunEnded, checkHasRunFailed, getRunDurationMs } from '../run/status';
 import {
   formatTokenShare,
-  getRunDurationMs,
   getTokenTotal,
   getTokenUsageDates,
   getTokenUsageStart,
-  toLocalDate,
-} from '../run/utils';
+} from '../run/tokens';
+import type { RunRecord } from '../run/types';
 import { getRunRetentionLabel } from '../settings/utils';
 import { INSIGHTS_PERIODS } from './constants';
 import { insightsPeriodSchema } from './schemas';
@@ -28,14 +29,6 @@ const changeFormatter = new Intl.NumberFormat('en', {
   signDisplay: 'exceptZero',
 });
 
-export function checkIsRunFinished(run: Pick<RunRecord, 'status'>): boolean {
-  return isMatching({ status: P.union('succeeded', 'failed', 'timed_out', 'aborted') }, run);
-}
-
-export function checkIsRunFailed(run: Pick<RunRecord, 'status'>): boolean {
-  return isMatching({ status: P.union('failed', 'timed_out', 'aborted') }, run);
-}
-
 // Without days the period is the first one. Anything else is not a period.
 export function parseInsightsPeriod(params: URLSearchParams): InsightsPeriod | null {
   const days = params.get('days');
@@ -52,9 +45,9 @@ function sumRuns(runs: RunRecord[]): InsightsTotals {
   let runMs = 0;
   for (const run of runs) {
     if (run.tokens !== null) tokens += getTokenTotal(run.tokens);
-    if (!checkIsRunFinished(run)) continue;
+    if (!checkHasRunEnded(run)) continue;
     finished += 1;
-    if (checkIsRunFailed(run)) failed += 1;
+    if (checkHasRunFailed(run)) failed += 1;
     // An aborted run ends when the daemon next notices its runner is gone, maybe hours later.
     if (isMatching({ status: 'aborted' }, run)) continue;
     timed += 1;
@@ -167,7 +160,7 @@ export function buildInsights(
     const day = daily[dayIndexes.get(toLocalDate(new Date(run.startedAt))) ?? -1];
     if (day === undefined) continue;
     day.runs += 1;
-    if (checkIsRunFailed(run)) day.failed += 1;
+    if (checkHasRunFailed(run)) day.failed += 1;
     if (run.tokens !== null) day.tokens += getTokenTotal(run.tokens);
   }
   const currentTotals = sumRuns(current);

@@ -1,7 +1,7 @@
 import type { InsightsMetricDay } from 'domains/insights/types';
-import { formatMetric, parseLocalDate } from 'domains/run/utils';
+import { formatMetric } from 'domains/run/metrics';
 import type { MetricBar } from './metric-card';
-import { formatDayMonth, formatWeekday } from 'utils/date-time';
+import { formatDayMonth, formatWeekday, parseLocalDate } from 'utils/date-time';
 
 const MAX_CAPTIONED_DAYS = 7;
 

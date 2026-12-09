@@ -1,6 +1,6 @@
 import { INSIGHTS_PERIOD_ERROR } from 'domains/insights/constants';
 import { buildInsights, parseInsightsPeriod } from 'domains/insights/utils';
-import { getTokenUsageStart } from 'domains/run/utils';
+import { getTokenUsageStart } from 'domains/run/tokens';
 
 import { loadRoutines } from '../domains/routine/storage';
 import { listRunsSince } from '../domains/run/storage';

@@ -1,8 +1,8 @@
 import { isMatching, P } from 'ts-pattern';
 
 import { RETRY_DELAY_MINUTES } from 'domains/run/constants';
+import { formatTokenLimit, getTokenTotal } from 'domains/run/tokens';
 import type { RunRecord, RunRetry, TokenCounts } from 'domains/run/types';
-import { formatTokenLimit, getTokenTotal } from 'domains/run/utils';
 
 export const RETRY_TEXT =
   'Your last attempt stopped with an error. Continue the task from where you stopped.';

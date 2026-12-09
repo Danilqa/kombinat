@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { isMatching } from 'ts-pattern';
 
 import { Badge, PingingStatusDot, cn } from 'design-system';
+import { getRunStatusLabel, getShownRunStatus } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
-import { getRunStatusLabel, getRunStatusTone, getShownRunStatus } from 'domains/run/utils';
+import { getRunStatusTone } from '../run-status-tone';
 
 interface RunStatusBadgeProps {
   run: Pick<RunRecord, 'status' | 'replyPid'>;

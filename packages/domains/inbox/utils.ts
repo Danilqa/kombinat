@@ -1,13 +1,10 @@
 import { isMatching, match } from 'ts-pattern';
 
 import type { RoutineName } from '../routine/ids';
+import { getBlockedLabel } from '../run/blocked-actions';
+import { checkHasFindings } from '../run/outcome';
+import { checkIsRunActive, getRunStatusLabel } from '../run/status';
 import type { RunRecord } from '../run/types';
-import {
-  checkHasFindings,
-  checkIsRunActive,
-  getBlockedLabel,
-  getRunStatusLabel,
-} from '../run/utils';
 import { DEFAULT_NOTIFY_LEVEL, INBOX_GROUPS, MAX_RUN_NOTIFICATIONS } from './constants';
 import { notifyLevelsSchema } from './schemas';
 import type {

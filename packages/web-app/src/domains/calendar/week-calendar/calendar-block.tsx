@@ -4,7 +4,7 @@ import { Icon, cn } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { getCalendarEntryTitle } from 'domains/calendar/utils';
-import { getRunStatusLabel } from 'domains/run/utils';
+import { getRunStatusLabel } from 'domains/run/status';
 import { formatClock } from 'utils/date-time';
 import { getRoutinePath, getRunPath } from '@web-app/paths';
 import { getBlockStyle, getBlockVariant } from './block-styles';

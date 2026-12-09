@@ -19,6 +19,8 @@ import {
   sendRunMessage,
   sendWaitAction,
 } from 'domains/run/requests';
+import { compareRunsByNewest } from 'domains/run/runs-page';
+import { checkIsRunActive } from 'domains/run/status';
 import type {
   RunMessage,
   RunRecord,
@@ -26,7 +28,6 @@ import type {
   RunsPage,
   UsageLimitWaitAction,
 } from 'domains/run/types';
-import { checkIsRunActive, compareRunsByNewest } from 'domains/run/utils';
 import { api } from '@web-app/api';
 import { getPollInterval } from '@web-app/polling';
 import {

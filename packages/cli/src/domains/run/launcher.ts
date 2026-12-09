@@ -2,8 +2,8 @@ import { spawn } from 'node:child_process';
 
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
+import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
-import { checkIsRunActive } from 'domains/run/utils';
 
 import { config, getCliArgs } from '../../config';
 import type { ChatMessage } from './event-log';

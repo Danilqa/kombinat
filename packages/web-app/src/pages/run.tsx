@@ -6,8 +6,9 @@ import { Button, Card, ErrorState, LoadingState, PageHeader, Separator, Tabs } f
 import { Text, HStack, Box } from 'design-system/primitives';
 import { routineNameSchema } from 'domains/routine/ids';
 import { runIdSchema } from 'domains/run/ids';
+import { checkIsRunActive } from 'domains/run/status';
 import type { RunWithTranscript } from 'domains/run/types';
-import { checkIsRunActive, getCheckoutCwd } from 'domains/run/utils';
+import { getCheckoutCwd } from 'domains/run/worktree';
 import type { Transcript } from 'domains/transcript/types';
 import { useMarkRunsRead } from '@web-app/domains/inbox/queries';
 import {

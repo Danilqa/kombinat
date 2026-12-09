@@ -6,8 +6,9 @@ import { isMatching, match } from 'ts-pattern';
 import { Button, Icon, Textarea } from 'design-system';
 import { Box, Text, HStack } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
+import { getActiveRunMessageTiming } from 'domains/run/messages';
+import { checkIsRunActive, checkIsRunWaiting } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
-import { checkIsRunActive, checkIsRunWaiting, getActiveRunMessageTiming } from 'domains/run/utils';
 import type { MessageTiming } from 'domains/transcript/types';
 import { useSendRunMessage } from '../queries';
 

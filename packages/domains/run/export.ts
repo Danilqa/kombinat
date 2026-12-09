@@ -17,15 +17,9 @@ import {
   getUsageLimitLabel,
   getUsageLimitPauseLabel,
 } from '../transcript/utils';
+import { checkIsRunActive, getRunDurationMs, getRunStatusLabel, getTriggerLabel } from './status';
+import { formatTokens, getTokenTotal } from './tokens';
 import type { RunRecord, RunWithTranscript, TokenCounts } from './types';
-import {
-  checkIsRunActive,
-  formatTokens,
-  getRunDurationMs,
-  getRunStatusLabel,
-  getTokenTotal,
-  getTriggerLabel,
-} from './utils';
 
 // Long tool inputs and results are mostly file contents and logs, which bury the steps a reader came for.
 const MAX_TOOL_TEXT_LENGTH = 4000;

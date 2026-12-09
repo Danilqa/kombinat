@@ -66,7 +66,7 @@ packages/
     primitives/                   Box, Text, HStack, VStack and Grid, one folder each, exported as `design-system/primitives`.
     <component>/                  One folder per component.
   domains/                        Pure TypeScript. No React.
-    <domain>/                     ids.ts, types.ts, schemas.ts, requests.ts, constants.ts, utils.ts, mocks.ts.
+    <domain>/                     ids.ts, types.ts, schemas.ts, requests.ts, constants.ts, mocks.ts, and its rules and labels in utils.ts or one file per concept: run/status.ts, run/worktree.ts.
   web-app/src/                    The browser dashboard.
     main.tsx  app.tsx  app-providers.tsx  app-routes.tsx
     api.ts                        The ky client of the daemon's API.
@@ -118,7 +118,7 @@ A part that two components use gets a folder of its own.
 - A component that knows no domain goes in `design-system`. One that knows a domain goes in that domain's folder in `web-app`, the domain whose request or type it is built on, not the page it appears on.
 - A request goes in `packages/domains/<domain>/requests.ts`, and its hook in `packages/web-app/src/domains/<domain>/queries.ts`. Only `queries.ts` files call the requests and React Query, and only `utils/api.ts` imports ky: every client comes from its `createApi`.
 - A page puts domains together, so it goes in `pages/`, and what surrounds every page goes in `layout/`.
-- A rule or a label that the daemon, the TUI and the dashboard share goes in `packages/domains/<domain>/utils.ts`.
+- A rule or a label that the daemon, the TUI and the dashboard share goes in `packages/domains/<domain>/`, in the file named after its concept, such as `run/status.ts`, or in `utils.ts` in a small domain.
 - A new domain gets a folder in `packages/domains`, and one in `cli`, `web-app` or `tui` only once that app has code for it.
 
 ## Architecture
@@ -149,7 +149,7 @@ Each has an order of levels. A domain imports only the domains on the levels bef
 - Shared, and the same in `web-app` and `tui`: `agent`, `transcript`, `scheduler`, `daemon`, `webhook`, `settings` and `release`, then `run`, then `routine`, `calendar`, `inbox` and `insights`. Besides, a shared domain may import the `ids.ts` of any other, which imports only zod.
 - Daemon: `agent`, `settings`, `inbox` and `release`, then `routine`, then `run`, then `webhook`, then `scheduler`.
 
-A shared domain can have `ids.ts`, `types.ts`, `schemas.ts` (zod), `requests.ts` (each request takes the `Api` of `utils/api` first), `constants.ts`, `utils.ts` and `mocks.ts`. `routine` also has `templates.ts`, the ready routines of New routine, `run` has `export.ts`, a run as one Markdown file to share, with its secrets hidden, and `calendar` has `forecast.ts`, the forecast of each Claude account's weekly limit. Inside `packages/domains`, files import each other by relative path. Other packages import them per file, such as `domains/run/utils`.
+A shared domain can have `ids.ts`, `types.ts`, `schemas.ts` (zod), `requests.ts` (each request takes the `Api` of `utils/api` first), `constants.ts` and `mocks.ts`. It keeps its rules and labels in files named after the concept, as its daemon half does: `run` has `status.ts`, `outcome.ts`, `messages.ts`, `blocked-actions.ts`, `worktree.ts`, `runs-page.ts`, `retention.ts`, `tokens.ts`, `metrics.ts`, `run-id.ts` and `export.ts`, a run as one Markdown file to share, with its secrets hidden. A small domain keeps them in one `utils.ts`, and there is no `run/utils.ts`. `routine` also has `templates.ts`, the ready routines of New routine, and `calendar` has `forecast.ts`, the forecast of each Claude account's weekly limit. Inside `packages/domains`, files import each other by relative path. Other packages import them per file, such as `domains/run/status`.
 
 The domain map, definitions and invariants are in [packages/domains/README.md](packages/domains/README.md).
 

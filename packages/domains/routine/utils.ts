@@ -3,9 +3,11 @@ import { match } from 'ts-pattern';
 import { describeCron, parseCron } from 'utils/cron';
 
 import type { AgentName } from '../agent/types';
+import { RETRY_DELAY_MINUTES } from '../run/constants';
 import type { RunId } from '../run/ids';
+import { getRunStatusLabel, getShownRunStatus } from '../run/status';
+import { formatTokenLimit } from '../run/tokens';
 import type { RunRecord } from '../run/types';
-import { getRunStatusLabel, getShownRunStatus } from '../run/utils';
 import { ALL_GROUPS, NO_GROUP } from './constants';
 import type { RoutineName } from './ids';
 import type {
@@ -183,4 +185,35 @@ export function formatChainRunsSummary(chain: ChainRunLink[]): string {
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
   return [...counts].map(([label, count]) => `${count} ${label}`).join(' · ');
+}
+
+export function getRetriesLabel(retries: number): string {
+  // Keeps the number and its unit on one line.
+  return `${retries} after an error, ${RETRY_DELAY_MINUTES}\u00a0min apart`;
+}
+
+export function getRunCountLabel(runs: number, maxParallel: number): string {
+  const pace = match(maxParallel)
+    .with(1, () => 'one after another')
+    .when(
+      count => count >= runs,
+      () => 'all at once',
+    )
+    .otherwise(count => `${count} at once`);
+  return `${runs} each time, ${pace}`;
+}
+
+export function getQueuedRunsLabel(count: number): string {
+  return `${count} ${count === 1 ? 'run' : 'runs'} queued`;
+}
+
+export function getBudgetLabel(
+  maxBudgetUsd: number | null,
+  maxBudgetTokens: number | null,
+): string | null {
+  const limits = [
+    ...(maxBudgetUsd === null ? [] : [`$${maxBudgetUsd.toFixed(2)}`]),
+    ...(maxBudgetTokens === null ? [] : [`${formatTokenLimit(maxBudgetTokens)} tokens`]),
+  ];
+  return limits.length === 0 ? null : limits.join(' or ');
 }

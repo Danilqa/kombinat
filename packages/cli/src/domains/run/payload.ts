@@ -5,8 +5,8 @@ import { match } from 'ts-pattern';
 
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
+import { getRunStatusLabel } from 'domains/run/status';
 import type { RunRecord, RunTrigger } from 'domains/run/types';
-import { getRunStatusLabel } from 'domains/run/utils';
 
 import { getRunsDir } from './storage';
 

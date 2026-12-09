@@ -5,12 +5,8 @@ import { Text } from 'design-system/primitives';
 import { getAccountLabel } from 'domains/agent/utils';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainLink, RoutineSummary } from 'domains/routine/types';
-import {
-  getBudgetLabel,
-  getChainConditionLabel,
-  getRetriesLabel,
-  getRunCountLabel,
-} from 'domains/run/utils';
+import { getBudgetLabel, getRetriesLabel, getRunCountLabel } from 'domains/routine/utils';
+import { getChainConditionLabel } from 'domains/run/outcome';
 import type { ChainCondition } from 'domains/run/types';
 import { getPollIntervalLabel, getWebhookPath } from 'domains/webhook/utils';
 import { getGroupPath, getRoutinePath } from '@web-app/paths';

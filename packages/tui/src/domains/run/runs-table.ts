@@ -1,6 +1,7 @@
 import type { RoutineName } from 'domains/routine/ids';
+import { getRunDurationMs, getTriggerLabel } from 'domains/run/status';
+import { formatTokens, getTokenTotal } from 'domains/run/tokens';
 import type { RunsPage } from 'domains/run/types';
-import { formatTokens, getRunDurationMs, getTokenTotal, getTriggerLabel } from 'domains/run/utils';
 import { formatDuration, formatRelativeCompact } from 'utils/date-time';
 
 import type { ContentLine } from '../../page-content';

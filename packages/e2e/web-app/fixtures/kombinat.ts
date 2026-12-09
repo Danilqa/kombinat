@@ -10,9 +10,10 @@ import type { InboxState } from 'domains/inbox/types';
 import { routineNameSchema } from 'domains/routine/ids';
 import type { MemoryChange } from 'domains/routine/types';
 import { makeRunRecord } from 'domains/run/mocks';
+import { createRunId } from 'domains/run/run-id';
 import { runRecordSchema } from 'domains/run/schemas';
+import { checkIsRunActive, checkIsRunAtWork } from 'domains/run/status';
 import type { RunRecord, RunWorktree } from 'domains/run/types';
-import { checkIsRunActive, checkIsRunAtWork, createRunId } from 'domains/run/utils';
 import type { SchedulerState, SkipReason } from 'domains/scheduler/types';
 
 import { createWorktree, inspectWorktree } from './git';

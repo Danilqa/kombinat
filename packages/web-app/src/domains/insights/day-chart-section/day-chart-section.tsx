@@ -8,8 +8,7 @@ import {
   getNextDayBarIndex,
 } from 'design-system';
 import { HStack, Box, Text } from 'design-system/primitives';
-import { parseLocalDate } from 'domains/run/utils';
-import { formatDayMonth, formatWeekday } from 'utils/date-time';
+import { formatDayMonth, formatWeekday, parseLocalDate } from 'utils/date-time';
 
 export interface DayChartBar {
   date: string;

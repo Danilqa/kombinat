@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Card, EmptyState, SectionHeader, Table } from 'design-system';
 import { Box, Text } from 'design-system/primitives';
 import type { Insights, InsightsRoutine } from 'domains/insights/types';
-import { formatTokens, formatTokenShare } from 'domains/run/utils';
+import { formatTokens, formatTokenShare } from 'domains/run/tokens';
 import { formatDuration } from 'utils/date-time';
 import { useRowLink } from '@web-app/hooks';
 import { getRoutinePath } from '@web-app/paths';

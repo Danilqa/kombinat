@@ -4,8 +4,8 @@ import type { AccountName } from 'domains/agent/ids';
 import { getCurrentUsageLimits } from 'domains/daemon/utils';
 import type { RoutineName } from 'domains/routine/ids';
 import { checkHasWebhookOrPoll, listChainLoops } from 'domains/routine/utils';
+import { checkIsRunAtWork } from 'domains/run/status';
 import type { QueuedRun, RunRecord } from 'domains/run/types';
-import { checkIsRunAtWork } from 'domains/run/utils';
 import type {
   OneTimeRun,
   SchedulerRoutineState,

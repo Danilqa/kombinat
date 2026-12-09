@@ -14,8 +14,9 @@ import { findRoutineTemplate } from 'domains/routine/templates';
 import type { ChainLink, RoutineDetail, RoutineSummary } from 'domains/routine/types';
 import { listChain } from 'domains/routine/utils';
 import { MAX_RUNS } from 'domains/run/constants';
+import { checkIsRunActive } from 'domains/run/status';
+import { buildTokenUsages, getTokenUsageStart } from 'domains/run/tokens';
 import type { RunRecord, TokenUsage } from 'domains/run/types';
-import { buildTokenUsages, checkIsRunActive, getTokenUsageStart } from 'domains/run/utils';
 import type { OneTimeRun } from 'domains/scheduler/types';
 import {
   addOneTimeRun,

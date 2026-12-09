@@ -1,7 +1,8 @@
 import { type DetailEntry, DetailList, RelativeTime } from 'design-system';
 import { HStack, Text } from 'design-system/primitives';
+import { getTriggerLabel } from 'domains/run/status';
+import { formatTokens, getTokenTotal } from 'domains/run/tokens';
 import type { RunRecord } from 'domains/run/types';
-import { formatTokens, getTokenTotal, getTriggerLabel } from 'domains/run/utils';
 import { formatShort } from 'utils/date-time';
 import { RunDuration } from '../run-duration';
 

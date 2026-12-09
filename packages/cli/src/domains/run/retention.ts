@@ -3,8 +3,8 @@ import path from 'node:path';
 
 import { isMatching } from 'ts-pattern';
 
+import { findExpiredRuns } from 'domains/run/retention';
 import type { RunRecord } from 'domains/run/types';
-import { findExpiredRuns } from 'domains/run/utils';
 import { getErrorMessage } from 'utils/error';
 
 import { readSettings } from '../settings/storage';

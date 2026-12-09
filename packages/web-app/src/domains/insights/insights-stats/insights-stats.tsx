@@ -6,7 +6,7 @@ import {
   formatInsightsChange,
   formatRetentionNote,
 } from 'domains/insights/utils';
-import { formatTokens } from 'domains/run/utils';
+import { formatTokens } from 'domains/run/tokens';
 import { formatDuration } from 'utils/date-time';
 
 const countFormatter = new Intl.NumberFormat('en');

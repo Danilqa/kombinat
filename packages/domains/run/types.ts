@@ -29,8 +29,6 @@ export type BlockedAction = z.infer<typeof blockedActionSchema>;
 export type ChainCondition = z.infer<typeof chainConditionSchema>;
 export type QueuedRun = z.infer<typeof queuedRunSchema>;
 export type RunStatus = z.infer<typeof runStatusSchema>;
-// The names are the variants of the design-system Badge, which draws a status in its tone.
-export type RunStatusTone = 'positive' | 'negative' | 'warning' | 'info' | 'ghost';
 export type RunTrigger = z.infer<typeof runTriggerSchema>;
 export type RunMessage = z.infer<typeof runMessageSchema>;
 export type RunMetrics = z.infer<typeof runMetricsSchema>;
