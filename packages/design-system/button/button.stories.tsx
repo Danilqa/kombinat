@@ -136,3 +136,65 @@ export const PhoneSizes: Story = {
     </div>
   ),
 };
+
+const BUTTON_VARIANTS = ['primary', 'secondary', 'tertiary'] as const;
+
+const TEXT_SIZES = ['small', 'medium', 'nav'] as const;
+
+const ICON_SIZES = ['icon-small', 'icon-medium'] as const;
+
+export const AllVariants: Story = {
+  render: () => (
+    <table className="border-separate border-spacing-x-4 border-spacing-y-3 text-left">
+      <thead>
+        <tr>
+          <th className="text-body-sm font-normal text-fg-muted">variant</th>
+          {TEXT_SIZES.map(size => (
+            <th key={size} className="text-body-sm font-normal text-fg-muted">
+              {size}
+            </th>
+          ))}
+          {ICON_SIZES.map(size => (
+            <th key={size} className="text-body-sm font-normal text-fg-muted">
+              {size}
+            </th>
+          ))}
+          <th className="text-body-sm font-normal text-fg-muted">isActive</th>
+          <th className="text-body-sm font-normal text-fg-muted">aria-disabled</th>
+        </tr>
+      </thead>
+      <tbody>
+        {BUTTON_VARIANTS.map(variant => (
+          <tr key={variant}>
+            <th className="font-mono text-body-sm font-normal text-fg">{variant}</th>
+            {TEXT_SIZES.map(size => (
+              <td key={size}>
+                <Button variant={variant} size={size}>
+                  <Play aria-hidden="true" />
+                  Run now
+                </Button>
+              </td>
+            ))}
+            {ICON_SIZES.map(size => (
+              <td key={size}>
+                <Button variant={variant} size={size} aria-label="More actions">
+                  <MoreHorizontal aria-hidden="true" />
+                </Button>
+              </td>
+            ))}
+            <td>
+              <Button variant={variant} size="small" isActive>
+                Runs
+              </Button>
+            </td>
+            <td>
+              <Button variant={variant} size="small" aria-disabled>
+                Run now
+              </Button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ),
+};

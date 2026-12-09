@@ -68,6 +68,10 @@ jobs:
         run: pnpm --filter website build
       - name: Build the Storybook of the design system
         run: pnpm --filter design-system storybook:build
+      - name: Install Chromium for the story tests
+        run: pnpm --filter design-system exec playwright install --with-deps chromium
+      - name: Test every story, with its accessibility checks
+        run: pnpm --filter design-system test:stories
 
   npm-package:
     name: 📦 npm package

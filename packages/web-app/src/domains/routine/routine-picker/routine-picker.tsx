@@ -70,17 +70,17 @@ export function RoutinePicker({
             value={search}
             onValueChange={setSearch}
           />
+          <Command.Empty>
+            {routines.length === 0 ? (
+              <>
+                No routines yet. Add a markdown file to <code className="font-mono">routines/</code>{' '}
+                to create one.
+              </>
+            ) : (
+              'No routines match'
+            )}
+          </Command.Empty>
           <Command.List className="max-h-[min(20rem,50vh)]">
-            <Command.Empty>
-              {routines.length === 0 ? (
-                <>
-                  No routines yet. Add a markdown file to{' '}
-                  <code className="font-mono">routines/</code> to create one.
-                </>
-              ) : (
-                'No routines match'
-              )}
-            </Command.Empty>
             {foundRoutines.map(routine => (
               <Command.Item
                 key={routine.name}

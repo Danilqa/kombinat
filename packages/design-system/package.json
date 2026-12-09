@@ -13,7 +13,8 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "storybook": "storybook dev --port 6006 --no-open",
-    "storybook:build": "storybook build --output-dir dist"
+    "storybook:build": "storybook build --output-dir dist",
+    "test:stories": "vitest run"
   },
   "dependencies": {
     "@splidejs/splide": "4.1.4",
@@ -40,11 +41,16 @@
     "@rolldown/plugin-babel": "catalog:",
     "@storybook/addon-a11y": "10.6.9",
     "@storybook/addon-docs": "10.6.9",
+    "@storybook/addon-vitest": "10.6.9",
     "@storybook/react-vite": "10.6.9",
     "@tailwindcss/vite": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "@vitest/browser": "5.1.2",
+    "@vitest/browser-playwright": "5.1.2",
     "babel-plugin-react-compiler": "catalog:",
+    "playwright": "1.65.0",
     "storybook": "10.6.9",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "5.1.2"
   }
 }

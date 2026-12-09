@@ -135,3 +135,34 @@ function VirtualTableDemo() {
 export const Virtual: Story = {
   render: () => <VirtualTableDemo />,
 };
+
+export const CellVariants: Story = {
+  render: () => (
+    <div className="rounded-xl border border-line bg-surface">
+      <Table.Root>
+        <Table.Header>
+          <Table.Row>
+            <Table.Head>tone=&quot;default&quot;</Table.Head>
+            <Table.Head>tone=&quot;secondary&quot;</Table.Head>
+            <Table.Head>tone=&quot;negative&quot;</Table.Head>
+            <Table.Head align="end">align=&quot;end&quot;</Table.Head>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row>
+            <Table.Cell>weekly-report</Table.Cell>
+            <Table.Cell tone="secondary">Scheduled</Table.Cell>
+            <Table.Cell tone="negative">2 failed</Table.Cell>
+            <Table.Cell align="end">14m 30s</Table.Cell>
+          </Table.Row>
+          <Table.Row onClick={() => undefined}>
+            <Table.Cell>A row with onClick</Table.Cell>
+            <Table.Cell tone="secondary">gets the pointer</Table.Cell>
+            <Table.Cell tone="negative">0 failed</Table.Cell>
+            <Table.Cell align="end">2m 05s</Table.Cell>
+          </Table.Row>
+        </Table.Body>
+      </Table.Root>
+    </div>
+  ),
+};
