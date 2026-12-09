@@ -45,7 +45,7 @@ export function RoutineCard({
           <span className="text-[12.5px] text-fg-muted">{schedule}</span>
         </div>
       </div>
-      <p className="text-[14px] leading-5 text-fg-prose">{description}</p>
+      <p className="text-[14px]/5 text-fg-prose">{description}</p>
     </div>
   );
 }

@@ -167,7 +167,7 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
                   aria-disabled={save.isPending || isTooLong || undefined}
                 >
                   {save.isPending && (
-                    <Loader aria-hidden="true" className="size-3.5 spin-in-place" />
+                    <Loader aria-hidden="true" className="icon-sm spin-in-place" />
                   )}
                   Save
                 </Button>

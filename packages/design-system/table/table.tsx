@@ -69,7 +69,7 @@ function TableFrame({ header, tableClassName, children }: TableFrameProps) {
         <div
           aria-hidden="true"
           inert
-          className="sticky top-below-headers z-10 -mx-px -mt-px h-[calc(var(--table-header-height,36px)+2px)] bg-page"
+          className="sticky top-below-headers z-raised -mx-px -mt-px h-[calc(var(--table-header-height,36px)+2px)] bg-page"
         >
           <div
             ref={copyScrollerRef}
@@ -82,7 +82,7 @@ function TableFrame({ header, tableClassName, children }: TableFrameProps) {
       <div
         ref={scrollerRef}
         className={cn(
-          'relative overflow-x-auto rounded-[calc(var(--radius-xl)-1px)]',
+          'relative overflow-x-auto rounded-xl-inner',
           header && '-mt-[calc(var(--table-header-height,36px)+1px)]',
         )}
       >
@@ -320,7 +320,7 @@ function TableCell({ className, ...props }: TableCellProps) {
     <td
       data-slot="table-cell"
       className={cn(
-        'h-11 px-2 py-2 align-middle text-body whitespace-nowrap text-fg first:pl-4 last:pr-4',
+        'h-11 p-2 align-middle text-body whitespace-nowrap text-fg first:pl-4 last:pr-4',
         className,
       )}
       {...props}

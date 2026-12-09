@@ -98,7 +98,7 @@ export function RunNowButton({
       {error && (
         <span
           role="alert"
-          className="max-w-56 animate-in truncate text-body-sm text-negative duration-200 fade-in slide-in-from-right-1"
+          className="max-w-56 animate-in truncate text-body-sm text-negative duration-md fade-in slide-in-from-right-1"
           title={error.message}
         >
           {error.message}
@@ -121,11 +121,11 @@ export function RunNowButton({
               onClick={runNow}
             >
               {isUnavailable ? (
-                <Loader aria-hidden="true" className="size-3.5 spin-in-place" />
+                <Loader aria-hidden="true" className="icon-sm spin-in-place" />
               ) : (
                 <Play
                   aria-hidden="true"
-                  className="size-3.5 fill-current transition-transform duration-200 ease-out-quint group-hover/button:translate-x-0.5"
+                  className="icon-sm fill-current transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
                 />
               )}
               {isRunning ? 'Running' : 'Run now'}
@@ -153,7 +153,7 @@ export function RunNowButton({
                       >
                         <ChevronDown
                           aria-hidden="true"
-                          className="transition-transform duration-200 ease-out-quint group-data-[state=open]/button:rotate-180"
+                          className="transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180"
                         />
                       </Button>
                     </Tooltip.Trigger>

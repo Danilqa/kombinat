@@ -21,7 +21,7 @@ function CurrentTimeLine({ now, dayStart }: CurrentTimeLineProps) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 z-5 h-0.5 bg-warning"
+      className="pointer-events-none absolute inset-x-0 z-marker h-0.5 bg-warning"
       style={{ top: `calc(${getLengthForMinutes(getMinutesIntoDay(now, dayStart))} - 1px)` }}
     >
       <span className="absolute -top-0.75 left-0 size-2 rounded-full bg-warning" />
@@ -51,7 +51,7 @@ function DayColumn({ dayTime, entries, now, routinesById, isDetailed }: DayColum
     >
       {/* One fade per day when its runs arrive, not hundreds of block fades at once. */}
       {positioned.length > 0 && (
-        <div className="absolute inset-0 z-10 animate-in duration-150 ease-out-quint fade-in">
+        <div className="absolute inset-0 z-raised animate-in duration-sm ease-out-quint fade-in">
           {positioned.map(item => (
             <CalendarBlock
               key={item.entry.id}

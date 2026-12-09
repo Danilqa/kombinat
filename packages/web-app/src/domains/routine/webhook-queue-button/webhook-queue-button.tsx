@@ -24,7 +24,7 @@ export function WebhookQueueButton({ routine, count, look = 'button' }: WebhookQ
   const trigger = match(look)
     .with('button', () => (
       <Button variant="tertiary" size="small">
-        <ListOrdered aria-hidden="true" className="size-3.5" />
+        <ListOrdered aria-hidden="true" className="icon-sm" />
         {count} in queue
         {routineLabel}
       </Button>
@@ -49,7 +49,7 @@ export function WebhookQueueButton({ routine, count, look = 'button' }: WebhookQ
       <Popover.Content
         align="end"
         aria-label={`Webhook queue of ${routine}`}
-        className="w-96 max-w-[calc(100vw-2rem)] px-0 py-0"
+        className="w-96 max-w-[calc(100vw-2rem)] p-0"
         onClick={event => event.stopPropagation()}
       >
         <div className="border-b border-line px-3 py-2.5">

@@ -20,7 +20,7 @@ function FooterLink({ href, children }: FooterLinkProps) {
       {/* Takes back the icon's inner padding, so the gap before the next "·" matches the others. */}
       <ArrowUpRight
         aria-hidden="true"
-        className="-mr-0.75 size-3 transition-transform duration-200 ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="-mr-0.75 icon-xs transition-transform duration-md ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
       />
     </a>
   );

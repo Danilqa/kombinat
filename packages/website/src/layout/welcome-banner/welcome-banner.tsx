@@ -173,7 +173,7 @@ function ExternalLink({ href, children, ...props }: ExternalLinkProps) {
       {children}
       <ArrowUpRight
         aria-hidden="true"
-        className="transition-transform duration-200 ease-out-quint group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5"
+        className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5"
       />
     </a>
   );
@@ -248,11 +248,11 @@ function ExploreLinks() {
         <li key={to}>
           <Link
             to={to}
-            className="group flex h-full flex-col gap-2 rounded-xl border border-line bg-page/60 p-3 transition-[translate,border-color,background-color] duration-200 ease-out-quint hover:-translate-y-0.5 hover:border-line-strong hover:bg-raised active:translate-y-0"
+            className="group flex h-full flex-col gap-2 rounded-xl border border-line bg-page/60 p-3 transition-[translate,border-color,background-color] duration-md ease-out-quint hover:-translate-y-0.5 hover:border-line-strong hover:bg-raised active:translate-y-0"
           >
             <Icon
               aria-hidden="true"
-              className="size-4 text-fg-muted transition-[color,scale] duration-200 ease-out-quint group-hover:scale-110 group-hover:text-fg"
+              className="icon-md text-fg-muted transition-[color,scale] duration-md ease-out-quint group-hover:scale-110 group-hover:text-fg"
             />
             <span className="flex flex-col">
               <span className="text-body font-medium text-fg">{title}</span>
@@ -272,7 +272,7 @@ function HowToInstallButton() {
       How to install
       <ArrowRight
         aria-hidden="true"
-        className="transition-transform duration-200 ease-out-quint group-hover/button:translate-x-0.5"
+        className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
       />
     </Button>
   );
@@ -298,7 +298,7 @@ function CarouselControls({ slides }: CarouselControlsProps) {
           >
             <span
               className={cn(
-                'block h-1.5 rounded-full transition-[width,background-color] duration-300 ease-out-quint',
+                'block h-1.5 rounded-full transition-[width,background-color] duration-lg ease-out-quint',
                 index === selectedIndex ? 'w-5 bg-fg' : 'w-1.5 bg-fg-faint group-hover:bg-fg-muted',
               )}
             />
@@ -314,7 +314,7 @@ function CarouselControls({ slides }: CarouselControlsProps) {
         >
           <ChevronLeft
             aria-hidden="true"
-            className="transition-transform duration-200 ease-out-quint group-hover/button:-translate-x-0.5"
+            className="transition-transform duration-md ease-out-quint group-hover/button:-translate-x-0.5"
           />
         </Button>
         <span className="min-w-9 text-center text-body-sm text-fg-muted tabular-nums">
@@ -323,7 +323,7 @@ function CarouselControls({ slides }: CarouselControlsProps) {
         <Button variant="tertiary" size="icon-small" aria-label="Next card" onClick={scrollNext}>
           <ChevronRight
             aria-hidden="true"
-            className="transition-transform duration-200 ease-out-quint group-hover/button:translate-x-0.5"
+            className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
           />
         </Button>
       </div>
@@ -399,7 +399,7 @@ export function WelcomeBanner() {
                   See its runs
                   <ArrowRight
                     aria-hidden="true"
-                    className="transition-transform duration-200 ease-out-quint group-hover/button:translate-x-0.5"
+                    className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
                   />
                 </Link>
               </Button>

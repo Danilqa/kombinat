@@ -42,7 +42,7 @@ export function TranscriptSearch({
       role="search"
       className="flex h-9 w-full items-center gap-1 rounded-full border border-line bg-surface pr-1 pl-3 transition-colors focus-within:border-line-strong max-sm:h-11 sm:w-80"
     >
-      <Search aria-hidden="true" className="size-3.5 shrink-0 text-fg-muted" />
+      <Search aria-hidden="true" className="icon-sm shrink-0 text-fg-muted" />
       <label htmlFor={id} className="sr-only">
         Search the transcript
       </label>
@@ -69,7 +69,7 @@ export function TranscriptSearch({
             aria-disabled={!canMove || undefined}
             onClick={() => onMove(-1)}
           >
-            <ChevronUp aria-hidden="true" className="size-4" />
+            <ChevronUp aria-hidden="true" className="icon-md" />
             <span className="sr-only">Previous match</span>
           </Button>
           <Button
@@ -79,13 +79,13 @@ export function TranscriptSearch({
             aria-disabled={!canMove || undefined}
             onClick={() => onMove(1)}
           >
-            <ChevronDown aria-hidden="true" className="size-4" />
+            <ChevronDown aria-hidden="true" className="icon-md" />
             <span className="sr-only">Next match</span>
           </Button>
         </>
       )}
       <Button variant="tertiary" size="icon-small" className="max-sm:size-9" onClick={onClose}>
-        <X aria-hidden="true" className="size-3.5" />
+        <X aria-hidden="true" className="icon-sm" />
         <span className="sr-only">Close search</span>
       </Button>
     </div>

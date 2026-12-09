@@ -23,13 +23,13 @@ function StepCard({ progress, icon, title, note, className }: StepCardProps) {
     <div
       style={toPopStyle(progress)}
       className={cn(
-        'flex shrink-0 flex-col items-center gap-2 rounded-xl border border-line bg-surface px-4 py-4 text-center',
+        'flex shrink-0 flex-col items-center gap-2 rounded-xl border border-line bg-surface p-4 text-center',
         className,
       )}
     >
       {icon}
-      <div className="text-[16px] leading-5.25 font-semibold">{title}</div>
-      {note !== undefined && <div className="text-[13px] leading-4.5 text-fg-muted">{note}</div>}
+      <div className="text-[16px]/5.25 font-semibold">{title}</div>
+      {note !== undefined && <div className="text-nav/4.5 text-fg-muted">{note}</div>}
     </div>
   );
 }
@@ -77,7 +77,7 @@ export function TeamFlowScene({ time }: TeamFlowSceneProps) {
             <GitPullRequest className="size-4.5 text-fg-muted" />
             Add routines/design-ux-issues.md
           </div>
-          <div className="rounded-lg bg-positive-soft px-3 py-2 font-mono text-[13px] leading-5.25 text-positive">
+          <div className="rounded-lg bg-positive-soft px-3 py-2 font-mono text-nav/5.25 text-positive">
             <div>+ routines/design-ux-issues.md</div>
             <div>+ schedule: &apos;30 3 * * *&apos;</div>
           </div>

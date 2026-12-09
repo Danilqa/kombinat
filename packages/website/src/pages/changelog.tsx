@@ -46,7 +46,7 @@ export function ChangelogPage() {
             Release notes on GitHub
             <ArrowUpRight
               aria-hidden="true"
-              className="size-3 transition-transform duration-200 ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="icon-xs transition-transform duration-md ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
           </a>
         }

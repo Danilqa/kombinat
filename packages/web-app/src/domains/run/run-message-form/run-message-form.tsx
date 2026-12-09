@@ -103,9 +103,9 @@ export function RunMessageForm({ run, onSent }: RunMessageFormProps) {
           aria-disabled={isUnavailable || undefined}
         >
           {isPending ? (
-            <Loader aria-hidden="true" className="size-3.5 spin-in-place" />
+            <Loader aria-hidden="true" className="icon-sm spin-in-place" />
           ) : (
-            <ArrowUp aria-hidden="true" className="size-4" strokeWidth={2.5} />
+            <ArrowUp aria-hidden="true" className="icon-md" strokeWidth={2.5} />
           )}
           <span className="sr-only">Send message</span>
         </Button>
@@ -134,7 +134,7 @@ export function RunMessageForm({ run, onSent }: RunMessageFormProps) {
       {error && (
         <p
           role="alert"
-          className="animate-in px-2 pt-1 text-body-sm text-negative duration-200 fade-in"
+          className="animate-in px-2 pt-1 text-body-sm text-negative duration-md fade-in"
         >
           {error.message}
         </p>

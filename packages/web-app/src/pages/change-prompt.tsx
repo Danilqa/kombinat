@@ -48,7 +48,7 @@ export function ChangePromptPage() {
               {startRun.error && (
                 <span
                   role="alert"
-                  className="max-w-56 animate-in truncate text-body-sm text-negative duration-200 fade-in slide-in-from-right-1"
+                  className="max-w-56 animate-in truncate text-body-sm text-negative duration-md fade-in slide-in-from-right-1"
                   title={startRun.error.message}
                 >
                   {startRun.error.message}
@@ -75,11 +75,11 @@ export function ChangePromptPage() {
                 aria-disabled={isUnavailable || undefined}
               >
                 {startRun.isPending || data.running ? (
-                  <Loader aria-hidden="true" className="size-3.5 spin-in-place" />
+                  <Loader aria-hidden="true" className="icon-sm spin-in-place" />
                 ) : (
                   <Play
                     aria-hidden="true"
-                    className="size-3.5 fill-current transition-transform duration-200 ease-out-quint group-hover/button:translate-x-0.5"
+                    className="icon-sm fill-current transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
                   />
                 )}
                 {data.running ? 'Running' : 'Run'}

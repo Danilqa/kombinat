@@ -24,7 +24,7 @@ export function WelcomeCard({
   scene,
 }: WelcomeCardProps) {
   return (
-    <div className="@container relative h-full overflow-hidden rounded-2xl border border-line bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+    <div className="@container relative h-full overflow-hidden rounded-2xl border border-line bg-surface shadow-highlight">
       <WelcomeBackdrop kind={backdrop} />
       <div
         className={cn(
@@ -35,7 +35,7 @@ export function WelcomeCard({
         <div className="flex flex-col items-start gap-4">
           <h2
             className={cn(
-              'animate-title-flow bg-[linear-gradient(90deg,#b9a8ff,#d8a7d0,#f5a97f,#d8a7d0,#b9a8ff)] bg-size-[200%_100%] bg-clip-text pb-0.5 text-[24px] leading-7.5 font-semibold tracking-[-0.02em] text-transparent sm:text-[28px] sm:leading-8.5',
+              'animate-title-flow bg-brand-flow bg-size-[200%_100%] bg-clip-text pb-0.5 text-display text-transparent',
               PLAY_WHILE_ACTIVE_CLASS,
             )}
           >

@@ -40,7 +40,7 @@ function RetryActions({ run, retry }: RetryActionsProps) {
             aria-disabled={isBusy || undefined}
             onClick={() => act('continue')}
           >
-            {isRetrying && <Loader aria-hidden="true" className="size-3.5 spin-in-place" />}
+            {isRetrying && <Loader aria-hidden="true" className="icon-sm spin-in-place" />}
             {isRetrying ? 'Retrying…' : 'Retry now'}
           </Button>
           <Button
@@ -50,7 +50,7 @@ function RetryActions({ run, retry }: RetryActionsProps) {
             aria-disabled={isBusy || undefined}
             onClick={() => act('stop')}
           >
-            {isStopping && <Loader aria-hidden="true" className="size-3.5 spin-in-place" />}
+            {isStopping && <Loader aria-hidden="true" className="icon-sm spin-in-place" />}
             {isStopping ? 'Stopping…' : 'Stop retrying'}
           </Button>
         </div>
@@ -62,7 +62,7 @@ function RetryActions({ run, retry }: RetryActionsProps) {
       {error && (
         <p
           role="alert"
-          className="mt-3 animate-in text-body-sm text-negative duration-200 fade-in sm:pl-6"
+          className="mt-3 animate-in text-body-sm text-negative duration-md fade-in sm:pl-6"
         >
           {error.message}
         </p>
@@ -130,7 +130,7 @@ export function RetryCard({ run, retry }: RetryCardProps) {
       )}
     >
       <h2 id={titleId} className="flex items-start gap-2 text-body font-medium text-fg">
-        <RotateCcw aria-hidden="true" className="h-lh w-4 shrink-0 text-info" />
+        <RotateCcw aria-hidden="true" className="icon-md shrink-0 text-info icon-lh" />
         {getTitle(run, retry)}
       </h2>
       <p className="mt-1 text-body-sm wrap-anywhere text-fg-muted sm:pl-6">

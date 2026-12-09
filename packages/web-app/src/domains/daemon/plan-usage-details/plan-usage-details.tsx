@@ -65,7 +65,7 @@ function AccountHint() {
         }}
         className="tap-area ml-1.5 inline-flex cursor-default rounded-full align-[-2px] text-fg-muted transition-colors hover:text-fg data-[state=delayed-open]:text-fg data-[state=instant-open]:text-fg"
       >
-        <CircleHelp aria-hidden="true" className="size-3.5" />
+        <CircleHelp aria-hidden="true" className="icon-sm" />
       </Tooltip.Trigger>
       <Tooltip.Content className="max-w-64">
         To run a routine on another account, add{' '}

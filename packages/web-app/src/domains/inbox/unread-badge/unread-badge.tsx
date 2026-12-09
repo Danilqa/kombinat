@@ -10,7 +10,7 @@ export function UnreadBadge({ count, max = Infinity, className }: UnreadBadgePro
   return (
     <span
       className={cn(
-        'min-w-4.5 animate-in rounded-full bg-fg px-1.5 text-center text-caption leading-4.5 text-page tabular-nums duration-200 zoom-in-90 fade-in',
+        'min-w-4.5 animate-in rounded-full bg-fg px-1.5 text-center text-caption leading-4.5 text-page tabular-nums duration-md zoom-in-90 fade-in',
         className,
       )}
     >

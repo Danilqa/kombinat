@@ -47,7 +47,8 @@ const statusIcons: Record<RunStatus, typeof Check> = {
 };
 
 const outlinedBlockClassName = 'hover:border-fg-faint';
-const tintedBlockClassName = 'pl-1.75 hover:brightness-125 focus-visible:shadow-focus';
+const tintedBlockClassName =
+  'pl-[calc(--spacing(1.5)+1px)] hover:brightness-125 focus-visible:shadow-focus';
 
 export function getBlockSurfaceClassName(variant: BlockVariant): string {
   return match(variant)

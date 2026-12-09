@@ -26,7 +26,7 @@ export function StarBar() {
       inert={isClosing}
       onTransitionEnd={finishClosing}
       className={cn(
-        'grid transition-[grid-template-rows] duration-300 ease-out-quint',
+        'grid transition-[grid-template-rows] duration-lg ease-out-quint',
         isClosing ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]',
       )}
     >
@@ -36,11 +36,11 @@ export function StarBar() {
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
-            className="group flex min-h-9 items-center justify-center gap-1.5 px-11 py-2 text-center text-body-sm font-medium transition-[filter] hover:brightness-110"
+            className="group flex min-h-9 items-center justify-center gap-1.5 px-10 py-2 text-center text-body-sm font-medium transition-[filter] hover:brightness-110"
           >
             <Star
               aria-hidden="true"
-              className="size-3.5 shrink-0 fill-current transition-transform duration-500 ease-out-quint group-hover:scale-125 group-hover:rotate-72"
+              className="icon-sm shrink-0 fill-current transition-transform duration-xl ease-out-quint group-hover:scale-125 group-hover:rotate-72"
             />
             <span>
               <span className="max-sm:hidden">Support the project by giving it a star on </span>
@@ -56,7 +56,7 @@ export function StarBar() {
           >
             <X
               aria-hidden="true"
-              className="size-4 transition-transform duration-300 ease-out-quint group-hover:rotate-90"
+              className="icon-md transition-transform duration-lg ease-out-quint group-hover:rotate-90"
             />
           </button>
         </div>

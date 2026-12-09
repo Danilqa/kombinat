@@ -121,7 +121,7 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
       className="mb-6 rounded-xl border border-warning/30 bg-surface p-4 sm:p-5"
     >
       <h2 id={titleId} className="flex items-start gap-2 text-body font-medium text-fg">
-        <ShieldAlert aria-hidden="true" className="h-lh w-4 shrink-0 text-warning" />
+        <ShieldAlert aria-hidden="true" className="icon-md shrink-0 text-warning icon-lh" />
         {isOne ? '1 action was blocked' : `${actions.length} actions were blocked`}
       </h2>
       <p className="mt-1 text-body-sm text-fg-muted sm:pl-6">
@@ -154,7 +154,7 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
               aria-disabled={isBusy || undefined}
               onClick={allow}
             >
-              {isContinuing && <Loader aria-hidden="true" className="size-3.5 spin-in-place" />}
+              {isContinuing && <Loader aria-hidden="true" className="icon-sm spin-in-place" />}
               {isContinuing ? 'Continuing…' : 'Allow and continue'}
             </Button>
           )}
@@ -183,7 +183,7 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
       {error && (
         <p
           role="alert"
-          className="mt-3 animate-in text-body-sm text-negative duration-200 fade-in sm:pl-6"
+          className="mt-3 animate-in text-body-sm text-negative duration-md fade-in sm:pl-6"
         >
           {error.message}
         </p>

@@ -27,7 +27,7 @@ function CrumbLabel({ crumb, hasBackArrow }: CrumbLabelProps) {
         {hasBackArrow && (
           <ArrowLeft
             aria-hidden="true"
-            className="size-3.5 shrink-0 transition-transform duration-200 ease-out-quint group-hover:-translate-x-0.5"
+            className="icon-sm shrink-0 transition-transform duration-md ease-out-quint group-hover:-translate-x-0.5"
           />
         )}
         <span className="truncate">{crumb.label}</span>
@@ -55,7 +55,7 @@ export function Breadcrumbs({ crumbs, aside }: BreadcrumbsProps) {
             {crumbs.map((crumb, index) => (
               <li key={crumb.label} className="flex min-w-0 items-center gap-2">
                 {index > 0 && (
-                  <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-fg-faint" />
+                  <ChevronRight aria-hidden="true" className="icon-sm shrink-0 text-fg-faint" />
                 )}
                 <CrumbLabel crumb={crumb} hasBackArrow={index === 0} />
               </li>

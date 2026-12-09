@@ -17,7 +17,7 @@ function SectionHeader({ children, aside }: SectionHeaderProps) {
   return (
     <div
       ref={ref}
-      className="sticky top-below-page-header z-20 -mt-2 mb-1 flex items-baseline justify-between gap-4 bg-page py-2"
+      className="sticky top-below-page-header z-sticky -mt-2 mb-1 flex items-baseline justify-between gap-4 bg-page py-2"
     >
       <h2 className="text-body font-medium text-fg-secondary">{children}</h2>
       {aside}

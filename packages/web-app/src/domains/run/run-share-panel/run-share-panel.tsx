@@ -102,7 +102,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
       tabIndex={-1}
       aria-labelledby={titleId}
       onKeyDown={closeOnEscape}
-      className="mb-6 animate-in rounded-xl border border-line bg-surface p-4 duration-200 ease-out-quint outline-none fade-in slide-in-from-top-1 sm:p-5"
+      className="mb-6 animate-in rounded-xl border border-line bg-surface p-4 duration-md ease-out-quint outline-none fade-in slide-in-from-top-1 sm:p-5"
     >
       <header className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
@@ -120,7 +120,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
           aria-label="Close"
           onClick={onClose}
         >
-          <X aria-hidden="true" className="size-4" />
+          <X aria-hidden="true" className="icon-md" />
         </Button>
       </header>
       <div role="group" aria-label="Include" className="mt-4 flex flex-wrap items-center gap-2">
@@ -153,9 +153,9 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
         )}
       >
         {hasHiddenSecrets ? (
-          <ShieldAlert aria-hidden="true" className="h-lh w-3.5 shrink-0" />
+          <ShieldAlert aria-hidden="true" className="icon-sm shrink-0 icon-lh" />
         ) : (
-          <ShieldCheck aria-hidden="true" className="h-lh w-3.5 shrink-0" />
+          <ShieldCheck aria-hidden="true" className="icon-sm shrink-0 icon-lh" />
         )}
         <span className="min-w-0">{hiddenSecretsLabel}</span>
       </p>

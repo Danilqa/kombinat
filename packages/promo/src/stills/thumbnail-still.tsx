@@ -66,10 +66,10 @@ function GlowArrow() {
 export function ThumbnailStill() {
   return (
     <div className="absolute inset-0 flex flex-col items-center pt-16">
-      <h1 className="text-[76px] leading-21 font-semibold tracking-[-0.035em]">
+      <h1 className="text-[76px]/21 font-semibold tracking-[-0.035em]">
         AI agents that work <AccentText>24/7</AccentText>
       </h1>
-      <p className="mt-2 text-[38px] leading-11.5 tracking-[-0.02em] text-fg-secondary">
+      <p className="mt-2 text-[38px]/11.5 tracking-[-0.02em] text-fg-secondary">
         From Markdown files in your repo
       </p>
       <div className="mt-12 flex items-center gap-4">

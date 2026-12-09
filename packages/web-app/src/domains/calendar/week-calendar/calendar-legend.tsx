@@ -33,7 +33,7 @@ function LegendSwatch({ variant }: LegendSwatchProps) {
         getBlockSurfaceClassName(variant),
       )}
     >
-      {Icon && <Icon strokeWidth={3} className={cn('size-2.5', icon.className)} />}
+      {Icon && <Icon strokeWidth={3} className={cn('icon-2xs', icon.className)} />}
     </span>
   );
 }
@@ -52,7 +52,7 @@ export function CalendarLegend({ isHighlightingOverlaps }: CalendarLegendProps) 
         </span>
       ))}
       {isHighlightingOverlaps && (
-        <span className="flex animate-in items-center gap-1.5 duration-200 fade-in slide-in-from-left-1">
+        <span className="flex animate-in items-center gap-1.5 duration-md fade-in slide-in-from-left-1">
           <span className="size-1.5 rounded-full bg-surface shadow-outline-negative" />
           Overlaps another routine
         </span>

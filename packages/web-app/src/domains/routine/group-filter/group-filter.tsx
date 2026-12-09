@@ -64,7 +64,7 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
           )}
           <ChevronDown
             aria-hidden="true"
-            className="text-fg-muted transition-transform duration-200 ease-out-quint group-data-[state=open]/button:rotate-180"
+            className="text-fg-muted transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180"
           />
         </Button>
       </DropdownMenu.Trigger>

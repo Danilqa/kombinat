@@ -62,14 +62,14 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
           <ChevronDown
             aria-hidden="true"
             className={cn(
-              'size-4 text-fg-muted transition-[rotate,color] duration-200 ease-out-quint group-hover:text-fg',
+              'icon-md text-fg-muted transition-[rotate,color] duration-md ease-out-quint group-hover:text-fg',
               isOpen && 'rotate-180',
             )}
           />
         </button>
       </SectionHeader.Root>
       {isOpen && (
-        <Card.Root id={PANEL_ID} className="animate-in duration-200 fade-in">
+        <Card.Root id={PANEL_ID} className="animate-in duration-md fade-in">
           <div className="flex flex-col gap-6 p-4 md:flex-row md:items-end md:gap-10">
             <dl className="grid shrink-0 grid-cols-3 gap-6 md:w-96">
               <Stat label="Used" value={formatTokens(total)} note={runsLabel} />

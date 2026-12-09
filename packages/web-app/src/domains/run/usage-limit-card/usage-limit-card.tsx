@@ -42,7 +42,7 @@ export function UsageLimitCard({ run, wait }: UsageLimitCardProps) {
       className="mb-6 rounded-xl border border-info/30 bg-surface p-4 sm:p-5"
     >
       <h2 id={titleId} className="flex items-start gap-2 text-body font-medium text-fg">
-        <Hourglass aria-hidden="true" className="h-lh w-4 shrink-0 text-info" />
+        <Hourglass aria-hidden="true" className="icon-md shrink-0 text-info icon-lh" />
         {isWaitingForSlot ? (
           'Waiting for a free run slot'
         ) : (
@@ -81,7 +81,7 @@ export function UsageLimitCard({ run, wait }: UsageLimitCardProps) {
             aria-disabled={isBusy || undefined}
             onClick={() => act('continue')}
           >
-            {isContinuing && <Loader aria-hidden="true" className="size-3.5 spin-in-place" />}
+            {isContinuing && <Loader aria-hidden="true" className="icon-sm spin-in-place" />}
             {isContinuing ? 'Continuing…' : 'Continue now'}
           </Button>
           <Button
@@ -91,7 +91,7 @@ export function UsageLimitCard({ run, wait }: UsageLimitCardProps) {
             aria-disabled={isBusy || undefined}
             onClick={() => act('stop')}
           >
-            {isStopping && <Loader aria-hidden="true" className="size-3.5 spin-in-place" />}
+            {isStopping && <Loader aria-hidden="true" className="icon-sm spin-in-place" />}
             {isStopping ? 'Stopping…' : 'Stop waiting'}
           </Button>
         </div>
@@ -103,7 +103,7 @@ export function UsageLimitCard({ run, wait }: UsageLimitCardProps) {
       {error && (
         <p
           role="alert"
-          className="mt-3 animate-in text-body-sm text-negative duration-200 fade-in sm:pl-6"
+          className="mt-3 animate-in text-body-sm text-negative duration-md fade-in sm:pl-6"
         >
           {error.message}
         </p>

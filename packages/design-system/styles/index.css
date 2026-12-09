@@ -62,25 +62,8 @@
   --line-height-body-sm: 16px;
   --font-size-caption: 11px;
   --line-height-caption: 14px;
-
-  --background: var(--page);
-  --foreground: var(--fg);
-  --card: var(--surface);
-  --card-foreground: var(--fg);
-  --popover: var(--raised);
-  --popover-foreground: var(--fg);
-  --primary: var(--fg);
-  --primary-foreground: var(--page);
-  --secondary: var(--raised);
-  --secondary-foreground: var(--fg);
-  --muted: var(--raised);
-  --muted-foreground: var(--fg-muted);
-  --accent: var(--hover);
-  --accent-foreground: var(--fg);
-  --destructive: var(--negative);
-  --border: var(--line);
-  --input: var(--line-strong);
-  --ring: var(--fg-muted);
+  --font-size-display: 28px;
+  --line-height-display: 34px;
 }
 
 @media (width < 40rem) {
@@ -97,11 +80,24 @@
     --line-height-body-sm: 20px;
     --font-size-caption: 12px;
     --line-height-caption: 16px;
+    --font-size-display: 24px;
+    --line-height-display: 30px;
   }
 }
 
-/* Tokens with a value of their own. Utilities read them through their variable. */
+/* Tokens with a value of their own. Utilities read them through their variable. Each reset drops
+   Tailwind's default scale, so only Kombinat's own tokens make classes. */
 @theme {
+  --color-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --ease-*: initial;
+
   --spacing: 4px;
   --radius-xs: 2px;
   --radius-sm: 4px;
@@ -118,6 +114,9 @@
 
   --font-sans: 'Geist', -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
 
   --text-nav: 13px;
   --text-nav--line-height: 20px;
@@ -125,6 +124,27 @@
   --text-nav-sm--line-height: 16px;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --duration-xs: 100ms;
+  --duration-sm: 150ms;
+  --duration-md: 200ms;
+  --duration-lg: 300ms;
+  --duration-xl: 500ms;
+
+  --icon-size-2xs: 10px;
+  --icon-size-xs: 12px;
+  --icon-size-sm: 14px;
+  --icon-size-md: 16px;
+
+  --layer-behind: -10;
+  --layer-fade: 1;
+  --layer-marker: 5;
+  --layer-raised: 10;
+  --layer-sticky: 20;
+  --layer-header: 30;
+  --layer-floating: 40;
+  --layer-overlay: 50;
+  --layer-skip-link: 100;
 
   --animate-soft-pulse: soft-pulse 2s ease-in-out infinite;
   --animate-smoke-drift: smoke-drift 3.6s linear infinite;
@@ -233,25 +253,9 @@
   --color-warning-tint: var(--warning-tint);
   --color-info-tint: var(--info-tint);
   --color-neutral-tint: var(--neutral-tint);
+  --color-scrim: rgb(0 0 0 / 0.4);
 
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+  --radius-xl-inner: calc(var(--radius-xl) - 1px);
 
   --shadow-popover: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line);
   --shadow-focus: 0 0 0 1px var(--page), 0 0 0 3px rgba(255, 255, 255, 0.5);
@@ -261,6 +265,7 @@
   --shadow-stripe-info: inset 2px 0 0 var(--info);
   --shadow-stripe-neutral: inset 2px 0 0 var(--fg-faint);
   --shadow-outline-negative: 0 0 0 1.5px var(--negative);
+  --shadow-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
   --text-title-lg: var(--font-size-title-lg);
   --text-title-lg--line-height: var(--line-height-title-lg);
@@ -282,6 +287,10 @@
   --text-caption: var(--font-size-caption);
   --text-caption--line-height: var(--line-height-caption);
   --text-caption--font-weight: 500;
+  --text-display: var(--font-size-display);
+  --text-display--line-height: var(--line-height-display);
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: -0.02em;
 
   --animate-status-pop: status-pop 0.45s var(--ease-out-quint);
   --animate-conveyor-belt: conveyor-belt var(--conveyor-duration, 60s) linear infinite;
@@ -290,7 +299,7 @@
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-line;
     scrollbar-color: var(--fg-faint) transparent;
   }
   html {
@@ -364,63 +373,11 @@
   }
 }
 
-@layer components {
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: --spacing(1.5);
-    width: max-content;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-  .chip-medium {
-    height: calc(var(--line-height-body-sm) + --spacing(1.5));
-    padding: 0 --spacing(2);
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-body-sm);
-    line-height: var(--line-height-body-sm);
-    font-weight: 500;
-  }
-  .chip-small {
-    height: calc(var(--line-height-caption) + --spacing(1.5));
-    padding: 0 --spacing(1.5);
-    border-radius: var(--radius-sm);
-    font-size: var(--font-size-caption);
-    line-height: var(--line-height-caption);
-    font-weight: 500;
-  }
-  .chip-positive {
-    background-color: var(--positive-soft);
-    color: var(--positive);
-  }
-  .chip-neutral {
-    background-color: var(--neutral-soft);
-    color: var(--fg-secondary);
-  }
-  .chip-info {
-    background-color: var(--info-soft);
-    color: var(--info);
-  }
-  .chip-warning {
-    background-color: var(--warning-soft);
-    color: var(--warning);
-  }
-  .chip-negative {
-    background-color: var(--negative-soft);
-    color: var(--negative);
-  }
-  .chip-ghost {
-    background-color: transparent;
-    box-shadow: inset 0 0 0 1px var(--line-strong);
-    color: var(--fg-muted);
-  }
-  .eyebrow {
-    font-size: var(--font-size-body-sm);
-    line-height: var(--line-height-body-sm);
-    font-weight: 500;
-    color: var(--fg-muted);
-  }
+@utility eyebrow {
+  font-size: var(--font-size-body-sm);
+  line-height: var(--line-height-body-sm);
+  font-weight: 500;
+  color: var(--fg-muted);
 }
 
 /* The app header, the page header and a section's header stick one below the other, and the
@@ -436,9 +393,57 @@
   );
 }
 
+@utility z-* {
+  z-index: --value(--layer-*);
+}
+
+@utility duration-* {
+  --tw-duration: --value(--duration-*);
+  transition-duration: --value(--duration-*);
+}
+
+/* delay-* also delays an animation, as tw-animate's delay-<ms> does. */
+@utility delay-* {
+  transition-delay: --value(--duration-*);
+  animation-delay: --value(--duration-*);
+  --tw-animation-delay: --value(--duration-*);
+}
+
+@utility animation-duration-* {
+  --tw-animation-duration: --value(--duration-*);
+  animation-duration: --value(--duration-*);
+}
+
+/* icon-lh makes the box one line tall, so the icon centres on the first line of the text beside it. */
+@utility icon-* {
+  --icon-size: --value(--icon-size-*);
+  width: var(--icon-size);
+  height: var(--icon-box-height, var(--icon-size));
+}
+
+@utility icon-lh {
+  --icon-box-height: 1lh;
+}
+
+@property --icon-box-height {
+  syntax: '*';
+  inherits: false;
+}
+
+@utility bg-brand-flow {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-brand-violet),
+    #d8a7d0,
+    #f5a97f,
+    #d8a7d0,
+    var(--color-brand-violet)
+  );
+}
+
 /* As tall as the app header's bottom margin, so it shows only once the page scrolls. */
 @utility scroll-fade {
-  @apply pointer-events-none sticky z-1 after:absolute after:inset-x-0 after:top-0 after:h-6 after:bg-linear-to-b after:from-page;
+  @apply pointer-events-none sticky z-fade after:absolute after:inset-x-0 after:top-0 after:h-6 after:bg-linear-to-b after:from-page;
 }
 
 /* A touch target on phones is 44px. The ::after reaches 8px past a 28px control on every side, so
