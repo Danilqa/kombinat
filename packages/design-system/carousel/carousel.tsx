@@ -8,7 +8,7 @@ import {
   type ComponentProps,
   type KeyboardEvent,
 } from 'react';
-import { cn } from '../utils';
+import { cn, tv } from '../utils';
 
 interface CarouselOptions {
   startIndex?: number;
@@ -277,6 +277,16 @@ function CarouselContent({ className, ...props }: CarouselContentProps) {
   );
 }
 
+const carouselItemVariants = tv({
+  base: 'splide__slide min-w-0 shrink-0 grow-0 basis-full',
+  variants: {
+    hasPageGutter: {
+      true: 'px-4 sm:px-6',
+      false: '',
+    },
+  },
+});
+
 interface CarouselItemProps extends ComponentProps<'div'> {
   index: number;
   hasPageGutter?: boolean;
@@ -292,11 +302,7 @@ function CarouselItem({ index, hasPageGutter = false, className, ...props }: Car
       data-slot="carousel-item"
       inert={!isActive}
       data-active={isActive || undefined}
-      className={cn(
-        'splide__slide min-w-0 shrink-0 grow-0 basis-full',
-        hasPageGutter && 'px-4 sm:px-6',
-        className,
-      )}
+      className={carouselItemVariants({ hasPageGutter, className })}
       {...props}
     />
   );

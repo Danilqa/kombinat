@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { cn } from '../utils';
+import { tv } from '../utils';
 
 type IconSize = '2xs' | 'xs' | 'sm' | 'md';
 
@@ -12,40 +12,48 @@ type IconSpin = 'none' | 'regular' | 'slow';
 
 type IconStateTone = 'fg' | 'muted';
 
-const sizeClassNames: Record<IconSize, string> = {
-  '2xs': 'icon-2xs',
-  xs: 'icon-xs',
-  sm: 'icon-sm',
-  md: 'icon-md',
-};
-
-const toneClassNames: Record<IconTone, string> = {
-  current: '',
-  fg: 'text-fg',
-  secondary: 'text-fg-secondary',
-  muted: 'text-fg-muted',
-  faint: 'text-fg-faint',
-  positive: 'text-positive',
-  negative: 'text-negative',
-  warning: 'text-warning',
-  info: 'text-info',
-};
-
-const spinClassNames: Record<IconSpin, string> = {
-  none: '',
-  regular: 'spin-in-place',
-  slow: 'spin-in-place [--spin-duration:2s]',
-};
-
-const hoverToneClassNames: Record<IconStateTone, string> = {
-  fg: 'group-hover:text-fg',
-  muted: 'group-hover:text-fg-muted',
-};
-
-const openToneClassNames: Record<IconStateTone, string> = {
-  fg: 'group-data-[state=open]:text-fg',
-  muted: 'group-data-[state=open]:text-fg-muted',
-};
+const iconVariants = tv({
+  variants: {
+    size: {
+      '2xs': 'icon-2xs',
+      xs: 'icon-xs',
+      sm: 'icon-sm',
+      md: 'icon-md',
+    },
+    tone: {
+      current: '',
+      fg: 'text-fg',
+      secondary: 'text-fg-secondary',
+      muted: 'text-fg-muted',
+      faint: 'text-fg-faint',
+      positive: 'text-positive',
+      negative: 'text-negative',
+      warning: 'text-warning',
+      info: 'text-info',
+    },
+    hoverTone: {
+      fg: 'group-hover:text-fg',
+      muted: 'group-hover:text-fg-muted',
+    },
+    openTone: {
+      fg: 'group-data-[state=open]:text-fg',
+      muted: 'group-data-[state=open]:text-fg-muted',
+    },
+    isLineAligned: {
+      true: 'icon-lh',
+      false: '',
+    },
+    spin: {
+      none: '',
+      regular: 'spin-in-place',
+      slow: 'spin-in-place [--spin-duration:2s]',
+    },
+    isFilled: {
+      true: 'fill-current',
+      false: '',
+    },
+  },
+});
 
 const STROKE_WIDTHS: Record<IconSize, Record<IconWeight, number>> = {
   '2xs': { regular: 3, bold: 3.5 },
@@ -88,16 +96,16 @@ export function Icon({
       aria-label={label}
       aria-hidden={label === undefined ? true : undefined}
       strokeWidth={STROKE_WIDTHS[size ?? 'md'][weight]}
-      className={cn(
-        size !== undefined && sizeClassNames[size],
-        toneClassNames[tone],
-        hoverTone !== undefined && hoverToneClassNames[hoverTone],
-        openTone !== undefined && openToneClassNames[openTone],
-        isLineAligned && 'icon-lh',
-        spinClassNames[spin],
-        isFilled && 'fill-current',
+      className={iconVariants({
+        size,
+        tone,
+        hoverTone,
+        openTone,
+        isLineAligned,
+        spin,
+        isFilled,
         className,
-      )}
+      })}
     />
   );
 }

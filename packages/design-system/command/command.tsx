@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Command as CommandPrimitive, useCommandState } from 'cmdk';
-import { cn } from '../utils';
+import { cn, tv } from '../utils';
 import { Spinner } from '../spinner';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 
@@ -33,15 +33,19 @@ type CommandSize = 'large' | 'small';
 
 const CommandSizeContext = React.createContext<CommandSize>('large');
 
-const inputSizeClassNames: Record<CommandSize, string> = {
-  large: 'h-14 px-4 text-title-md',
-  small: 'h-10 px-3 text-body',
-};
-
-const emptySizeClassNames: Record<CommandSize, string> = {
-  large: 'py-10',
-  small: 'py-6',
-};
+const commandVariants = tv({
+  slots: {
+    input:
+      'w-full border-b border-line bg-transparent font-normal text-fg placeholder:text-fg-muted focus-visible:shadow-none',
+    empty: 'm-1.5 px-3 text-center text-body text-fg-muted',
+  },
+  variants: {
+    size: {
+      large: { input: 'h-14 px-4 text-title-md', empty: 'py-10' },
+      small: { input: 'h-10 px-3 text-body', empty: 'py-6' },
+    },
+  },
+});
 
 interface CommandProps extends React.ComponentProps<typeof CommandPrimitive> {
   size?: CommandSize;
@@ -74,11 +78,7 @@ function CommandInput({ className, ...props }: CommandInputProps) {
   return (
     <CommandPrimitive.Input
       data-slot="command-input"
-      className={cn(
-        'w-full border-b border-line bg-transparent font-normal text-fg placeholder:text-fg-muted focus-visible:shadow-none',
-        inputSizeClassNames[size],
-        className,
-      )}
+      className={commandVariants({ size }).input({ className })}
       {...props}
     />
   );
@@ -108,11 +108,7 @@ function CommandEmpty({ className, ...props }: CommandEmptyProps) {
   return (
     <CommandPrimitive.Empty
       data-slot="command-empty"
-      className={cn(
-        'm-1.5 px-3 text-center text-body text-fg-muted',
-        emptySizeClassNames[size],
-        className,
-      )}
+      className={commandVariants({ size }).empty({ className })}
       {...props}
     />
   );

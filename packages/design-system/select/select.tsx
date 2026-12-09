@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Icon } from '../icon';
-import { FIELD_CLASS_NAME } from '../field';
+import { fieldVariants } from '../field';
 import { cn } from '../utils';
 
 interface SelectProps extends ComponentProps<'select'> {
@@ -11,10 +11,7 @@ interface SelectProps extends ComponentProps<'select'> {
 export function Select({ isMono = false, className, ...props }: SelectProps) {
   return (
     <div data-slot="select" className={cn('relative', className)}>
-      <select
-        className={cn(FIELD_CLASS_NAME, 'appearance-none pr-8', isMono && 'font-mono')}
-        {...props}
-      />
+      <select className={fieldVariants({ isMono, hasChevron: true })} {...props} />
       <Icon
         icon={ChevronDown}
         size="sm"

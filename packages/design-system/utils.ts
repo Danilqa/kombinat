@@ -1,6 +1,11 @@
-import { clsx, type ClassValue } from 'clsx';
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type RefObject } from 'react';
-import { extendTailwindMerge } from 'tailwind-merge';
+import {
+  clsx,
+  createTV,
+  extendTailwindMerge,
+  type CnOptions,
+  type TWMergeConfig,
+} from 'tailwind-variants/config';
 
 const LAYERS = [
   'behind',
@@ -18,7 +23,7 @@ const DURATIONS = ['xs', 'sm', 'md', 'lg', 'xl'];
 
 // Without its name here, tailwind-merge takes a custom class for a colour or does not know it at
 // all, and keeps both of two classes that set the same property.
-const twMerge = extendTailwindMerge<'icon-size' | 'icon-lh' | 'animation-duration'>({
+const twMergeConfig = {
   extend: {
     // The custom keys of each @theme namespace in the stylesheets.
     theme: {
@@ -80,10 +85,14 @@ const twMerge = extendTailwindMerge<'icon-size' | 'icon-lh' | 'animation-duratio
       h: ['icon-size'],
     },
   },
-});
+} satisfies TWMergeConfig;
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+const twMerge = extendTailwindMerge(twMergeConfig);
+
+export const tv = createTV({ twMergeConfig });
+
+export function cn(...inputs: CnOptions): string {
+  return twMerge(clsx(...inputs));
 }
 
 export function useDebouncedValue<Value>(value: Value, delayMs: number): Value {

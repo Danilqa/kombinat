@@ -1,94 +1,92 @@
 import * as React from 'react';
-import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from '../utils';
+import type { VariantProps } from 'tailwind-variants';
+import { cn, tv } from '../utils';
 import { Slot } from 'radix-ui';
 
 // aria-disabled buttons keep focus, so they dim their colours instead of the whole element: element
 // opacity would dim the focus ring too.
-const buttonVariants = cva(
-  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-sans font-medium whitespace-nowrap transition-[color,background-color,border-color,scale] duration-sm disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed interactive:active:scale-[0.97] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='icon-'])]:icon-sm",
-  {
-    variants: {
-      variant: {
-        primary:
-          'bg-fg text-page aria-disabled:bg-fg/40 aria-pressed:bg-fg/80 interactive:hover:bg-fg/90 interactive:active:bg-fg/80',
-        secondary:
-          'border border-line bg-raised text-fg aria-disabled:text-fg/40 aria-[pressed=false]:text-fg-muted interactive:hover:bg-overlay',
-        tertiary:
-          'text-fg-secondary aria-disabled:text-fg-secondary/40 interactive:hover:bg-hover interactive:hover:text-fg interactive:active:bg-pressed',
-      },
-      size: {
-        small: 'h-7 gap-1.5 px-3 text-body-sm',
-        medium: 'h-8 gap-1.5 px-4 text-body',
-        nav: 'h-7 gap-1.5 px-3 text-nav-sm',
-        'icon-small': 'size-7',
-        'icon-medium': 'size-8',
-      },
-      phoneSize: {
-        same: '',
-        small: 'max-sm:h-7',
-        medium: 'max-sm:h-8',
-        large: 'max-sm:h-9',
-        field: 'max-sm:h-11',
-      },
-      isIconOnPhone: {
-        true: 'max-sm:px-0',
-        false: '',
-      },
-      tapArea: {
-        none: '',
-        around: 'tap-area',
-        vertical: 'tap-area max-sm:after:inset-x-0',
-      },
-      segment: {
-        alone: '',
-        first: 'rounded-r-none pr-2.5 interactive:active:scale-100',
-        last: 'rounded-l-none pr-2 pl-1.5 interactive:active:scale-100',
-      },
-      isActive: {
-        true: '',
-        false: '',
-      },
-      isGlass: {
-        true: '',
-        false: '',
-      },
+const buttonVariants = tv({
+  base: "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-sans font-medium whitespace-nowrap transition-[color,background-color,border-color,scale] duration-sm disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed interactive:active:scale-[0.97] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='icon-'])]:icon-sm",
+  variants: {
+    variant: {
+      primary:
+        'bg-fg text-page aria-disabled:bg-fg/40 aria-pressed:bg-fg/80 interactive:hover:bg-fg/90 interactive:active:bg-fg/80',
+      secondary:
+        'border border-line bg-raised text-fg aria-disabled:text-fg/40 aria-[pressed=false]:text-fg-muted interactive:hover:bg-overlay',
+      tertiary:
+        'text-fg-secondary aria-disabled:text-fg-secondary/40 interactive:hover:bg-hover interactive:hover:text-fg interactive:active:bg-pressed',
     },
-    compoundVariants: [
-      {
-        variant: 'tertiary',
-        isActive: true,
-        className:
-          'bg-overlay text-fg forced-colors:underline forced-colors:underline-offset-4 interactive:hover:bg-overlay interactive:active:bg-overlay',
-      },
-      {
-        variant: 'secondary',
-        isGlass: true,
-        className: 'border-line-strong bg-fg/6 backdrop-blur-md interactive:hover:bg-fg/12',
-      },
-      { variant: 'primary', segment: 'last', className: 'border-l border-page/25' },
-      { variant: 'secondary', segment: 'last', className: '-ml-px' },
-      { size: ['icon-small', 'icon-medium'], phoneSize: 'small', className: 'max-sm:w-7' },
-      { size: ['icon-small', 'icon-medium'], phoneSize: 'medium', className: 'max-sm:w-8' },
-      { size: ['icon-small', 'icon-medium'], phoneSize: 'large', className: 'max-sm:w-9' },
-      { isIconOnPhone: true, phoneSize: 'small', className: 'max-sm:w-7' },
-      { isIconOnPhone: true, phoneSize: 'medium', className: 'max-sm:w-8' },
-      { isIconOnPhone: true, phoneSize: 'large', className: 'max-sm:w-9' },
-      { isIconOnPhone: true, phoneSize: 'same', size: ['small', 'nav'], className: 'max-sm:w-7' },
-      { isIconOnPhone: true, phoneSize: 'same', size: 'medium', className: 'max-sm:w-8' },
-    ],
-    defaultVariants: {
-      variant: 'primary',
-      size: 'medium',
-      phoneSize: 'same',
-      isIconOnPhone: false,
-      tapArea: 'none',
-      segment: 'alone',
-      isActive: false,
-      isGlass: false,
+    size: {
+      small: 'h-7 gap-1.5 px-3 text-body-sm',
+      medium: 'h-8 gap-1.5 px-4 text-body',
+      nav: 'h-7 gap-1.5 px-3 text-nav-sm',
+      'icon-small': 'size-7',
+      'icon-medium': 'size-8',
+    },
+    phoneSize: {
+      same: '',
+      small: 'max-sm:h-7',
+      medium: 'max-sm:h-8',
+      large: 'max-sm:h-9',
+      field: 'max-sm:h-11',
+    },
+    isIconOnPhone: {
+      true: 'max-sm:px-0',
+      false: '',
+    },
+    tapArea: {
+      none: '',
+      around: 'tap-area',
+      vertical: 'tap-area max-sm:after:inset-x-0',
+    },
+    segment: {
+      alone: '',
+      first: 'rounded-r-none pr-2.5 interactive:active:scale-100',
+      last: 'rounded-l-none pr-2 pl-1.5 interactive:active:scale-100',
+    },
+    isActive: {
+      true: '',
+      false: '',
+    },
+    isGlass: {
+      true: '',
+      false: '',
     },
   },
-);
+  compoundVariants: [
+    {
+      variant: 'tertiary',
+      isActive: true,
+      class:
+        'bg-overlay text-fg forced-colors:underline forced-colors:underline-offset-4 interactive:hover:bg-overlay interactive:active:bg-overlay',
+    },
+    {
+      variant: 'secondary',
+      isGlass: true,
+      class: 'border-line-strong bg-fg/6 backdrop-blur-md interactive:hover:bg-fg/12',
+    },
+    { variant: 'primary', segment: 'last', class: 'border-l border-page/25' },
+    { variant: 'secondary', segment: 'last', class: '-ml-px' },
+    { size: ['icon-small', 'icon-medium'], phoneSize: 'small', class: 'max-sm:w-7' },
+    { size: ['icon-small', 'icon-medium'], phoneSize: 'medium', class: 'max-sm:w-8' },
+    { size: ['icon-small', 'icon-medium'], phoneSize: 'large', class: 'max-sm:w-9' },
+    { isIconOnPhone: true, phoneSize: 'small', class: 'max-sm:w-7' },
+    { isIconOnPhone: true, phoneSize: 'medium', class: 'max-sm:w-8' },
+    { isIconOnPhone: true, phoneSize: 'large', class: 'max-sm:w-9' },
+    { isIconOnPhone: true, phoneSize: 'same', size: ['small', 'nav'], class: 'max-sm:w-7' },
+    { isIconOnPhone: true, phoneSize: 'same', size: 'medium', class: 'max-sm:w-8' },
+  ],
+  defaultVariants: {
+    variant: 'primary',
+    size: 'medium',
+    phoneSize: 'same',
+    isIconOnPhone: false,
+    tapArea: 'none',
+    segment: 'alone',
+    isActive: false,
+    isGlass: false,
+  },
+});
 
 interface ButtonProps extends React.ComponentProps<'button'>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;

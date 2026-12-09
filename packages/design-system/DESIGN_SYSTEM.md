@@ -76,9 +76,9 @@ An element the caller owns, such as a `div` or a `span` around a component, take
 
 ## Adding a variant or a component
 
-1. Add the variant to the component's `cva` or its lookup object, with literal class names, so Tailwind finds them.
+1. Add the variant to the component's `tv`, with literal class names, so Tailwind finds them. A look that spans several elements of one component takes `slots`.
 2. Give it a story. A component with more than one kind of variant has an `AllVariants` story.
-3. Add a new token to `styles/index.css` first, and to the `extendTailwindMerge` config in `utils.ts` when its name can conflict with a Tailwind class.
+3. Add a new token to `styles/index.css` first, and to the `twMergeConfig` in `utils.ts` when its name can conflict with a Tailwind class.
 4. A new component gets its own folder with an `index.ts` and its stories, and goes into the root `index.ts`.
 5. Run `pnpm validate` and `pnpm --filter design-system test:stories`.
 
