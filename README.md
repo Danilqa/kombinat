@@ -7,7 +7,7 @@
 ## ✨ Features
 
 - **Routines in git.** One markdown file each, live within 5 minutes of the merge. Start from a template on the dashboard.
-- **Schedule or webhook.** Cron, once at a time you pick, or a request from Linear, GitHub or any other app.
+- **Schedule, polling or webhook.** Cron, once at a time you pick, or a request from Linear, GitHub or any other app.
 - **Any agent.** Claude Code, Codex or any other CLI.
 - **Your setup.** Your logins, skills, MCP servers, browser and `CLAUDE.md`.
 - **No API bill.** Runs on your subscription.
@@ -149,7 +149,9 @@ To update them, see [packages/skills](packages/skills/README.md#install).
 - `after` is an optional shell command that runs last, whatever the outcome, for example to post failures to Slack. It gets the finished run on stdin and cannot change it, see [docs/hooks.md](docs/hooks.md). `routines/defaults.yaml` can give every routine the same one, and `after: false` turns that off, see [Default after hook](docs/hooks.md#default-after-hook).
 - `startsAfter` is another routine whose runs start this one, with their result, see [Chains](#chains).
 - `enabled: false` keeps the file but stops the schedule.
+- `group` is a name, such as `on-call`, that routines of one job share. The Routines page gets a Group filter that shows the routines of one group at a time.
 - `webhook: true` lets other apps start the routine with a request, see [docs/webhook.md](docs/webhook.md).
+- `poll` is an optional shell command that lists items, such as the open pull requests, every `pollMinutes`, and each new item starts a run, for apps that cannot reach your machine with a request, see [docs/webhook.md](docs/webhook.md#polling).
 - `memory: true` keeps notes that carry over between runs, see below. Off by default.
 - `metrics` names the numbers each run reports, such as `pullRequests, issuesFiled`, which Insights adds up, see [Metrics](#metrics).
 
@@ -261,7 +263,7 @@ A setting the agent does not support fails validation.
 
 ## 🪝 Webhooks
 
-A routine with `webhook: true` also runs when another app, such as Linear or GitHub, sends it a request. The request body goes into the prompt, an optional `webhookGate` command checks and filters requests, and requests that arrive while the routine runs wait in a queue. The gate can also tie requests to a conversation, so that follow-ups, such as messages to a Linear agent, continue the run that the first request started. See [docs/webhook.md](docs/webhook.md).
+A routine with `webhook: true` also runs when another app, such as Linear or GitHub, sends it a request. The request body goes into the prompt, an optional `webhookGate` command checks and filters requests, and requests that arrive while the routine runs wait in a queue. The gate can also tie requests to a conversation, so that follow-ups, such as messages to a Linear agent, continue the run that the first request started. When the app cannot reach your machine, a `poll` command takes the webhook's place: it lists the app's items, and each new one starts a run. See [docs/webhook.md](docs/webhook.md).
 
 ## 🎉 Updating
 

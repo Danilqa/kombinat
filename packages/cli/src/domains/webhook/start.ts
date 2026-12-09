@@ -1,3 +1,5 @@
+import { match } from 'ts-pattern';
+
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
 import type { RunRecord } from 'domains/run/types';
@@ -34,13 +36,17 @@ export function getQueuedWebhookRunId(routine: RoutineName, webhook: WebhookRun)
 export function startWebhook(routine: RoutineName, webhook: WebhookRun): RunId {
   const run =
     webhook.conversation === null ? null : findConversationRun(routine, webhook.conversation);
+  const origin = match(webhook.source)
+    .with('request', () => 'webhook' as const)
+    .with('poll', () => 'poll' as const)
+    .exhaustive();
   if (run !== null) {
-    startDetachedReply(run, { text: webhook.payload, source: 'webhook' });
+    startDetachedReply(run, { text: webhook.payload, source: origin });
     return run.id;
   }
   if (webhook.payload !== '') writePayload(routine, webhook.runId, webhook.payload);
   startDetachedRun(routine, {
-    trigger: 'webhook',
+    trigger: origin,
     runId: webhook.runId,
     conversation: webhook.conversation,
   });

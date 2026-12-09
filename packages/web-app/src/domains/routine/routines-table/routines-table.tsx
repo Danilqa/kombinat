@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Badge, EmptyState, RelativeTime, Table, Tooltip, cn } from 'design-system';
 import { checkHasAccount, getAccountLabel, listAccounts } from 'domains/agent/utils';
 import type { RoutineSummary } from 'domains/routine/types';
+import { checkHasWebhookOrPoll } from 'domains/routine/utils';
 import type { TokenUsage } from 'domains/run/types';
 import { formatTokens, getTokenTotal } from 'domains/run/utils';
 import { getSkipReasonLabel } from 'domains/scheduler/utils';
@@ -18,8 +19,13 @@ interface ScheduleCellProps {
   routine: RoutineSummary;
 }
 
+function getWebhookLabel(routine: RoutineSummary): string {
+  if (routine.webhook) return routine.schedule ? 'Also runs on webhook' : 'Runs on webhook';
+  return routine.schedule ? 'Also polls for new items' : 'Polls for new items';
+}
+
 function ScheduleCell({ routine }: ScheduleCellProps) {
-  const webhookLabel = routine.schedule ? 'Also runs on webhook' : 'Runs on webhook';
+  const webhookLabel = getWebhookLabel(routine);
   return (
     <div className="text-fg">
       {routine.schedule ? (
@@ -32,7 +38,7 @@ function ScheduleCell({ routine }: ScheduleCellProps) {
       ) : (
         routine.scheduleHuman
       )}
-      {routine.webhook && (
+      {checkHasWebhookOrPoll(routine) && (
         <Tooltip.Root>
           <Tooltip.Trigger asChild>
             <span

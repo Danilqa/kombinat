@@ -4,7 +4,7 @@ import path from 'node:path';
 import { PRIMARY_ACCOUNT } from 'domains/agent/ids';
 import type { AgentName } from 'domains/agent/types';
 import { checkCanKeepMemory } from 'domains/agent/utils';
-import { ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
+import { ALL_GROUPS, ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import { listChainLoops } from 'domains/routine/utils';
 import { MAX_METRICS, MAX_RETRIES, MAX_RUNS, METRIC_NAME_PATTERN } from 'domains/run/constants';
@@ -36,6 +36,8 @@ export const NO_ROUTINE_DEFAULTS: RoutineDefaults = { after: null };
 const DEFAULT_TIMEOUT_MINUTES = 55;
 
 const DEFAULT_CHAIN_CONDITION: ChainCondition = 'succeeds';
+
+const DEFAULT_POLL_MINUTES = 5;
 
 const MAX_TYPO_DISTANCE = 2;
 
@@ -173,6 +175,35 @@ function readMetrics(data: Frontmatter): string[] {
   return names;
 }
 
+interface PollSettings {
+  poll: string | null;
+  pollMinutes: number | null;
+}
+
+function readPoll(data: Frontmatter): PollSettings {
+  const poll = readString(data, 'poll');
+  const minutes = readNumber(data, 'pollMinutes');
+  if (poll === null) {
+    if (minutes !== null) throw new Error('pollMinutes needs poll');
+    return { poll: null, pollMinutes: null };
+  }
+  const pollMinutes = minutes ?? DEFAULT_POLL_MINUTES;
+  if (!Number.isInteger(pollMinutes) || pollMinutes < 1) {
+    throw new Error('pollMinutes must be a whole number of minutes, 1 or more');
+  }
+  return { poll, pollMinutes };
+}
+
+function readGroup(data: Frontmatter): string | null {
+  const group = readString(data, 'group');
+  if (group === null) return null;
+  if (!ROUTINE_NAME_PATTERN.test(group)) throw new Error('group must be lowercase kebab-case');
+  if (group === ALL_GROUPS) {
+    throw new Error(`group cannot be ${ALL_GROUPS}, which shows every routine`);
+  }
+  return group;
+}
+
 function withFile<T>(file: string, read: () => T): T {
   try {
     return read();
@@ -245,6 +276,7 @@ export function buildRoutine(
   return {
     name: routineNameSchema.parse(name),
     description: readString(data, 'description') ?? '',
+    group: withFile(file, () => readGroup(data)),
     schedule,
     cwd: cwd.replace(/^~(?=\/|$)/, os.homedir()),
     agent,
@@ -252,6 +284,7 @@ export function buildRoutine(
     enabled: enabled === undefined ? true : Boolean(enabled),
     webhook,
     webhookGate,
+    ...withFile(file, () => readPoll(data)),
     timeoutMinutes:
       withFile(file, () => readNumber(data, 'timeoutMinutes')) ?? DEFAULT_TIMEOUT_MINUTES,
     retries: withFile(file, () => readRetries(data)),

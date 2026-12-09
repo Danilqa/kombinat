@@ -1,6 +1,7 @@
 export const ROUTINE_SETTINGS = [
   'name',
   'description',
+  'group',
   'schedule',
   'cwd',
   'agent',
@@ -17,6 +18,8 @@ export const ROUTINE_SETTINGS = [
   'enabled',
   'webhook',
   'webhookGate',
+  'poll',
+  'pollMinutes',
   'timeoutMinutes',
   'retries',
   'runs',

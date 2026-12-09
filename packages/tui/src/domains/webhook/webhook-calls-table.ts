@@ -5,6 +5,7 @@ import type { WebhookCall, WebhookCallOutcome } from 'domains/webhook/types';
 import {
   formatPayloadSize,
   getWebhookCallOutcomeLabel,
+  getWebhookCallStatusLabel,
   getWebhookPath,
 } from 'domains/webhook/utils';
 import { formatRelativeCompact } from 'utils/date-time';
@@ -29,14 +30,16 @@ function getOutcomeStyle(outcome: WebhookCallOutcome): string {
 
 export function buildWebhookCallsTable(
   routine: RoutineName,
+  hasWebhook: boolean,
   calls: WebhookCall[],
   width: number,
   now: number,
 ): ContentLine[] {
   if (calls.length === 0) {
-    return toContent(
-      wrapLine([text(`Calls to POST ${getWebhookPath(routine)} show up here.`, S.dim)], width),
-    );
+    const empty = hasWebhook
+      ? `Calls to POST ${getWebhookPath(routine)} show up here.`
+      : 'The new items of its poll show up here.';
+    return toContent(wrapLine([text(empty, S.dim)], width));
   }
   const indent = text(' '.repeat(BODY_INDENT));
   const detailWidth = Math.max(8, width - BODY_INDENT);
@@ -56,7 +59,7 @@ export function buildWebhookCallsTable(
     return [
       columns([
         { line: [text(formatRelativeCompact(call.receivedAt, now), S.cyan)], width: 10 },
-        { line: [text(String(call.status), style)], width: 6 },
+        { line: [text(getWebhookCallStatusLabel(call), style)], width: 6 },
         { line: [text(getWebhookCallOutcomeLabel(call.outcome), style)], width: 20 },
         { line: [text(formatPayloadSize(call.bytes), S.magenta)], width: 8, align: 'right' },
       ]),

@@ -78,6 +78,8 @@ Other output with exit 79 answers `401`. In Node, set `process.exitCode = 79` af
 
 The daemon listens only on localhost, and its dashboard has no login. An app on the internet needs a public URL, from a tunnel or a reverse proxy. Forward only `/api/routines/<name>/webhook` to port 7433, never the whole dashboard.
 
+Without a public URL, leave out the webhook and the gate and give the routine a `poll`: a command that asks the app for the items, such as the open pull requests, and prints one JSON object per line with an `id`, an optional `body` for the prompt and an optional `conversation`. Each new `id` starts a run. See `docs/webhook.md` of Kombinat.
+
 ## Test
 
 Run the gate by hand before you connect the app, with a request you sign yourself:

@@ -22,6 +22,7 @@ import { minutesAgo } from './time';
 export interface RoutineFile {
   name: string;
   description?: string;
+  group?: string;
   schedule?: string;
   agent?: AgentName;
   account?: string;
@@ -33,6 +34,8 @@ export interface RoutineFile {
   enabled?: boolean;
   webhook?: boolean;
   webhookGate?: string;
+  poll?: string;
+  pollMinutes?: number;
   check?: string;
   timeoutMinutes?: number;
   runs?: number;

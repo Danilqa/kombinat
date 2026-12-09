@@ -169,6 +169,28 @@ test('a webhook gate needs the webhook', () => {
   );
 });
 
+test('a poll needs no webhook, and its minutes need the poll', () => {
+  const polled = buildRoutine('/tmp/demo.md', routineFile('poll: node scripts/list.mjs'));
+  assert.equal(polled.poll, 'node scripts/list.mjs');
+  assert.equal(polled.pollMinutes, 5);
+  assert.equal(polled.webhook, false);
+  const paced = routineFile('poll: list.mjs\npollMinutes: 1');
+  assert.equal(buildRoutine('/tmp/demo.md', paced).pollMinutes, 1);
+  const unpolled = buildRoutine('/tmp/demo.md', routineFile('webhook: true'));
+  assert.equal(unpolled.poll, null);
+  assert.equal(unpolled.pollMinutes, null);
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('pollMinutes: 5')),
+    /pollMinutes needs poll/,
+  );
+  for (const minutes of ['0', '1.5', '-2', 'often']) {
+    assert.throws(
+      () => buildRoutine('/tmp/demo.md', routineFile(`poll: list.mjs\npollMinutes: ${minutes}`)),
+      /\/tmp\/demo\.md: pollMinutes must be a (whole )?number/,
+    );
+  }
+});
+
 test('a check needs a schedule', () => {
   const checked = buildRoutine(
     '/tmp/demo.md',
@@ -199,6 +221,19 @@ test('metrics are the names of the numbers a run reports, separated by commas', 
   assert.throws(
     () => buildRoutine('/tmp/demo.md', routineFile(`metrics: ${many}`)),
     /metrics holds at most 12 names/,
+  );
+});
+
+test('a group is a lowercase kebab-case name, and not the one that shows every routine', () => {
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile('schedule: manual')).group, null);
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile('group: skill-loop')).group, 'skill-loop');
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('group: Skill loop')),
+    /\/tmp\/demo\.md: group must be lowercase kebab-case/,
+  );
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('group: all')),
+    /group cannot be all, which shows every routine/,
   );
 });
 

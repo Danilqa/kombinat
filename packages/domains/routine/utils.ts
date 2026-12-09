@@ -11,14 +11,32 @@ import type {
   ChainedRoutine,
   MemoryChange,
   RoutineMemory,
+  RoutineSummary,
   RoutineTemplate,
   RoutineTemplateCategory,
   RoutineTemplateNeed,
 } from './types';
 
+type WebhookSettings = Pick<RoutineSummary, 'webhook' | 'poll'>;
+
 interface ChangedLines {
   added: number;
   removed: number;
+}
+
+// A routine that polls has a queue and a call log too, though no request reaches it.
+export function checkHasWebhookOrPoll(routine: WebhookSettings): boolean {
+  return routine.webhook || routine.poll !== null;
+}
+
+export function listGroups(routines: Pick<RoutineSummary, 'group'>[]): string[] {
+  const groups = routines.flatMap(({ group }) => (group === null ? [] : [group]));
+  return [...new Set(groups)].toSorted((a, b) => a.localeCompare(b));
+}
+
+export function getGroupLabel(group: string): string {
+  const words = group.replaceAll('-', ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function getMemoryChangeVerb(memory: RoutineMemory): string {

@@ -49,6 +49,7 @@ function toHookItem(event: HookEvent, index: number): HookItem {
     output: event.output,
     phase: match(event.type)
       .with('check', (): HookPhase => 'check')
+      .with('poll', (): HookPhase => 'poll')
       .with('before_hook', (): HookPhase => 'before')
       .with('after_hook', (): HookPhase => 'after')
       .exhaustive(),
@@ -143,7 +144,7 @@ export function buildRunTranscript(agent: AgentName, events: unknown[]): Transcr
       const item = toHookItem(hook.data, hookCount);
       hookCount += 1;
       match(item.phase)
-        .with('check', () => checkHooks.push(item))
+        .with('check', 'poll', () => checkHooks.push(item))
         .with('before', () => session.hooks.push(item))
         .with('after', () => afterHooks.push(item))
         .exhaustive();

@@ -24,8 +24,14 @@ export function renderRoutinesTable(
 }
 
 function describeWhen(routine: Routine): string {
-  if (!routine.webhook) return describeSchedule(routine);
-  return routine.schedule === null ? 'On webhook' : `${describeSchedule(routine)} and on webhook`;
+  const events = [
+    ...(routine.webhook ? ['webhook'] : []),
+    ...(routine.poll === null ? [] : ['poll']),
+  ].join(' and ');
+  if (events === '') return describeSchedule(routine);
+  return routine.schedule === null
+    ? `On ${events}`
+    : `${describeSchedule(routine)} and on ${events}`;
 }
 
 export const renderRoutinesSection = (routinesDir = config.routinesDir): string =>

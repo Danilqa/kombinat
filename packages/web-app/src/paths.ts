@@ -14,6 +14,10 @@ export const INBOX_PATH = '/inbox';
 export const INSIGHTS_PATH = '/insights';
 export const RUN_PATH = '/runs/:routine/:id';
 
+export function getGroupPath(group: string): string {
+  return `${ROUTINES_PATH}?group=${encodeURIComponent(group)}`;
+}
+
 export function getRoutinePath(name: RoutineName): string {
   return `/routines/${encodeURIComponent(name)}`;
 }

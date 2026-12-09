@@ -20,7 +20,7 @@ While the routine runs, new requests wait in a queue and start one by one, oldes
 
 ## Call log
 
-The Webhooks tab of the routine, in the dashboard and in the terminal dashboard, lists its latest calls, newest first: when each came, the status of the answer, what it did, such as the run it started or why the gate rejected it, and the start of its body. The daemon keeps the last 100 calls of each routine, with their whole body, in `webhooks/<routine>/` of its state folder, and deletes the older ones with the runs when the settings menu of the Runs page keeps runs for a limited time. Requests to a routine without `webhook: true` and bodies over 256 KB are not logged.
+The Webhooks tab of the routine, in the dashboard and in the terminal dashboard, lists its latest calls and [polled](#polling) items, newest first: when each came, the status of the answer or "Polled" for a polled item, what it did, such as the run it started or why the gate rejected it, and the start of its body. The daemon keeps the last 100 calls of each routine, with their whole body, in `webhooks/<routine>/` of its state folder, and deletes the older ones with the runs when the settings menu of the Runs page keeps runs for a limited time. Requests to a routine without `webhook: true` and bodies over 256 KB are not logged.
 
 ## Gate
 
@@ -99,3 +99,37 @@ process.exit(79);
 ```
 
 The session's first event starts a run with the issue's context, and each message written to the agent in that session continues it.
+
+## Polling
+
+A webhook needs the other app to reach your machine. When it cannot, such as behind a firewall and without a tunnel, `poll` turns it around: Kombinat runs a command that lists the app's items, and each new item starts a run as a request would:
+
+```yaml
+poll: gh pr list --search review-requested:@me --json number,title,url --jq '.[] | {id: .url, body: .}'
+pollMinutes: 2
+```
+
+`poll` is a shell command that lists what there is to work on, one JSON object per line:
+
+```json
+{ "id": "https://github.com/acme/app/pull/42", "body": { "number": 42, "title": "Fix the login" } }
+```
+
+- `id` tells the items apart, as text or a number. Kombinat remembers the ids it has seen, and each new one starts a run, as a request does.
+- `body` is what goes into the prompt, as text or any JSON. Without it, the agent gets the whole line.
+- `conversation` is optional. Items with the same `conversation` go to one run, as the requests of a [conversation](#conversations) do: the first starts it, and each later one is sent to it as a follow-up message. For example, with the pull request as the `conversation`, every new comment on it continues the same run.
+
+The command should print the whole current list each time, such as every open pull request, not only the new ones. Kombinat remembers the ids it has seen and starts a run only for a new one.
+
+The command runs every `pollMinutes`, 5 by default, in the folder with `routines/`, with `/bin/sh -c`, `KOMBINAT_REPO`, `PATH` and `KOMBINAT_ROUTINE` as a [check](hooks.md#check) does, and has 3 minutes. `webhookGate` does not run for polled items, since no request comes in. Do its work in the command: print only the items that should start a run, with the `body` and the `conversation` you want. The routine needs no `webhook: true`, and without it no request from outside starts it.
+
+- The first poll only notes the items that are there. Runs start for the items that appear after it.
+- A run that an item starts has the trigger `poll`, and its prompt ends with the item, called the new item of a poll. A follow-up of a conversation reaches the agent as a new item from its poll.
+- New items wait in the queue with the webhooks, start one by one, oldest first, and show in the [call log](#call-log) as "Polled", where a request shows the status of its answer.
+- When the queue is full, the items that do not fit stay new, and a later poll takes them.
+- Kombinat remembers the id of every item the command still prints. Of the items it no longer prints, such as closed pull requests, it remembers the newest 1,000. So an item that disappears and comes back starts no second run, unless more than 1,000 others disappeared after it.
+- The ids are saved after the runs start. If the daemon stops in between, the next poll starts those items again, so an item can start a run twice but is never lost.
+- A disabled routine is not polled, and the items that appear meanwhile start runs once it is enabled.
+- A command that exits with another code than 0, takes more than 3 minutes or prints a line that is not a JSON object with an `id` starts nothing. Instead, a run fails before its agent starts, with the command's output as "Poll" in its transcript, so a broken poll shows in the Inbox and reaches `after`. Of several failures in a row, only the first fails a run.
+
+The ids are kept on this machine in `polls/<routine>.json` of the state folder. Delete the file to start over: the next poll notes the items again.

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const toolResultSchema = z.object({ content: z.string(), isError: z.boolean() });
 
-export const hookPhaseSchema = z.enum(['check', 'before', 'after']);
+export const hookPhaseSchema = z.enum(['check', 'poll', 'before', 'after']);
 
 export const hookItemSchema = z.object({
   kind: z.literal('hook'),
@@ -37,7 +37,7 @@ export const textItemSchema = z.object({
   isSubagent: z.boolean(),
 });
 
-export const messageSourceSchema = z.enum(['dashboard', 'webhook']);
+export const messageSourceSchema = z.enum(['dashboard', 'webhook', 'poll']);
 
 // while_working: the agent reads it at its next step. after_run: it continues the session once the run ends.
 export const messageTimingSchema = z.enum(['while_working', 'after_run']);

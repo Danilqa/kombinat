@@ -3,7 +3,13 @@ import { test } from 'node:test';
 
 import { routineNameSchema, type RoutineName } from './ids';
 import type { ChainedRoutine } from './types';
-import { formatChainRunsSummary, listChain, listChainLoops } from './utils';
+import {
+  formatChainRunsSummary,
+  getGroupLabel,
+  listChain,
+  listChainLoops,
+  listGroups,
+} from './utils';
 
 const name = (value: string): RoutineName => routineNameSchema.parse(value);
 
@@ -69,4 +75,21 @@ test('the chain runs summary counts the last runs by status, in the order the ch
     formatChainRunsSummary(chain),
     '2 succeeded · 1 running · 1 not run yet · 1 timed out',
   );
+});
+
+test('groups are listed once each, by name', () => {
+  const groups = [
+    { group: 'skill-loop' },
+    { group: null },
+    { group: 'on-call' },
+    { group: 'skill-loop' },
+  ];
+  assert.deepEqual(listGroups(groups), ['on-call', 'skill-loop']);
+  assert.deepEqual(listGroups([{ group: null }]), []);
+});
+
+test('a group reads as words, with its first letter in capitals', () => {
+  assert.equal(getGroupLabel('release-train'), 'Release train');
+  assert.equal(getGroupLabel('on-call'), 'On call');
+  assert.equal(getGroupLabel('v2-checks'), 'V2 checks');
 });

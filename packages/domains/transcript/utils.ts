@@ -69,6 +69,7 @@ export function getModelFallbackReasonLabel(reason: string | null): string | nul
 export function getHookLabel(phase: HookPhase): string {
   return match(phase)
     .with('check', () => 'Check')
+    .with('poll', () => 'Poll')
     .with('before', () => 'Before hook')
     .with('after', () => 'After hook')
     .exhaustive();
@@ -80,6 +81,7 @@ export function getMessageLabel(
 ): string | null {
   return match(message)
     .with({ source: 'webhook' }, () => 'From a webhook')
+    .with({ source: 'poll' }, () => 'From a poll')
     .with({ isQueued: true, timing: 'while_working' }, () => 'Waits for its next step')
     .with({ isQueued: true, timing: 'after_run' }, () => 'Waits for the run to end')
     .with({ timing: 'while_working' }, () => 'Sent while it worked')

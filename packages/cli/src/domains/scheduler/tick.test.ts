@@ -55,7 +55,7 @@ test('first tick only records the tick time', () => {
   writeRoutine('every-minute', 'schedule: "* * * * *"\nenabled: false');
   const now = new Date('2026-09-30T10:00:30');
   const result = tick(now);
-  assert.deepEqual(result, { started: [], continued: [], skipped: [], checks: [] });
+  assert.deepEqual(result, { started: [], continued: [], skipped: [], checks: [], polls: [] });
   assert.equal(readSchedulerState()?.lastTickAt, now.toISOString());
 });
 
@@ -703,4 +703,87 @@ test('a routine waits while it runs to start after a run, and loops start nothin
   for (const name of ['night-tasks', 'review', 'loop-a', 'loop-b']) {
     fs.rmSync(path.join(routinesDir, `${name}.md`));
   }
+});
+
+test('a routine with a poll is polled each time its minutes have passed, unless it is disabled', async () => {
+  writeRoutine('polled', 'poll: "true"\npollMinutes: 2');
+  writeRoutine('polled-off', 'poll: "true"\nenabled: false');
+  const first = tick(new Date('2026-10-04T04:00:30'));
+  assert.deepEqual(await Promise.all(first.polls), [
+    'polled polled: noted 0 items, new ones start runs',
+  ]);
+  assert.deepEqual(tick(new Date('2026-10-04T04:01:30')).polls, []);
+  const second = tick(new Date('2026-10-04T04:02:30'));
+  assert.equal(second.polls.length, 1);
+  assert.equal(await second.polls[0], null);
+});
+
+test('the queue of a routine that only polls starts its items, as that of a webhook does', async () => {
+  writeRoutine('polled-queue', 'poll: "true"\nagent: command\ncommand: "true"');
+  const polledQueue = routineNameSchema.parse('polled-queue');
+  enqueueWebhook(polledQueue, makeWebhook('20261204T040000Z-aaaa', '{"n":1}'));
+  await waitUntilIdle();
+  const result = tick(new Date('2026-10-04T04:03:30'));
+  await Promise.all(result.polls);
+  assert.ok(result.started.includes(polledQueue));
+  assert.equal(countQueuedWebhooks(polledQueue), 0);
+});
+
+test('a new item of a poll starts a run with the trigger poll, and the item follows the prompt', async () => {
+  const itemsFile = path.join(tmp, 'polled-items.jsonl');
+  fs.writeFileSync(itemsFile, '');
+  writeRoutine(
+    'polled-items',
+    `poll: cat ${itemsFile}\npollMinutes: 1\nagent: command\ncommand: cat`,
+  );
+  const polledItems = routineNameSchema.parse('polled-items');
+  await waitUntilIdle();
+  await Promise.all(tick(new Date('2026-10-04T04:10:30')).polls);
+  fs.writeFileSync(itemsFile, JSON.stringify({ id: 'pr-7', body: 'Review PR 7' }));
+  await Promise.all(tick(new Date('2026-10-04T04:11:30')).polls);
+  await waitUntilIdle();
+  const run = listRuns(polledItems)[0];
+  assert.equal(run?.trigger, 'poll');
+  assert.match(
+    run.resultText ?? '',
+    /This run was started by a poll\. Its new item:\n\n```\nReview PR 7\n```/,
+  );
+});
+
+test('a poll that fails starts a failed run with the trigger poll', async () => {
+  writeRoutine('polled-broken', 'poll: "exit 3"\nagent: command\ncommand: "true"');
+  const polledBroken = routineNameSchema.parse('polled-broken');
+  await waitUntilIdle();
+  await Promise.all(tick(new Date('2026-10-04T04:12:30')).polls);
+  await waitUntilIdle();
+  const run = listRuns(polledBroken)[0];
+  assert.equal(run?.trigger, 'poll');
+  assert.equal(run.status, 'failed');
+});
+
+test('a queued item of a poll continues the run of its conversation as a message from the poll', async () => {
+  writeRoutine('polled-chat', 'poll: "true"');
+  const polledChat = routineNameSchema.parse('polled-chat');
+  const runsDir = path.join(stateDir, 'runs', 'polled-chat');
+  fs.mkdirSync(runsDir, { recursive: true });
+  const earlier = makeRunRecord({
+    id: runIdSchema.parse('p1'),
+    routine: polledChat,
+    status: 'succeeded',
+    sessionId: sessionIdSchema.parse('session-p1'),
+    resumeCommand: 'claude --resume session-p1',
+    logFile: path.join(runsDir, 'p1.jsonl'),
+    conversation: 'pr-7',
+  });
+  writeRunRecord(earlier);
+  enqueueWebhook(polledChat, makeWebhook('20261204T041300Z-aaaa', 'A new comment', 'pr-7', 'poll'));
+  await waitUntilIdle();
+  const result = tick(new Date('2026-10-04T04:13:30'));
+  await Promise.all(result.polls);
+  assert.ok(result.started.includes(polledChat));
+  assert.deepEqual(readLog(earlier.logFile)[0], {
+    type: 'message',
+    text: 'A new comment',
+    source: 'poll',
+  });
 });

@@ -13,6 +13,7 @@ import {
   getTokenTotal,
 } from 'domains/run/utils';
 import { getSkipReasonLabel } from 'domains/scheduler/utils';
+import { getPollIntervalLabel } from 'domains/webhook/utils';
 import { formatDayTime, formatRelativeCompact } from 'utils/date-time';
 
 import { detailRows, timeValue } from '../../terminal/detail-rows';
@@ -77,6 +78,9 @@ export function routineHeaderLines(
     ...(routine.account === null
       ? []
       : [{ label: 'account', value: [text(routine.account, S.cyan)], isWide: true }]),
+    ...(routine.group === null
+      ? []
+      : [{ label: 'group', value: [text(routine.group)], isWide: true }]),
     { label: 'cwd', value: [text(routine.cwd)], isWide: true },
     ...(routine.worktree
       ? [{ label: 'worktree', value: [text('each run gets its own')], isWide: true }]
@@ -94,6 +98,18 @@ export function routineHeaderLines(
           {
             label: 'metrics',
             value: [text(routine.metrics.map(getMetricLabel).join(', '))],
+            isWide: true,
+          },
+        ]),
+    ...(routine.poll === null || routine.pollMinutes === null
+      ? []
+      : [
+          {
+            label: 'poll',
+            value: [
+              text(routine.poll, S.cyan),
+              text(` · ${getPollIntervalLabel(routine.pollMinutes).toLowerCase()}`, S.dim),
+            ],
             isWide: true,
           },
         ]),
