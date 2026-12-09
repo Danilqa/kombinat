@@ -143,6 +143,12 @@ importers:
 
   packages/design-system:
     dependencies:
+      '@fontsource-variable/geist':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/geist-mono':
+        specifier: 5.3.1
+        version: 5.3.1
       '@splidejs/splide':
         specifier: 4.1.4
         version: 4.1.4
@@ -258,6 +264,9 @@ importers:
       domains:
         specifier: workspace:*
         version: link:../domains
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
 
   packages/promo:
     dependencies:
@@ -786,6 +795,12 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/geist-mono@5.3.1':
+    resolution: {integrity: sha512-v56FPkAweNYp/9XlfU2pTs+8nDAKDuP8VGyXty/95BDJjEuGftAY7sWQ58C7iQF2MXM4rL2zGlpzPDIEGJWebw==}
+
+  '@fontsource-variable/geist@5.3.1':
+    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4443,6 +4458,10 @@ snapshots:
       react-dom: 19.3.0(react@19.3.0)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/geist-mono@5.3.1': {}
+
+  '@fontsource-variable/geist@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

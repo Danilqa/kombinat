@@ -72,6 +72,14 @@ jobs:
         run: pnpm --filter design-system exec playwright install --with-deps chromium
       - name: Test every story, with its accessibility checks
         run: pnpm --filter design-system test:stories
+      - name: Compare every story and the main pages with their screenshots, in Playwright's Docker image
+        run: pnpm --filter e2e run visual:docker
+      - name: Upload the screenshots that differ
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-diffs
+          path: packages/e2e/visual/test-results/
 
   npm-package:
     name: 📦 npm package

@@ -119,3 +119,4 @@ The website's welcome banner and star bar are drawings, so their elements may ta
 - **`kombinat/design-system-class-name`** fails on a `className` that changes how a design-system component looks. The primitives skip it, since the apps' look ban covers them.
 - **`kombinat/lucide-icon`** fails on a lucide icon that takes a `className`, `strokeWidth`, `size` or `color`. An icon inside a Button, a menu item or a command item can stay bare, since they size it.
 - **`pnpm --filter design-system test:stories`** renders every story in Chromium and fails on any accessibility violation that axe finds. CI runs it in the website build job.
+- **`pnpm test:visual`** compares every story and the main website pages with their screenshots in Playwright's Docker image, and fails on one pixel of difference. A change to a look takes `pnpm test:visual --update-snapshots` and the new screenshots in the same PR.

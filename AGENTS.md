@@ -13,7 +13,7 @@ Kombinat runs routines, markdown files in `routines/`, with AI agents on a sched
 | `domains`       | Shared domain layer in pure TypeScript: schemas, types, requests, labels and mocks, see [its README](packages/domains/README.md)                                                     |
 | `design-system` | Tailwind tokens and styles, and the components that know no domain: shadcn/radix and generic layout pieces, with their Storybook at https://kombinat.tech/design-system/             |
 | `utils`         | Business-agnostic helpers that more than one package uses: api, error, date-time, cron and search                                                                                    |
-| `e2e`           | Playwright config and fixtures. The specs live in `web-app` as `*.e2e.ts`, next to the page or component they cover                                                                  |
+| `e2e`           | Playwright config and fixtures. The specs live in `web-app` as `*.e2e.ts`, next to the page or component they cover. `visual/` holds the screenshot tests                            |
 | `promo`         | Source of the promo video and the README's dashboard GIF: scenes drawn with React, tours of the website and the scripts that record them, see [its README](packages/promo/README.md) |
 | `skills`        | The `kombinat` plugin for Claude Code, with the skills that teach an agent to work with Kombinat, see [its README](packages/skills/README.md)                                        |
 
@@ -31,6 +31,8 @@ pnpm build                         # packages/cli/dist/cli.js and the dashboard 
 pnpm validate                      # format check, lint, typecheck and unit tests
 pnpm test:e2e                      # Playwright against a real daemon from this checkout
 pnpm --filter e2e run web-app:ui   # the same in Playwright's UI mode
+pnpm test:visual                   # every story and the main website pages against their screenshots, in Docker
+pnpm test:visual --update-snapshots   # take the screenshots again after a change you meant
 pnpm cli <command>                 # the CLI from source, with example/routines as the routines folder
 pnpm --filter website dev          # the demo site at http://localhost:5174/
 pnpm --filter design-system storybook   # the Storybook of the design system at http://localhost:6006/
@@ -43,7 +45,7 @@ The checkout scripts (`cli`, `serve`, `dev`, `tui` and their `:local` variants) 
 
 To release, bump `version` in `packages/cli/package.json` and the `kombinat` version in `example/package.json`, and run `npm publish` in `packages/cli`. npm copies `package.json` as it is, so the `dependencies` of `cli` keep exact versions instead of `catalog:`.
 
-`.github/workflows/ci.yml` runs each check of `pnpm validate`, the website and Storybook builds, the npm package check and the e2e tests as parallel jobs on every PR. The ruleset of `main` requires every job by its name, so a PR merges only once they all pass. When you add or rename a job, update the ruleset too.
+`.github/workflows/ci.yml` runs each check of `pnpm validate`, the website and Storybook builds with the story and screenshot tests, the npm package check and the e2e tests as parallel jobs on every PR. The ruleset of `main` requires every job by its name, so a PR merges only once they all pass. When you add or rename a job, update the ruleset too.
 
 ## Structure
 
@@ -93,6 +95,7 @@ packages/
     demo-api/                     The daemon's API, answered in the browser.
   promo/                          The promo video: src/ draws it, scripts/ record it.
   e2e/web-app/                    playwright.config.ts, index.ts and fixtures/.
+  e2e/visual/                     The screenshot tests: their config, specs, static server and screenshots/.
   skills/                         The Claude Code plugin: .claude-plugin/plugin.json and skills/<skill>/SKILL.md.
 ```
 
@@ -182,6 +185,12 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 - `public/og-image.gif` is the link preview image. `index.html` names it by its full URL in the Open Graph tags, since apps that unfurl links do not resolve relative paths.
 - The changelog page reads the releases from the GitHub API in the browser, so a new release shows there without a deploy, and draws them with the components of `src/domains/release/`. Only the website has it: the dashboard shows newer releases in its update card.
 - `.github/workflows/website.yml` deploys it on every push to `main`, with the Storybook of `design-system` copied into `dist/design-system/`.
+
+### Screenshot tests
+
+- `packages/e2e/visual/` compares every story of the Storybook build and the main pages of the website build, on a laptop and a phone, with the PNGs in `screenshots/`, to the pixel. A spec lists the pages in `pages.visual.ts`, and `stories.visual.ts` reads the stories from the Storybook's `index.json`.
+- They run in Playwright's Docker image, `mcr.microsoft.com/playwright` with the same version as `@playwright/test`, so a Mac and CI draw the same pixels. `serve.ts` serves the two `dist` folders, the clock stands at 9 Dec 2026 14:00 UTC, and every request to another host fails, so the pages show the same thing each time. Geist comes from `@fontsource-variable`, not a font CDN.
+- `pnpm test:visual` builds both and runs them. After a change that you meant, run it with `--update-snapshots`, look at the new PNGs and commit them with the change. CI uploads the screenshots that differ.
 
 ### promo
 
