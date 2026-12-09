@@ -1,16 +1,16 @@
 import { createContext, use, type ReactNode } from 'react';
 
-export interface CustomRoute {
+interface CustomRoute {
   path: string;
   element: ReactNode;
 }
 
-export interface PageCustomization {
+interface PageCustomization {
   title?: string;
   banner?: ReactNode;
 }
 
-export interface PagesCustomization {
+interface PagesCustomization {
   routines?: PageCustomization;
 }
 

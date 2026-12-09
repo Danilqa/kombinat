@@ -46,7 +46,7 @@ The tour shows the website's sample data, so a change there, such as a new routi
 
 `src/narration.ts` holds the script: one line per segment, or per tour caption with `cue`. The voice is Fish Audio's Sarah, with the model Fish Audio Drama 3 at speed 1x, and it reads Kombinat as Kombinaht, said as in Russian.
 
-1. In Fish Audio's text to speech, generate each line as `toSpokenText` gives it. Save both takes as `out/voice/raw/<number>-<segment>-a.mp3` and `-b.mp3`, such as `04-home-b.mp3`, numbered from 1 in the order of the script.
+1. In Fish Audio's text to speech, generate each line from its `spoken`, or its `text` when it has none, with Kombinat written as Kombinaht. Save both takes as `out/voice/raw/<number>-<segment>-a.mp3` and `-b.mp3`, such as `04-home-b.mp3`, numbered from 1 in the order of the script.
 2. Run `pnpm --filter promo voice`. It trims the silence around each take, stretches it to one pace, at most 15% and without changing the pitch, evens out the loudness and keeps the take that needed the least stretching. A line's `take` picks one by hand. It warns when a scene is too short for its line.
 3. Run `pnpm --filter promo record`, which lays the clips over the video.
 

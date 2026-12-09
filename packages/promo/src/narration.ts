@@ -11,11 +11,6 @@ export interface NarrationLine {
   take?: 'a' | 'b';
 }
 
-// The voice in Fish Audio's text to speech, with the model Fish Audio Drama 3 at speed 1x.
-export const VOICE = 'Sarah';
-// Kombinat said as in Russian, комбинат, with the stress on the last syllable.
-const SPOKEN_NAME = 'Kombinaht';
-
 // The voiceover. Each line is one clip.
 export const NARRATION: NarrationLine[] = [
   {
@@ -61,7 +56,3 @@ export const NARRATION: NarrationLine[] = [
     spoken: 'Kombinat is free and open source. Get started with N P X, Kombinat init.',
   },
 ];
-
-export function toSpokenText(line: NarrationLine): string {
-  return (line.spoken ?? line.text).replaceAll('Kombinat', SPOKEN_NAME);
-}

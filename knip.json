@@ -1,0 +1,45 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "includeEntryExports": true,
+  "includeSubpathExports": true,
+  "ignoreBinaries": ["loginctl", "ffmpeg", "ffprobe"],
+  "ignoreIssues": {
+    "packages/promo/src/stage/promo-api.ts": ["types"]
+  },
+  "workspaces": {
+    ".": {
+      "entry": ["architecture.js", "architecture.test.js"]
+    },
+    "packages/cli": {
+      "entry": ["src/cli.ts", "src/**/*.test.ts"]
+    },
+    "packages/tui": {
+      "entry": ["src/**/*.test.ts"]
+    },
+    "packages/web-app": {
+      "entry": ["src/main.tsx", "public/sw.js", "src/**/*.test.ts", "src/**/*.e2e.ts"]
+    },
+    "packages/website": {
+      "entry": ["src/main.tsx", "src/**/*.test.ts"]
+    },
+    "packages/domains": {
+      "entry": ["*/*.test.ts"]
+    },
+    "packages/utils": {
+      "entry": ["*.test.ts"]
+    },
+    "packages/e2e": {
+      "entry": ["visual/*.visual.ts"],
+      "playwright": {
+        "config": ["web-app/playwright.config.ts", "visual/playwright.config.ts"]
+      }
+    },
+    "packages/promo": {
+      "entry": [
+        "src/main.tsx",
+        "src/**/*.test.ts",
+        "scripts/{voice,record,snapshot,thumbnail,welcome-backdrops,readme-gif}.ts"
+      ]
+    }
+  }
+}

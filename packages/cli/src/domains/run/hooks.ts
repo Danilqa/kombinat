@@ -59,7 +59,7 @@ export async function runHookCommand({
   return { ...result, output: printed, event };
 }
 
-export function appendHookEvent(logFile: string, event: HookEvent): void {
+function appendHookEvent(logFile: string, event: HookEvent): void {
   fs.appendFileSync(logFile, `${JSON.stringify(event)}\n`);
 }
 

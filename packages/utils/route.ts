@@ -1,6 +1,6 @@
 import type { ZodType } from 'zod';
 
-export type RouteMethod = 'GET' | 'POST' | 'PUT';
+type RouteMethod = 'GET' | 'POST' | 'PUT';
 
 export interface RouteTarget<Path extends string = string> {
   method: RouteMethod;
@@ -31,7 +31,7 @@ export type RouteParams<Path extends string> = Record<ToRouteParamNames<Path>, s
 
 export type RouteTable<Routes> = Record<keyof Routes, Route>;
 
-export type RouteHandler<Target extends RouteTarget, Context, Answer> = (
+type RouteHandler<Target extends RouteTarget, Context, Answer> = (
   params: RouteParams<Target['path']>,
   context: Context,
 ) => Answer;

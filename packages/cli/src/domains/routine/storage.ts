@@ -17,7 +17,7 @@ export function listRoutineFiles(dir: string): string[] {
     .map(entry => path.join(dir, entry));
 }
 
-export function readRoutineDefaults(dir = config.routinesDir): RoutineDefaults {
+function readRoutineDefaults(dir = config.routinesDir): RoutineDefaults {
   const file = path.join(dir, ROUTINE_DEFAULTS_FILE);
   if (!fs.existsSync(file)) return NO_ROUTINE_DEFAULTS;
   return parseRoutineDefaults(file, fs.readFileSync(file, 'utf8'));

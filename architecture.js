@@ -39,7 +39,7 @@ export const TOOLING_PACKAGES = [
   },
 ];
 
-export const SHARED_DOMAIN_LEVELS = [
+const SHARED_DOMAIN_LEVELS = [
   ['agent'],
   ['transcript', 'scheduler', 'daemon', 'webhook', 'settings', 'release'],
   ['run'],
@@ -48,7 +48,7 @@ export const SHARED_DOMAIN_LEVELS = [
   ['api'],
 ];
 
-export const DAEMON_DOMAIN_LEVELS = [
+const DAEMON_DOMAIN_LEVELS = [
   ['agent', 'settings', 'inbox', 'release'],
   ['routine'],
   ['run'],

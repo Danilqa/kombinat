@@ -28,7 +28,7 @@ Run them from the repo root.
 ```bash
 pnpm install
 pnpm build                         # packages/cli/dist/cli.js and the dashboard in packages/cli/dist/web-app
-pnpm validate                      # format check, lint, typecheck and unit tests
+pnpm validate                      # format check, lint, knip, typecheck and unit tests
 pnpm test:e2e                      # Playwright against a real daemon from this checkout
 pnpm --filter e2e run web-app:ui   # the same in Playwright's UI mode
 pnpm test:visual                   # every story and the main website pages against their screenshots, in Docker
@@ -45,7 +45,7 @@ The checkout scripts (`cli`, `serve`, `dev`, `tui` and their `:local` variants) 
 
 To release, bump `version` in `packages/cli/package.json` and the `kombinat` version in `example/package.json`, and run `npm publish` in `packages/cli`. npm copies `package.json` as it is, so the `dependencies` of `cli` keep exact versions instead of `catalog:`.
 
-`.github/workflows/ci.yml` runs each check of `pnpm validate`, the website and Storybook builds with the story and screenshot tests, the npm package check and the e2e tests as parallel jobs on every PR. The ruleset of `main` requires every job by its name, so a PR merges only once they all pass. When you add or rename a job, update the ruleset too.
+`.github/workflows/ci.yml` runs each check of `pnpm validate`, with knip as a step of the lint job, the website and Storybook builds with the story and screenshot tests, the npm package check and the e2e tests as parallel jobs on every PR. The ruleset of `main` requires every job by its name, so a PR merges only once they all pass. When you add or rename a job, update the ruleset too.
 
 ## Structure
 
@@ -54,6 +54,7 @@ Every kind of file has one home and one name. There is no folder named `componen
 ```
 architecture.js                   The map of the repo: the package order, the tooling packages, the domain folders with their orders, the most component folders of a web-app domain and the layers inside cli, web-app, tui and website.
 architecture.test.js              Checks every import under packages/, resolved to the file it reaches, and the size of each web-app domain against that map.
+knip.json                         The entry files of each package, from which `pnpm knip` finds the files, exports and dependencies that nothing uses.
 packages/
   utils/                          Pure TypeScript that knows no business: api.ts, route.ts, response.ts, error.ts, date-time.ts, number-format.ts, cron.ts, search.ts, json.ts, markdown.ts.
   design-system/                  UI that knows no domain.
@@ -254,4 +255,5 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 - An id is a branded zod type from the `ids.ts` of the domain it names, such as `RoutineName` from `domains/routine/ids` or `RunId` from `domains/run/ids`, never a plain `string`. A string becomes an id only through its schema's `parse`, where it comes in: a file, a URL, a CLI argument, an agent's output or a test.
 - React Compiler memoizes every component and hook of `web-app`, `website`, `design-system` and `promo`, so code does not call `memo`, `useMemo` or `useCallback`. The `react-hooks` rules of ESLint flag most code it cannot compile, but not all: no rule flags a conditional, `&&` or `?.` inside `try`, so compute such a value before the `try`. An effect reads a value it should not re-run on through `useEffectEvent`, and a page sets its title with `<DocumentTitle>` from `layout/`.
 - Unit tests sit next to their code as `*.test.ts` and run on node:test through tsx. `pnpm test` runs `architecture.test.js` first, then the tests of every package.
+- `pnpm knip` fails on a file that nothing loads, an export that nothing imports and a dependency that no file of its package uses. Every package's entry files, tests and specs among them, are in `knip.json`, and a package export counts only through what another package or a test imports from it. An export used only in its own file loses its `export`, and code that nothing uses is deleted.
 - Do not write comments by default. Write one short line only for a "why" the code cannot say.

@@ -7,17 +7,17 @@ import type { WebhookCallOutcome } from 'domains/webhook/types';
 
 import type { TranscriptStep } from './steps';
 
-export type FinishedStatus = Exclude<RunStatus, 'running' | 'waiting' | 'retrying'>;
+type FinishedStatus = Exclude<RunStatus, 'running' | 'waiting' | 'retrying'>;
 
 // The agent stops at a usage limit after this many steps and continues once it resets.
-export interface DemoUsageLimit {
+interface DemoUsageLimit {
   limit: UsageLimitKind;
   afterStep: number;
   waitMinutes: number;
 }
 
 // The first attempt stops with this error after this many steps, and the second continues its session.
-export interface DemoRetry {
+interface DemoRetry {
   error: string;
   afterStep: number;
 }
@@ -52,14 +52,14 @@ export interface DemoPin {
   skip?: SkipReason;
 }
 
-export interface DemoCheck {
+interface DemoCheck {
   command: string;
   // A scheduled time that would end with this outcome is skipped instead, since the check found nothing to do.
   skipsOutcome: string;
   skipOutput: string;
 }
 
-export interface DemoOneTimeRun {
+interface DemoOneTimeRun {
   minutesAhead: number;
 }
 
@@ -85,7 +85,7 @@ export interface DemoWebhookCall {
 }
 
 // Notes that the routine's last finished run left, with the lines it changed.
-export interface DemoMemory {
+interface DemoMemory {
   text: string;
   added: number;
   removed: number;

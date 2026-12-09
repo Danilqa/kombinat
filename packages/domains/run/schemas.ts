@@ -53,7 +53,7 @@ export const queuedRunSchema = z.object({
 export const queuedRunsFileSchema = z.object({ runs: z.array(queuedRunSchema) });
 
 // removed: the folder is gone and the branch stays. discarded: nothing changed, so both are gone.
-export const worktreeStateSchema = z.enum(['present', 'removed', 'discarded']);
+const worktreeStateSchema = z.enum(['present', 'removed', 'discarded']);
 
 export const changedFileSchema = z.object({
   path: z.string(),

@@ -20,7 +20,7 @@ import { listAllRuns } from '../domains/run/storage';
 import { failWith, ok, withRoutine } from './response';
 import type { ApiHandlers, ApiResponse } from './response';
 
-export function getInbox(): ApiResponse {
+function getInbox(): ApiResponse {
   const routines = loadRoutines().map(routine => routine.name);
   return ok({
     runs: listUnreadRuns(listAllRuns(), readInboxState()),
@@ -28,7 +28,7 @@ export function getInbox(): ApiResponse {
   });
 }
 
-export function markRunsRead(body: Buffer): ApiResponse {
+function markRunsRead(body: Buffer): ApiResponse {
   const request = decideMarkRunsRead(body.toString('utf8'));
   if (checkIsApiError(request)) return failWith(request);
   const state = readInboxState();
@@ -37,7 +37,7 @@ export function markRunsRead(body: Buffer): ApiResponse {
   return ok({ ok: true });
 }
 
-export function setNotifyLevel(routine: Routine, body: Buffer): ApiResponse {
+function setNotifyLevel(routine: Routine, body: Buffer): ApiResponse {
   const request = decideNotifyLevel(body.toString('utf8'));
   if (checkIsApiError(request)) return failWith(request);
   writeNotifyLevels(changeNotifyLevel(readNotifyLevels(), routine.name, request.level));

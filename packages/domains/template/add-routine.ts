@@ -6,7 +6,7 @@ import { ROUTINE_ROUTES } from '../routine/routes';
 import type { AddRoutineRequest } from '../routine/types';
 import type { RoutineTemplate } from './types';
 
-export type RoutineChoices = Omit<AddRoutineRequest, 'template' | 'name'>;
+type RoutineChoices = Omit<AddRoutineRequest, 'template' | 'name'>;
 
 export interface RoutineToAdd {
   template: RoutineTemplate;

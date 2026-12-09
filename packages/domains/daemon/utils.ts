@@ -5,7 +5,7 @@ import { getAccountLabel } from '../agent/utils';
 import { LOW_DISK_BYTES, STALE_TICK_MS } from './constants';
 import type { AccountLimits, DaemonHealth, DaemonStatus, DiskSpace } from './types';
 
-export function checkIsTickStale(status: DaemonStatus): boolean {
+function checkIsTickStale(status: DaemonStatus): boolean {
   if (status.lastTickAt === null) return true;
   return new Date(status.now).getTime() - new Date(status.lastTickAt).getTime() > STALE_TICK_MS;
 }

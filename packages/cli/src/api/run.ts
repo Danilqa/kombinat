@@ -31,7 +31,7 @@ import { reconcileWorktree, removeWorktree } from '../domains/run/worktree';
 import { fail, failWith, ok, withRoutine, withRun } from './response';
 import type { ApiHandlers, ApiResponse } from './response';
 
-export function getRunsPage(url: URL): ApiResponse {
+function getRunsPage(url: URL): ApiResponse {
   const query = parseRunsPageQuery(url.searchParams);
   if (query === null) return fail(400, RUNS_CURSOR_ERROR);
   const toPage = (runs: RunRecord[]) =>
@@ -40,11 +40,11 @@ export function getRunsPage(url: URL): ApiResponse {
   return withRoutine(query.routine, routine => toPage(listRuns(routine.name)));
 }
 
-export function getRun(run: RunRecord): ApiResponse {
+function getRun(run: RunRecord): ApiResponse {
   return ok(reconcileWorktree(run));
 }
 
-export async function removeRunWorktree(run: RunRecord): Promise<ApiResponse> {
+async function removeRunWorktree(run: RunRecord): Promise<ApiResponse> {
   const removal = decideRemoveWorktree(run);
   if (checkIsApiError(removal)) return failWith(removal);
   const { worktree } = removal;
@@ -65,7 +65,7 @@ export async function removeRunWorktree(run: RunRecord): Promise<ApiResponse> {
     .exhaustive();
 }
 
-export function sendMessage(routine: Routine, run: RunRecord, body: Buffer): ApiResponse {
+function sendMessage(routine: Routine, run: RunRecord, body: Buffer): ApiResponse {
   const plan = decideRunMessage(body.toString('utf8'), {
     routine: routine.name,
     run,
@@ -84,7 +84,7 @@ export function sendMessage(routine: Routine, run: RunRecord, body: Buffer): Api
 }
 
 // The reply gets the rules for this session only. The routine's own settings stay as they are.
-export function allowBlockedActions(routine: Routine, run: RunRecord): ApiResponse {
+function allowBlockedActions(routine: Routine, run: RunRecord): ApiResponse {
   const allowed = decideAllowBlockedActions({
     routine: routine.name,
     run,
@@ -99,7 +99,7 @@ export function allowBlockedActions(routine: Routine, run: RunRecord): ApiRespon
   return { status: 202, body: { ok: true } };
 }
 
-export function sendWaitAction(run: RunRecord, action: string): ApiResponse {
+function sendWaitAction(run: RunRecord, action: string): ApiResponse {
   const request = decideWaitAction(action, { run, isRunnerAlive: checkIsProcessAlive(run.pid) });
   if (checkIsApiError(request)) return failWith(request);
   requestWaitAction(run, request.action);
@@ -107,7 +107,7 @@ export function sendWaitAction(run: RunRecord, action: string): ApiResponse {
 }
 
 // The runner of a run that is gone delivers nothing, so only an active run shows what is queued.
-export function getRunTranscript(run: RunRecord): ApiResponse {
+function getRunTranscript(run: RunRecord): ApiResponse {
   const transcript = buildRunTranscript(run.agent, readRunEvents(run));
   if (!checkIsRunActive(run)) return ok(transcript);
   const queued = listQueuedMessages(run).map(

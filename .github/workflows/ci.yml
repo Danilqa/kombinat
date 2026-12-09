@@ -33,6 +33,8 @@ jobs:
         uses: ./.github/actions/setup
       - name: Lint with ESLint
         run: pnpm lint
+      - name: Find unused files, exports and dependencies with knip
+        run: pnpm knip
 
   typecheck:
     name: 🔷 Typecheck

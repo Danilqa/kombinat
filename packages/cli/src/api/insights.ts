@@ -9,7 +9,7 @@ import { readSettings } from '../domains/settings/storage';
 import { fail, ok } from './response';
 import type { ApiHandlers, ApiResponse } from './response';
 
-export function getInsights(url: URL): ApiResponse {
+function getInsights(url: URL): ApiResponse {
   const days = parseInsightsPeriod(url.searchParams);
   if (days === null) return fail(400, INSIGHTS_PERIOD_ERROR);
   const now = new Date();

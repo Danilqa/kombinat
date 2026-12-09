@@ -52,7 +52,7 @@ export function keepNotifyLevelsOf(levels: NotifyLevels, routines: RoutineName[]
   );
 }
 
-export function checkIsRunNotified(run: GroupedRun, level: NotifyLevel): boolean {
+function checkIsRunNotified(run: GroupedRun, level: NotifyLevel): boolean {
   const group = getInboxGroup(run);
   return match(level)
     .with('failures_and_findings', () => !isMatching('quiet', group))

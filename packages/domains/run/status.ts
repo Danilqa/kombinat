@@ -65,7 +65,7 @@ export function getRunStatusLabel(status: RunStatus): string {
     .exhaustive();
 }
 
-export function getAttemptLabel({ attempt, attempts }: Pick<RunRetry, 'attempt' | 'attempts'>) {
+function getAttemptLabel({ attempt, attempts }: Pick<RunRetry, 'attempt' | 'attempts'>) {
   return `Attempt ${attempt} of ${attempts}`;
 }
 

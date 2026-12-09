@@ -7,7 +7,7 @@ import { ok } from './response';
 import type { ApiHandlers } from './response';
 
 // With the models this machine's routines already run, which Claude Code keeps no list of.
-export function getAgentOptions(): AgentOption[] {
+function getAgentOptions(): AgentOption[] {
   const routines = loadRoutines();
   return listAgentOptions().map(option => {
     const used = routines.flatMap(routine =>

@@ -16,13 +16,13 @@ export interface RunMessageFacts {
   checkIsRoutineRunning: () => boolean;
 }
 
-export interface QueuedRunMessage {
+interface QueuedRunMessage {
   delivery: 'queue';
   text: string;
   timing: MessageTiming;
 }
 
-export interface ReplyRunMessage {
+interface ReplyRunMessage {
   delivery: 'reply';
   text: string;
 }

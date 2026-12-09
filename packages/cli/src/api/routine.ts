@@ -72,7 +72,7 @@ function getChain(routine: Routine, routines: Routine[]): ChainLink[] {
   }));
 }
 
-export function getRoutineSummaries(): RoutineSummary[] {
+function getRoutineSummaries(): RoutineSummary[] {
   const oneTimeRuns = readOneTimeRuns();
   const queuedRoutines = new Set(readQueuedRuns().map(queued => queued.routine));
   const routines = loadRoutines();
@@ -89,7 +89,7 @@ export function getRoutineSummaries(): RoutineSummary[] {
   );
 }
 
-export function getRoutineDetail(routine: Routine): ApiResponse {
+function getRoutineDetail(routine: Routine): ApiResponse {
   const oneTimeRuns = listRoutineOneTimeRuns(readOneTimeRuns(), routine.name);
   const runs = listRuns(routine.name);
   const now = new Date();
@@ -115,7 +115,7 @@ export function getRoutineDetail(routine: Routine): ApiResponse {
   return ok(detail);
 }
 
-export function addRoutine(body: Buffer): ApiResponse {
+function addRoutine(body: Buffer): ApiResponse {
   const toAdd = decideAddRoutine(body.toString('utf8'), ROUTINE_TEMPLATES);
   if (checkIsApiError(toAdd)) return failWith(toAdd);
   const { template, name, choices } = toAdd;
@@ -130,7 +130,7 @@ export function addRoutine(body: Buffer): ApiResponse {
     .exhaustive();
 }
 
-export function scheduleOneTimeRun(routine: Routine, body: Buffer): ApiResponse {
+function scheduleOneTimeRun(routine: Routine, body: Buffer): ApiResponse {
   const change = decideScheduleOneTimeRun(body.toString('utf8'), {
     routine: routine.name,
     isEnabled: routine.enabled,
@@ -142,7 +142,7 @@ export function scheduleOneTimeRun(routine: Routine, body: Buffer): ApiResponse 
   return ok({ ok: true });
 }
 
-export function cancelOneTimeRun(routine: Routine, body: Buffer): ApiResponse {
+function cancelOneTimeRun(routine: Routine, body: Buffer): ApiResponse {
   const change = decideCancelOneTimeRun(body.toString('utf8'), {
     routine: routine.name,
     oneTimeRuns: readOneTimeRuns(),
@@ -152,7 +152,7 @@ export function cancelOneTimeRun(routine: Routine, body: Buffer): ApiResponse {
   return ok({ ok: true });
 }
 
-export function saveMemory(routine: Routine, body: Buffer): ApiResponse {
+function saveMemory(routine: Routine, body: Buffer): ApiResponse {
   const notes = decideSaveMemory(body.toString('utf8'), {
     routine: routine.name,
     hasMemory: routine.memory,
@@ -162,7 +162,7 @@ export function saveMemory(routine: Routine, body: Buffer): ApiResponse {
   return ok({ ok: true });
 }
 
-export function startRun(routine: Routine, body: Buffer): ApiResponse {
+function startRun(routine: Routine, body: Buffer): ApiResponse {
   const start = decideStartRun(body.toString('utf8'), {
     routine: routine.name,
     runs: routine.runs,
@@ -179,7 +179,7 @@ export function startRun(routine: Routine, body: Buffer): ApiResponse {
   return { status: 202, body: { ok: true, runId } };
 }
 
-export function cancelRoutineQueuedRuns(routine: Routine): ApiResponse {
+function cancelRoutineQueuedRuns(routine: Routine): ApiResponse {
   cancelQueuedRuns(routine.name);
   return ok({ ok: true });
 }

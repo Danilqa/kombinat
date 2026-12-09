@@ -10,13 +10,13 @@ import { readOneTimeRuns } from '../domains/scheduler/storage';
 import { fail, ok } from './response';
 import type { ApiHandlers, ApiResponse } from './response';
 
-export function getCalendar(url: URL): ApiResponse {
+function getCalendar(url: URL): ApiResponse {
   const range = parseCalendarRange(url.searchParams);
   if (range === null) return fail(400, CALENDAR_RANGE_ERROR);
   return ok(buildCalendar(loadRoutines(), listAllRuns(), readOneTimeRuns(), range.from, range.to));
 }
 
-export function getPlanForecasts(): ApiResponse {
+function getPlanForecasts(): ApiResponse {
   return ok(
     buildPlanForecasts(loadRoutines(), listAllRuns(), readOneTimeRuns(), account =>
       readPlanUsage('claude', account),

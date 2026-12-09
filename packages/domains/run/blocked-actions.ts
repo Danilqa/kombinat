@@ -39,7 +39,7 @@ export function listBlockedRules(actions: BlockedAction[]): string[] {
   return [...new Set(actions.flatMap(action => action.rules))];
 }
 
-export function buildAllowMessage(rules: string[]): string {
+function buildAllowMessage(rules: string[]): string {
   return `These are allowed now: ${rules.join(', ')}. Try the actions that were blocked again, then finish the task.`;
 }
 

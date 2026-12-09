@@ -19,7 +19,7 @@ import { createWorktree, inspectWorktree } from './git';
 import type { WorktreeFile, WorktreeOnDisk } from './git';
 import { minutesAgo } from './time';
 
-export interface RoutineFile {
+interface RoutineFile {
   name: string;
   description?: string;
   group?: string;
@@ -50,13 +50,13 @@ export interface RoutineFile {
   prompt?: string;
 }
 
-export interface RunFile extends Partial<Omit<RunRecord, 'routine' | 'sessionId' | 'logFile'>> {
+interface RunFile extends Partial<Omit<RunRecord, 'routine' | 'sessionId' | 'logFile'>> {
   routine: string;
   sessionId?: string;
   events?: unknown[];
 }
 
-export interface QueuedWebhookFile {
+interface QueuedWebhookFile {
   routine: string;
   payload: string;
   minutesAgo: number;

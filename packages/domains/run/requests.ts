@@ -31,16 +31,12 @@ export async function searchRuns(api: Api, search: string): Promise<RunsPage> {
   return requestRoute(api, route, {}, { searchParams: { q: search } }).json(route.response);
 }
 
-export async function getRun(api: Api, routine: RoutineName, id: RunId): Promise<RunRecord> {
+async function getRun(api: Api, routine: RoutineName, id: RunId): Promise<RunRecord> {
   const route = RUN_ROUTES.getRun;
   return requestRoute(api, route, { routine, id }).json(route.response);
 }
 
-export async function getRunTranscript(
-  api: Api,
-  routine: RoutineName,
-  id: RunId,
-): Promise<Transcript> {
+async function getRunTranscript(api: Api, routine: RoutineName, id: RunId): Promise<Transcript> {
   const route = RUN_ROUTES.getRunTranscript;
   return requestRoute(api, route, { routine, id }).json(route.response);
 }

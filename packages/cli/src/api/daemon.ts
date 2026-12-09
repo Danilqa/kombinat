@@ -31,7 +31,7 @@ function getAccountStatuses(routines: Routine[]): AccountStatus[] {
   });
 }
 
-export function getStatus(startedAt: Date): DaemonStatus {
+function getStatus(startedAt: Date): DaemonStatus {
   const routines = loadRoutines();
   return {
     version: config.version,

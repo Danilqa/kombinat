@@ -39,7 +39,7 @@ const pollStateSchema = z.object({
 
 type PollState = z.infer<typeof pollStateSchema>;
 
-export interface PolledItem {
+interface PolledItem {
   id: string;
   body: string;
   conversation: string | null;

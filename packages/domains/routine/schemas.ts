@@ -76,7 +76,7 @@ export const chainLinkSchema = z.object({
   lastRun: runRecordSchema.nullable(),
 });
 
-export const memoryAuthorSchema = z.enum(['run', 'user']);
+const memoryAuthorSchema = z.enum(['run', 'user']);
 
 export const memoryChangeSchema = z.object({
   at: z.string(),

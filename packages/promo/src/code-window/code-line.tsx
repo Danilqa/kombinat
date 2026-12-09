@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { cn } from 'design-system';
 
-export type CodeTone = 'faint' | 'key' | 'value' | 'string' | 'comment' | 'prose' | 'added';
+type CodeTone = 'faint' | 'key' | 'value' | 'string' | 'comment' | 'prose' | 'added';
 
 export interface CodeToken {
   text: string;

@@ -8,11 +8,11 @@ import { deleteExpiredWebhookCalls } from '../domains/webhook/call-log';
 import { failWith, ok } from './response';
 import type { ApiHandlers, ApiResponse } from './response';
 
-export function getSettings(): ApiResponse {
+function getSettings(): ApiResponse {
   return ok(readSettings());
 }
 
-export function updateSettings(body: Buffer): ApiResponse {
+function updateSettings(body: Buffer): ApiResponse {
   const change = decideUpdateSettings(body.toString('utf8'));
   if (checkIsApiError(change)) return failWith(change);
   writeSettings(change.settings);
