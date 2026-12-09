@@ -224,7 +224,7 @@ test('metrics are the names of the numbers a run reports, separated by commas', 
   );
 });
 
-test('a group is a lowercase kebab-case name, and not the one that shows every routine', () => {
+test('a group is a lowercase kebab-case name, and not one that the dashboard shows on its own', () => {
   assert.equal(buildRoutine('/tmp/demo.md', routineFile('schedule: manual')).group, null);
   assert.equal(buildRoutine('/tmp/demo.md', routineFile('group: skill-loop')).group, 'skill-loop');
   assert.throws(
@@ -234,6 +234,10 @@ test('a group is a lowercase kebab-case name, and not the one that shows every r
   assert.throws(
     () => buildRoutine('/tmp/demo.md', routineFile('group: all')),
     /group cannot be all, which shows every routine/,
+  );
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('group: none')),
+    /group cannot be none, which shows the routines without a group/,
   );
 });
 
