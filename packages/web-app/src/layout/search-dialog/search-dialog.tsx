@@ -203,17 +203,17 @@ function SearchPanel({ onClose }: SearchPanelProps) {
         onValueChange={setSearch}
         placeholder="Search routines, runs and pages"
       />
+      {error && (
+        <p role="alert" className="m-1.5 px-2.5 py-2 text-body text-negative">
+          {error.message}
+        </p>
+      )}
+      {isLoadingRuns ? (
+        foundRuns.length === 0 && <Command.Loading>Searching runs…</Command.Loading>
+      ) : (
+        <Command.Empty>No results for “{trimmedSearch}”</Command.Empty>
+      )}
       <Command.List>
-        {error && (
-          <p role="alert" className="px-2.5 py-2 text-body text-negative">
-            {error.message}
-          </p>
-        )}
-        {isLoadingRuns ? (
-          foundRuns.length === 0 && <Command.Loading>Searching runs…</Command.Loading>
-        ) : (
-          <Command.Empty>No results for “{trimmedSearch}”</Command.Empty>
-        )}
         {!isSearching && runsGroup}
         {foundRoutines.length > 0 && (
           <Command.Group heading="Routines">

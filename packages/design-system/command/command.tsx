@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Command as CommandPrimitive } from 'cmdk';
+import { Command as CommandPrimitive, useCommandState } from 'cmdk';
 import { cn } from '../utils';
 import { Spinner } from '../spinner';
 import { Dialog as DialogPrimitive } from 'radix-ui';
@@ -87,9 +87,11 @@ function CommandInput({ className, ...props }: CommandInputProps) {
 interface CommandListProps extends React.ComponentProps<typeof CommandPrimitive.List> {}
 
 function CommandList({ className, ...props }: CommandListProps) {
+  const isEmpty = useCommandState(state => state.filtered.count === 0);
   return (
     <CommandPrimitive.List
       data-slot="command-list"
+      hidden={isEmpty}
       className={cn(
         'max-h-[min(26rem,60vh)] scroll-py-1.5 overflow-x-hidden overflow-y-auto overscroll-contain p-1.5',
         className,
@@ -107,7 +109,7 @@ function CommandEmpty({ className, ...props }: CommandEmptyProps) {
     <CommandPrimitive.Empty
       data-slot="command-empty"
       className={cn(
-        'px-3 text-center text-body text-fg-muted',
+        'm-1.5 px-3 text-center text-body text-fg-muted',
         emptySizeClassNames[size],
         className,
       )}
@@ -116,20 +118,21 @@ function CommandEmpty({ className, ...props }: CommandEmptyProps) {
   );
 }
 
-interface CommandLoadingProps extends React.ComponentProps<typeof CommandPrimitive.Loading> {}
+interface CommandLoadingProps extends React.ComponentProps<'div'> {}
 
 function CommandLoading({ className, children, ...props }: CommandLoadingProps) {
   return (
-    <CommandPrimitive.Loading
+    <div
       data-slot="command-loading"
-      className={cn('px-2.5 py-2 text-body text-fg-muted', className)}
+      role="presentation"
+      className={cn('m-1.5 px-2.5 py-2 text-body text-fg-muted', className)}
       {...props}
     >
       <span className="flex items-center gap-2">
         <Spinner />
         {children}
       </span>
-    </CommandPrimitive.Loading>
+    </div>
   );
 }
 

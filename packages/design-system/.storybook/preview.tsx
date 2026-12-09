@@ -6,9 +6,10 @@ import './preview.css';
 const preview: Preview = {
   parameters: {
     layout: 'padded',
+    a11y: { test: 'error' },
     backgrounds: { disabled: true },
     docs: { theme },
-    options: { storySort: { order: ['Foundations', 'Components'] } },
+    options: { storySort: { order: ['Guidelines', 'Foundations', 'Components'] } },
   },
   tags: ['autodocs'],
   decorators: [

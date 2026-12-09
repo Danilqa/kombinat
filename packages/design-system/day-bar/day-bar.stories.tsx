@@ -69,3 +69,23 @@ export const Week: Story = {
     </ol>
   ),
 };
+
+export const Sizes: Story = {
+  render: () => (
+    <ol aria-label="Day bar sizes" className="flex w-60 items-end gap-4">
+      {(['small', 'medium', 'large'] as const).map(size => (
+        <DayBar
+          key={size}
+          label={`${size}: 12 runs, 2 failed`}
+          segments={[
+            { value: 2, tone: 'negative' },
+            { value: 10, tone: 'strong' },
+          ]}
+          maxTotal={12}
+          caption={size}
+          size={size}
+        />
+      ))}
+    </ol>
+  ),
+};

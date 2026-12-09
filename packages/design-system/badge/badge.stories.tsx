@@ -66,3 +66,28 @@ export const WithIcon: Story = {
 export const Mono: Story = {
   args: { variant: 'neutral', isMono: true, children: '0 9 * * 1' },
 };
+
+const BADGE_VARIANTS = ['positive', 'neutral', 'info', 'warning', 'negative', 'ghost'] as const;
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="space-y-3">
+      {(['medium', 'small'] as const).map(size => (
+        <div key={size} className="flex flex-wrap items-center gap-2">
+          {BADGE_VARIANTS.map(variant => (
+            <Badge key={variant} variant={variant} size={size}>
+              {variant}
+            </Badge>
+          ))}
+          <Badge variant="neutral" size={size} isMono>
+            0 9 * * 1
+          </Badge>
+          <Badge variant="info" size={size}>
+            <Webhook aria-hidden="true" />
+            Webhook
+          </Badge>
+        </div>
+      ))}
+    </div>
+  ),
+};
