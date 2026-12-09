@@ -47,7 +47,6 @@ const openToneClassNames: Record<IconStateTone, string> = {
   muted: 'group-data-[state=open]:text-fg-muted',
 };
 
-// The smallest icons draw thicker lines, so they read as heavy as the others.
 const STROKE_WIDTHS: Record<IconSize, Record<IconWeight, number>> = {
   '2xs': { regular: 3, bold: 3.5 },
   xs: { regular: 2, bold: 2.5 },
@@ -57,11 +56,9 @@ const STROKE_WIDTHS: Record<IconSize, Record<IconWeight, number>> = {
 
 interface IconProps {
   icon: LucideIcon;
-  // Without a size, the component around the icon sizes it, as Button does.
   size?: IconSize;
   tone?: IconTone;
   weight?: IconWeight;
-  // The tones while the nearest `group` is hovered or open.
   hoverTone?: IconStateTone;
   openTone?: IconStateTone;
   isLineAligned?: boolean;

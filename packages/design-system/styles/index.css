@@ -85,8 +85,7 @@
   }
 }
 
-/* Tokens with a value of their own. Utilities read them through their variable. Each reset drops
-   Tailwind's default scale, so only Kombinat's own tokens make classes. */
+/* Tokens with a value of their own. Utilities read them through their variable. */
 @theme {
   --color-*: initial;
   --text-*: initial;
@@ -406,7 +405,6 @@
   transition-duration: --value(--duration-*);
 }
 
-/* delay-* also delays an animation, as tw-animate's delay-<ms> does. */
 @utility delay-* {
   transition-delay: --value(--duration-*);
   animation-delay: --value(--duration-*);
@@ -418,7 +416,6 @@
   animation-duration: --value(--duration-*);
 }
 
-/* icon-lh makes the box one line tall, so the icon centres on the first line of the text beside it. */
 @utility icon-* {
   --icon-size: --value(--icon-size-*);
   width: var(--icon-size);

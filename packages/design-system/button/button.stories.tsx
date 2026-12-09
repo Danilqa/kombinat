@@ -117,7 +117,6 @@ export const Segments: Story = {
   ),
 };
 
-// The phone sizes show in the viewport of a phone: max-sm is under 640px.
 export const PhoneSizes: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-2">

@@ -25,7 +25,6 @@ const sizeClassNames: Record<DayBarSize, string> = {
 
 interface DayBarProps {
   label: string;
-  // Bottom first.
   segments: DayBarSegment[];
   maxTotal: number;
   caption: string | null;

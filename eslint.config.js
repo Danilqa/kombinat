@@ -88,7 +88,6 @@ const lucideIcon = {
   },
 };
 
-// A className on a design-system component only places it. Its look comes from its variants.
 const LAYOUT_CLASS = new RegExp(
   `^(?:${[
     '-?m[xytrblse]?-.+',
@@ -112,7 +111,6 @@ const LAYOUT_CLASS = new RegExp(
   ].join('|')})$`,
 );
 
-// Radix parts without a look of their own, which a caller styles as its own element.
 const UNSTYLED_PARTS = new Set([
   'Collapsible.Trigger',
   'DropdownMenu.Trigger',
@@ -168,7 +166,6 @@ const TAILWIND_ENTRY_POINTS = {
   promo: 'packages/promo/src/index.css',
 };
 
-// Classes also live in constants and lookup objects, such as INPUT_CLASS_NAME and toneClassNames.
 const CLASS_CONSTANT_SELECTOR = {
   kind: 'variable',
   name: '^.*(?:[cC]lass(?:Name)?(?:s|es)?|CLASS(?:_NAMES?|ES)?)$',
@@ -239,9 +236,6 @@ const restrictTailwindClasses = restrictions => ({
   'better-tailwindcss/no-restricted-classes': ['error', { restrict: restrictions }],
 });
 
-// The design system takes every colour, type style, radius, shadow, layer and duration from a
-// token, and spacing from one scale. Arbitrary values stay for layout: grid templates, calc() and
-// insets. The apps also take no opacity on a colour.
 const TAILWIND_TOKENS = restrictTailwindClasses(TOKEN_RESTRICTIONS);
 
 const TAILWIND_APP_TOKENS = restrictTailwindClasses([...TOKEN_RESTRICTIONS, OPACITY_RESTRICTION]);
