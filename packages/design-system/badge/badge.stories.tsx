@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from './badge';
 import { Webhook } from 'lucide-react';
+import { HStack, Box } from '../primitives';
 
 const meta = {
   title: 'Components/Badge',
@@ -23,7 +24,7 @@ export const Playground: Story = {};
 
 export const Variants: Story = {
   render: args => (
-    <div className="flex flex-wrap items-center gap-2">
+    <HStack isWrapping align="center" gap="2">
       <Badge {...args} variant="positive">
         Succeeded
       </Badge>
@@ -42,7 +43,7 @@ export const Variants: Story = {
       <Badge {...args} variant="ghost">
         Paused
       </Badge>
-    </div>
+    </HStack>
   ),
 };
 
@@ -71,9 +72,9 @@ const BADGE_VARIANTS = ['positive', 'neutral', 'info', 'warning', 'negative', 'g
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="space-y-3">
+    <Box className="space-y-3">
       {(['medium', 'small'] as const).map(size => (
-        <div key={size} className="flex flex-wrap items-center gap-2">
+        <HStack key={size} isWrapping align="center" gap="2">
           {BADGE_VARIANTS.map(variant => (
             <Badge key={variant} variant={variant} size={size}>
               {variant}
@@ -86,8 +87,8 @@ export const AllVariants: Story = {
             <Webhook aria-hidden="true" />
             Webhook
           </Badge>
-        </div>
+        </HStack>
       ))}
-    </div>
+    </Box>
   ),
 };

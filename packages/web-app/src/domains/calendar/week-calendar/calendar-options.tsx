@@ -1,5 +1,6 @@
 import { Ellipsis } from 'lucide-react';
-import { Button, DropdownMenu, Icon, Text } from 'design-system';
+import { Button, DropdownMenu, Icon } from 'design-system';
+import { Text } from 'design-system/primitives';
 
 interface CalendarOptionsProps {
   isHighlightingOverlaps: boolean;

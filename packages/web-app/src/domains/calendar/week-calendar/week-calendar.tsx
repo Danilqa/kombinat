@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { match } from 'ts-pattern';
-import { Box, Button, ErrorState, HStack, Icon, Text, cn } from 'design-system';
+import { Button, ErrorState, Icon, cn } from 'design-system';
+import { Box, HStack, Text, Grid } from 'design-system/primitives';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { countOverlapPairs } from 'domains/calendar/utils';
 import { useStoredBoolean } from '@web-app/hooks';
@@ -159,14 +160,14 @@ export function WeekCalendar() {
               className="px-4 py-3"
             >
               <Text aria-live="polite" as="h2" variant="title-md" tone="fg" isNumeric>
-                <span
+                <Text
                   key={visiblePeriodStart.toISOString()}
                   className="inline-block animate-in duration-md fade-in"
                 >
                   {formatViewHeading(visibleDay, headingView)}
-                </span>
+                </Text>
               </Text>
-              <div className="flex items-center gap-1">
+              <HStack align="center" gap="1">
                 {!isPhone && (
                   <>
                     <CalendarViewSwitch view={view} onViewChange={showView} />
@@ -216,19 +217,19 @@ export function WeekCalendar() {
                   overlapCount={currentWeek.data ? overlapCount : null}
                   onHighlightOverlapsChange={setIsHighlightingOverlaps}
                 />
-              </div>
+              </HStack>
             </HStack>
             <Box borderSide="bottom" border="default">
               {!isPhone && (
-                <div className="flex pr-2">
-                  <div className="w-14 shrink-0" />
-                  <div className="min-w-0 flex-1 overflow-hidden">
-                    <div ref={headerTrackRef} className="flex">
+                <HStack className="pr-2">
+                  <Box className="w-14 shrink-0" />
+                  <Box className="min-w-0 flex-1 overflow-hidden">
+                    <HStack ref={headerTrackRef}>
                       {panelAnchors.map((anchor, index) => (
-                        <div
+                        <Grid
                           key={anchor.toISOString()}
                           aria-hidden={index !== panelRadius || undefined}
-                          className={cn('grid w-full shrink-0', VIEW_GRID_CLASS_NAMES[view])}
+                          className={cn('w-full shrink-0', VIEW_GRID_CLASS_NAMES[view])}
                         >
                           {getViewDays(anchor, view).map(day => (
                             <DayHeader
@@ -237,11 +238,11 @@ export function WeekCalendar() {
                               isToday={checkIsSameDay(day, now)}
                             />
                           ))}
-                        </div>
+                        </Grid>
                       ))}
-                    </div>
-                  </div>
-                </div>
+                    </HStack>
+                  </Box>
+                </HStack>
               )}
               {isPhone && (
                 <DayPicker
@@ -255,9 +256,9 @@ export function WeekCalendar() {
           </Box>
         </Box>
         <Box radius="bottom-xl" borderSide="x-bottom" border="default" surface="surface">
-          <div className="py-2 pr-2">
+          <Box className="py-2 pr-2">
             <HStack borderSide="bottom" border="faint" className="h-calendar-day">
-              <div className="relative w-12 shrink-0 sm:w-14">
+              <Box className="relative w-12 shrink-0 sm:w-14">
                 {HOURS.map(hour => (
                   <Text
                     key={hour}
@@ -271,10 +272,10 @@ export function WeekCalendar() {
                     {formatHour(hour)}
                   </Text>
                 ))}
-              </div>
-              <div
+              </Box>
+              <HStack
                 ref={scrollerRef}
-                className="flex min-w-0 flex-1 snap-x snap-mandatory scrollbar-none overflow-x-auto overflow-y-hidden overscroll-x-contain [&::-webkit-scrollbar]:hidden"
+                className="min-w-0 flex-1 snap-x snap-mandatory scrollbar-none overflow-x-auto overflow-y-hidden overscroll-x-contain [&::-webkit-scrollbar]:hidden"
               >
                 {panelAnchors.map((anchor, index) => (
                   <CalendarPanel
@@ -287,9 +288,9 @@ export function WeekCalendar() {
                     isHighlightingOverlaps={isHighlightingOverlaps}
                   />
                 ))}
-              </div>
+              </HStack>
             </HStack>
-          </div>
+          </Box>
           <CalendarLegend isHighlightingOverlaps={isHighlightingOverlaps} />
         </Box>
       </Text>

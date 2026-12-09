@@ -1,7 +1,8 @@
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import { useId } from 'react';
 import type { KeyboardEvent } from 'react';
-import { Button, HStack, Icon, Input, Text } from 'design-system';
+import { Button, Icon, Input } from 'design-system';
+import { HStack, Text } from 'design-system/primitives';
 
 function getMatchCountLabel(matchCount: number, current: number): string {
   return matchCount === 0 ? 'No matches' : `${current + 1} of ${matchCount}`;
@@ -50,9 +51,9 @@ export function TranscriptSearch({
       className="h-9 w-full pr-1 pl-3 transition-colors max-sm:h-11 sm:w-80"
     >
       <Icon icon={Search} size="sm" tone="muted" className="shrink-0" />
-      <label htmlFor={id} className="sr-only">
+      <Text htmlFor={id} as="label" className="sr-only">
         Search the transcript
-      </label>
+      </Text>
       <Input
         id={id}
         value={value}
@@ -79,7 +80,7 @@ export function TranscriptSearch({
             onClick={() => onMove(-1)}
           >
             <Icon icon={ChevronUp} size="md" />
-            <span className="sr-only">Previous match</span>
+            <Text className="sr-only">Previous match</Text>
           </Button>
           <Button
             variant="tertiary"
@@ -89,13 +90,13 @@ export function TranscriptSearch({
             onClick={() => onMove(1)}
           >
             <Icon icon={ChevronDown} size="md" />
-            <span className="sr-only">Next match</span>
+            <Text className="sr-only">Next match</Text>
           </Button>
         </>
       )}
       <Button variant="tertiary" size="icon-small" phoneSize="large" onClick={onClose}>
         <Icon icon={X} size="sm" />
-        <span className="sr-only">Close search</span>
+        <Text className="sr-only">Close search</Text>
       </Button>
     </HStack>
   );

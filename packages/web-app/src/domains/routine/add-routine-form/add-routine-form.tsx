@@ -1,7 +1,8 @@
 import { useId, useState, type ReactNode, type SubmitEvent } from 'react';
 import { Loader, Plus, RotateCcw } from 'lucide-react';
 import { match } from 'ts-pattern';
-import { Box, Button, Card, Icon, Input, SectionHeader, Select, Text, cn } from 'design-system';
+import { Button, Card, Icon, Input, SectionHeader, Select, cn } from 'design-system';
+import { Box, Text, Grid, HStack } from 'design-system/primitives';
 import { agentNameSchema } from 'domains/agent/schemas';
 import type { AgentName, AgentOption } from 'domains/agent/types';
 import { getAgentLabel } from 'domains/agent/utils';
@@ -39,7 +40,7 @@ interface FieldProps {
 
 function Field({ id, label, hint, error, children }: FieldProps) {
   return (
-    <div className="space-y-1.5">
+    <Box className="space-y-1.5">
       <Text htmlFor={id} as="label" variant="body-sm" weight="medium" tone="fg" className="block">
         {label}
       </Text>
@@ -53,7 +54,7 @@ function Field({ id, label, hint, error, children }: FieldProps) {
       >
         {error ?? hint}
       </Text>
-    </div>
+    </Box>
   );
 }
 
@@ -79,7 +80,7 @@ interface SubmitProps {
 
 function Submit({ isPending, error, className }: SubmitProps) {
   return (
-    <div className={cn('space-y-3', className)}>
+    <Box className={cn('space-y-3', className)}>
       <Button
         type="submit"
         phoneSize="field"
@@ -94,7 +95,7 @@ function Submit({ isPending, error, className }: SubmitProps) {
           {error}
         </Text>
       )}
-    </div>
+    </Box>
   );
 }
 
@@ -173,9 +174,9 @@ export function AddRoutineForm({
   }
 
   return (
-    <form noValidate onSubmit={submit}>
-      <div className="grid items-start gap-10 lg:grid-cols-main-aside lg:gap-6">
-        <section className="min-w-0 lg:col-start-2 lg:row-start-1">
+    <Box as="form" noValidate onSubmit={submit}>
+      <Grid align="start" gap="10" className="lg:grid-cols-main-aside lg:gap-6">
+        <Box as="section" className="min-w-0 lg:col-start-2 lg:row-start-1">
           <SectionHeader.Root>Add to your routines</SectionHeader.Root>
           <Card.Root padding="medium" className="gap-4">
             <Field
@@ -285,8 +286,8 @@ export function AddRoutineForm({
             )}
             <Submit isPending={isPending} error={error} className="max-lg:hidden" />
           </Card.Root>
-        </section>
-        <section className="min-w-0 lg:col-start-1 lg:row-start-1">
+        </Box>
+        <Box as="section" className="min-w-0 lg:col-start-1 lg:row-start-1">
           <SectionHeader.Root>Prompt</SectionHeader.Root>
           <PromptEditor
             value={prompt}
@@ -294,13 +295,13 @@ export function AddRoutineForm({
             inputClassName="field-sizing-content min-h-48"
             onChange={setPrompt}
             footer={
-              <span className="flex min-h-7 min-w-0 items-center gap-2">
+              <HStack as="span" align="center" gap="2" className="min-h-7 min-w-0">
                 {isSubmitted && isPromptBlank ? (
                   <Text tone="negative">Enter a prompt for the agent</Text>
                 ) : (
-                  <span className="min-w-0 truncate">
+                  <Text className="min-w-0 truncate">
                     {isPromptChanged ? 'Changed from the template' : promptHint}
-                  </span>
+                  </Text>
                 )}
                 {isPromptChanged && (
                   <Button
@@ -313,15 +314,15 @@ export function AddRoutineForm({
                     Reset
                   </Button>
                 )}
-              </span>
+              </HStack>
             }
           />
-        </section>
-      </div>
+        </Box>
+      </Grid>
       {/* Below the two columns, the form is longer than the screen, so the button stays in reach. */}
       <Box surface="fade-up" className="sticky bottom-0 z-raised pt-6 pb-safe-4 lg:hidden">
         <Submit isPending={isPending} error={error} className="sm:ml-auto sm:w-60" />
       </Box>
-    </form>
+    </Box>
   );
 }

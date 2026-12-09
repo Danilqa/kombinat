@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { Badge, Markdown, Text } from 'design-system';
+import { Badge, Markdown } from 'design-system';
+import { Text, Grid, HStack, VStack } from 'design-system/primitives';
 import type { ChangelogRelease } from 'domains/release/types';
 import { formatDate } from 'utils/date-time';
 import { ReleaseImages } from '../release-images';
@@ -13,12 +14,22 @@ export function ReleaseEntry({ release, isLatest }: ReleaseEntryProps) {
   const titleId = useId();
   const { version, notes, images, publishedAt } = release;
   return (
-    <article
+    <Grid
       aria-labelledby={titleId}
-      className="grid gap-x-10 gap-y-3 py-8 lg:grid-cols-label-main"
+      as="article"
+      gapX="10"
+      gapY="3"
+      className="py-8 lg:grid-cols-label-main"
     >
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 self-start lg:sticky lg:top-below-page-header lg:z-raised lg:flex-col lg:items-start">
-        <div className="flex items-center gap-2">
+      <HStack
+        as="header"
+        isWrapping
+        align="center"
+        gapX="3"
+        gapY="1"
+        className="self-start lg:sticky lg:top-below-page-header lg:z-raised lg:flex-col lg:items-start"
+      >
+        <HStack align="center" gap="2">
           <Text id={titleId} as="h2" variant="title-md" tone="fg" isNumeric>
             {version}
           </Text>
@@ -27,15 +38,15 @@ export function ReleaseEntry({ release, isLatest }: ReleaseEntryProps) {
               Latest
             </Badge>
           )}
-        </div>
+        </HStack>
         <Text dateTime={publishedAt} as="time" variant="body-sm" tone="muted" isNumeric>
           {formatDate(publishedAt)}
         </Text>
-      </header>
-      <div className="flex max-w-2xl min-w-0 flex-col gap-4">
+      </HStack>
+      <VStack gap="4" className="max-w-2xl min-w-0">
         {notes && <Markdown source={notes} minHeadingLevel={3} listSpacing="none" />}
         {images.length > 0 && <ReleaseImages images={images} />}
-      </div>
-    </article>
+      </VStack>
+    </Grid>
   );
 }

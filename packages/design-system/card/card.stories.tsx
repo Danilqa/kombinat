@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from '../badge';
 import { Button } from '../button';
 import * as Card from './card';
+import { HStack, Box, Text, VStack } from '../primitives';
 
 const meta = {
   title: 'Components/Card',
@@ -20,35 +21,41 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: args => (
     <Card.Root {...args} className="max-w-md gap-4">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h3 className="text-title-sm text-fg">Weekly report</h3>
-          <p className="text-body text-fg-muted">Every Monday at 09:00</p>
-        </div>
+      <HStack align="start" justify="between" gap="4">
+        <Box>
+          <Text as="h3" variant="title-sm" tone="fg">
+            Weekly report
+          </Text>
+          <Text as="p" variant="body" tone="muted">
+            Every Monday at 09:00
+          </Text>
+        </Box>
         <Badge variant="positive">Active</Badge>
-      </div>
-      <p className="text-body text-fg-prose">
+      </HStack>
+      <Text as="p" variant="body" tone="prose">
         Sums up the merged pull requests of the week and posts them to the team channel.
-      </p>
-      <div className="flex justify-end gap-2">
+      </Text>
+      <HStack justify="end" gap="2">
         <Button variant="tertiary" size="small">
           Pause
         </Button>
         <Button size="small">Run now</Button>
-      </div>
+      </HStack>
     </Card.Root>
   ),
 };
 
 export const Paddings: Story = {
   render: () => (
-    <div className="flex max-w-md flex-col gap-3">
+    <VStack gap="3" className="max-w-md">
       {(['none', 'small', 'medium', 'large'] as const).map(padding => (
         <Card.Root key={padding} padding={padding}>
-          <p className="text-body text-fg-prose">padding=&quot;{padding}&quot;</p>
+          <Text as="p" variant="body" tone="prose">
+            padding=&quot;{padding}&quot;
+          </Text>
         </Card.Root>
       ))}
-    </div>
+    </VStack>
   ),
 };
 

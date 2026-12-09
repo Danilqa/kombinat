@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { CalendarClock, Clock } from 'lucide-react';
 
-import { DropdownMenu, Text } from 'design-system';
+import { DropdownMenu } from 'design-system';
+import { Text } from 'design-system/primitives';
 import { getRunLaterPresets } from 'domains/scheduler/utils';
 import { formatDayTime } from 'utils/date-time';
 

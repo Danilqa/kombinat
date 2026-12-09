@@ -1,4 +1,5 @@
 import { Card, ErrorState, LoadingState } from 'design-system';
+import { Box } from 'design-system/primitives';
 import type { RunsQuery } from '../queries';
 import { RunsTable } from '../runs-table';
 
@@ -10,7 +11,7 @@ interface RunsListProps {
 export function RunsList({ runs, hasRoutineColumn }: RunsListProps) {
   const { data, error, isPending, isFetchingNextPage, loadNextPage } = runs;
   return (
-    <div>
+    <Box>
       {error && <ErrorState message={error.message} />}
       {isPending && <LoadingState />}
       {data && (
@@ -24,6 +25,6 @@ export function RunsList({ runs, hasRoutineColumn }: RunsListProps) {
         </Card.Root>
       )}
       {isFetchingNextPage && <LoadingState />}
-    </div>
+    </Box>
   );
 }

@@ -111,10 +111,65 @@ const LAYOUT_CLASS = new RegExp(
   ].join('|')})$`,
 );
 
-const PRIMITIVES = new Set(['Box', 'Text', 'HStack', 'VStack', 'Input', 'Textarea']);
+const FIELDS = new Set(['Input', 'Textarea']);
 
 const toUtility = className =>
   (className.match(/(?:[^:[\]]|\[[^\]]*\])+$/)?.[0] ?? className).replace(/^!|!$/g, '');
+
+const PLAIN_ELEMENTS = new Set([
+  'div',
+  'span',
+  'p',
+  'section',
+  'header',
+  'footer',
+  'aside',
+  'main',
+  'nav',
+  'article',
+  'ul',
+  'ol',
+  'li',
+  'dl',
+  'dt',
+  'dd',
+  'figure',
+  'figcaption',
+  'form',
+  'fieldset',
+  'legend',
+  'label',
+  'strong',
+  'em',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'pre',
+  'code',
+  'time',
+]);
+
+const plainElement = {
+  meta: {
+    type: 'suggestion',
+    messages: {
+      plain:
+        '`<{{tag}}>` is a plain element. Use Box, Text, HStack, VStack or Grid from design-system/primitives, with as="{{tag}}" when the tag matters.',
+    },
+    schema: [],
+  },
+  create(context) {
+    return {
+      JSXOpeningElement: node => {
+        if (node.name.type !== 'JSXIdentifier' || !PLAIN_ELEMENTS.has(node.name.name)) return;
+        context.report({ node, messageId: 'plain', data: { tag: node.name.name } });
+      },
+    };
+  },
+};
 
 const designSystemClassName = {
   meta: {
@@ -135,7 +190,7 @@ const designSystemClassName = {
       },
       JSXOpeningElement: node => {
         const name = context.sourceCode.getText(node.name);
-        if (!components.has(name.split('.')[0]) || PRIMITIVES.has(name)) return;
+        if (!components.has(name.split('.')[0]) || FIELDS.has(name)) return;
         const attribute = findClassNameAttribute(node);
         if (attribute === undefined) return;
         const className = collectStrings(attribute.value)
@@ -630,6 +685,7 @@ export default defineConfig(
           'component-props-name': componentPropsName,
           'lucide-icon': lucideIcon,
           'design-system-class-name': designSystemClassName,
+          'plain-element': plainElement,
         },
       },
     },
@@ -641,7 +697,11 @@ export default defineConfig(
   },
   {
     files: ['packages/{web-app,website}/**/*.tsx'],
-    rules: { 'kombinat/design-system-class-name': 'error' },
+    rules: { 'kombinat/design-system-class-name': 'error', 'kombinat/plain-element': 'error' },
+  },
+  {
+    files: ['packages/design-system/**/*.stories.tsx'],
+    rules: { 'kombinat/plain-element': 'error' },
   },
   lintTailwindClasses('design-system', TAILWIND_TOKENS),
   lintTailwindClasses('web-app', TAILWIND_APP_TOKENS),

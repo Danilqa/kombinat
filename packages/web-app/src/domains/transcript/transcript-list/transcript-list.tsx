@@ -2,17 +2,8 @@ import { ChevronRight, CircleAlert, CircleCheck, Loader, X } from 'lucide-react'
 import { useState } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
-import {
-  Box,
-  CodeBlock,
-  Collapsible,
-  EmptyState,
-  HStack,
-  Icon,
-  Markdown,
-  Text,
-  cn,
-} from 'design-system';
+import { CodeBlock, Collapsible, EmptyState, Icon, Markdown, cn } from 'design-system';
+import { Box, Grid, HStack, Text, VStack } from 'design-system/primitives';
 import type {
   HookItem,
   InitItem,
@@ -50,7 +41,7 @@ interface HookRowProps {
 function HookRow({ item }: HookRowProps) {
   return (
     <Text as="div" variant="body-sm" tone="muted" className="space-y-2">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <HStack isWrapping align="baseline" gapX="3" gapY="1">
         <Text variant="body" weight="medium" tone="fg">
           {getHookLabel(item.phase)}
         </Text>
@@ -60,7 +51,7 @@ function HookRow({ item }: HookRowProps) {
         <Text font="mono" isNumeric tone={item.exitCode !== 0 ? 'negative' : undefined}>
           exit {item.exitCode ?? '?'}
         </Text>
-      </div>
+      </HStack>
       {item.output && (
         <CodeBlock label="Hook output" className="max-h-60">
           {item.output}
@@ -92,9 +83,9 @@ function InitRow({ item }: InitRowProps) {
       )}
       {item.toolCount !== null && <Text isNumeric>{item.toolCount} tools</Text>}
       {item.permissionMode !== null && (
-        <span>
+        <Text>
           permission mode <Text font="mono">{item.permissionMode}</Text>
-        </span>
+        </Text>
       )}
     </HStack>
   );
@@ -114,7 +105,7 @@ function ModelFallbackRow({ item }: ModelFallbackRowProps) {
       <Text font="mono" className="min-w-0 wrap-anywhere">
         {item.from} → <Text tone="fg">{item.to}</Text>
       </Text>
-      {reason !== null && <span>because {reason}</span>}
+      {reason !== null && <Text>because {reason}</Text>}
     </HStack>
   );
 }
@@ -164,7 +155,7 @@ interface MessageRowProps {
 function MessageRow({ item }: MessageRowProps) {
   const label = getMessageLabel(item);
   return (
-    <div className="flex flex-col items-end gap-1.5 pt-6">
+    <VStack align="end" gap="1.5" className="pt-6">
       {label !== null && (
         <Text as="p" variant="caption" tone="muted">
           {label}
@@ -181,10 +172,10 @@ function MessageRow({ item }: MessageRowProps) {
         tone={item.isQueued ? 'secondary' : 'fg'}
         className="max-w-bubble px-4 py-2.5 wrap-anywhere whitespace-pre-wrap"
       >
-        {isMatching({ source: 'dashboard' }, item) && <span className="sr-only">You wrote: </span>}
+        {isMatching({ source: 'dashboard' }, item) && <Text className="sr-only">You wrote: </Text>}
         {item.text}
       </Box>
-    </div>
+    </VStack>
   );
 }
 
@@ -238,30 +229,30 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
           {hasError && (
             <>
               <Icon icon={CircleAlert} size="sm" tone="negative" className="shrink-0" />
-              <span className="sr-only">Failed</span>
+              <Text className="sr-only">Failed</Text>
             </>
           )}
           {isPending && !item.result && (
             <>
               <Icon icon={Loader} size="sm" spin="regular" tone="muted" className="shrink-0" />
-              <span className="sr-only">In progress</span>
+              <Text className="sr-only">In progress</Text>
             </>
           )}
         </HStack>
       </Collapsible.Trigger>
       {/* Search counts the matches of a closed tool call from here and opens it to show one. */}
       <Collapsible.Content data-search-matches={searchMatchCount}>
-        <div className="pt-1 pb-3">
+        <Box className="pt-1 pb-3">
           <Box borderSide="left" border="strong" className="ml-1.75 space-y-3 pl-4">
-            <div>
+            <Box>
               <Text data-search-skip as="div" variant="eyebrow" className="mb-1.5">
                 Input
               </Text>
               <CodeBlock label="Tool input" className="max-h-80">
                 {formatToolInput(item)}
               </CodeBlock>
-            </div>
-            <div>
+            </Box>
+            <Box>
               <Text data-search-skip as="div" variant="eyebrow" className="mb-1.5">
                 {hasError ? 'Error' : 'Result'}
               </Text>
@@ -272,9 +263,9 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
               >
                 {getToolResultText(item)}
               </CodeBlock>
-            </div>
+            </Box>
           </Box>
-        </div>
+        </Box>
       </Collapsible.Content>
     </Collapsible.Root>
   );
@@ -330,15 +321,15 @@ function FailedRow({ item }: FailedRowProps) {
       className="gap-x-4 gap-y-1 px-4 py-3"
     >
       <HStack as="span" weight="medium" tone="negative" align="center" gap="2">
-        <Box
+        <Grid
           as="span"
           radius="full"
           surface="negative"
           tone="page"
-          className="grid size-4 animate-in place-items-center duration-lg ease-out-quint zoom-in-50 fade-in"
+          className="size-4 animate-in place-items-center duration-lg ease-out-quint zoom-in-50 fade-in"
         >
           <Icon icon={X} size="2xs" weight="bold" />
-        </Box>
+        </Grid>
         {getTranscriptResultLabel(true)}
       </HStack>
       <Text isNumeric>
@@ -381,7 +372,7 @@ export function TranscriptList({ items, isRunning, search }: TranscriptListProps
   const [initialKeys] = useState(() => new Set(items.map(item => item.key)));
   if (items.length === 0) return <EmptyState>{getTranscriptEmptyLabel(isRunning)}</EmptyState>;
   return (
-    <div className="space-y-2">
+    <Box className="space-y-2">
       {items.map(item => (
         <Box
           key={item.key}
@@ -396,6 +387,6 @@ export function TranscriptList({ items, isRunning, search }: TranscriptListProps
           {renderItem(item, isRunning, search)}
         </Box>
       ))}
-    </div>
+    </Box>
   );
 }

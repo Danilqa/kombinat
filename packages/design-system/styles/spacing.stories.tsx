@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Box, Text, Grid } from '../primitives';
 
 interface Step {
   name: string;
@@ -28,22 +29,26 @@ const STEPS: Step[] = [
 
 function SpacingScale() {
   return (
-    <div className="space-y-4">
-      <p className="max-w-xl text-body text-fg-secondary">
+    <Box className="space-y-4">
+      <Text as="p" variant="body" tone="secondary" className="max-w-xl">
         Padding, gap and space take one of these steps. Lint fails on any other.
-      </p>
-      <dl className="grid grid-cols-[4rem_4rem_1fr] items-center gap-x-6 gap-y-2">
+      </Text>
+      <Grid as="dl" align="center" gapX="6" gapY="2" className="grid-cols-[4rem_4rem_1fr]">
         {STEPS.map(step => (
-          <div key={step.name} className="contents">
-            <dt className="font-mono text-body-sm text-fg">{step.name}</dt>
-            <dd className="font-mono text-body-sm text-fg-muted">{step.px}px</dd>
-            <dd>
-              <div className={`h-3 rounded-xs bg-info ${step.className}`} />
-            </dd>
-          </div>
+          <Box key={step.name} className="contents">
+            <Text as="dt" font="mono" variant="body-sm" tone="fg">
+              {step.name}
+            </Text>
+            <Text as="dd" font="mono" variant="body-sm" tone="muted">
+              {step.px}px
+            </Text>
+            <Text as="dd">
+              <Box className={`h-3 rounded-xs bg-info ${step.className}`} />
+            </Text>
+          </Box>
         ))}
-      </dl>
-    </div>
+      </Grid>
+    </Box>
   );
 }
 

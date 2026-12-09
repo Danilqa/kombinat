@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react';
-import { Card, DayBar, HStack, Icon, SectionHeader, Stat, Text, cn } from 'design-system';
+import { Card, DayBar, Icon, SectionHeader, Stat, cn } from 'design-system';
+import { HStack, Text, Box, VStack, Grid } from 'design-system/primitives';
 import type { TokenCounts, TokenDay, TokenUsage } from 'domains/run/types';
 import { formatTokens, formatTokenShare, getTokenTotal, parseLocalDate } from 'domains/run/utils';
 import { formatDayMonth, formatWeekday } from 'utils/date-time';
@@ -43,7 +44,7 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
   const maxDayTotal = Math.max(...usage.days.map(day => day.total));
   const runsLabel = `${usage.runs} ${usage.runs === 1 ? 'run' : 'runs'}`;
   return (
-    <section>
+    <Box as="section">
       <SectionHeader.Root
         aside={
           <SectionHeader.Aside>
@@ -78,8 +79,8 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
       </SectionHeader.Root>
       {isOpen && (
         <Card.Root id={PANEL_ID} className="animate-in duration-md fade-in">
-          <div className="flex flex-col gap-6 p-4 md:flex-row md:items-end md:gap-10">
-            <dl className="grid shrink-0 grid-cols-3 gap-6 md:w-96">
+          <VStack gap="6" className="p-4 md:flex-row md:items-end md:gap-10">
+            <Grid as="dl" gap="6" className="shrink-0 grid-cols-3 md:w-96">
               <Stat label="Used" value={formatTokens(total)} note={runsLabel} />
               <Stat
                 label="Per run"
@@ -87,8 +88,13 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
                 note="on average"
               />
               <Stat label="Share" value={formatTokenShare(usage.share)} note="of all routines" />
-            </dl>
-            <ol aria-label="Tokens per day" className="flex min-w-0 flex-1 gap-1.5 sm:gap-2">
+            </Grid>
+            <HStack
+              aria-label="Tokens per day"
+              as="ol"
+              gap="1.5"
+              className="min-w-0 flex-1 sm:gap-2"
+            >
               {usage.days.map((day, index) => (
                 <TokenDayBar
                   key={day.date}
@@ -97,8 +103,8 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
                   isToday={index === usage.days.length - 1}
                 />
               ))}
-            </ol>
-          </div>
+            </HStack>
+          </VStack>
           <HStack
             as="dl"
             borderSide="top"
@@ -108,18 +114,18 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
             className="gap-x-6 gap-y-1 px-4 py-3"
           >
             {TOKEN_KINDS.map(([kind, label]) => (
-              <div key={kind} className="flex gap-1.5">
+              <HStack key={kind} gap="1.5">
                 <Text as="dt" tone="muted">
                   {label}
                 </Text>
                 <Text as="dd" tone="fg" isNumeric>
                   {formatTokens(usage.counts[kind])}
                 </Text>
-              </div>
+              </HStack>
             ))}
           </HStack>
         </Card.Root>
       )}
-    </section>
+    </Box>
   );
 }

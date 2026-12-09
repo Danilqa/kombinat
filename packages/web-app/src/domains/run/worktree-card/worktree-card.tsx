@@ -2,7 +2,8 @@ import { Check, Copy, FolderGit2, GitBranch, Loader, Trash2 } from 'lucide-react
 import { useEffect, useId, useRef, useState } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
-import { Box, Button, Callout, HStack, Icon, Text } from 'design-system';
+import { Button, Callout, Icon } from 'design-system';
+import { Box, HStack, Text } from 'design-system/primitives';
 import type { RunRecord, RunWorktree, WorktreeChanges } from 'domains/run/types';
 import { checkIsRunActive, getWorktreeChangesLabel } from 'domains/run/utils';
 import { useRemoveRunWorktree } from '../queries';
@@ -43,7 +44,7 @@ function ChangedFiles({ changes }: ChangedFilesProps) {
       {shown.length > 0 && (
         <Box aria-label="Changed files" as="ul" divider="faint">
           {shown.map(file => (
-            <li key={file.path} className="flex items-baseline gap-3 px-3 py-2">
+            <HStack key={file.path} as="li" align="baseline" gap="3" className="px-3 py-2">
               <Text
                 font="mono"
                 variant="caption"
@@ -53,7 +54,7 @@ function ChangedFiles({ changes }: ChangedFilesProps) {
                 {file.path}
               </Text>
               <LineCounts added={file.added} removed={file.removed} />
-            </li>
+            </HStack>
           ))}
         </Box>
       )}
@@ -95,7 +96,7 @@ function ChangedFiles({ changes }: ChangedFilesProps) {
         border={shown.length > 0 ? 'faint' : undefined}
         className="px-3 py-2"
       >
-        <span className="min-w-0 flex-1">{getWorktreeChangesLabel(changes)}</span>
+        <Text className="min-w-0 flex-1">{getWorktreeChangesLabel(changes)}</Text>
         {changes.added + changes.removed > 0 && (
           <LineCounts added={changes.added} removed={changes.removed} />
         )}
@@ -141,9 +142,9 @@ function CopyCommandButton({ label, command }: CopyCommandButtonProps) {
         {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
         {label}
       </Button>
-      <span role="status" className="sr-only">
+      <Text role="status" className="sr-only">
         {isCopied ? 'Copied' : ''}
-      </span>
+      </Text>
       {hasFailed && (
         <Text role="alert" as="p" variant="body-sm" tone="negative" className="basis-full">
           Couldn&rsquo;t copy. Copy it yourself:{' '}
@@ -198,7 +199,7 @@ export function WorktreeCard({ run, worktree }: WorktreeCardProps) {
       </Callout.Description>
       <HStack variant="body-sm" align="start" gap="2" className="mt-3 sm:pl-6">
         <Icon icon={GitBranch} size="sm" isLineAligned tone="muted" className="shrink-0" />
-        <div className="min-w-0">
+        <Box className="min-w-0">
           <Text as="p" font="mono" variant="body-sm" tone="fg" className="wrap-anywhere">
             {worktree.branch}
             <Text font="sans" tone="muted">
@@ -222,12 +223,19 @@ export function WorktreeCard({ run, worktree }: WorktreeCardProps) {
               )
               .exhaustive()}
           </Text>
-        </div>
+        </Box>
       </HStack>
       {changes !== null && !isDiscarded && <ChangedFiles changes={changes} />}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:pl-6">
+      <HStack
+        isWrapping
+        align="center"
+        justify="between"
+        gapX="4"
+        gapY="3"
+        className="mt-4 sm:pl-6"
+      >
         {!isDiscarded && (
-          <div className="flex flex-wrap items-center gap-2">
+          <HStack isWrapping align="center" gap="2">
             {isPresent ? (
               <CopyCommandButton
                 key="cd"
@@ -257,7 +265,7 @@ export function WorktreeCard({ run, worktree }: WorktreeCardProps) {
                   .otherwise(() => 'Remove worktree')}
               </Button>
             )}
-          </div>
+          </HStack>
         )}
         <Text as="p" variant="caption" tone="muted">
           <Text as="code" font="mono" tone="secondary">
@@ -265,7 +273,7 @@ export function WorktreeCard({ run, worktree }: WorktreeCardProps) {
           </Text>{' '}
           in the routine
         </Text>
-      </div>
+      </HStack>
       {error && (
         <Text
           role="alert"

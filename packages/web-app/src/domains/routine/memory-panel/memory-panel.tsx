@@ -8,16 +8,8 @@ import {
 } from 'react';
 import { Eraser, Loader, Pencil, Undo2 } from 'lucide-react';
 import { Link } from 'react-router';
-import {
-  Button,
-  Card,
-  EmptyState,
-  HStack,
-  Icon,
-  Markdown,
-  RelativeTime,
-  Text,
-} from 'design-system';
+import { Button, Card, EmptyState, Icon, Markdown, RelativeTime } from 'design-system';
+import { HStack, Text, Box } from 'design-system/primitives';
 import { MEMORY_MAX_LENGTH } from 'domains/routine/constants';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineMemory } from 'domains/routine/types';
@@ -41,7 +33,7 @@ function MemoryChangeLine({ routine, memory, lastRunId }: MemoryChangeLineProps)
   const author = getMemoryAuthorLabel(change, lastRunId);
   const hasCounts = change.added !== null && change.removed !== null && memory.text !== '';
   return (
-    <span className="min-w-0">
+    <Text className="min-w-0">
       {getMemoryChangeVerb(memory)} by{' '}
       {change.runId === null ? (
         <Text tone="secondary">{author}</Text>
@@ -58,7 +50,7 @@ function MemoryChangeLine({ routine, memory, lastRunId }: MemoryChangeLineProps)
           <Text tone="negative">−{change.removed}</Text> lines
         </Text>
       )}
-    </span>
+    </Text>
   );
 }
 
@@ -139,7 +131,13 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
 
   if (draft !== null) {
     return (
-      <form id={FORM_ID} onSubmit={submit} onKeyDown={cancelOnEscape} className="space-y-3">
+      <Box
+        id={FORM_ID}
+        onSubmit={submit}
+        onKeyDown={cancelOnEscape}
+        as="form"
+        className="space-y-3"
+      >
         <PromptEditor
           ref={notesField}
           value={draft}
@@ -150,12 +148,12 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
           autoFocus
           header={
             <>
-              <span className="min-w-48 flex-1">
+              <Text className="min-w-48 flex-1">
                 {error ?? (
                   <MemoryChangeLine routine={routine} memory={memory} lastRunId={lastRunId} />
                 )}
-              </span>
-              <div className="ml-auto flex shrink-0 items-center gap-2">
+              </Text>
+              <HStack align="center" gap="2" className="ml-auto shrink-0">
                 <Button
                   type="button"
                   variant="tertiary"
@@ -175,13 +173,13 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
                   {save.isPending && <Icon icon={Loader} size="sm" spin="regular" />}
                   Save
                 </Button>
-              </div>
+              </HStack>
             </>
           }
           footer={
-            <span className="min-w-0 truncate">
+            <Text className="min-w-0 truncate">
               {isRunning ? "A run is at work. It won't change notes you save now." : memory.file}
-            </span>
+            </Text>
           }
         />
         {isTooLong && (
@@ -190,12 +188,12 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
             save.
           </Text>
         )}
-      </form>
+      </Box>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <Box className="space-y-3">
       <Card.Root>
         <HStack
           borderSide="bottom"
@@ -206,10 +204,10 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
           align="center"
           className="gap-x-3 gap-y-1 px-6 py-2.5"
         >
-          <span className="min-w-48 flex-1">
+          <Text className="min-w-48 flex-1">
             {error ?? <MemoryChangeLine routine={routine} memory={memory} lastRunId={lastRunId} />}
-          </span>
-          <div className="ml-auto flex shrink-0 items-center gap-1">
+          </Text>
+          <HStack align="center" gap="1" className="ml-auto shrink-0">
             <Button
               ref={editButton}
               variant="tertiary"
@@ -246,14 +244,14 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
                 </Button>
               )
             )}
-          </div>
+          </HStack>
         </HStack>
         {isEmpty ? (
           <EmptyState>No notes yet. The next run starts them.</EmptyState>
         ) : (
-          <div className="p-6">
+          <Box className="p-6">
             <Markdown source={shownText} minHeadingLevel={3} />
-          </div>
+          </Box>
         )}
       </Card.Root>
       <Text as="p" variant="body-sm" tone="muted" className="px-1">
@@ -264,6 +262,6 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
         </Text>
         , not in git.
       </Text>
-    </div>
+    </Box>
   );
 }

@@ -1,7 +1,8 @@
 import { useRef, useState, type SubmitEvent } from 'react';
 import { Loader, Play } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
-import { Button, ErrorState, Icon, LoadingState, PageHeader, Text } from 'design-system';
+import { Button, ErrorState, Icon, LoadingState, PageHeader } from 'design-system';
+import { Text, Box, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import { PromptEditor, RoutinePicker } from '@web-app/domains/routine/components';
 import { useRoutines, useStartRoutineRunWithPrompt } from '@web-app/domains/routine/queries';
@@ -46,12 +47,12 @@ export function NewRunPage() {
   }
 
   return (
-    <div>
+    <Box>
       <DocumentTitle title="New run" />
       <Breadcrumbs
         crumbs={[{ label: 'Runs', to: RUNS_PATH }, { label: 'New run' }]}
         aside={
-          <div className="flex min-w-0 items-center gap-2">
+          <HStack align="center" gap="2" className="min-w-0">
             {startRun.error && (
               <Text
                 role="alert"
@@ -84,20 +85,20 @@ export function NewRunPage() {
               )}
               {isRunning ? 'Running' : 'Run'}
             </Button>
-          </div>
+          </HStack>
         }
       />
-      <header className="mb-6 space-y-1">
+      <Box as="header" className="mb-6 space-y-1">
         <PageHeader.Title>New run</PageHeader.Title>
         <Text as="p" variant="body" tone="secondary" className="max-w-3xl">
           The prompt runs once in a routine&apos;s folder, with its agent and settings. The routine
           file stays as it is.
         </Text>
-      </header>
+      </Box>
       {error && <ErrorState message={error.message} />}
       {isPending && <LoadingState />}
       {data && (
-        <form id={FORM_ID} onSubmit={submit}>
+        <Box as="form" id={FORM_ID} onSubmit={submit}>
           <PromptEditor
             value={prompt}
             onChange={setPrompt}
@@ -114,15 +115,15 @@ export function NewRunPage() {
                   onOpenChange={setIsPickerOpen}
                 />
                 {routine && (
-                  <span className="min-w-0 truncate" title={routine.cwd}>
+                  <Text className="min-w-0 truncate" title={routine.cwd}>
                     {routine.cwd}
-                  </span>
+                  </Text>
                 )}
               </>
             }
           />
-        </form>
+        </Box>
       )}
-    </div>
+    </Box>
   );
 }

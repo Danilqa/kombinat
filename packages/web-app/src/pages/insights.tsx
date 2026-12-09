@@ -1,4 +1,5 @@
-import { Box, ErrorState, LoadingState, PageHeader, SectionHeader, Tabs } from 'design-system';
+import { ErrorState, LoadingState, PageHeader, SectionHeader, Tabs } from 'design-system';
+import { Box, Text, Grid } from 'design-system/primitives';
 import { insightsPeriodSchema } from 'domains/insights/schemas';
 import type { Insights } from 'domains/insights/types';
 import {
@@ -18,10 +19,10 @@ const PERIOD_TABS = ['7', '30'] as const;
 function FailedLegend() {
   return (
     <SectionHeader.Aside>
-      <span className="inline-flex items-center gap-1.5">
+      <Text className="inline-flex items-center gap-1.5">
         <Box aria-hidden="true" as="span" radius="full" surface="negative" className="size-2" />
         Failed
-      </span>
+      </Text>
     </SectionHeader.Aside>
   );
 }
@@ -32,9 +33,9 @@ interface InsightsViewProps {
 
 function InsightsView({ insights }: InsightsViewProps) {
   return (
-    <div className="space-y-10">
+    <Box className="space-y-10">
       <InsightsStats insights={insights} />
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-6">
+      <Grid gap="10" className="lg:grid-cols-2 lg:gap-6">
         <DayChartSection
           key={`tokens-${insights.days}`}
           title="Tokens per day"
@@ -47,10 +48,10 @@ function InsightsView({ insights }: InsightsViewProps) {
           aside={<FailedLegend />}
           bars={getRunBars(insights.daily)}
         />
-      </div>
+      </Grid>
       <InsightsRoutinesSection insights={insights} />
       <InsightsMetricsSection insights={insights} />
-    </div>
+    </Box>
   );
 }
 

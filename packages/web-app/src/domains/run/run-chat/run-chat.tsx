@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { Box, HStack, Spinner, Text, useDebouncedValue } from 'design-system';
+import { Spinner, useDebouncedValue } from 'design-system';
+import { Box, HStack, Text } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { RunWithTranscript } from 'domains/run/types';
 import { checkCanMessageRun, checkIsRunActive } from 'domains/run/utils';
@@ -29,7 +30,7 @@ export function RunChat({
   const textSearch = useTextSearch(transcriptRef, search);
 
   return (
-    <div className="space-y-6">
+    <Box className="space-y-6">
       {searchValue !== null && (
         <HStack surface="page" justify="end" className="sticky top-below-headers z-sticky py-2">
           <TranscriptSearch
@@ -42,13 +43,13 @@ export function RunChat({
           />
         </HStack>
       )}
-      <div ref={transcriptRef}>
+      <Box ref={transcriptRef}>
         <TranscriptList
           items={transcript.items}
           isRunning={checkIsRunActive(run)}
           search={search}
         />
-      </div>
+      </Box>
       {run.replyPid !== null && (
         <HStack role="status" variant="body-sm" tone="muted" align="center" gap="2">
           <Spinner />
@@ -64,6 +65,6 @@ export function RunChat({
           </Text>
         )}
       </Box>
-    </div>
+    </Box>
   );
 }

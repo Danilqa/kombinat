@@ -1,7 +1,8 @@
 import { Bell, BellOff } from 'lucide-react';
 import { isMatching, match } from 'ts-pattern';
 
-import { Button, DropdownMenu, Text, Tooltip } from 'design-system';
+import { Button, DropdownMenu, Tooltip } from 'design-system';
+import { Text } from 'design-system/primitives';
 import { DEFAULT_NOTIFY_LEVEL, NOTIFY_LEVELS } from 'domains/inbox/constants';
 import { getNotifyLevelLabel, getNotifyLevelShortLabel } from 'domains/inbox/utils';
 import type { RoutineName } from 'domains/routine/ids';
@@ -62,8 +63,8 @@ export function NotifyMenu({ routine }: NotifyMenuProps) {
             {/* Phones have room for the icon only. */}
             <Button variant="tertiary" size="small" isActive={isOn} isIconOnPhone tapArea="around">
               {isShown ? <Bell aria-hidden="true" /> : <BellOff aria-hidden="true" />}
-              <span className="max-sm:sr-only">Notify: {getNotifyLevelShortLabel(level)}</span>
-              <span className="sr-only"> for {routine}</span>
+              <Text className="max-sm:sr-only">Notify: {getNotifyLevelShortLabel(level)}</Text>
+              <Text className="sr-only"> for {routine}</Text>
             </Button>
           </Tooltip.Trigger>
         </DropdownMenu.Trigger>

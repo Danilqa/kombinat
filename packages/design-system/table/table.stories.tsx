@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge, type BadgeVariant } from '../badge';
 import * as Table from './table';
 import { useState } from 'react';
+import { Text, Box } from '../primitives';
 
 interface Run {
   id: number;
@@ -36,7 +37,9 @@ function RunCells({ run }: RunCellsProps) {
   return (
     <>
       <Table.Cell>
-        <span className="font-mono text-body-sm text-fg-muted">#{run.id}</span>
+        <Text font="mono" variant="body-sm" tone="muted">
+          #{run.id}
+        </Text>
       </Table.Cell>
       <Table.Cell>{run.routine}</Table.Cell>
       <Table.Cell>
@@ -73,7 +76,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: args => (
-    <div className="rounded-xl border border-line bg-surface">
+    <Box radius="xl" borderSide="all" border="default" surface="surface">
       <Table.Root {...args}>
         <Table.Header>
           <Table.Row>
@@ -98,7 +101,7 @@ export const Default: Story = {
         </Table.Footer>
         <Table.Caption>The last runs of every routine</Table.Caption>
       </Table.Root>
-    </div>
+    </Box>
   ),
 };
 
@@ -109,7 +112,7 @@ const ALL_RUNS = buildRuns(TOTAL_RUNS);
 function VirtualTableDemo() {
   const [count, setCount] = useState(PAGE_SIZE);
   return (
-    <div className="rounded-xl border border-line bg-surface">
+    <Box radius="xl" borderSide="all" border="default" surface="surface">
       <Table.VirtualRoot
         data={ALL_RUNS.slice(0, count)}
         totalCount={TOTAL_RUNS}
@@ -130,7 +133,7 @@ function VirtualTableDemo() {
         getRowProps={() => ({})}
         onEndReached={() => setCount(current => Math.min(current + PAGE_SIZE, TOTAL_RUNS))}
       />
-    </div>
+    </Box>
   );
 }
 
@@ -140,7 +143,7 @@ export const Virtual: Story = {
 
 export const CellVariants: Story = {
   render: () => (
-    <div className="rounded-xl border border-line bg-surface">
+    <Box radius="xl" borderSide="all" border="default" surface="surface">
       <Table.Root>
         <Table.Header>
           <Table.Row>
@@ -165,6 +168,6 @@ export const CellVariants: Story = {
           </Table.Row>
         </Table.Body>
       </Table.Root>
-    </div>
+    </Box>
   ),
 };

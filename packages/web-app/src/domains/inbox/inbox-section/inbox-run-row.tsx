@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';
-import { HStack, RelativeTime, StatusDot, type StatusDotTone, Text } from 'design-system';
+import { RelativeTime, StatusDot, type StatusDotTone } from 'design-system';
+import { HStack, Text, Box, VStack } from 'design-system/primitives';
 import type { InboxGroup } from 'domains/inbox/types';
 import { getInboxRunSummary } from 'domains/inbox/utils';
 import type { RunRecord } from 'domains/run/types';
@@ -30,7 +31,7 @@ export function InboxRunRow({ run, group }: InboxRunRowProps) {
   const appearance = getRowAppearance(group);
   const blockedCount = run.blockedActions.length;
   return (
-    <li>
+    <Box as="li">
       <HStack
         asChild
         hoverSurface="hover"
@@ -48,8 +49,8 @@ export function InboxRunRow({ run, group }: InboxRunRowProps) {
           >
             <StatusDot tone={appearance.tone} />
           </HStack>
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="flex min-w-0 items-center gap-2">
+          <VStack as="span" gap="0.5" className="min-w-0 flex-1">
+            <HStack as="span" align="center" gap="2" className="min-w-0">
               <Text variant="body" weight="medium" tone="fg" className="truncate">
                 {run.routine}
               </Text>
@@ -58,21 +59,21 @@ export function InboxRunRow({ run, group }: InboxRunRowProps) {
               <Text variant="body-sm" tone="muted" className="ml-auto shrink-0 pl-2">
                 <RelativeTime iso={run.endedAt ?? run.startedAt} />
               </Text>
-            </span>
+            </HStack>
             {/* A phone has no room for a second badge beside the routine and its status. */}
             {(summary || blockedCount > 0) && (
-              <span className="flex min-w-0 items-center gap-2">
+              <HStack as="span" align="center" gap="2" className="min-w-0">
                 {blockedCount > 0 && <BlockedBadge count={blockedCount} className="sm:hidden" />}
                 {summary && (
                   <Text variant="body-sm" tone="secondary" className="truncate" title={summary}>
                     {summary}
                   </Text>
                 )}
-              </span>
+              </HStack>
             )}
-          </span>
+          </VStack>
         </Link>
       </HStack>
-    </li>
+    </Box>
   );
 }

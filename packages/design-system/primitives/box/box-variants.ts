@@ -1,6 +1,6 @@
 import { textVariants } from '../text/text-variants';
 import type { VariantProps } from 'tailwind-variants';
-import { tv } from '../utils';
+import { tv } from '../../utils';
 
 export const boxVariants = tv({
   extend: textVariants,

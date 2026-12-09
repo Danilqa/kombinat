@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { P, match } from 'ts-pattern';
 
-import { PingingStatusDot, Popover, type StatusDotTone, StatusPill, Text } from 'design-system';
+import { PingingStatusDot, Popover, type StatusDotTone, StatusPill } from 'design-system';
+import { Text, Grid } from 'design-system/primitives';
 import type { DaemonHealth, DaemonStatus } from 'domains/daemon/types';
 import {
   checkIsDiskLow,
@@ -51,12 +52,12 @@ function DaemonStatusSummary({ health, status }: DaemonStatusSummaryProps) {
   return match({ health, status })
     .with({ health: 'stale' }, () => <Text tone="warning">Scheduler stalled</Text>)
     .with({ health: 'healthy', status: P.nonNullable }, ({ status: healthy }) => (
-      <span>
+      <Text>
         <Text tone="secondary">{healthy.running}</Text> of{' '}
         <Text tone="secondary">{healthy.maxConcurrentRuns}</Text> running
-      </span>
+      </Text>
     ))
-    .otherwise(() => <span>Offline</span>);
+    .otherwise(() => <Text>Offline</Text>);
 }
 
 interface DaemonStatusDetailsProps {
@@ -65,7 +66,7 @@ interface DaemonStatusDetailsProps {
 
 function DaemonStatusDetails({ status }: DaemonStatusDetailsProps) {
   return (
-    <dl className="grid grid-cols-fit-fill gap-x-4 gap-y-1">
+    <Grid as="dl" gapX="4" gapY="1" className="grid-cols-fit-fill">
       <Text as="dt" tone="muted">
         Running
       </Text>
@@ -110,7 +111,7 @@ function DaemonStatusDetails({ status }: DaemonStatusDetailsProps) {
           </Text>
         </>
       )}
-    </dl>
+    </Grid>
   );
 }
 
@@ -121,9 +122,9 @@ export function DaemonStatusIndicator() {
     // Holds the width of the loaded summary so the navigation next to it does not jump.
     return (
       <StatusPill asChild className="invisible gap-2">
-        <span aria-hidden="true">
-          <span className="size-1.5" />0 of 0 running
-        </span>
+        <Text aria-hidden="true">
+          <Text className="size-1.5" />0 of 0 running
+        </Text>
       </StatusPill>
     );
   }
@@ -131,9 +132,9 @@ export function DaemonStatusIndicator() {
   const appearance = daemonHealthAppearances[health];
   return (
     <>
-      <span role="status" className="sr-only">
+      <Text role="status" className="sr-only">
         {appearance.label}
-      </span>
+      </Text>
       <Popover.Root>
         <Popover.Trigger asChild>
           <StatusPill className="animate-in gap-2 animation-duration-lg fade-in">
@@ -143,7 +144,7 @@ export function DaemonStatusIndicator() {
               isPinging={checkHasRunning(data)}
             />
             <DaemonStatusSummary health={health} status={data} />
-            <span className="sr-only">, daemon status</span>
+            <Text className="sr-only">, daemon status</Text>
           </StatusPill>
         </Popover.Trigger>
         {/* Several accounts can be taller than a phone, so the popover scrolls. */}

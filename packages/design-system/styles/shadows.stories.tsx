@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Grid, Box, Text } from '../primitives';
 
 interface Shadow {
   name: string;
@@ -44,15 +45,19 @@ const SHADOWS: Shadow[] = [
 
 function ShadowScale() {
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-6">
+    <Grid as="ul" gap="6" className="grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]">
       {SHADOWS.map(shadow => (
-        <li key={shadow.name} className="space-y-2">
-          <div className={`h-14 rounded-lg bg-raised ${shadow.className}`} />
-          <code className="block font-mono text-body-sm text-fg">{shadow.name}</code>
-          <span className="text-body-sm text-fg-muted">{shadow.use}</span>
-        </li>
+        <Box key={shadow.name} as="li" className="space-y-2">
+          <Box className={`h-14 rounded-lg bg-raised ${shadow.className}`} />
+          <Text as="code" font="mono" variant="body-sm" tone="fg" className="block">
+            {shadow.name}
+          </Text>
+          <Text variant="body-sm" tone="muted">
+            {shadow.use}
+          </Text>
+        </Box>
       ))}
-    </ul>
+    </Grid>
   );
 }
 

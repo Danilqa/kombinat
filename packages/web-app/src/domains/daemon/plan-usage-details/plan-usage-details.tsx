@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 
-import { Box, HelpTip, Text, cn } from 'design-system';
+import { HelpTip, cn } from 'design-system';
+import { Box, Text, Grid } from 'design-system/primitives';
 import type { AccountLimits, DaemonStatus } from 'domains/daemon/types';
 import {
   checkHasSeveralAccounts,
@@ -17,7 +18,7 @@ interface AccountLimitListProps {
 
 function AccountLimitList({ account }: AccountLimitListProps) {
   return (
-    <dl className="grid grid-cols-fit-fill gap-x-4 gap-y-1">
+    <Grid as="dl" gapX="4" gapY="1" className="grid-cols-fit-fill">
       {account.limits.map(limit => {
         const isLow = checkIsUsageLow(limit);
         return (
@@ -56,7 +57,7 @@ function AccountLimitList({ account }: AccountLimitListProps) {
       <Text as="dd" isNumeric>
         <LiveRelativeTime iso={account.updatedAt} />
       </Text>
-    </dl>
+    </Grid>
   );
 }
 
@@ -86,13 +87,13 @@ export function PlanUsageDetails({ status, className }: PlanUsageDetailsProps) {
   if (accounts.length === 0) return null;
   const hasSeveralAccounts = checkHasSeveralAccounts(status);
   return (
-    <div className={cn('space-y-3', className)}>
+    <Box className={cn('space-y-3', className)}>
       {accounts.map((account, index) => (
-        <div key={account.label}>
+        <Box key={account.label}>
           <Text as="p" weight="medium" className="mb-1.5">
             {hasSeveralAccounts ? (
               <>
-                <span className="break-all">{account.label}</span>
+                <Text className="break-all">{account.label}</Text>
                 <Text weight="normal" tone="muted">
                   {' '}
                   · {account.routines} {account.routines === 1 ? 'routine' : 'routines'}
@@ -104,8 +105,8 @@ export function PlanUsageDetails({ status, className }: PlanUsageDetailsProps) {
             {index === 0 && <AccountHint />}
           </Text>
           <AccountLimitList account={account} />
-        </div>
+        </Box>
       ))}
-    </div>
+    </Box>
   );
 }

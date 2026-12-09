@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import { X } from 'lucide-react';
-import { Box, Button, Card, SectionHeader, Text } from 'design-system';
+import { Button, Card, SectionHeader } from 'design-system';
+import { Box, Text, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { QueuedRun } from 'domains/run/types';
 import { useCancelQueuedRuns } from '../queries';
@@ -24,7 +25,7 @@ export function QueuedRunsSection({ routine, queuedRuns, runNowRef }: QueuedRuns
   if (first === undefined) return null;
   const count = queuedRuns.length;
   return (
-    <section>
+    <Box as="section">
       <SectionHeader.Root
         aside={
           <SectionHeader.Aside>
@@ -35,7 +36,7 @@ export function QueuedRunsSection({ routine, queuedRuns, runNowRef }: QueuedRuns
         Queued
       </SectionHeader.Root>
       <Card.Root>
-        <div className="flex min-h-11 items-center justify-between gap-3 px-4 py-1.5">
+        <HStack align="center" justify="between" gap="3" className="min-h-11 px-4 py-1.5">
           <Text as="p" variant="body-sm" tone="secondary" className="min-w-0">
             {getQueuedRunsNote(first.maxParallel)}
           </Text>
@@ -51,9 +52,9 @@ export function QueuedRunsSection({ routine, queuedRuns, runNowRef }: QueuedRuns
           >
             <X aria-hidden="true" />
             Cancel
-            <span className="sr-only"> the queued runs</span>
+            <Text className="sr-only"> the queued runs</Text>
           </Button>
-        </div>
+        </HStack>
         {cancel.error && (
           <Box
             role="alert"
@@ -68,6 +69,6 @@ export function QueuedRunsSection({ routine, queuedRuns, runNowRef }: QueuedRuns
           </Box>
         )}
       </Card.Root>
-    </section>
+    </Box>
   );
 }

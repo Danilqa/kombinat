@@ -1,6 +1,7 @@
 import { Gauge } from 'lucide-react';
 
-import { Icon, Popover, StatusPill, Text } from 'design-system';
+import { Icon, Popover, StatusPill } from 'design-system';
+import { Text } from 'design-system/primitives';
 import type { CurrentUsageLimit } from 'domains/daemon/types';
 import {
   checkHasSeveralAccounts,
@@ -27,9 +28,9 @@ function AccountLeft({ account, hasName }: AccountLeftProps) {
   return (
     <>
       {hasName ? (
-        <span className="inline-block max-w-24 truncate align-bottom lg:max-xl:max-w-14">
+        <Text className="inline-block max-w-24 truncate align-bottom lg:max-xl:max-w-14">
           {account.label}
-        </span>
+        </Text>
       ) : (
         'Claude'
       )}{' '}
@@ -45,11 +46,11 @@ interface MoreAccountsProps {
 function MoreAccounts({ count }: MoreAccountsProps) {
   if (count === 0) return null;
   return (
-    <span className="lg:max-xl:hidden">
+    <Text className="lg:max-xl:hidden">
       {' '}
       · +{count}
-      <span className="sr-only"> more {count === 1 ? 'account' : 'accounts'}</span>
-    </span>
+      <Text className="sr-only"> more {count === 1 ? 'account' : 'accounts'}</Text>
+    </Text>
   );
 }
 
@@ -79,18 +80,18 @@ export function PlanUsageIndicator() {
           className="animate-in animation-duration-lg fade-in max-md:hidden"
         >
           <Icon icon={Gauge} size="sm" className="shrink-0" />
-          <span className="whitespace-nowrap">
+          <Text className="whitespace-nowrap">
             <AccountLeft account={first} hasName={hasSeveralAccounts} />
             {second && (
-              <span className="lg:max-xl:hidden">
+              <Text className="lg:max-xl:hidden">
                 {' · '}
                 <AccountLeft account={second} hasName />
-              </span>
+              </Text>
             )}{' '}
             left
             <MoreAccounts count={rest.length} />
-            <span className="sr-only">, plan usage</span>
-          </span>
+            <Text className="sr-only">, plan usage</Text>
+          </Text>
         </StatusPill>
       </Popover.Trigger>
       {/* Several accounts can be taller than a phone, so the popover scrolls. */}

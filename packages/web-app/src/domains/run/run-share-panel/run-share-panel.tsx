@@ -2,7 +2,8 @@ import { Check, Copy, Download, FileCode, Loader, ShieldAlert, ShieldCheck, X } 
 import { useEffect, useId, useState, type KeyboardEvent, type Ref } from 'react';
 import { isMatching } from 'ts-pattern';
 
-import { Box, Button, CodeBlock, HStack, Icon, Text } from 'design-system';
+import { Button, CodeBlock, Icon } from 'design-system';
+import { Box, HStack, Text, Grid } from 'design-system/primitives';
 import { buildRunExport, getHiddenSecretsLabel, getRunExportFileName } from 'domains/run/export';
 import type { RunWithTranscript } from 'domains/run/types';
 import { buildRunHtml } from './run-html';
@@ -110,15 +111,15 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
       surface="surface"
       className="mb-6 animate-in p-4 duration-md ease-out-quint fade-in slide-in-from-top-1 sm:p-5"
     >
-      <header className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
+      <HStack as="header" align="start" gap="3">
+        <Box className="min-w-0 flex-1">
           <Text id={titleId} as="h2" variant="body" weight="medium" tone="fg">
             Share this run
           </Text>
           <Text as="p" variant="body-sm" tone="muted" className="mt-1">
             One file a teammate can read without your dashboard.
           </Text>
-        </div>
+        </Box>
         <Button
           variant="tertiary"
           size="icon-small"
@@ -129,8 +130,8 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
         >
           <Icon icon={X} size="md" />
         </Button>
-      </header>
-      <div role="group" aria-label="Include" className="mt-4 flex flex-wrap items-center gap-2">
+      </HStack>
+      <HStack role="group" aria-label="Include" isWrapping align="center" gap="2" className="mt-4">
         <Text aria-hidden="true" variant="body-sm" tone="muted" className="mr-1">
           Include
         </Text>
@@ -144,7 +145,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
           isOn={hasTokens}
           onToggle={() => setHasTokens(isOn => !isOn)}
         />
-      </div>
+      </HStack>
       <CodeBlock label="Markdown preview" className="mt-3 max-h-72">
         {preview}
       </CodeBlock>
@@ -166,9 +167,9 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
         ) : (
           <Icon icon={ShieldCheck} size="sm" isLineAligned className="shrink-0" />
         )}
-        <span className="min-w-0">{hiddenSecretsLabel}</span>
+        <Text className="min-w-0">{hiddenSecretsLabel}</Text>
       </HStack>
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
+      <Grid gap="2" className="mt-4 grid-cols-2 sm:flex sm:items-center sm:justify-end">
         <Button
           variant="tertiary"
           size="small"
@@ -200,10 +201,10 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
           {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           Copy Markdown
         </Button>
-      </div>
-      <span role="status" className="sr-only">
+      </Grid>
+      <Text role="status" className="sr-only">
         {isCopied ? 'Copied the Markdown' : ''}
-      </span>
+      </Text>
       {isMatching('failed', copyState) && (
         <Text role="alert" as="p" variant="body-sm" tone="negative" className="mt-3 text-right">
           {window.isSecureContext

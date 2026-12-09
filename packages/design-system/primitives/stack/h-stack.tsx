@@ -38,7 +38,7 @@ interface HStackOwnProps<Element extends HStackElement> extends VariantProps<
 > {
   as?: Element;
   asChild?: boolean;
-  className?: string;
+  className?: string | undefined;
 }
 
 type HStackProps<Element extends HStackElement = 'div'> = HStackOwnProps<Element> &
@@ -76,6 +76,8 @@ export function HStack<Element extends HStackElement = 'div'>({
   hasInnerFocusRing,
   hoverEffect,
   gap,
+  gapX,
+  gapY,
   align,
   justify,
   isWrapping,
@@ -85,40 +87,44 @@ export function HStack<Element extends HStackElement = 'div'>({
   return (
     <Comp
       data-slot="h-stack"
-      className={hStackVariants({
-        variant,
-        tone,
-        weight,
-        font,
-        leading,
-        isNumeric,
-        hoverTone,
-        groupHoverTone,
-        isUnderlined,
-        hasHoverUnderline,
-        surface,
-        hoverSurface,
-        focusSurface,
-        groupHoverSurface,
-        border,
-        borderSide,
-        isDashed,
-        hoverBorder,
-        focusBorder,
-        focusWithinBorder,
-        divider,
-        radius,
-        shadow,
-        focusShadow,
-        focusRing,
-        hasInnerFocusRing,
-        hoverEffect,
-        gap,
-        align,
-        justify,
-        isWrapping,
-        className,
-      })}
+      className={
+        hStackVariants({
+          variant,
+          tone,
+          weight,
+          font,
+          leading,
+          isNumeric,
+          hoverTone,
+          groupHoverTone,
+          isUnderlined,
+          hasHoverUnderline,
+          surface,
+          hoverSurface,
+          focusSurface,
+          groupHoverSurface,
+          border,
+          borderSide,
+          isDashed,
+          hoverBorder,
+          focusBorder,
+          focusWithinBorder,
+          divider,
+          radius,
+          shadow,
+          focusShadow,
+          focusRing,
+          hasInnerFocusRing,
+          hoverEffect,
+          gap,
+          gapX,
+          gapY,
+          align,
+          justify,
+          isWrapping,
+          className,
+        }) || undefined
+      }
       {...props}
     />
   );

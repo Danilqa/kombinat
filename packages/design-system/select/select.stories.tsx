@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Select } from './select';
+import { Box } from '../primitives';
 
 const meta = {
   title: 'Components/Select',
@@ -8,9 +9,9 @@ const meta = {
   argTypes: { isMono: { control: 'boolean' } },
   decorators: [
     Story => (
-      <div className="max-w-xs">
+      <Box className="max-w-xs">
         <Story />
-      </div>
+      </Box>
     ),
   ],
   render: args => (

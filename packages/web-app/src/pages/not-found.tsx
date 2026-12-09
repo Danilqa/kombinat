@@ -1,11 +1,12 @@
 import { Link } from 'react-router';
-import { PageHeader, Text } from 'design-system';
+import { PageHeader } from 'design-system';
+import { Text, VStack } from 'design-system/primitives';
 import { DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH } from '@web-app/paths';
 
 export function NotFoundPage() {
   return (
-    <div className="flex flex-col items-center gap-1 py-16 text-center">
+    <VStack align="center" gap="1" className="py-16 text-center">
       <DocumentTitle title="Page not found" />
       <PageHeader.Title>Page not found</PageHeader.Title>
       <Text as="p" variant="body" tone="muted">
@@ -21,6 +22,6 @@ export function NotFoundPage() {
           <Link to={ROUTINES_PATH}>Back to routines</Link>
         </Text>
       </Text>
-    </div>
+    </VStack>
   );
 }

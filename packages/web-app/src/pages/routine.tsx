@@ -9,8 +9,8 @@ import {
   PageHeader,
   SectionHeader,
   Tabs,
-  Text,
 } from 'design-system';
+import { Text, Box, HStack } from 'design-system/primitives';
 import { checkHasAccount } from 'domains/agent/utils';
 import { checkHasSeveralAccounts } from 'domains/daemon/utils';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
@@ -49,7 +49,7 @@ function OneTimeRunsNote({ count }: OneTimeRunsNoteProps) {
   return (
     <SectionHeader.Aside>
       {count} {count === 1 ? 'run' : 'runs'},{' '}
-      <span className="max-sm:hidden">kept on this machine, </span>
+      <Text className="max-sm:hidden">kept on this machine, </Text>
       not in git
     </SectionHeader.Aside>
   );
@@ -63,17 +63,17 @@ interface RoutineHeaderProps {
 // The title comes from the route, so the page has its heading while loading and on errors too.
 function RoutineHeader({ name, routine }: RoutineHeaderProps) {
   return (
-    <header className="mb-6 min-w-0 space-y-3">
-      <div className="space-y-1">
+    <Box as="header" className="mb-6 min-w-0 space-y-3">
+      <Box className="space-y-1">
         <PageHeader.Title>{name}</PageHeader.Title>
         {routine?.description && (
           <Text as="p" variant="body" tone="secondary" className="max-w-3xl">
             {routine.description}
           </Text>
         )}
-      </div>
+      </Box>
       {routine && <RoutineBadges routine={routine} />}
-    </header>
+    </Box>
   );
 }
 
@@ -97,7 +97,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
     ...(hasWebhookOrPoll ? ['webhooks' as const] : []),
   ]);
   return (
-    <div className="space-y-10">
+    <Box className="space-y-10">
       <Card.Root>
         <RoutineDetailList
           routine={routine}
@@ -139,7 +139,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
             runNowRef={runNowRef}
           />
           {routine.oneTimeRuns.length > 0 && (
-            <section>
+            <Box as="section">
               <SectionHeader.Root aside={<OneTimeRunsNote count={routine.oneTimeRuns.length} />}>
                 Scheduled once
               </SectionHeader.Root>
@@ -150,11 +150,11 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
                   runNowRef={runNowRef}
                 />
               </Card.Root>
-            </section>
+            </Box>
           )}
           <RunsList runs={runs} hasRoutineColumn={false} />
           {routine.skips.length > 0 && (
-            <section>
+            <Box as="section">
               <SectionHeader.Root
                 aside={<SectionHeader.Aside>{routine.skips.length} skipped</SectionHeader.Aside>}
               >
@@ -163,7 +163,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
               <Card.Root className="overflow-visible">
                 <SkipsTable skips={routine.skips} />
               </Card.Root>
-            </section>
+            </Box>
           )}
         </Tabs.Content>
         <Tabs.Content value="prompt">
@@ -194,7 +194,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
           </Tabs.Content>
         )}
       </Tabs.Root>
-    </div>
+    </Box>
   );
 }
 
@@ -206,13 +206,13 @@ export function RoutinePage() {
   const { data, error, isPending } = useRoutine(name, { isPolling: true });
 
   return (
-    <div>
+    <Box>
       <DocumentTitle title={name} />
       <Breadcrumbs
         crumbs={[{ label: 'Routines', to: ROUTINES_PATH }]}
         aside={
           data && (
-            <div className="flex min-w-0 items-center gap-2">
+            <HStack align="center" gap="2" className="min-w-0">
               <WebhookQueueButton routine={data.name} count={data.queuedWebhooks} />
               <NotifyMenu routine={data.name} />
               <RunNowButton
@@ -222,7 +222,7 @@ export function RoutinePage() {
                 isRunning={data.running}
                 menu={<ChangePromptMenuItem routine={data.name} />}
               />
-            </div>
+            </HStack>
           )
         }
       />
@@ -231,6 +231,6 @@ export function RoutinePage() {
       {error && <ErrorState message={error.message} />}
       {isPending && <LoadingState />}
       {data && <RoutineView routine={data} runNowRef={runNowRef} />}
-    </div>
+    </Box>
   );
 }

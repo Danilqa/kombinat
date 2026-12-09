@@ -1,7 +1,8 @@
 import { useId, useState, type SubmitEvent } from 'react';
 import { match } from 'ts-pattern';
 
-import { Box, Button, HStack, Input, Text } from 'design-system';
+import { Button, Input } from 'design-system';
+import { Box, Grid, HStack, Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { StartRunRequest } from 'domains/routine/types';
 import { MAX_RUNS } from 'domains/run/constants';
@@ -65,8 +66,8 @@ export function RunSeveralForm({
   }
 
   return (
-    <form noValidate onSubmit={submit} className="w-64 max-w-full space-y-3 py-1">
-      <div className="space-y-1.5">
+    <Box noValidate onSubmit={submit} as="form" className="w-64 max-w-full space-y-3 py-1">
+      <Box className="space-y-1.5">
         <Text
           htmlFor={inputId}
           as="label"
@@ -77,7 +78,7 @@ export function RunSeveralForm({
         >
           Run {routine}
         </Text>
-        <div className="flex items-center gap-2">
+        <HStack align="center" gap="2">
           <Input
             id={inputId}
             type="number"
@@ -97,22 +98,25 @@ export function RunSeveralForm({
           <Text variant="body-sm" tone="secondary">
             times
           </Text>
-        </div>
+        </HStack>
         {inputError !== null && (
           <Text id={errorId} role="alert" as="p" variant="body-sm" tone="negative">
             {inputError}
           </Text>
         )}
-      </div>
-      <Box
+      </Box>
+      <Grid
         as="fieldset"
         radius="md"
         borderSide="all"
         border="default"
         surface="page"
-        className="grid grid-cols-2 gap-1 p-0.5"
+        gap="1"
+        className="grid-cols-2 p-0.5"
       >
-        <legend className="sr-only">How the runs start</legend>
+        <Text as="legend" className="sr-only">
+          How the runs start
+        </Text>
         {PACE_OPTIONS.map(option => (
           <HStack
             as="label"
@@ -138,21 +142,21 @@ export function RunSeveralForm({
             {option.label}
           </HStack>
         ))}
-      </Box>
+      </Grid>
       {/* Errors from the daemon, such as a routine that is running, are not about the number. */}
       {inputError === null && error !== null && (
         <Text role="alert" as="p" variant="body-sm" tone="negative" className="wrap-break-word">
           {error}
         </Text>
       )}
-      <div className="flex justify-end gap-2">
+      <HStack justify="end" gap="2">
         <Button type="button" variant="tertiary" size="small" onClick={onCancel}>
           Cancel
         </Button>
         <Button type="submit" size="small" aria-disabled={isPending || undefined}>
           {runs === null ? 'Start runs' : `Start ${runs} runs`}
         </Button>
-      </div>
-    </form>
+      </HStack>
+    </Box>
   );
 }

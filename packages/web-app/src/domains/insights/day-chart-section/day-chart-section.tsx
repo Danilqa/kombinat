@@ -3,11 +3,11 @@ import {
   Card,
   DayBar,
   type DayBarSegment,
-  HStack,
   SectionHeader,
   cn,
   getNextDayBarIndex,
 } from 'design-system';
+import { HStack, Box, Text } from 'design-system/primitives';
 import { parseLocalDate } from 'domains/run/utils';
 import { formatDayMonth, formatWeekday } from 'utils/date-time';
 
@@ -43,12 +43,13 @@ export function DayChartSection({ title, aside, bars }: DayChartSectionProps) {
   }
 
   return (
-    <section>
+    <Box as="section">
       <SectionHeader.Root aside={aside}>{title}</SectionHeader.Root>
       <Card.Root padding="small" className="gap-1.5">
-        <ol
+        <HStack
           aria-label={title}
-          className={cn('flex', hasCaptions ? 'gap-1.5 sm:gap-2' : 'gap-0.5')}
+          as="ol"
+          className={cn(hasCaptions ? 'gap-1.5 sm:gap-2' : 'gap-0.5')}
           onKeyDown={moveFocus}
         >
           {bars.map((bar, index) => {
@@ -65,14 +66,14 @@ export function DayChartSection({ title, aside, bars }: DayChartSectionProps) {
               />
             );
           })}
-        </ol>
+        </HStack>
         {!hasCaptions && first && (
           <HStack aria-hidden="true" variant="body-sm" tone="muted" justify="between">
-            <span>{formatDayMonth(parseLocalDate(first.date))}</span>
-            <span>Today</span>
+            <Text>{formatDayMonth(parseLocalDate(first.date))}</Text>
+            <Text>Today</Text>
           </HStack>
         )}
       </Card.Root>
-    </section>
+    </Box>
   );
 }

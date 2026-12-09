@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import type { ComponentProps } from 'react';
-import { EmptyState, RelativeTime, Table, Text } from 'design-system';
+import { EmptyState, RelativeTime, Table } from 'design-system';
+import { Text, VStack } from 'design-system/primitives';
 import type { RunRecord } from 'domains/run/types';
 import { formatTokens, getTokenTotal, getTriggerLabel } from 'domains/run/utils';
 import { formatDayTime } from 'utils/date-time';
@@ -105,10 +106,10 @@ export function RunsTable({ runs, total, hasRoutineColumn, onEndReached }: RunsT
             </Table.Cell>
           )}
           <Table.Cell>
-            <span className="flex flex-col items-start gap-1">
+            <VStack as="span" align="start" gap="1">
               <RunStatusBadge run={run} />
               {run.blockedActions.length > 0 && <BlockedBadge count={run.blockedActions.length} />}
-            </span>
+            </VStack>
           </Table.Cell>
           <Table.Cell>
             <Text

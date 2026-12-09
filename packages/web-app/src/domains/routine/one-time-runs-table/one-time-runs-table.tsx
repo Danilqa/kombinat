@@ -1,6 +1,7 @@
 import { useRef, type RefObject } from 'react';
 import { X } from 'lucide-react';
-import { Box, Button, RelativeTime, Table } from 'design-system';
+import { Button, RelativeTime, Table } from 'design-system';
+import { Box, Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { OneTimeRun } from 'domains/scheduler/types';
 import { formatDayTime } from 'utils/date-time';
@@ -30,7 +31,7 @@ export function OneTimeRunsTable({ routine, oneTimeRuns, runNowRef }: OneTimeRun
             <Table.Head>Starts</Table.Head>
             <Table.Head>At</Table.Head>
             <Table.Head>
-              <span className="sr-only">Actions</span>
+              <Text className="sr-only">Actions</Text>
             </Table.Head>
           </Table.Row>
         </Table.Header>
@@ -64,7 +65,7 @@ export function OneTimeRunsTable({ routine, oneTimeRuns, runNowRef }: OneTimeRun
                   >
                     <X aria-hidden="true" />
                     Cancel
-                    <span className="sr-only"> the run at {time}</span>
+                    <Text className="sr-only"> the run at {time}</Text>
                   </Button>
                 </Table.Cell>
               </Table.Row>

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { ChevronDown, Loader, Play, Repeat } from 'lucide-react';
 import { match } from 'ts-pattern';
 
-import { Button, ButtonGroup, DropdownMenu, Icon, Popover, Text, Tooltip } from 'design-system';
+import { Button, ButtonGroup, DropdownMenu, Icon, Popover, Tooltip } from 'design-system';
+import { Text, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { StartRunRequest } from 'domains/routine/types';
 import { formatDayTime } from 'utils/date-time';
@@ -82,14 +83,14 @@ export function RunNowButton({
   }
 
   return (
-    <div className="flex min-w-0 items-center justify-end gap-2">
-      <span role="status" className="sr-only">
+    <HStack align="center" justify="end" gap="2" className="min-w-0">
+      <Text role="status" className="sr-only">
         {startRun.isSuccess &&
           (startedCount === 1
             ? `Started a run of ${routine}`
             : `Started ${startedCount} runs of ${routine}`)}
         {scheduledTime !== null && `${routine} runs once at ${scheduledTime}`}
-      </span>
+      </Text>
       {error && (
         <Text
           role="alert"
@@ -128,7 +129,7 @@ export function RunNowButton({
                 />
               )}
               {isRunning ? 'Running' : 'Run now'}
-              <span className="sr-only"> {routine}</span>
+              <Text className="sr-only"> {routine}</Text>
             </Button>
             {menu && (
               <Tooltip.Root
@@ -227,6 +228,6 @@ export function RunNowButton({
             .exhaustive()}
         </Popover.Content>
       </Popover.Root>
-    </div>
+    </HStack>
   );
 }

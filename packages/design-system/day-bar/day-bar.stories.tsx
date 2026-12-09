@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Card } from '../card';
 import { DayBar } from './day-bar';
+import { HStack } from '../primitives';
 
 const WEEK = [
   { day: 'Mon', succeeded: 8, failed: 1 },
@@ -27,9 +28,9 @@ const meta = {
     caption: 'Fri',
   },
   render: args => (
-    <ol className="flex w-16">
+    <HStack as="ol" className="w-16">
       <DayBar {...args} />
-    </ol>
+    </HStack>
   ),
 } satisfies Meta<typeof DayBar>;
 
@@ -52,7 +53,7 @@ export const Week: Story = {
     ),
   ],
   render: () => (
-    <ol aria-label="Runs per day" className="flex gap-2">
+    <HStack aria-label="Runs per day" as="ol" gap="2">
       {WEEK.map(({ day, succeeded, failed }) => (
         <DayBar
           key={day}
@@ -66,13 +67,13 @@ export const Week: Story = {
           size="large"
         />
       ))}
-    </ol>
+    </HStack>
   ),
 };
 
 export const Sizes: Story = {
   render: () => (
-    <ol aria-label="Day bar sizes" className="flex w-60 items-end gap-4">
+    <HStack aria-label="Day bar sizes" as="ol" align="end" gap="4" className="w-60">
       {(['small', 'medium', 'large'] as const).map(size => (
         <DayBar
           key={size}
@@ -86,6 +87,6 @@ export const Sizes: Story = {
           size={size}
         />
       ))}
-    </ol>
+    </HStack>
   ),
 };

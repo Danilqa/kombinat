@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Grid, Box, Text } from '../primitives';
 
 interface Radius {
   name: string;
@@ -19,15 +20,19 @@ const RADII: Radius[] = [
 
 function RadiusScale() {
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4">
+    <Grid as="ul" gap="4" className="grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]">
       {RADII.map(radius => (
-        <li key={radius.name} className="space-y-1.5">
-          <div className={`h-14 border border-line-strong bg-raised ${radius.className}`} />
-          <code className="block font-mono text-body-sm text-fg">{radius.name}</code>
-          <span className="text-body-sm text-fg-muted">{radius.value}</span>
-        </li>
+        <Box key={radius.name} as="li" className="space-y-1.5">
+          <Box className={`h-14 border border-line-strong bg-raised ${radius.className}`} />
+          <Text as="code" font="mono" variant="body-sm" tone="fg" className="block">
+            {radius.name}
+          </Text>
+          <Text variant="body-sm" tone="muted">
+            {radius.value}
+          </Text>
+        </Box>
       ))}
-    </ul>
+    </Grid>
   );
 }
 

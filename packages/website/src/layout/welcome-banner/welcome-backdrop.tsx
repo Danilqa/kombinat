@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { cn } from 'design-system';
+import { Box } from 'design-system/primitives';
 import manifest from './backdrops/manifest.json';
 
 export type WelcomeBackdropKind = 'ribbon' | 'ripples' | 'thermal' | 'swirl' | 'corners';
@@ -60,8 +61,8 @@ export function WelcomeBackdrop({ kind }: WelcomeBackdropProps) {
   const pieces: BackdropPiece[] = manifest.pieces[kind];
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <div className="absolute inset-0 animate-backdrop-drift will-change-transform paused group-data-active/slide:running motion-reduce:animate-none">
+    <Box aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <Box className="absolute inset-0 animate-backdrop-drift will-change-transform paused group-data-active/slide:running motion-reduce:animate-none">
         {/* The images are opaque, with the surface colour where no shape reaches, so overlapping ones lighten each other. */}
         {pieces.map(piece => (
           <img
@@ -74,8 +75,8 @@ export function WelcomeBackdrop({ kind }: WelcomeBackdropProps) {
             className={cn('absolute max-w-none mix-blend-lighten', SCREEN_CLASSES[piece.screens])}
           />
         ))}
-      </div>
-      <div style={GRAIN_STYLE} className="absolute inset-0 opacity-16" />
-    </div>
+      </Box>
+      <Box style={GRAIN_STYLE} className="absolute inset-0 opacity-16" />
+    </Box>
   );
 }

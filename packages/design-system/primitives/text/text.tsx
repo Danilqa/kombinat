@@ -26,7 +26,7 @@ type TextElement =
 interface TextOwnProps<Element extends TextElement> extends VariantProps<typeof textVariants> {
   as?: Element;
   asChild?: boolean;
-  className?: string;
+  className?: string | undefined;
 }
 
 type TextProps<Element extends TextElement = 'span'> = TextOwnProps<Element> &
@@ -52,19 +52,21 @@ export function Text<Element extends TextElement = 'span'>({
   return (
     <Comp
       data-slot="text"
-      className={textVariants({
-        variant,
-        tone,
-        weight,
-        font,
-        leading,
-        isNumeric,
-        hoverTone,
-        groupHoverTone,
-        isUnderlined,
-        hasHoverUnderline,
-        className,
-      })}
+      className={
+        textVariants({
+          variant,
+          tone,
+          weight,
+          font,
+          leading,
+          isNumeric,
+          hoverTone,
+          groupHoverTone,
+          isUnderlined,
+          hasHoverUnderline,
+          className,
+        }) || undefined
+      }
       {...props}
     />
   );

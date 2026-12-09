@@ -1,6 +1,7 @@
 import { Ban, Check, Clock, Hourglass, Loader, RotateCcw, X } from 'lucide-react';
 import { P, match } from 'ts-pattern';
-import { cn, type BoxVariantProps, type IconTone } from 'design-system';
+import { cn, type IconTone } from 'design-system';
+import type { BoxVariantProps } from 'design-system/primitives';
 import type { CalendarEntry } from 'domains/calendar/types';
 import type { RunStatus, RunStatusTone } from 'domains/run/types';
 import { getRunStatusTone } from 'domains/run/utils';

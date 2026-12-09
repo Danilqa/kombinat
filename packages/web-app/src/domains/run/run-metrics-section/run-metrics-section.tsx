@@ -1,4 +1,5 @@
 import { Card, DetailList, SectionHeader } from 'design-system';
+import { Box } from 'design-system/primitives';
 import type { RunMetrics } from 'domains/run/types';
 import { formatMetric, getMetricLabel } from 'domains/run/utils';
 
@@ -8,7 +9,7 @@ interface RunMetricsSectionProps {
 
 export function RunMetricsSection({ metrics }: RunMetricsSectionProps) {
   return (
-    <section>
+    <Box as="section">
       <SectionHeader.Root>Metrics</SectionHeader.Root>
       <Card.Root>
         <DetailList
@@ -18,6 +19,6 @@ export function RunMetricsSection({ metrics }: RunMetricsSectionProps) {
           }))}
         />
       </Card.Root>
-    </section>
+    </Box>
   );
 }

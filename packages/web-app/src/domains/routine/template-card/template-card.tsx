@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { Badge, Text, VStack } from 'design-system';
+import { Badge } from 'design-system';
+import { Text, VStack, Box, HStack } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { RoutineTemplate } from 'domains/routine/types';
 import { describeScheduleValue } from 'domains/routine/utils';
@@ -25,21 +26,21 @@ export function TemplateCard({ template }: TemplateCardProps) {
       className="group min-w-0 p-5 transition-colors"
     >
       <Link to={getTemplatePath(template.id)}>
-        <div className="space-y-1">
+        <Box className="space-y-1">
           <Text as="h3" variant="body" weight="medium" tone="fg" className="wrap-anywhere">
             {template.title}
           </Text>
           <Text as="p" variant="body-sm" tone="secondary">
             {template.description}
           </Text>
-        </div>
-        <div className="mt-auto flex flex-wrap items-center gap-1.5">
+        </Box>
+        <HStack isWrapping align="center" gap="1.5" className="mt-auto">
           <Badge size="small">{getAgentLabel(template.agent)}</Badge>
           <Badge size="small">{describeScheduleValue(template.schedule ?? 'manual')}</Badge>
           {template.needs.map(need => (
             <TemplateNeedBadge key={need} need={need} />
           ))}
-        </div>
+        </HStack>
       </Link>
     </VStack>
   );
