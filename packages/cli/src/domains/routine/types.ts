@@ -15,6 +15,8 @@ export interface Routine extends AgentSettings {
   enabled: boolean;
   webhook: boolean;
   webhookGate: string | null;
+  poll: string | null;
+  pollMinutes: number | null;
   timeoutMinutes: number;
   retries: number;
   runs: number;

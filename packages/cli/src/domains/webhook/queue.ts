@@ -3,7 +3,8 @@ import path from 'node:path';
 
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
-import type { QueuedWebhook } from 'domains/webhook/types';
+import { webhookCallSourceSchema } from 'domains/webhook/schemas';
+import type { QueuedWebhook, WebhookCallSource } from 'domains/webhook/types';
 
 import { config } from '../../config';
 import { getQueuedWebhookRunId, getWebhookQueueDir, toQueuedWebhookEntry } from '../run/storage';
@@ -17,7 +18,10 @@ export interface WebhookRun {
   runId: RunId;
   payload: string;
   conversation: string | null;
+  source: WebhookCallSource;
 }
+
+type QueueDetail = 'conversation' | 'source';
 
 function listQueueFiles(routine: RoutineName): string[] {
   const dir = getWebhookQueueDir(routine);
@@ -32,16 +36,21 @@ export function countQueuedWebhooks(routine: RoutineName): number {
   return listQueueFiles(routine).length;
 }
 
-function getConversationFile(routine: RoutineName, entry: string): string {
-  return path.join(
-    getWebhookQueueDir(routine),
-    `${entry.slice(0, -'.payload'.length)}.conversation`,
-  );
+function getDetailFile(routine: RoutineName, entry: string, detail: QueueDetail): string {
+  return path.join(getWebhookQueueDir(routine), `${entry.slice(0, -'.payload'.length)}.${detail}`);
 }
 
 function readConversation(routine: RoutineName, entry: string): string | null {
-  const file = getConversationFile(routine, entry);
+  const file = getDetailFile(routine, entry, 'conversation');
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+}
+
+// Older daemons wrote no source, and all they queued came by request.
+function readSource(routine: RoutineName, entry: string): WebhookCallSource {
+  const file = getDetailFile(routine, entry, 'source');
+  return fs.existsSync(file)
+    ? webhookCallSourceSchema.parse(fs.readFileSync(file, 'utf8'))
+    : 'request';
 }
 
 export function enqueueWebhook(routine: RoutineName, webhook: WebhookRun): boolean {
@@ -53,8 +62,9 @@ export function enqueueWebhook(routine: RoutineName, webhook: WebhookRun): boole
   const entry = toQueuedWebhookEntry(lastQueuedAt, webhook.runId);
   // Before the payload, since a webhook is queued once its payload file exists.
   if (webhook.conversation !== null) {
-    fs.writeFileSync(getConversationFile(routine, entry), webhook.conversation);
+    fs.writeFileSync(getDetailFile(routine, entry, 'conversation'), webhook.conversation);
   }
+  fs.writeFileSync(getDetailFile(routine, entry, 'source'), webhook.source);
   fs.writeFileSync(path.join(dir, entry), webhook.payload);
   return true;
 }
@@ -65,9 +75,11 @@ export function takeQueuedWebhook(routine: RoutineName): WebhookRun | null {
   const file = path.join(getWebhookQueueDir(routine), oldest);
   const payload = fs.readFileSync(file, 'utf8');
   const conversation = readConversation(routine, oldest);
+  const source = readSource(routine, oldest);
   fs.rmSync(file);
-  fs.rmSync(getConversationFile(routine, oldest), { force: true });
-  return { runId: getQueuedWebhookRunId(oldest), payload, conversation };
+  fs.rmSync(getDetailFile(routine, oldest, 'conversation'), { force: true });
+  fs.rmSync(getDetailFile(routine, oldest, 'source'), { force: true });
+  return { runId: getQueuedWebhookRunId(oldest), payload, conversation, source };
 }
 
 export function findQueuedConversation(routine: RoutineName, conversation: string): RunId | null {

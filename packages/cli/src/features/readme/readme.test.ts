@@ -38,3 +38,26 @@ test('links each routine relative to the README when routines/ is in a subfolder
     /\| \[my-routine\]\(example\/routines\/my-routine\.md\) \|/,
   );
 });
+
+test('says when a routine also starts from a webhook, from its poll or from both', () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'kombinat-readme-'));
+  const routinesDir = path.join(folder, 'routines');
+  fs.mkdirSync(routinesDir);
+  const settings = {
+    hooked: 'schedule: manual\nwebhook: true',
+    polled: 'schedule: manual\npoll: list.mjs',
+    both: 'schedule: "0 9 * * *"\nwebhook: true\npoll: list.mjs',
+  };
+  for (const [name, frontmatter] of Object.entries(settings)) {
+    fs.writeFileSync(
+      path.join(routinesDir, `${name}.md`),
+      `---\nname: ${name}\n${frontmatter}\ncwd: ~/\n---\nDo it\n`,
+    );
+  }
+  const readme = makeReadme(folder);
+  updateReadme(readme, routinesDir);
+  const table = fs.readFileSync(readme, 'utf8');
+  assert.match(table, /hooked\.md\) \| On webhook \|/);
+  assert.match(table, /polled\.md\) \| On poll \|/);
+  assert.match(table, /both\.md\) \| .+ and on webhook and poll \|/);
+});

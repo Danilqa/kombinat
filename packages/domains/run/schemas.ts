@@ -47,7 +47,14 @@ export const blockedActionSchema = z.object({
   rules: z.array(z.string()),
 });
 
-export const runTriggerSchema = z.enum(['schedule', 'manual', 'catch_up', 'webhook', 'chain']);
+export const runTriggerSchema = z.enum([
+  'schedule',
+  'manual',
+  'catch_up',
+  'webhook',
+  'poll',
+  'chain',
+]);
 
 // How the run of a routine ended for the routine that starts after it to start.
 export const chainConditionSchema = z.enum(['finishes', 'succeeds', 'fails', 'has-findings']);

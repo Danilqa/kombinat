@@ -96,11 +96,13 @@ test('filters runs by their routine, id, status, trigger, model, result and erro
     { ...run('daily-digest', 3), resultText: 'Posted the digest to Slack' },
     { ...run('fix-e2e-tests', 2), status: 'failed' as const, error: 'Exit code 1' },
     { ...run('triage-sentry', 1), trigger: 'webhook' as const, model: 'sonnet' },
+    { ...run('review-requests', 4), trigger: 'poll' as const },
   ];
 
   assert.deepEqual(toIds(filterRuns(runs, 'slack')), ['daily-digest/run-3']);
   assert.deepEqual(toIds(filterRuns(runs, 'failed exit')), ['fix-e2e-tests/run-2']);
   assert.deepEqual(toIds(filterRuns(runs, 'WEBHOOK sonnet')), ['triage-sentry/run-1']);
+  assert.deepEqual(toIds(filterRuns(runs, 'poll')), ['review-requests/run-4']);
   assert.deepEqual(toIds(filterRuns(runs, 'run-2')), ['fix-e2e-tests/run-2']);
   assert.deepEqual(filterRuns(runs, 'email'), []);
   assert.equal(filterRuns(runs, null), runs);

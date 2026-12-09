@@ -18,6 +18,8 @@ export const ROUTINE_SETTINGS = [
   'enabled',
   'webhook',
   'webhookGate',
+  'poll',
+  'pollMinutes',
   'timeoutMinutes',
   'retries',
   'runs',

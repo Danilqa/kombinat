@@ -7,6 +7,10 @@ export function getWebhookPath(routine: RoutineName): string {
   return `/api/routines/${encodeURIComponent(routine)}/webhook`;
 }
 
+export function getPollIntervalLabel(minutes: number): string {
+  return minutes === 1 ? 'Every minute' : `Every ${minutes} minutes`;
+}
+
 export function formatPayloadSize(bytes: number): string {
   return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
 }
@@ -25,6 +29,14 @@ export function getWebhookCallOutcomeLabel(outcome: WebhookCallOutcome): string 
     .with('timed_out', () => 'Gate timed out')
     .with('disabled', () => 'Routine disabled')
     .with('queue_full', () => 'Queue full')
+    .exhaustive();
+}
+
+// A polled item got no answer, so it has no status to show.
+export function getWebhookCallStatusLabel(call: Pick<WebhookCall, 'source' | 'status'>): string {
+  return match(call.source)
+    .with('poll', () => 'Polled')
+    .with('request', () => String(call.status))
     .exhaustive();
 }
 

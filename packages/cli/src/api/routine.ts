@@ -64,6 +64,8 @@ function toRoutineSummary(
     group: routine.group,
     webhook: routine.webhook,
     webhookGate: routine.webhookGate,
+    poll: routine.poll,
+    pollMinutes: routine.pollMinutes,
     check: routine.check,
     queuedWebhooks: countQueuedWebhooks(routine.name),
     agent: routine.agent,

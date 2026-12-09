@@ -288,6 +288,7 @@ export function getTriggerLabel(trigger: RunTrigger): string {
     .with('manual', () => 'Manual')
     .with('catch_up', () => 'Catch-up')
     .with('webhook', () => 'Webhook')
+    .with('poll', () => 'Poll')
     .with('chain', () => 'Chain')
     .exhaustive();
 }

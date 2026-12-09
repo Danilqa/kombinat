@@ -27,6 +27,7 @@ function logIgnored(routine: typeof triage, receivedAt: string, body = '{}'): vo
     receivedAt: new Date(receivedAt),
     outcome: { outcome: 'ignored', response: null },
     status: 200,
+    source: 'request',
     body: Buffer.from(body),
   });
 }
@@ -59,12 +60,14 @@ test('lists the newest calls first with a preview of the body, and keeps only th
     receivedAt: started,
     outcome: { outcome: 'started', runId },
     status: 200,
+    source: 'poll',
     body: Buffer.from(`{"title":"${'é'.repeat(1200)}"}`),
   });
   logWebhookCall(review, {
     receivedAt: started,
     outcome: { outcome: 'rejected', reason: 'exited with 1: bad signature' },
     status: 401,
+    source: 'request',
     body: Buffer.alloc(0),
   });
 
@@ -74,6 +77,7 @@ test('lists the newest calls first with a preview of the body, and keeps only th
       receivedAt: '2026-11-20T10:00:00.001Z',
       outcome: 'rejected',
       status: 401,
+      source: 'request',
       runId: null,
       reason: 'exited with 1: bad signature',
       bytes: 0,
@@ -84,6 +88,7 @@ test('lists the newest calls first with a preview of the body, and keeps only th
       receivedAt: '2026-11-20T10:00:00.000Z',
       outcome: 'started',
       status: 200,
+      source: 'poll',
       runId,
       reason: null,
       bytes: 2412,
@@ -99,4 +104,25 @@ test('lists the newest calls first with a preview of the body, and keeps only th
     Array.from({ length: WEBHOOK_CALL_LIMIT }, () => 'ignored'),
   );
   assert.equal(listStoredFiles(review).length, WEBHOOK_CALL_LIMIT * 2);
+});
+
+test('a call that an older daemon logged, without a source, counts as a request', () => {
+  const legacy = routineNameSchema.parse('legacy');
+  const dir = path.join(tmp, 'state', 'webhooks', legacy);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, '001795168800000.json'),
+    JSON.stringify({
+      id: '001795168800000',
+      receivedAt: '2026-11-20T10:00:00.000Z',
+      outcome: 'ignored',
+      status: 200,
+      runId: null,
+      reason: null,
+    }),
+  );
+  assert.deepEqual(
+    listWebhookCalls(legacy).map(call => call.source),
+    ['request'],
+  );
 });

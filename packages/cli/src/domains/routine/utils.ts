@@ -37,6 +37,8 @@ const DEFAULT_TIMEOUT_MINUTES = 55;
 
 const DEFAULT_CHAIN_CONDITION: ChainCondition = 'succeeds';
 
+const DEFAULT_POLL_MINUTES = 5;
+
 const MAX_TYPO_DISTANCE = 2;
 
 function parseScalar(raw: string): FrontmatterValue {
@@ -156,6 +158,25 @@ function readChain(data: Frontmatter): ChainSettings {
   return { startsAfter: routineNameSchema.parse(startsAfter), startsWhen: condition.data };
 }
 
+interface PollSettings {
+  poll: string | null;
+  pollMinutes: number | null;
+}
+
+function readPoll(data: Frontmatter): PollSettings {
+  const poll = readString(data, 'poll');
+  const minutes = readNumber(data, 'pollMinutes');
+  if (poll === null) {
+    if (minutes !== null) throw new Error('pollMinutes needs poll');
+    return { poll: null, pollMinutes: null };
+  }
+  const pollMinutes = minutes ?? DEFAULT_POLL_MINUTES;
+  if (!Number.isInteger(pollMinutes) || pollMinutes < 1) {
+    throw new Error('pollMinutes must be a whole number of minutes, 1 or more');
+  }
+  return { poll, pollMinutes };
+}
+
 function readGroup(data: Frontmatter): string | null {
   const group = readString(data, 'group');
   if (group === null) return null;
@@ -246,6 +267,7 @@ export function buildRoutine(
     enabled: enabled === undefined ? true : Boolean(enabled),
     webhook,
     webhookGate,
+    ...withFile(file, () => readPoll(data)),
     timeoutMinutes:
       withFile(file, () => readNumber(data, 'timeoutMinutes')) ?? DEFAULT_TIMEOUT_MINUTES,
     retries: withFile(file, () => readRetries(data)),

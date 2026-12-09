@@ -17,9 +17,16 @@ import type {
   RoutineTemplateNeed,
 } from './types';
 
+type WebhookSettings = Pick<RoutineSummary, 'webhook' | 'poll'>;
+
 interface ChangedLines {
   added: number;
   removed: number;
+}
+
+// A routine that polls has a queue and a call log too, though no request reaches it.
+export function checkHasWebhookOrPoll(routine: WebhookSettings): boolean {
+  return routine.webhook || routine.poll !== null;
 }
 
 export function listGroups(routines: Pick<RoutineSummary, 'group'>[]): string[] {

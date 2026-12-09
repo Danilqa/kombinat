@@ -605,7 +605,7 @@ export async function runRoutine(
   const workRoutine = workPlace.routine;
   const prompt = takePrompt(routine.name, id) ?? routine.prompt;
   const payload = takePayload(routine.name, id);
-  const withPayload = payload === null ? prompt : appendPayload(prompt, payload);
+  const withPayload = payload === null ? prompt : appendPayload(prompt, payload, options.trigger);
   const memory = routine.memory ? readMemory(routine.name) : null;
   const task = {
     ...workRoutine,

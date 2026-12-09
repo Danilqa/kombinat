@@ -76,6 +76,7 @@ export function getReplyNote({ routine, runId }: RunContext, source: ReplySource
   const reason = match(source)
     .with('dashboard', () => 'with a message from the dashboard')
     .with('webhook', () => 'with a message from a webhook')
+    .with('poll', () => 'with a new item from its poll')
     .with('usage_limit', () => 'after your usage limit reset')
     .with('retry', () => 'after an error stopped your last attempt')
     .exhaustive();

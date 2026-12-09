@@ -13,6 +13,7 @@ test('a message is labelled by its sender and by when the agent reads it', () =>
   const reply = { source: 'dashboard', timing: 'after_run', isQueued: false } as const;
   assert.equal(getMessageLabel(reply), null);
   assert.equal(getMessageLabel({ ...reply, source: 'webhook' }), 'From a webhook');
+  assert.equal(getMessageLabel({ ...reply, source: 'poll' }), 'From a poll');
   assert.equal(getMessageLabel({ ...reply, isQueued: true }), 'Waits for the run to end');
   assert.equal(getMessageLabel({ ...reply, timing: 'while_working' }), 'Sent while it worked');
   assert.equal(

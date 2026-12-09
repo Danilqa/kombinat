@@ -11,7 +11,7 @@ import {
   getRunCountLabel,
 } from 'domains/run/utils';
 import type { ChainCondition } from 'domains/run/types';
-import { getWebhookPath } from 'domains/webhook/utils';
+import { getPollIntervalLabel, getWebhookPath } from 'domains/webhook/utils';
 import { getGroupPath, getRoutinePath } from '@web-app/paths';
 
 interface ChainedRoutineProps {
@@ -128,6 +128,17 @@ function getStatEntries(
             isMono: true,
             span: 'wide' as const,
           },
+        ]),
+    ...(routine.poll === null || routine.pollMinutes === null
+      ? []
+      : [
+          {
+            label: 'Poll',
+            value: routine.poll,
+            isMono: true,
+            span: 'wide' as const,
+          },
+          { label: 'Polled', value: getPollIntervalLabel(routine.pollMinutes) },
         ]),
     ...(routine.command === null
       ? []

@@ -1,9 +1,15 @@
 import fs from 'node:fs';
 
+import type { RoutineName } from 'domains/routine/ids';
+import type { RunId } from 'domains/run/ids';
+
 import type { HookEvent } from './event-log';
 import { withHookEnv } from './hook-env';
+import { writeCheckError } from './payload';
 import { runShell } from './shell';
 import type { ShellResult } from './shell';
+import { getRunLogFile, getRunsDir } from './storage';
+import { createUniqueRunId } from './unique-run-id';
 
 export const HOOK_TIMEOUT_MS = 3 * 60_000;
 
@@ -54,6 +60,19 @@ export async function runHookCommand({
 
 export function appendHookEvent(logFile: string, event: HookEvent): void {
   fs.appendFileSync(logFile, `${JSON.stringify(event)}\n`);
+}
+
+// The hook goes first in the run's log, and a failed one fails the run before its agent starts.
+export function prepareRunAfterHook(
+  routine: RoutineName,
+  event: HookEvent,
+  error: string | null,
+): RunId {
+  const runId = createUniqueRunId(routine);
+  fs.mkdirSync(getRunsDir(routine), { recursive: true });
+  appendHookEvent(getRunLogFile(routine, runId), event);
+  if (error !== null) writeCheckError(routine, runId, error);
+  return runId;
 }
 
 export async function runHook({ logFile, ...hook }: Hook): Promise<HookResult> {
