@@ -66,17 +66,6 @@ export function useStartRoutineRun(routine: RoutineName, onSuccess: () => void) 
   });
 }
 
-export function useStartRoutineRunByName(onSuccess: (routine: RoutineName) => void) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (routine: RoutineName) => startRoutineRun(api, routine),
-    onSuccess: (_, routine) => {
-      void invalidateQueryKeys(queryClient, QUERY_KEYS_OF_RUNNING_RUNS);
-      onSuccess(routine);
-    },
-  });
-}
-
 interface RunWithPromptRequest {
   routine: RoutineName;
   prompt: string;

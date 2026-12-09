@@ -1,47 +1,16 @@
 import { Check, Copy, Download, FileCode, Loader, ShieldAlert, ShieldCheck, X } from 'lucide-react';
 import { useId, useState, type KeyboardEvent, type Ref } from 'react';
 import { isMatching } from 'ts-pattern';
-
 import { Button, CodeBlock, Icon, useCopyToClipboard } from 'design-system';
 import { Box, HStack, Text, Grid } from 'design-system/primitives';
 import { buildRunExport, getHiddenSecretsLabel, getRunExportFileName } from 'domains/run/export';
 import type { RunWithTranscript } from 'domains/run/types';
-import { MINUTE_MS } from 'utils/date-time';
 import { buildRunHtml } from './run-html';
+import { downloadFile } from './download-file';
+import { IncludeToggle } from './include-toggle';
 
 // The whole file of a long run is megabytes, more than a preview needs and slow to lay out.
 const PREVIEW_LENGTH = 20_000;
-
-function downloadFile(name: string, content: string, type: string) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  // Safari starts the download after the click returns. The URL has to outlive it.
-  setTimeout(() => URL.revokeObjectURL(url), MINUTE_MS);
-}
-
-interface IncludeToggleProps {
-  label: string;
-  isOn: boolean;
-  onToggle: () => void;
-}
-
-function IncludeToggle({ label, isOn, onToggle }: IncludeToggleProps) {
-  return (
-    <Button
-      variant="secondary"
-      size="small"
-      aria-pressed={isOn}
-      phoneSize="large"
-      onClick={onToggle}
-    >
-      {isOn && <Check aria-hidden="true" />}
-      {label}
-    </Button>
-  );
-}
 
 interface RunSharePanelProps extends RunWithTranscript {
   onClose: () => void;

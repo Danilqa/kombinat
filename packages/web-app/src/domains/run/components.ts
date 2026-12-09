@@ -2,6 +2,7 @@ export * from './blocked-actions-card';
 export * from './blocked-badge';
 export * from './retry-card';
 export * from './run-chat';
+export * from './run-command-item';
 export * from './run-detail-list';
 export * from './run-duration';
 export * from './run-message-form';

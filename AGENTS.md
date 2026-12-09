@@ -113,9 +113,12 @@ run-status-badge/
   index.ts                        export * from './run-status-badge'
   run-status-badge.tsx
   <part>.tsx                      A part only this component uses.
+  use-<hook>.ts  <helper>.ts      A hook or a helper only this component and its parts use.
   run-status-badge.e2e.ts         Its spec, when it has one.
   run-status-badge.stories.tsx    Its stories, for a design-system component.
 ```
+
+A part that is more than a few lines of JSX gets its own `<part>.tsx` in the component's folder, named after the part: one part per file, or a few tiny ones that are only used together. A component file holds one component and at most small private parts, and what is not a component goes into a `use-*.ts` hook or a plain `.ts` file beside it, such as `download-file.ts` in `run-share-panel/`. Every `.ts` and `.tsx` file of `packages/web-app/src`, specs and unit tests aside, stays at 200 lines or fewer. Other packages do not keep this limit yet, and a later step adds the lint rule that checks it.
 
 A part that two components use gets a folder of its own. A test of one component's behaviour sits in that component's `<component>.e2e.ts`, and a page's spec covers what the page does with its components together.
 

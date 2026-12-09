@@ -1,18 +1,10 @@
 import { useRef, type RefObject } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { isMatching, P } from 'ts-pattern';
-import {
-  Card,
-  ErrorState,
-  LoadingState,
-  Markdown,
-  PageHeader,
-  SectionHeader,
-  Tabs,
-} from 'design-system';
+import { Card, ErrorState, LoadingState, Markdown, Tabs } from 'design-system';
 import { Text, Box, HStack } from 'design-system/primitives';
 import { listNextRoutines } from 'domains/routine/chain';
-import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
+import { routineNameSchema } from 'domains/routine/ids';
 import type { RoutineDetail } from 'domains/routine/types';
 import { checkHasWebhookOrPoll, checkShowsAccount } from 'domains/routine/utils';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
@@ -23,58 +15,21 @@ import {
   ChainSection,
   ChangePromptMenuItem,
   MemoryPanel,
-  OneTimeRunsTable,
+  OneTimeRunsSection,
   QueuedRunsSection,
-  RoutineBadges,
   RoutineDetailList,
+  RoutineHeader,
   RunNowButton,
   WebhookQueueButton,
 } from '@web-app/domains/routine/components';
 import { useRoutine } from '@web-app/domains/routine/queries';
 import { useRuns } from '@web-app/domains/run/queries';
 import { RunsList, TokenUsageSection } from '@web-app/domains/run/components';
-import { SkipsTable } from '@web-app/domains/scheduler/components';
+import { SkipsSection } from '@web-app/domains/scheduler/components';
 import { WebhookCallsList } from '@web-app/domains/webhook/components';
 import { useTabSearchParam } from '@web-app/hooks';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH } from '@web-app/paths';
-
-interface OneTimeRunsNoteProps {
-  count: number;
-}
-
-// Phones drop the middle, so the note stays on the heading's line.
-function OneTimeRunsNote({ count }: OneTimeRunsNoteProps) {
-  return (
-    <SectionHeader.Aside>
-      {count} {count === 1 ? 'run' : 'runs'},{' '}
-      <Text className="max-sm:hidden">kept on this machine, </Text>
-      not in git
-    </SectionHeader.Aside>
-  );
-}
-
-interface RoutineHeaderProps {
-  name: RoutineName;
-  routine: RoutineDetail | undefined;
-}
-
-// The title comes from the route, so the page has its heading while loading and on errors too.
-function RoutineHeader({ name, routine }: RoutineHeaderProps) {
-  return (
-    <Box as="header" className="mb-6 min-w-0 space-y-3">
-      <Box className="space-y-1">
-        <PageHeader.Title>{name}</PageHeader.Title>
-        {routine?.description && (
-          <Text as="p" variant="body" tone="secondary" className="max-w-3xl">
-            {routine.description}
-          </Text>
-        )}
-      </Box>
-      {routine && <RoutineBadges routine={routine} />}
-    </Box>
-  );
-}
 
 interface RoutineViewProps {
   routine: RoutineDetail;
@@ -135,33 +90,13 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
             queuedRuns={routine.queuedRuns}
             runNowRef={runNowRef}
           />
-          {routine.oneTimeRuns.length > 0 && (
-            <Box as="section">
-              <SectionHeader.Root aside={<OneTimeRunsNote count={routine.oneTimeRuns.length} />}>
-                Scheduled once
-              </SectionHeader.Root>
-              <Card.Root className="overflow-visible">
-                <OneTimeRunsTable
-                  routine={routine.name}
-                  oneTimeRuns={routine.oneTimeRuns}
-                  runNowRef={runNowRef}
-                />
-              </Card.Root>
-            </Box>
-          )}
+          <OneTimeRunsSection
+            routine={routine.name}
+            oneTimeRuns={routine.oneTimeRuns}
+            runNowRef={runNowRef}
+          />
           <RunsList runs={runs} hasRoutineColumn={false} />
-          {routine.skips.length > 0 && (
-            <Box as="section">
-              <SectionHeader.Root
-                aside={<SectionHeader.Aside>{routine.skips.length} skipped</SectionHeader.Aside>}
-              >
-                Skipped runs
-              </SectionHeader.Root>
-              <Card.Root className="overflow-visible">
-                <SkipsTable skips={routine.skips} />
-              </Card.Root>
-            </Box>
-          )}
+          <SkipsSection skips={routine.skips} />
         </Tabs.Content>
         <Tabs.Content value="prompt">
           <Card.Root padding="large">
