@@ -4,6 +4,8 @@ export const RETRY_DELAY_MINUTES = 5;
 export const MAX_RETRIES = 10;
 // 20 runs of the default 55 minutes, one after another, take most of a day.
 export const MAX_RUNS = 20;
+export const METRIC_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]*$/;
+export const MAX_METRICS = 12;
 export const RUNS_CURSOR_ERROR = 'cursor must be one that /api/runs returned';
 
 export const RUN_ID_WORDS: readonly string[] = `

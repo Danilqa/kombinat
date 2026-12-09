@@ -104,6 +104,8 @@ export const runWorktreeSchema = z.object({
   state: worktreeStateSchema,
 });
 
+export const runMetricsSchema = z.record(z.string(), z.number());
+
 export const runRecordSchema = z.object({
   id: runIdSchema,
   routine: routineNameSchema,
@@ -142,6 +144,7 @@ export const runRecordSchema = z.object({
   memorySentAt: z.string().nullable().default(null),
   // Records written before runs could have a worktree have none.
   worktree: runWorktreeSchema.nullable().default(null),
+  metrics: runMetricsSchema.nullable().default(null),
 });
 
 export const tokenDaySchema = z.object({ date: z.string(), total: z.number() });

@@ -15,6 +15,7 @@ import {
   RetryCard,
   RunChat,
   RunDetailList,
+  RunMetricsSection,
   RunOutput,
   RunShareMenu,
   RunSharePanel,
@@ -79,7 +80,7 @@ function RunView({ run, transcript }: RunViewProps) {
           </Button>
         )}
       </div>
-      <Tabs.Content value="information">
+      <Tabs.Content value="information" className="space-y-10">
         <Card.Root>
           <RunDetailList run={run} />
           {hasOutput && (
@@ -89,6 +90,7 @@ function RunView({ run, transcript }: RunViewProps) {
             </>
           )}
         </Card.Root>
+        {run.metrics !== null && <RunMetricsSection metrics={run.metrics} />}
       </Tabs.Content>
       {/* A long transcript freezes the page while it fades in, so it shows at once. */}
       <Tabs.Content value="transcript" className="data-[state=active]:animate-none">

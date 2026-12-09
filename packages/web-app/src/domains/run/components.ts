@@ -5,6 +5,7 @@ export * from './run-chat';
 export * from './run-detail-list';
 export * from './run-duration';
 export * from './run-message-form';
+export * from './run-metrics-section';
 export * from './run-output';
 export * from './run-share-menu';
 export * from './run-share-panel';

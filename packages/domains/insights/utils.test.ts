@@ -199,3 +199,46 @@ test('tells the share of finished runs that failed', () => {
   assert.equal(formatFailedShare({ ...totals, finished: 4, failed: 1 }), '25% of finished runs');
   assert.equal(formatFailedShare({ ...totals, finished: 400, failed: 1 }), '<1% of finished runs');
 });
+
+test('sums the numbers the runs of each routine reported, per day and next to the days before', () => {
+  const reported = (routine: string, daysAgo: number, metrics: RunRecord['metrics']) => ({
+    ...run(routine, daysAgo, 'succeeded', 10),
+    metrics,
+  });
+  const runs = [
+    reported('triage', 0, { issuesFiled: 2, pullRequests: 1 }),
+    reported('triage', 3, { issuesFiled: 1 }),
+    reported('triage', 4, null),
+    reported('triage', 8, { issuesFiled: 4, closed: 9 }),
+    reported('audit', 1, { mismatches: 0.5 }),
+    reported('silent', 1, null),
+  ];
+  const { metrics } = buildInsights(runs, 7, NOW, null);
+  assert.deepEqual(
+    metrics.map(({ routine, name, total, runs, previous }) => ({
+      routine,
+      name,
+      total,
+      runs,
+      previous,
+    })),
+    [
+      { routine: 'audit', name: 'mismatches', total: 0.5, runs: 1, previous: 0 },
+      { routine: 'triage', name: 'issuesFiled', total: 3, runs: 2, previous: 4 },
+      { routine: 'triage', name: 'pullRequests', total: 1, runs: 1, previous: 0 },
+    ],
+  );
+  assert.deepEqual(metrics[1]?.daily, [
+    { date: '2026-11-19', total: 0 },
+    { date: '2026-11-20', total: 0 },
+    { date: '2026-11-21', total: 0 },
+    { date: '2026-11-22', total: 1 },
+    { date: '2026-11-23', total: 0 },
+    { date: '2026-11-24', total: 0 },
+    { date: '2026-11-25', total: 2 },
+  ]);
+  assert.deepEqual(
+    buildInsights(runs, 7, NOW, 7).metrics.map(metric => metric.previous),
+    [null, null, null],
+  );
+});

@@ -29,6 +29,17 @@ export const insightsRoutineSchema = z.object({
   share: z.number(),
 });
 
+export const insightsMetricDaySchema = z.object({ date: z.string(), total: z.number() });
+
+export const insightsMetricSchema = z.object({
+  routine: routineNameSchema,
+  name: z.string(),
+  total: z.number(),
+  runs: z.number(),
+  previous: z.number().nullable(),
+  daily: z.array(insightsMetricDaySchema),
+});
+
 export const insightsSchema = z.object({
   days: insightsPeriodSchema,
   retentionDays: z.number().nullable(),
@@ -37,4 +48,5 @@ export const insightsSchema = z.object({
   previous: insightsTotalsSchema.nullable(),
   daily: z.array(insightsDaySchema),
   routines: z.array(insightsRoutineSchema),
+  metrics: z.array(insightsMetricSchema).default([]),
 });

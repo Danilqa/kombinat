@@ -44,6 +44,7 @@ export interface RoutineFile {
   maxBudgetUsd?: number;
   maxBudgetTokens?: number | string;
   memory?: boolean;
+  metrics?: string;
   startsAfter?: string;
   startsWhen?: string;
   prompt?: string;

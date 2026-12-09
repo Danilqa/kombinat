@@ -25,6 +25,7 @@ export const ROUTINE_SETTINGS = [
   'runs',
   'maxParallel',
   'memory',
+  'metrics',
   'worktree',
   'check',
   'before',

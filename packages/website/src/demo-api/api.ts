@@ -211,6 +211,7 @@ function toRoutineSummary(
     lastSkip: skips.at(-1) ?? null,
     tokenUsage,
     memory: checkHasMemory(routine),
+    metrics: [],
     startsAfter: routine.startsAfter ?? null,
     startsWhen: routine.startsAfter === undefined ? null : (routine.startsWhen ?? 'succeeds'),
   };

@@ -4,6 +4,7 @@ import type { ChainCondition, TokenUsage } from 'domains/run/types';
 import {
   formatTokens,
   getChainConditionLabel,
+  getMetricLabel,
   formatTokenShare,
   getBudgetLabel,
   getQueuedRunsLabel,
@@ -91,6 +92,15 @@ export function routineHeaderLines(
     ...(routine.check === null
       ? []
       : [{ label: 'check', value: [text(routine.check, S.cyan)], isWide: true }]),
+    ...(routine.metrics.length === 0
+      ? []
+      : [
+          {
+            label: 'metrics',
+            value: [text(routine.metrics.map(getMetricLabel).join(', '))],
+            isWide: true,
+          },
+        ]),
     ...(routine.poll === null || routine.pollMinutes === null
       ? []
       : [

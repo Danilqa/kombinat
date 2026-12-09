@@ -22,6 +22,7 @@ export interface Routine extends AgentSettings {
   runs: number;
   maxParallel: number;
   memory: boolean;
+  metrics: string[];
   worktree: boolean;
   check: string | null;
   before: string | null;

@@ -50,6 +50,7 @@ function makeRun(routine: string, id: string, overrides: Partial<RunRecord> = {}
     blockedActions: [],
     memorySentAt: null,
     worktree: null,
+    metrics: null,
     ...overrides,
   };
 }
@@ -89,6 +90,7 @@ function makeRoutine(name: string, overrides: Partial<RoutineSummary> = {}): Rou
     lastSkip: null,
     tokenUsage: null,
     memory: false,
+    metrics: [],
     startsAfter: null,
     startsWhen: null,
     ...overrides,

@@ -31,6 +31,7 @@ import type { Routine } from '../routine/types';
 import { appendLogEvent, readLastMessage, readRunEvents } from './event-log';
 import { getHookError, HOOK_TIMEOUT_MS, runHook } from './hooks';
 import { deleteQueuedMessages, listQueuedMessages, takeQueuedMessages } from './messages';
+import { appendMetrics, pickMetrics, splitMetricsBlock } from './metrics';
 import { appendPayload, takeCheckError, takePayload, takePrompt } from './payload';
 import { getRunLogFile, getRunsDir, writeRunRecord } from './storage';
 import {
@@ -597,6 +598,7 @@ export async function runRoutine(
     blockedActions: [],
     memorySentAt: null,
     worktree: null,
+    metrics: null,
   };
 
   const checkError = takeCheckError(routine.name, id);
@@ -607,9 +609,10 @@ export async function runRoutine(
   const payload = takePayload(routine.name, id);
   const withPayload = payload === null ? prompt : appendPayload(prompt, payload, options.trigger);
   const memory = routine.memory ? readMemory(routine.name) : null;
+  const withMemory = memory === null ? withPayload : appendMemory(withPayload, memory);
   const task = {
     ...workRoutine,
-    prompt: memory === null ? withPayload : appendMemory(withPayload, memory),
+    prompt: routine.metrics.length === 0 ? withMemory : appendMetrics(withMemory, routine.metrics),
   };
   const context: RunContext = { routine: task, runId: id, trigger: options.trigger };
   const invocation = agent.buildInvocation(context);
@@ -629,6 +632,11 @@ export async function runRoutine(
       : { status: 'failed', error: workPlace.error };
   if (memory !== null) {
     record.resultText = keepMemoryUpdate(routine.name, id, record.resultText, memory);
+  }
+  if (routine.metrics.length > 0 && record.resultText !== null) {
+    const { text, values } = splitMetricsBlock(record.resultText);
+    record.resultText = text;
+    record.metrics = pickMetrics(values, routine.metrics);
   }
   if (record.worktree !== null) record.worktree = await refreshWorktree(record.worktree);
   const finished: RunRecord = { ...record, ...outcome, endedAt: new Date().toISOString() };

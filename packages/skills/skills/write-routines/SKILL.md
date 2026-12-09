@@ -44,20 +44,21 @@ The daemon ignores a misspelled setting, and a file with a wrong value stops the
 
 ## Pick the approach
 
-| The routine                                   | Use                                                                                                                                         |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Runs at set times                             | `schedule`                                                                                                                                  |
-| Reacts to an event in another app             | `webhook: true`, with a `webhookGate` that checks the sender and skips the events it doesn't need                                           |
-| Reacts to an app that can't reach the machine | `poll`, a command that lists the items, such as the open pull requests. Each new item starts a run                                          |
-| Is one step of a longer job                   | `startsAfter`. One routine per step works better than one long prompt                                                                       |
-| Often finds nothing to do                     | `check`, a cheap command that skips the run, so the agent spends no tokens                                                                  |
-| Edits code                                    | `worktree: true`, with a `before` that installs the dependencies. Have it open draft pull requests, never merge                             |
-| Has to know what it already did               | A mark where the work is, such as a label or an open pull request. `memory: true` only when there is no such place                          |
-| Works on several items                        | `runs`, with `maxParallel` and `worktree: true` to work at once                                                                             |
-| May have to stop on an error                  | `onAgentGiveUp: fail`, so the run fails and the Inbox files it under Needs a look. The prompt needs no special words for it                 |
-| Fails now and then, such as on timeouts       | `retries: 1`                                                                                                                                |
-| Must not use up the work plan                 | `account: personal`, after the user signs in once with `kombinat login personal`                                                            |
-| Reports its outcome, such as to Slack         | `after`, a script that reads the finished run on stdin. It runs whatever the outcome. For every routine, put it in `routines/defaults.yaml` |
+| The routine                                        | Use                                                                                                                                         |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runs at set times                                  | `schedule`                                                                                                                                  |
+| Reacts to an event in another app                  | `webhook: true`, with a `webhookGate` that checks the sender and skips the events it doesn't need                                           |
+| Reacts to an app that can't reach the machine      | `poll`, a command that lists the items, such as the open pull requests. Each new item starts a run                                          |
+| Is one step of a longer job                        | `startsAfter`. One routine per step works better than one long prompt                                                                       |
+| Often finds nothing to do                          | `check`, a cheap command that skips the run, so the agent spends no tokens                                                                  |
+| Edits code                                         | `worktree: true`, with a `before` that installs the dependencies. Have it open draft pull requests, never merge                             |
+| Has to know what it already did                    | A mark where the work is, such as a label or an open pull request. `memory: true` only when there is no such place                          |
+| Works on several items                             | `runs`, with `maxParallel` and `worktree: true` to work at once                                                                             |
+| Should show what it got done, not only that it ran | `metrics`, the names of the numbers a run reports, such as `pullRequests`. Insights adds them up                                            |
+| May have to stop on an error                       | `onAgentGiveUp: fail`, so the run fails and the Inbox files it under Needs a look. The prompt needs no special words for it                 |
+| Fails now and then, such as on timeouts            | `retries: 1`                                                                                                                                |
+| Must not use up the work plan                      | `account: personal`, after the user signs in once with `kombinat login personal`                                                            |
+| Reports its outcome, such as to Slack              | `after`, a script that reads the finished run on stdin. It runs whatever the outcome. For every routine, put it in `routines/defaults.yaml` |
 
 Then set the limits:
 
@@ -113,6 +114,7 @@ The frontmatter is not full YAML: one `key: value` per line, and no lists or val
 | `startsAfter`, `startsWhen`       | The routine whose runs start this one, and how they must end: `succeeds` (default), `fails`, which covers timed out and aborted too, `finishes` or `has-findings`, a run that succeeded with something to report                                                                                                   |
 | `webhook`                         | `true` lets a POST to `http://localhost:7433/api/routines/<name>/webhook` start the routine                                                                                                                                                                                                                        |
 | `webhookGate`                     | A shell command that gets each request first: the body on stdin, the headers as JSON in `KOMBINAT_WEBHOOK_HEADERS`, 3 seconds. Exit 0 starts the run, and what it prints replaces the body. Exit 78 skips the request, 79 continues a conversation, any other exit rejects it. See the `write-webhook-gates` skill |
+| `metrics`                         | The names of the numbers each run reports, such as `pullRequests, issuesFiled`. The agent ends its last message with them, Kombinat saves them with the run, and Insights adds them up. Say in the prompt what each one counts                                                                                     |
 | `poll`, `pollMinutes`             | A shell command that runs every `pollMinutes`, default 5, and prints one JSON object per line: an `id`, an optional `body` for the prompt and an optional `conversation`. Each new `id` starts a run, as a request does. The first poll only notes the items. A failed poll fails a run. Needs no `webhook: true`  |
 | `memory`                          | `true` keeps notes from one run to the next, up to 20,000 characters. `claude` and `codex` only. The routine's Memory tab shows and edits them                                                                                                                                                                     |
 | `maxBudgetUsd`, `maxBudgetTokens` | `claude` only. Stops the run at this cost or this many tokens, such as `500k` or `2M`. The run fails and is not retried                                                                                                                                                                                            |

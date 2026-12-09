@@ -13,7 +13,14 @@ import {
 import { getRunRetentionLabel } from '../settings/utils';
 import { INSIGHTS_PERIODS } from './constants';
 import { insightsPeriodSchema } from './schemas';
-import type { Insights, InsightsPeriod, InsightsRoutine, InsightsTotals } from './types';
+import type {
+  Insights,
+  InsightsMetric,
+  InsightsMetricDay,
+  InsightsPeriod,
+  InsightsRoutine,
+  InsightsTotals,
+} from './types';
 
 const changeFormatter = new Intl.NumberFormat('en', {
   style: 'percent',
@@ -93,6 +100,42 @@ function listRoutines(runs: RunRecord[], allTokens: number): InsightsRoutine[] {
     .sort(compareRoutines);
 }
 
+function sumMetric(runs: RunRecord[], name: string): number {
+  return runs.reduce((sum, run) => sum + (run.metrics?.[name] ?? 0), 0);
+}
+
+function sumMetricByDay(runs: RunRecord[], name: string, dates: string[]): InsightsMetricDay[] {
+  const totals = new Map(dates.map(date => [date, 0]));
+  for (const run of runs) {
+    const date = toLocalDate(new Date(run.startedAt));
+    const total = totals.get(date);
+    if (total !== undefined) totals.set(date, total + (run.metrics?.[name] ?? 0));
+  }
+  return dates.map(date => ({ date, total: totals.get(date) ?? 0 }));
+}
+
+function listMetrics(
+  runs: RunRecord[],
+  previousRuns: RunRecord[],
+  isPreviousDeleted: boolean,
+  dates: string[],
+): InsightsMetric[] {
+  const previousGroups = groupByRoutine(previousRuns);
+  return [...groupByRoutine(runs)]
+    .toSorted(([a], [b]) => a.localeCompare(b))
+    .flatMap(([routine, group]) => {
+      const names = new Set(group.flatMap(run => Object.keys(run.metrics ?? {})));
+      return [...names].map((name): InsightsMetric => ({
+        routine,
+        name,
+        total: sumMetric(group, name),
+        runs: group.filter(run => run.metrics?.[name] !== undefined).length,
+        previous: isPreviousDeleted ? null : sumMetric(previousGroups.get(routine) ?? [], name),
+        daily: sumMetricByDay(group, name, dates),
+      }));
+    });
+}
+
 function shiftDays(date: Date, days: number): Date {
   const shifted = new Date(date);
   shifted.setDate(shifted.getDate() - days);
@@ -136,6 +179,7 @@ export function buildInsights(
     previous: isPreviousDeleted ? null : sumRuns(previous),
     daily,
     routines: listRoutines(current, currentTotals.tokens),
+    metrics: listMetrics(current, previous, isPreviousDeleted, dates),
   };
 }
 
