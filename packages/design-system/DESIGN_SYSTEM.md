@@ -104,6 +104,16 @@ The website's welcome banner and star bar are drawings, so their elements may ta
 4. A new component gets its own folder with an `index.ts` and its stories, and goes into the root `index.ts`.
 5. Run `pnpm validate` and `pnpm --filter design-system test:stories`.
 
+## For agents
+
+While Storybook runs, it serves an MCP server at http://localhost:6006/mcp. An agent connects to it with `claude mcp add --transport http storybook http://localhost:6006/mcp` and reads there what it would otherwise guess:
+
+- `docs-list`, `docs-show` and `docs-show-story` give every component with its props and the code of its stories, with the imports from `design-system`.
+- `get-storybook-story-instructions` tells how to write a story here, and `stories-preview` returns a link to a story.
+- `test-run` runs the stories with their accessibility checks.
+
+The published Storybook carries the same component list at https://kombinat.tech/design-system/manifests/components.json, for an agent without a local Storybook.
+
 ## Checks
 
 - **`eslint-plugin-better-tailwindcss`** fails on:

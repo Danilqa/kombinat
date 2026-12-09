@@ -7,7 +7,13 @@ import { mergeConfig } from 'vite';
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
   stories: ['../*/*.mdx', '../*/*.stories.tsx'],
-  addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
+  addons: [
+    '@storybook/addon-docs',
+    '@storybook/addon-a11y',
+    '@storybook/addon-vitest',
+    '@storybook/addon-mcp',
+  ],
+  features: { componentsManifest: true },
   staticDirs: ['./public'],
   core: { disableTelemetry: true },
   viteFinal: viteConfig =>
