@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { P, match } from 'ts-pattern';
 
-import { PingingStatusDot, Popover, type StatusDotTone, cn } from 'design-system';
+import { PingingStatusDot, Popover, StatusPill, type StatusDotTone, cn } from 'design-system';
 import type { DaemonHealth, DaemonStatus } from 'domains/daemon/types';
 import {
   checkIsDiskLow,
@@ -32,9 +32,6 @@ const daemonHealthAppearances: Record<DaemonHealth, DaemonHealthAppearance> = {
     tone: 'negative',
   },
 };
-
-const triggerClassName =
-  'flex h-8 items-center gap-2 rounded-full px-2.5 text-body-sm text-fg-muted tabular-nums';
 
 function checkHasRunning(status: DaemonStatus | undefined): boolean {
   return status !== undefined && status.running > 0;
@@ -101,9 +98,11 @@ export function DaemonStatusIndicator() {
   if (isPending && !isFetched) {
     // Holds the width of the loaded summary so the navigation next to it does not jump.
     return (
-      <span aria-hidden="true" className={cn(triggerClassName, 'invisible')}>
-        <span className="size-1.5" />0 of 0 running
-      </span>
+      <StatusPill asChild className="invisible gap-2">
+        <span aria-hidden="true">
+          <span className="size-1.5" />0 of 0 running
+        </span>
+      </StatusPill>
     );
   }
   const health = getDaemonHealth(data, isError);
@@ -114,19 +113,16 @@ export function DaemonStatusIndicator() {
         {appearance.label}
       </span>
       <Popover.Root>
-        <Popover.Trigger
-          className={cn(
-            triggerClassName,
-            'animate-in transition-colors animation-duration-lg fade-in hover:bg-hover hover:text-fg data-[state=open]:bg-overlay',
-          )}
-        >
-          <PingingStatusDot
-            aria-hidden="true"
-            tone={appearance.tone}
-            isPinging={checkHasRunning(data)}
-          />
-          <DaemonStatusSummary health={health} status={data} />
-          <span className="sr-only">, daemon status</span>
+        <Popover.Trigger asChild>
+          <StatusPill className="animate-in gap-2 animation-duration-lg fade-in">
+            <PingingStatusDot
+              aria-hidden="true"
+              tone={appearance.tone}
+              isPinging={checkHasRunning(data)}
+            />
+            <DaemonStatusSummary health={health} status={data} />
+            <span className="sr-only">, daemon status</span>
+          </StatusPill>
         </Popover.Trigger>
         {/* Several accounts can be taller than a phone, so the popover scrolls. */}
         <Popover.Content

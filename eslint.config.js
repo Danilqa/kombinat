@@ -111,14 +111,6 @@ const LAYOUT_CLASS = new RegExp(
   ].join('|')})$`,
 );
 
-const UNSTYLED_PARTS = new Set([
-  'Collapsible.Trigger',
-  'DropdownMenu.Trigger',
-  'Popover.Anchor',
-  'Popover.Trigger',
-  'Tooltip.Trigger',
-]);
-
 const toUtility = className =>
   (className.match(/(?:[^:[\]]|\[[^\]]*\])+$/)?.[0] ?? className).replace(/^!|!$/g, '');
 
@@ -141,7 +133,7 @@ const designSystemClassName = {
       },
       JSXOpeningElement: node => {
         const name = context.sourceCode.getText(node.name);
-        if (!components.has(name.split('.')[0]) || UNSTYLED_PARTS.has(name)) return;
+        if (!components.has(name.split('.')[0])) return;
         const attribute = findClassNameAttribute(node);
         if (attribute === undefined) return;
         const className = collectStrings(attribute.value)

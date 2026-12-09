@@ -164,37 +164,42 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
   const searchMatchCount = countToolSearchMatches(item, search);
   return (
     <Collapsible.Root>
-      <Collapsible.Trigger className="group flex min-h-7 w-full items-center gap-2 rounded-sm text-left font-mono text-body-sm text-fg-muted">
-        <Icon
-          icon={ChevronRight}
-          size="sm"
-          tone="faint"
-          hoverTone="muted"
-          openTone="muted"
-          className="shrink-0 transition-[rotate,color] duration-md ease-out-quint group-data-[state=open]:rotate-90"
-        />
-        <span className="min-w-0 font-medium wrap-anywhere text-fg-secondary transition-colors group-hover:text-fg">
-          {item.name}
-        </span>
-        {/* Search skips this cut-off line and finds its text in the input, which it opens. */}
-        <span
-          data-search-skip
-          className="min-w-0 flex-1 truncate transition-colors group-hover:text-fg-secondary"
+      <Collapsible.Trigger asChild>
+        <button
+          type="button"
+          className="group flex min-h-7 w-full items-center gap-2 rounded-sm text-left font-mono text-body-sm text-fg-muted"
         >
-          {item.preview}
-        </span>
-        {hasError && (
-          <>
-            <Icon icon={CircleAlert} size="sm" tone="negative" className="shrink-0" />
-            <span className="sr-only">Failed</span>
-          </>
-        )}
-        {isPending && !item.result && (
-          <>
-            <Icon icon={Loader} size="sm" spin="regular" tone="muted" className="shrink-0" />
-            <span className="sr-only">In progress</span>
-          </>
-        )}
+          <Icon
+            icon={ChevronRight}
+            size="sm"
+            tone="faint"
+            hoverTone="muted"
+            openTone="muted"
+            className="shrink-0 transition-[rotate,color] duration-md ease-out-quint group-data-[state=open]:rotate-90"
+          />
+          <span className="min-w-0 font-medium wrap-anywhere text-fg-secondary transition-colors group-hover:text-fg">
+            {item.name}
+          </span>
+          {/* Search skips this cut-off line and finds its text in the input, which it opens. */}
+          <span
+            data-search-skip
+            className="min-w-0 flex-1 truncate transition-colors group-hover:text-fg-secondary"
+          >
+            {item.preview}
+          </span>
+          {hasError && (
+            <>
+              <Icon icon={CircleAlert} size="sm" tone="negative" className="shrink-0" />
+              <span className="sr-only">Failed</span>
+            </>
+          )}
+          {isPending && !item.result && (
+            <>
+              <Icon icon={Loader} size="sm" spin="regular" tone="muted" className="shrink-0" />
+              <span className="sr-only">In progress</span>
+            </>
+          )}
+        </button>
       </Collapsible.Trigger>
       {/* Search counts the matches of a closed tool call from here and opens it to show one. */}
       <Collapsible.Content data-search-matches={searchMatchCount}>

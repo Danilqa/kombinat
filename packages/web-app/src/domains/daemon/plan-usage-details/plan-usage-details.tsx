@@ -1,7 +1,6 @@
-import { Fragment, useState } from 'react';
-import { CircleHelp } from 'lucide-react';
+import { Fragment } from 'react';
 
-import { Tooltip, cn, Icon } from 'design-system';
+import { HelpTip, cn } from 'design-system';
 import type { AccountLimits, DaemonStatus } from 'domains/daemon/types';
 import {
   checkHasSeveralAccounts,
@@ -52,27 +51,12 @@ function AccountLimitList({ account }: AccountLimitListProps) {
 }
 
 function AccountHint() {
-  const [isOpen, setIsOpen] = useState(false);
   return (
-    <Tooltip.Root open={isOpen} onOpenChange={setIsOpen}>
-      <Tooltip.Trigger
-        aria-label="Run on another account"
-        // A phone has no hover, and Radix opens a tooltip only on hover or keyboard focus.
-        onClick={() => setIsOpen(true)}
-        // The popover focuses the hint as it opens, which would open the tooltip with it.
-        onFocus={event => {
-          if (!event.currentTarget.matches(':focus-visible')) event.preventDefault();
-        }}
-        className="tap-area ml-1.5 inline-flex cursor-default rounded-full align-[-2px] text-fg-muted transition-colors hover:text-fg data-[state=delayed-open]:text-fg data-[state=instant-open]:text-fg"
-      >
-        <Icon icon={CircleHelp} size="sm" />
-      </Tooltip.Trigger>
-      <Tooltip.Content className="max-w-64">
-        To run a routine on another account, add{' '}
-        <code className="font-mono whitespace-nowrap">account: &lt;name&gt;</code> to it and run{' '}
-        <code className="font-mono whitespace-nowrap">kombinat login &lt;name&gt;</code>.
-      </Tooltip.Content>
-    </Tooltip.Root>
+    <HelpTip label="Run on another account" className="ml-1.5">
+      To run a routine on another account, add{' '}
+      <code className="font-mono whitespace-nowrap">account: &lt;name&gt;</code> to it and run{' '}
+      <code className="font-mono whitespace-nowrap">kombinat login &lt;name&gt;</code>.
+    </HelpTip>
   );
 }
 
