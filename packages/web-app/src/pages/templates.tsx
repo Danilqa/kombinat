@@ -1,4 +1,4 @@
-import { PageHeader, SectionHeader } from 'design-system';
+import { PageHeader, SectionHeader, Text } from 'design-system';
 import { ROUTINE_TEMPLATE_CATEGORIES, ROUTINE_TEMPLATES } from 'domains/routine/templates';
 import { getTemplateCategoryLabel } from 'domains/routine/utils';
 import { TemplateCard } from '@web-app/domains/routine/components';
@@ -12,11 +12,11 @@ export function TemplatesPage() {
       <Breadcrumbs crumbs={[{ label: 'Routines', to: ROUTINES_PATH }, { label: 'Templates' }]} />
       <header className="mb-8 space-y-1">
         <PageHeader.Title>Start from a template</PageHeader.Title>
-        <p className="max-w-3xl text-body text-fg-secondary">
+        <Text as="p" variant="body" tone="secondary" className="max-w-3xl">
           Routines that work out of the box. Pick one, give it a name, folder and schedule, choose
           the agent and change the prompt to fit your project, and it lands in your routines folder
           as a markdown file.
-        </p>
+        </Text>
       </header>
       <div className="space-y-10">
         {ROUTINE_TEMPLATE_CATEGORIES.map(category => {

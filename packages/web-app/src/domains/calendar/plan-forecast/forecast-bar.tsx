@@ -1,14 +1,16 @@
-import { cn } from 'design-system';
+import { Box, HStack } from 'design-system';
+
+type LegendSwatch = 'fg' | 'fg-muted' | 'negative';
 
 interface LegendItemProps {
   label: string;
-  className: string;
+  swatch: LegendSwatch;
 }
 
-function LegendItem({ label, className }: LegendItemProps) {
+function LegendItem({ label, swatch }: LegendItemProps) {
   return (
     <span className="flex items-center gap-1.5">
-      <span aria-hidden="true" className={cn('h-1.5 w-3 rounded-full', className)} />
+      <Box aria-hidden="true" as="span" radius="full" surface={swatch} className="h-1.5 w-3" />
       {label}
     </span>
   );
@@ -30,23 +32,26 @@ export function ForecastBar({ usedRatio, plannedRatio }: ForecastBarProps) {
   return (
     <div className="space-y-2">
       <div aria-hidden="true" className="relative">
-        <div className="flex h-1.5 overflow-hidden rounded-full bg-overlay">
-          <span className="bg-fg" style={{ width: toWidth(used) }} />
-          <span className="bg-fg-muted" style={{ width: toWidth(plannedInLimit) }} />
-          <span className="bg-negative" style={{ width: toWidth(overLimit) }} />
-        </div>
+        <HStack radius="full" surface="overlay" className="h-1.5 overflow-hidden">
+          <Box as="span" surface="fg" style={{ width: toWidth(used) }} />
+          <Box as="span" surface="fg-muted" style={{ width: toWidth(plannedInLimit) }} />
+          <Box as="span" surface="negative" style={{ width: toWidth(overLimit) }} />
+        </HStack>
         {total > 1 && (
-          <span
-            className="absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-fg"
+          <Box
+            as="span"
+            radius="full"
+            surface="fg"
+            className="absolute -inset-y-1 w-0.5 -translate-x-1/2"
             style={{ left: toWidth(1) }}
           />
         )}
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm text-fg-muted">
-        <LegendItem label="Used" className="bg-fg" />
-        <LegendItem label="Planned runs" className="bg-fg-muted" />
-        {overLimit > 0 && <LegendItem label="Over the limit" className="bg-negative" />}
-      </div>
+      <HStack variant="body-sm" tone="muted" isWrapping className="gap-x-4 gap-y-1">
+        <LegendItem label="Used" swatch="fg" />
+        <LegendItem label="Planned runs" swatch="fg-muted" />
+        {overLimit > 0 && <LegendItem label="Over the limit" swatch="negative" />}
+      </HStack>
     </div>
   );
 }

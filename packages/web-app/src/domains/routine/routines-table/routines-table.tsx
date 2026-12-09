@@ -1,6 +1,6 @@
 import { UserRound, Webhook } from 'lucide-react';
 import { Link } from 'react-router';
-import { Badge, EmptyState, RelativeTime, Table, Tooltip, cn, Icon } from 'design-system';
+import { Badge, EmptyState, Icon, RelativeTime, Table, Text, Tooltip } from 'design-system';
 import { checkHasAccount, getAccountLabel, listAccounts } from 'domains/agent/utils';
 import type { RoutineSummary } from 'domains/routine/types';
 import { checkHasWebhookOrPoll } from 'domains/routine/utils';
@@ -27,7 +27,7 @@ function getWebhookLabel(routine: RoutineSummary): string {
 function ScheduleCell({ routine }: ScheduleCellProps) {
   const webhookLabel = getWebhookLabel(routine);
   return (
-    <div className="text-fg">
+    <Text as="div" tone="fg">
       {routine.schedule ? (
         <Tooltip.Root>
           <Tooltip.Trigger asChild>
@@ -41,18 +41,19 @@ function ScheduleCell({ routine }: ScheduleCellProps) {
       {checkHasWebhookOrPoll(routine) && (
         <Tooltip.Root>
           <Tooltip.Trigger asChild>
-            <span
+            <Text
               role="img"
               aria-label={webhookLabel}
-              className="ml-1.5 inline-flex cursor-default align-[-2px] text-fg-muted"
+              tone="muted"
+              className="ml-1.5 inline-flex cursor-default align-[-2px]"
             >
               <Icon icon={Webhook} size="sm" />
-            </span>
+            </Text>
           </Tooltip.Trigger>
           <Tooltip.Content>{webhookLabel}</Tooltip.Content>
         </Tooltip.Root>
       )}
-    </div>
+    </Text>
   );
 }
 
@@ -65,16 +66,20 @@ function AgentCell({ routine, hasSeveralAccounts }: AgentCellProps) {
   const account = getAccountLabel(routine.account);
   return (
     <>
-      <div
-        className="max-w-44 truncate font-mono text-body-sm text-fg"
+      <Text
+        as="div"
+        font="mono"
+        variant="body-sm"
+        tone="fg"
+        className="max-w-44 truncate"
         title={routine.model ?? routine.command ?? routine.agent}
       >
         {routine.model ?? routine.command ?? routine.agent}
-      </div>
-      <div className="text-body-sm text-fg-muted">
+      </Text>
+      <Text as="div" variant="body-sm" tone="muted">
         {routine.agent}
         {routine.effort !== null && ` · effort ${routine.effort}`}
-      </div>
+      </Text>
       {/* One login needs no label, so the account shows once routines run on more than one. */}
       {hasSeveralAccounts && checkHasAccount(routine.agent) && (
         <Badge
@@ -107,19 +112,19 @@ function LastRunCell({ routine }: LastRunCellProps) {
             className="flex flex-col items-start gap-1"
           >
             <RunStatusBadge run={lastRun} />
-            <span className="text-body-sm text-fg-muted tabular-nums">
+            <Text variant="body-sm" tone="muted" isNumeric>
               <RelativeTime iso={lastRun.startedAt} />
-            </span>
+            </Text>
           </Link>
         ) : (
-          <span className="text-fg-muted">Never run</span>
+          <Text tone="muted">Never run</Text>
         )}
         <WebhookQueueButton routine={routine.name} count={routine.queuedWebhooks} look="chip" />
       </div>
       {lastSkip && (
-        <div className="text-body-sm text-fg-muted">
+        <Text as="div" variant="body-sm" tone="muted">
           Skipped <RelativeTime iso={lastSkip.at} /> ({getSkipReasonLabel(lastSkip.reason)})
-        </div>
+        </Text>
       )}
     </div>
   );
@@ -135,10 +140,10 @@ function RoutineTokens({ usage, maxTotal }: RoutineTokensProps) {
   const total = getTokenTotal(usage.counts);
   const isTop = total > 0 && total === maxTotal;
   return (
-    <div className="text-body-sm text-fg-muted tabular-nums">
-      <span className={cn(isTop && 'text-warning')}>{formatTokens(total)}</span> tokens in 7 days
+    <Text as="div" variant="body-sm" tone="muted" isNumeric>
+      <Text tone={isTop ? 'warning' : undefined}>{formatTokens(total)}</Text> tokens in 7 days
       {isTop && <span className="sr-only">, the most of all routines</span>}
-    </div>
+    </Text>
   );
 }
 
@@ -147,7 +152,10 @@ function NoRoutinesState() {
   return (
     <EmptyState>
       No routines yet. Add a markdown file to{' '}
-      <code className="font-mono">{data?.routinesDir ?? 'routines/'}</code> to create one.
+      <Text as="code" font="mono">
+        {data?.routinesDir ?? 'routines/'}
+      </Text>{' '}
+      to create one.
     </EmptyState>
   );
 }
@@ -184,15 +192,15 @@ export function RoutinesTable({ routines }: RoutinesTableProps) {
           <Table.Row key={routine.name} onClick={getRowClickHandler(getRoutinePath(routine.name))}>
             <Table.Cell className="max-sm:min-w-44 max-sm:whitespace-normal">
               <div className="flex items-center gap-2">
-                <Link
-                  to={getRoutinePath(routine.name)}
-                  className={cn(
-                    'text-body font-medium underline-offset-4 hover:underline',
-                    routine.enabled ? 'text-fg' : 'text-fg-secondary',
-                  )}
+                <Text
+                  asChild
+                  variant="body"
+                  weight="medium"
+                  hasHoverUnderline
+                  tone={routine.enabled ? 'fg' : 'secondary'}
                 >
-                  {routine.name}
-                </Link>
+                  <Link to={getRoutinePath(routine.name)}>{routine.name}</Link>
+                </Text>
                 {!routine.enabled && (
                   <Badge size="small" variant="ghost">
                     Disabled

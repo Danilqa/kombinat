@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { Button, DropdownMenu, Icon } from 'design-system';
+import { Button, DropdownMenu, Icon, Text } from 'design-system';
 import { ALL_GROUPS, NO_GROUP } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
 import { getGroupLabel, listGroupRoutines } from 'domains/routine/utils';
@@ -18,7 +18,9 @@ function GroupOption({ value, label, count }: GroupOptionProps) {
   return (
     <DropdownMenu.RadioItem value={value} className="gap-6">
       <span className="min-w-0 truncate">{label}</span>
-      <span className="ml-auto text-fg-muted tabular-nums">{count}</span>
+      <Text tone="muted" isNumeric className="ml-auto">
+        {count}
+      </Text>
     </DropdownMenu.RadioItem>
   );
 }
@@ -58,7 +60,7 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
             'Group'
           ) : (
             <>
-              <span className="text-fg-muted">Group: </span>
+              <Text tone="muted">Group: </Text>
               <span className="truncate">{group === NO_GROUP ? 'None' : getGroupLabel(group)}</span>
             </>
           )}

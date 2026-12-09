@@ -2,7 +2,17 @@ import { ChevronRight, CircleAlert, CircleCheck, Loader, X } from 'lucide-react'
 import { useState } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
-import { CodeBlock, Collapsible, EmptyState, Markdown, cn, Icon } from 'design-system';
+import {
+  Box,
+  CodeBlock,
+  Collapsible,
+  EmptyState,
+  HStack,
+  Icon,
+  Markdown,
+  Text,
+  cn,
+} from 'design-system';
 import type {
   HookItem,
   InitItem,
@@ -39,20 +49,24 @@ interface HookRowProps {
 
 function HookRow({ item }: HookRowProps) {
   return (
-    <div className="space-y-2 text-body-sm text-fg-muted">
+    <Text as="div" variant="body-sm" tone="muted" className="space-y-2">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-body font-medium text-fg">{getHookLabel(item.phase)}</span>
-        <span className="min-w-0 font-mono wrap-anywhere">{item.command}</span>
-        <span className={cn('font-mono tabular-nums', item.exitCode !== 0 && 'text-negative')}>
+        <Text variant="body" weight="medium" tone="fg">
+          {getHookLabel(item.phase)}
+        </Text>
+        <Text font="mono" className="min-w-0 wrap-anywhere">
+          {item.command}
+        </Text>
+        <Text font="mono" isNumeric tone={item.exitCode !== 0 ? 'negative' : undefined}>
           exit {item.exitCode ?? '?'}
-        </span>
+        </Text>
       </div>
       {item.output && (
         <CodeBlock label="Hook output" className="max-h-60">
           {item.output}
         </CodeBlock>
       )}
-    </div>
+    </Text>
   );
 }
 
@@ -62,17 +76,27 @@ interface InitRowProps {
 
 function InitRow({ item }: InitRowProps) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-body-sm text-fg-muted">
-      <span className="text-body font-medium text-fg">Session started</span>
-      {item.model !== null && <span className="min-w-0 font-mono wrap-anywhere">{item.model}</span>}
-      {item.cwd !== null && <span className="min-w-0 font-mono wrap-anywhere">{item.cwd}</span>}
-      {item.toolCount !== null && <span className="tabular-nums">{item.toolCount} tools</span>}
+    <HStack variant="body-sm" tone="muted" isWrapping align="baseline" className="gap-x-3 gap-y-1">
+      <Text variant="body" weight="medium" tone="fg">
+        Session started
+      </Text>
+      {item.model !== null && (
+        <Text font="mono" className="min-w-0 wrap-anywhere">
+          {item.model}
+        </Text>
+      )}
+      {item.cwd !== null && (
+        <Text font="mono" className="min-w-0 wrap-anywhere">
+          {item.cwd}
+        </Text>
+      )}
+      {item.toolCount !== null && <Text isNumeric>{item.toolCount} tools</Text>}
       {item.permissionMode !== null && (
         <span>
-          permission mode <span className="font-mono">{item.permissionMode}</span>
+          permission mode <Text font="mono">{item.permissionMode}</Text>
         </span>
       )}
-    </div>
+    </HStack>
   );
 }
 
@@ -83,13 +107,15 @@ interface ModelFallbackRowProps {
 function ModelFallbackRow({ item }: ModelFallbackRowProps) {
   const reason = getModelFallbackReasonLabel(item.reason);
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-body-sm text-fg-muted">
-      <span className="text-body font-medium text-warning">Switched model</span>
-      <span className="min-w-0 font-mono wrap-anywhere">
-        {item.from} → <span className="text-fg">{item.to}</span>
-      </span>
+    <HStack variant="body-sm" tone="muted" isWrapping align="baseline" className="gap-x-3 gap-y-1">
+      <Text variant="body" weight="medium" tone="warning">
+        Switched model
+      </Text>
+      <Text font="mono" className="min-w-0 wrap-anywhere">
+        {item.from} → <Text tone="fg">{item.to}</Text>
+      </Text>
       {reason !== null && <span>because {reason}</span>}
-    </div>
+    </HStack>
   );
 }
 
@@ -99,12 +125,12 @@ interface UsageLimitRowProps {
 
 function UsageLimitRow({ item }: UsageLimitRowProps) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-body-sm text-fg-muted">
-      <span className="text-body font-medium text-info">
+    <HStack variant="body-sm" tone="muted" isWrapping align="baseline" className="gap-x-3 gap-y-1">
+      <Text variant="body" weight="medium" tone="info">
         Paused at the {getUsageLimitLabel(item.limit)}
-      </span>
-      <span className="tabular-nums">{getUsageLimitPauseLabel(item)}</span>
-    </div>
+      </Text>
+      <Text isNumeric>{getUsageLimitPauseLabel(item)}</Text>
+    </HStack>
   );
 }
 
@@ -114,12 +140,12 @@ interface RetryRowProps {
 
 function RetryRow({ item }: RetryRowProps) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-body-sm text-fg-muted">
-      <span className="min-w-0 text-body font-medium wrap-anywhere text-info">
+    <HStack variant="body-sm" tone="muted" isWrapping align="baseline" className="gap-x-3 gap-y-1">
+      <Text variant="body" weight="medium" tone="info" className="min-w-0 wrap-anywhere">
         {getRetryStopLabel(item)}
-      </span>
-      <span className="tabular-nums">{getRetryNextLabel(item)}</span>
-    </div>
+      </Text>
+      <Text isNumeric>{getRetryNextLabel(item)}</Text>
+    </HStack>
   );
 }
 
@@ -139,16 +165,25 @@ function MessageRow({ item }: MessageRowProps) {
   const label = getMessageLabel(item);
   return (
     <div className="flex flex-col items-end gap-1.5 pt-6">
-      {label !== null && <p className="text-caption text-fg-muted">{label}</p>}
-      <p
-        className={cn(
-          'max-w-[85%] rounded-2xl rounded-br-md border border-transparent bg-overlay px-4 py-2.5 text-body wrap-anywhere whitespace-pre-wrap text-fg',
-          item.isQueued && 'border-dashed border-line-strong bg-transparent text-fg-secondary',
-        )}
+      {label !== null && (
+        <Text as="p" variant="caption" tone="muted">
+          {label}
+        </Text>
+      )}
+      <Box
+        as="p"
+        radius="bubble"
+        borderSide="all"
+        border={item.isQueued ? 'strong' : 'transparent'}
+        isDashed={item.isQueued}
+        surface={item.isQueued ? 'transparent' : 'overlay'}
+        variant="body"
+        tone={item.isQueued ? 'secondary' : 'fg'}
+        className="max-w-[85%] px-4 py-2.5 wrap-anywhere whitespace-pre-wrap"
       >
         {isMatching({ source: 'dashboard' }, item) && <span className="sr-only">You wrote: </span>}
         {item.text}
-      </p>
+      </Box>
     </div>
   );
 }
@@ -165,9 +200,16 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
   return (
     <Collapsible.Root>
       <Collapsible.Trigger asChild>
-        <button
+        <HStack
           type="button"
-          className="group flex min-h-7 w-full items-center gap-2 rounded-sm text-left font-mono text-body-sm text-fg-muted"
+          as="button"
+          radius="sm"
+          font="mono"
+          variant="body-sm"
+          tone="muted"
+          align="center"
+          gap="2"
+          className="group min-h-7 w-full text-left"
         >
           <Icon
             icon={ChevronRight}
@@ -177,16 +219,22 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
             openTone="muted"
             className="shrink-0 transition-[rotate,color] duration-md ease-out-quint group-data-[state=open]:rotate-90"
           />
-          <span className="min-w-0 font-medium wrap-anywhere text-fg-secondary transition-colors group-hover:text-fg">
+          <Text
+            weight="medium"
+            tone="secondary"
+            groupHoverTone="fg"
+            className="min-w-0 wrap-anywhere transition-colors"
+          >
             {item.name}
-          </span>
+          </Text>
           {/* Search skips this cut-off line and finds its text in the input, which it opens. */}
-          <span
+          <Text
             data-search-skip
-            className="min-w-0 flex-1 truncate transition-colors group-hover:text-fg-secondary"
+            groupHoverTone="secondary"
+            className="min-w-0 flex-1 truncate transition-colors"
           >
             {item.preview}
-          </span>
+          </Text>
           {hasError && (
             <>
               <Icon icon={CircleAlert} size="sm" tone="negative" className="shrink-0" />
@@ -199,24 +247,24 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
               <span className="sr-only">In progress</span>
             </>
           )}
-        </button>
+        </HStack>
       </Collapsible.Trigger>
       {/* Search counts the matches of a closed tool call from here and opens it to show one. */}
       <Collapsible.Content data-search-matches={searchMatchCount}>
         <div className="pt-1 pb-3">
-          <div className="ml-1.75 space-y-3 border-l border-line-strong pl-4">
+          <Box borderSide="left" border="strong" className="ml-1.75 space-y-3 pl-4">
             <div>
-              <div data-search-skip className="mb-1.5 eyebrow">
+              <Text data-search-skip as="div" variant="eyebrow" className="mb-1.5">
                 Input
-              </div>
+              </Text>
               <CodeBlock label="Tool input" className="max-h-80">
                 {formatToolInput(item)}
               </CodeBlock>
             </div>
             <div>
-              <div data-search-skip className="mb-1.5 eyebrow">
+              <Text data-search-skip as="div" variant="eyebrow" className="mb-1.5">
                 {hasError ? 'Error' : 'Result'}
-              </div>
+              </Text>
               <CodeBlock
                 label={hasError ? 'Tool error' : 'Tool result'}
                 tone={hasError ? 'negative' : 'default'}
@@ -225,7 +273,7 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
                 {getToolResultText(item)}
               </CodeBlock>
             </div>
-          </div>
+          </Box>
         </div>
       </Collapsible.Content>
     </Collapsible.Root>
@@ -238,25 +286,31 @@ interface FinishedRowProps {
 
 function FinishedRow({ item }: FinishedRowProps) {
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1 text-body-sm text-fg-muted">
+    <HStack
+      variant="body-sm"
+      tone="muted"
+      isWrapping
+      align="center"
+      className="gap-x-2 gap-y-1 py-1"
+    >
       <Icon
         icon={CircleCheck}
         size="sm"
         tone="positive"
         className="shrink-0 animate-in duration-lg ease-out-quint zoom-in-50 fade-in"
       />
-      <span className="text-fg-secondary">{getTranscriptResultLabel(false)}</span>
-      <span aria-hidden="true" className="text-fg-faint">
+      <Text tone="secondary">{getTranscriptResultLabel(false)}</Text>
+      <Text aria-hidden="true" tone="faint">
         ·
-      </span>
-      <span className="tabular-nums">
+      </Text>
+      <Text isNumeric>
         {item.numTurns ?? '-'} {getTurnsLabel(item.numTurns)}
-      </span>
-      <span aria-hidden="true" className="text-fg-faint">
+      </Text>
+      <Text aria-hidden="true" tone="faint">
         ·
-      </span>
-      <span className="tabular-nums">{formatDuration(item.durationMs)}</span>
-    </div>
+      </Text>
+      <Text isNumeric>{formatDuration(item.durationMs)}</Text>
+    </HStack>
   );
 }
 
@@ -266,19 +320,37 @@ interface FailedRowProps {
 
 function FailedRow({ item }: FailedRowProps) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-negative-soft px-4 py-3 text-body text-fg-secondary">
-      <span className="flex items-center gap-2 font-medium text-negative">
-        <span className="grid size-4 animate-in place-items-center rounded-full bg-negative text-page duration-lg ease-out-quint zoom-in-50 fade-in">
+    <HStack
+      radius="lg"
+      surface="negative-soft"
+      variant="body"
+      tone="secondary"
+      isWrapping
+      align="center"
+      className="gap-x-4 gap-y-1 px-4 py-3"
+    >
+      <HStack as="span" weight="medium" tone="negative" align="center" gap="2">
+        <Box
+          as="span"
+          radius="full"
+          surface="negative"
+          tone="page"
+          className="grid size-4 animate-in place-items-center duration-lg ease-out-quint zoom-in-50 fade-in"
+        >
           <Icon icon={X} size="2xs" weight="bold" />
-        </span>
+        </Box>
         {getTranscriptResultLabel(true)}
-      </span>
-      <span className="tabular-nums">
-        <span className="font-medium text-fg">{item.numTurns ?? '-'}</span>{' '}
+      </HStack>
+      <Text isNumeric>
+        <Text weight="medium" tone="fg">
+          {item.numTurns ?? '-'}
+        </Text>{' '}
         {getTurnsLabel(item.numTurns)}
-      </span>
-      <span className="font-medium text-fg tabular-nums">{formatDuration(item.durationMs)}</span>
-    </div>
+      </Text>
+      <Text weight="medium" tone="fg" isNumeric>
+        {formatDuration(item.durationMs)}
+      </Text>
+    </HStack>
   );
 }
 
@@ -311,16 +383,18 @@ export function TranscriptList({ items, isRunning, search }: TranscriptListProps
   return (
     <div className="space-y-2">
       {items.map(item => (
-        <div
+        <Box
           key={item.key}
+          borderSide={checkIsSubagent(item) ? 'left' : undefined}
+          border={checkIsSubagent(item) ? 'strong' : undefined}
           className={cn(
             !initialKeys.has(item.key) &&
               'animate-in duration-lg ease-out-quint fade-in slide-in-from-bottom-1',
-            checkIsSubagent(item) && 'ml-5 border-l border-line-strong pl-3',
+            checkIsSubagent(item) && 'ml-5 pl-3',
           )}
         >
           {renderItem(item, isRunning, search)}
-        </div>
+        </Box>
       ))}
     </div>
   );

@@ -2,7 +2,7 @@ import { Hourglass, Loader } from 'lucide-react';
 import { useId, useState } from 'react';
 import { isMatching } from 'ts-pattern';
 
-import { Button, Callout, Icon, useLiveText, useLiveValue } from 'design-system';
+import { Button, Callout, Icon, Text, useLiveText, useLiveValue } from 'design-system';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { RunRecord, UsageLimitWait, UsageLimitWaitAction } from 'domains/run/types';
 import { checkIsWaitingForSlot } from 'domains/run/utils';
@@ -49,9 +49,9 @@ export function UsageLimitCard({ run, wait }: UsageLimitCardProps) {
       </Callout.Title>
       <Callout.Description>
         The agent stopped at{' '}
-        <time dateTime={wait.stoppedAt} className="text-fg-secondary tabular-nums">
+        <Text dateTime={wait.stoppedAt} as="time" tone="secondary" isNumeric>
           {formatClockOrDayTime(wait.stoppedAt)}
-        </time>
+        </Text>
         {isWaitingForSlot ? (
           <>
             {' '}
@@ -61,9 +61,9 @@ export function UsageLimitCard({ run, wait }: UsageLimitCardProps) {
         ) : (
           <>
             . Kombinat continues its session at{' '}
-            <time dateTime={wait.continuesAt} className="font-medium text-fg tabular-nums">
+            <Text dateTime={wait.continuesAt} as="time" weight="medium" tone="fg" isNumeric>
               {formatClockOrDayTime(wait.continuesAt)}
-            </time>
+            </Text>
             {countdown}, right where it left off.
           </>
         )}
@@ -91,18 +91,23 @@ export function UsageLimitCard({ run, wait }: UsageLimitCardProps) {
             {isStopping ? 'Stopping…' : 'Stop waiting'}
           </Button>
         </div>
-        <p className="text-caption text-fg-muted">
-          <code className="font-mono text-fg-secondary">onUsageLimit: fail</code> in the routine
-          fails the run instead
-        </p>
+        <Text as="p" variant="caption" tone="muted">
+          <Text as="code" font="mono" tone="secondary">
+            onUsageLimit: fail
+          </Text>{' '}
+          in the routine fails the run instead
+        </Text>
       </div>
       {error && (
-        <p
+        <Text
           role="alert"
-          className="mt-3 animate-in text-body-sm text-negative duration-md fade-in sm:pl-6"
+          as="p"
+          variant="body-sm"
+          tone="negative"
+          className="mt-3 animate-in duration-md fade-in sm:pl-6"
         >
           {error.message}
-        </p>
+        </Text>
       )}
     </Callout.Root>
   );

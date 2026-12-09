@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { cn } from 'design-system';
+import { Text, VStack } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainLink } from 'domains/routine/types';
 import { getRoutinePath } from '@web-app/paths';
@@ -12,29 +12,41 @@ interface ChainNodeProps {
 export function ChainNode({ link, current }: ChainNodeProps) {
   const isCurrent = link.name === current;
   const note = link.startsAfter === null ? link.scheduleHuman : `After ${link.startsAfter}`;
-  const className = cn(
-    'flex min-w-0 flex-col gap-0.5 rounded-md border px-3 py-2 sm:max-w-64',
-    isCurrent
-      ? 'border-info-line bg-info-tint'
-      : 'border-line transition-colors hover:bg-hover focus-visible:bg-hover',
-  );
+
   const content = (
     <>
-      <span className="truncate font-mono text-body-sm text-fg" title={link.name}>
+      <Text font="mono" variant="body-sm" tone="fg" className="truncate" title={link.name}>
         {link.name}
-      </span>
-      <span className="truncate text-body-sm text-fg-muted" title={note}>
+      </Text>
+      <Text variant="body-sm" tone="muted" className="truncate" title={note}>
         {note}
-      </span>
+      </Text>
     </>
   );
   return isCurrent ? (
-    <div aria-current="page" className={className}>
+    <VStack
+      aria-current="page"
+      gap="0.5"
+      radius="md"
+      borderSide="all"
+      border="info-line"
+      surface="info-tint"
+      className="min-w-0 px-3 py-2 sm:max-w-64"
+    >
       {content}
-    </div>
+    </VStack>
   ) : (
-    <Link to={getRoutinePath(link.name)} className={className}>
-      {content}
-    </Link>
+    <VStack
+      asChild
+      gap="0.5"
+      radius="md"
+      borderSide="all"
+      border="default"
+      hoverSurface="hover"
+      focusSurface="hover"
+      className="min-w-0 px-3 py-2 transition-colors sm:max-w-64"
+    >
+      <Link to={getRoutinePath(link.name)}>{content}</Link>
+    </VStack>
   );
 }

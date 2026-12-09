@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode, type SubmitEvent } from 'react';
 import { Loader, Plus, RotateCcw } from 'lucide-react';
 import { match } from 'ts-pattern';
-import { Button, Card, Icon, Input, SectionHeader, Select, cn } from 'design-system';
+import { Box, Button, Card, Icon, Input, SectionHeader, Select, Text, cn } from 'design-system';
 import { agentNameSchema } from 'domains/agent/schemas';
 import type { AgentName, AgentOption } from 'domains/agent/types';
 import { getAgentLabel } from 'domains/agent/utils';
@@ -40,19 +40,19 @@ interface FieldProps {
 function Field({ id, label, hint, error, children }: FieldProps) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-body-sm font-medium text-fg">
+      <Text htmlFor={id} as="label" variant="body-sm" weight="medium" tone="fg" className="block">
         {label}
-      </label>
+      </Text>
       {children}
-      <p
+      <Text
+        as="p"
         id={`${id}-hint`}
-        className={cn(
-          'text-body-sm wrap-anywhere',
-          error === null ? 'text-fg-muted' : 'text-negative',
-        )}
+        variant="body-sm"
+        tone={error === null ? 'muted' : 'negative'}
+        className="wrap-anywhere"
       >
         {error ?? hint}
-      </p>
+      </Text>
     </div>
   );
 }
@@ -90,9 +90,9 @@ function Submit({ isPending, error, className }: SubmitProps) {
         Add routine
       </Button>
       {error !== null && (
-        <p role="alert" className="text-body-sm wrap-anywhere text-negative">
+        <Text role="alert" as="p" variant="body-sm" tone="negative" className="wrap-anywhere">
           {error}
-        </p>
+        </Text>
       )}
     </div>
   );
@@ -296,7 +296,7 @@ export function AddRoutineForm({
             footer={
               <span className="flex min-h-7 min-w-0 items-center gap-2">
                 {isSubmitted && isPromptBlank ? (
-                  <span className="text-negative">Enter a prompt for the agent</span>
+                  <Text tone="negative">Enter a prompt for the agent</Text>
                 ) : (
                   <span className="min-w-0 truncate">
                     {isPromptChanged ? 'Changed from the template' : promptHint}
@@ -319,9 +319,12 @@ export function AddRoutineForm({
         </section>
       </div>
       {/* Below the two columns, the form is longer than the screen, so the button stays in reach. */}
-      <div className="sticky bottom-0 z-raised bg-linear-to-t from-page from-70% to-transparent pt-6 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))] lg:hidden">
+      <Box
+        surface="fade-up"
+        className="sticky bottom-0 z-raised pt-6 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))] lg:hidden"
+      >
         <Submit isPending={isPending} error={error} className="sm:ml-auto sm:w-60" />
-      </div>
+      </Box>
     </form>
   );
 }

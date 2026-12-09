@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router';
-import { DetailList, RelativeTime, type DetailEntry } from 'design-system';
+import { type DetailEntry, DetailList, RelativeTime, Text } from 'design-system';
 import { getAccountLabel } from 'domains/agent/utils';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainLink, RoutineSummary } from 'domains/routine/types';
@@ -22,9 +22,9 @@ interface ChainedRoutineProps {
 function ChainedRoutine({ name, condition }: ChainedRoutineProps) {
   return (
     <>
-      <Link to={getRoutinePath(name)} className="underline-offset-4 hover:underline">
-        {name}
-      </Link>
+      <Text asChild hasHoverUnderline>
+        <Link to={getRoutinePath(name)}>{name}</Link>
+      </Text>
       , {getChainConditionLabel(condition)}
     </>
   );
@@ -71,9 +71,9 @@ function getStatEntries(
           {
             label: 'Group',
             value: (
-              <Link to={getGroupPath(routine.group)} className="underline-offset-4 hover:underline">
-                {routine.group}
-              </Link>
+              <Text asChild hasHoverUnderline>
+                <Link to={getGroupPath(routine.group)}>{routine.group}</Link>
+              </Text>
             ),
           },
         ]),

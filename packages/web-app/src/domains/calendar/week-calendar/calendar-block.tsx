@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';
-import { Icon, cn } from 'design-system';
+import { Box, HStack, Icon, Text, VStack, cn } from 'design-system';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { getCalendarEntryTitle } from 'domains/calendar/utils';
 import { getRunStatusLabel } from 'domains/run/utils';
@@ -37,69 +37,106 @@ export function CalendarBlock({ positioned, overlapLabel, isDetailed }: Calendar
   const hasTimeLabel = isDetailed || height >= MIN_TIME_LABEL_MINUTES;
   const title = getCalendarEntryTitle(entry, overlapLabel);
   return (
-    <Link
-      to={getEntryHref(entry)}
-      title={title}
-      aria-label={title}
+    <VStack
+      asChild
+      radius="sm"
+      tone="fg"
+      {...style.look}
       className={cn(
-        '@container absolute z-raised flex flex-col overflow-hidden rounded-sm px-1.5 py-0.5 text-fg transition-[filter,border-color] hover:z-sticky focus-visible:z-header max-sm:py-1',
+        '@container absolute z-raised overflow-hidden px-1.5 py-0.5 transition-[filter,border-color] hover:z-sticky focus-visible:z-header max-sm:py-1',
         !hasTimeLabel && 'justify-center',
         isDetailed && 'flex-wrap gap-x-2',
         style.className,
       )}
-      style={{
-        top: getLengthForMinutes(top),
-        height: getLengthForMinutes(height),
-        left: `calc(${left * 100}% + 1px)`,
-        width: `calc(${width * 100}% - 2px)`,
-      }}
     >
-      <span
-        className={cn(
-          '@container relative flex w-full min-w-0 gap-1 text-body-sm leading-4 font-medium',
-          isDetailed ? 'items-start' : 'items-center',
-          overlapLabel && 'pr-2.5',
-        )}
+      <Link
+        to={getEntryHref(entry)}
+        title={title}
+        aria-label={title}
+
+        style={{
+          top: getLengthForMinutes(top),
+          height: getLengthForMinutes(height),
+          left: `calc(${left * 100}% + 1px)`,
+          width: `calc(${width * 100}% - 2px)`,
+        }}
       >
-        {style.icon && (
-          <Icon
-            icon={style.icon.component}
-            size="2xs"
-            tone={style.icon.tone}
-            spin={style.isIconSpinning ? 'slow' : 'none'}
-            className={cn('shrink-0', isDetailed && 'mt-0.75')}
-          />
-        )}
-        <span
+        <HStack
+          as="span"
+          variant="body-sm"
+          leading="tight"
+          weight="medium"
+          gap="1"
           className={cn(
-            isDetailed ? 'line-clamp-2 wrap-break-word' : 'truncate',
-            style.icon ? '@max-[32px]:hidden' : '@max-[18px]:hidden',
+            '@container relative w-full min-w-0',
+            isDetailed ? 'items-start' : 'items-center',
+            overlapLabel && 'pr-2.5',
           )}
         >
-          {entry.routine}
-        </span>
-        {overlapLabel && (
+          {style.icon && (
+            <Icon
+              icon={style.icon.component}
+              size="2xs"
+              tone={style.icon.tone}
+              spin={style.isIconSpinning ? 'slow' : 'none'}
+              className={cn('shrink-0', isDetailed && 'mt-0.75')}
+            />
+          )}
           <span
-            aria-hidden="true"
-            className="absolute top-1/2 -right-0.75 size-1.5 -translate-y-1/2 rounded-full bg-surface shadow-outline-negative"
-          />
+            className={cn(
+              isDetailed ? 'line-clamp-2 wrap-break-word' : 'truncate',
+              style.icon ? '@max-[32px]:hidden' : '@max-[18px]:hidden',
+            )}
+          >
+            {entry.routine}
+          </span>
+          {overlapLabel && (
+            <Box
+              aria-hidden="true"
+              as="span"
+              radius="full"
+              surface="surface"
+              shadow="outline-negative"
+              className="absolute top-1/2 -right-0.75 size-1.5 -translate-y-1/2"
+            />
+          )}
+        </HStack>
+        {isDetailed && (
+          <>
+            <Text
+              variant="caption"
+              leading="tight"
+              weight="normal"
+              tone="secondary"
+              isNumeric
+              className="w-full truncate"
+            >
+              {formatTimeRange(entry)}
+            </Text>
+            <Text
+              variant="caption"
+              leading="tight"
+              weight="normal"
+              tone="secondary"
+              className="w-full truncate"
+            >
+              {getEntryStatusLabel(entry)}
+            </Text>
+          </>
         )}
-      </span>
-      {isDetailed && (
-        <>
-          <span className="w-full truncate text-caption leading-4 font-normal text-fg-secondary tabular-nums">
-            {formatTimeRange(entry)}
-          </span>
-          <span className="w-full truncate text-caption leading-4 font-normal text-fg-secondary">
-            {getEntryStatusLabel(entry)}
-          </span>
-        </>
-      )}
-      {hasTimeLabel && !isDetailed && (
-        <span className="truncate text-caption leading-4 font-normal text-fg-secondary tabular-nums @max-[34px]:hidden">
-          {formatClock(new Date(entry.start))}
-        </span>
-      )}
-    </Link>
+        {hasTimeLabel && !isDetailed && (
+          <Text
+            variant="caption"
+            leading="tight"
+            weight="normal"
+            tone="secondary"
+            isNumeric
+            className="truncate @max-[34px]:hidden"
+          >
+            {formatClock(new Date(entry.start))}
+          </Text>
+        )}
+      </Link>
+    </VStack>
   );
 }

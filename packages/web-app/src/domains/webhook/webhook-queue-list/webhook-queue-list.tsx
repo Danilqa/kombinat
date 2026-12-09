@@ -1,4 +1,4 @@
-import { RelativeTime } from 'design-system';
+import { Box, HStack, RelativeTime, Text } from 'design-system';
 import type { QueuedWebhook } from 'domains/webhook/types';
 import { formatPayloadSize, getQueuePositionLabel } from 'domains/webhook/utils';
 
@@ -8,24 +8,32 @@ interface WebhookQueueListProps {
 
 export function WebhookQueueList({ queue }: WebhookQueueListProps) {
   return (
-    <ol className="max-h-80 divide-y divide-line-faint overflow-y-auto">
+    <Box as="ol" divider="faint" className="max-h-80 overflow-y-auto">
       {queue.map((webhook, index) => (
         <li key={webhook.runId} className="space-y-1 px-3 py-2.5">
-          <div className="flex items-center justify-between gap-3 text-fg-muted">
+          <HStack tone="muted" align="center" justify="between" gap="3">
             <span>
               {getQueuePositionLabel(index)} · queued <RelativeTime iso={webhook.queuedAt} />
             </span>
-            <span className="tabular-nums">{formatPayloadSize(webhook.bytes)}</span>
-          </div>
+            <Text isNumeric>{formatPayloadSize(webhook.bytes)}</Text>
+          </HStack>
           {webhook.preview === '' ? (
-            <p className="text-fg-muted">Empty body</p>
+            <Text as="p" tone="muted">
+              Empty body
+            </Text>
           ) : (
-            <pre className="line-clamp-3 font-mono text-caption break-all whitespace-pre-wrap text-fg">
+            <Text
+              as="pre"
+              font="mono"
+              variant="caption"
+              tone="fg"
+              className="line-clamp-3 break-all whitespace-pre-wrap"
+            >
               {webhook.preview}
-            </pre>
+            </Text>
           )}
         </li>
       ))}
-    </ol>
+    </Box>
   );
 }

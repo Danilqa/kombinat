@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';
-import { RelativeTime, StatusDot, type StatusDotTone } from 'design-system';
+import { HStack, RelativeTime, StatusDot, type StatusDotTone, Text } from 'design-system';
 import type { InboxGroup } from 'domains/inbox/types';
 import { getInboxRunSummary } from 'domains/inbox/utils';
 import type { RunRecord } from 'domains/run/types';
@@ -31,35 +31,48 @@ export function InboxRunRow({ run, group }: InboxRunRowProps) {
   const blockedCount = run.blockedActions.length;
   return (
     <li>
-      <Link
-        to={getRunPath(run.routine, run.id)}
-        className="flex gap-3 px-4 py-3 transition-colors hover:bg-hover focus-visible:bg-hover"
+      <HStack
+        asChild
+        hoverSurface="hover"
+        focusSurface="hover"
+        gap="3"
+        className="px-4 py-3 transition-colors"
       >
-        <span aria-hidden="true" className="flex h-lh shrink-0 items-center text-body">
-          <StatusDot tone={appearance.tone} />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-body font-medium text-fg">{run.routine}</span>
-            {appearance.hasStatusBadge && <RunStatusBadge run={run} />}
-            {blockedCount > 0 && <BlockedBadge count={blockedCount} className="max-sm:hidden" />}
-            <span className="ml-auto shrink-0 pl-2 text-body-sm text-fg-muted">
-              <RelativeTime iso={run.endedAt ?? run.startedAt} />
-            </span>
-          </span>
-          {/* A phone has no room for a second badge beside the routine and its status. */}
-          {(summary || blockedCount > 0) && (
+        <Link to={getRunPath(run.routine, run.id)}>
+          <HStack
+            aria-hidden="true"
+            as="span"
+            variant="body"
+            align="center"
+            className="h-lh shrink-0"
+          >
+            <StatusDot tone={appearance.tone} />
+          </HStack>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="flex min-w-0 items-center gap-2">
-              {blockedCount > 0 && <BlockedBadge count={blockedCount} className="sm:hidden" />}
-              {summary && (
-                <span className="truncate text-body-sm text-fg-secondary" title={summary}>
-                  {summary}
-                </span>
-              )}
+              <Text variant="body" weight="medium" tone="fg" className="truncate">
+                {run.routine}
+              </Text>
+              {appearance.hasStatusBadge && <RunStatusBadge run={run} />}
+              {blockedCount > 0 && <BlockedBadge count={blockedCount} className="max-sm:hidden" />}
+              <Text variant="body-sm" tone="muted" className="ml-auto shrink-0 pl-2">
+                <RelativeTime iso={run.endedAt ?? run.startedAt} />
+              </Text>
             </span>
-          )}
-        </span>
-      </Link>
+            {/* A phone has no room for a second badge beside the routine and its status. */}
+            {(summary || blockedCount > 0) && (
+              <span className="flex min-w-0 items-center gap-2">
+                {blockedCount > 0 && <BlockedBadge count={blockedCount} className="sm:hidden" />}
+                {summary && (
+                  <Text variant="body-sm" tone="secondary" className="truncate" title={summary}>
+                    {summary}
+                  </Text>
+                )}
+              </span>
+            )}
+          </span>
+        </Link>
+      </HStack>
     </li>
   );
 }

@@ -1,4 +1,5 @@
 import type { ReleaseImage } from 'domains/release/types';
+import { Box } from 'design-system';
 
 interface ReleaseImagesProps {
   images: ReleaseImage[];
@@ -10,18 +11,19 @@ export function ReleaseImages({ images }: ReleaseImagesProps) {
   return (
     <div className="flex flex-wrap items-start gap-3">
       {images.map(({ src, alt, width }) => (
-        <img
+        <Box
+          as="img"
           key={src}
           src={src}
           alt={alt}
           loading="lazy"
           decoding="async"
           style={width === null ? undefined : { maxWidth: width }}
-          className={
-            width === null
-              ? 'min-h-20 w-full rounded-lg border border-line-faint bg-raised'
-              : 'min-h-20 min-w-0 flex-1 basis-0 rounded-lg border border-line-faint bg-raised'
-          }
+          radius="lg"
+          borderSide="all"
+          border="faint"
+          surface="raised"
+          className={width === null ? 'min-h-20 w-full' : 'min-h-20 min-w-0 flex-1 basis-0'}
         />
       ))}
     </div>

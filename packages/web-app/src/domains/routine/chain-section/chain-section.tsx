@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { ArrowDown, ArrowRight, ChevronDown } from 'lucide-react';
-import { Card, SectionHeader, cn, Icon } from 'design-system';
+import { Box, Card, HStack, Icon, SectionHeader, Text, cn } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainLink } from 'domains/routine/types';
 import { formatChainRunsSummary, listChainLoops } from 'domains/routine/utils';
@@ -24,11 +24,18 @@ function ChainStep({ link, previous }: ChainStepProps) {
   if (link.startsWhen === null || link.startsAfter === null) return null;
   const subject = link.startsAfter === previous?.name ? 'it' : link.startsAfter;
   return (
-    <span className="flex shrink-0 items-center gap-1.5 px-3 text-body-sm text-fg-muted sm:flex-col sm:gap-0.5 sm:px-1">
+    <HStack
+      as="span"
+      variant="body-sm"
+      tone="muted"
+      align="center"
+      gap="1.5"
+      className="shrink-0 px-3 sm:flex-col sm:gap-0.5 sm:px-1"
+    >
       <Icon icon={ArrowDown} size="sm" className="sm:hidden" />
       <Icon icon={ArrowRight} size="sm" className="max-sm:hidden" />
       {getChainConditionLabel(link.startsWhen, subject)}
-    </span>
+    </HStack>
   );
 }
 
@@ -61,20 +68,26 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
             </li>
           ))}
         </ol>
-        <div className="border-t border-line-faint">
-          <div
-            className={cn(
-              'flex min-w-0 items-center gap-2 px-4 text-body-sm text-fg-muted',
-              isLastRunsOpen ? 'pt-3' : 'py-3',
-            )}
+        <Box borderSide="top" border="faint">
+          <HStack
+            variant="body-sm"
+            tone="muted"
+            align="center"
+            gap="2"
+            className={cn('min-w-0 px-4', isLastRunsOpen ? 'pt-3' : 'py-3')}
           >
             <h3 id={lastRunsId} className="shrink-0">
-              <button
+              <HStack
                 type="button"
                 aria-expanded={isLastRunsOpen}
                 aria-controls={lastRunsPanelId}
                 onClick={() => setIsLastRunsOpen(!isLastRunsOpen)}
-                className="group tap-area flex cursor-pointer items-center gap-1.5 rounded-sm transition-colors hover:text-fg"
+                as="button"
+                radius="sm"
+                hoverTone="fg"
+                align="center"
+                gap="1.5"
+                className="group tap-area cursor-pointer transition-colors"
               >
                 Last runs
                 <Icon
@@ -86,12 +99,12 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
                     isLastRunsOpen && 'rotate-180',
                   )}
                 />
-              </button>
+              </HStack>
             </h3>
             {!isLastRunsOpen && (
               <span className="ml-auto truncate pl-2">{formatChainRunsSummary(chain)}</span>
             )}
-          </div>
+          </HStack>
           {isLastRunsOpen && (
             <div id={lastRunsPanelId} className="animate-in duration-md fade-in">
               <ul aria-labelledby={lastRunsId}>
@@ -100,19 +113,19 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
                 ))}
               </ul>
               {!loop && (
-                <p className="px-4 pb-3 text-body-sm text-fg-muted">
+                <Text as="p" variant="body-sm" tone="muted" className="px-4 pb-3">
                   Each run gets the result of the run before it, below its prompt.
-                </p>
+                </Text>
               )}
             </div>
           )}
           {loop && (
-            <p className="px-4 pb-3 text-body-sm text-negative">
+            <Text as="p" variant="body-sm" tone="negative" className="px-4 pb-3">
               {namesFormatter.format(loop)} start after each other in a loop. None of them starts
               this way until you remove startsAfter from one of them.
-            </p>
+            </Text>
           )}
-        </div>
+        </Box>
       </Card.Root>
     </section>
   );

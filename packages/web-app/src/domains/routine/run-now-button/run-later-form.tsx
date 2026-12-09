@@ -1,6 +1,6 @@
 import { useId, useState, type SubmitEvent } from 'react';
 
-import { Button, Input } from 'design-system';
+import { Button, Input, Text } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import { getTomorrowMorning } from 'domains/scheduler/utils';
 
@@ -45,9 +45,16 @@ export function RunLaterForm({ routine, isPending, error, onSubmit, onCancel }: 
   return (
     <form noValidate onSubmit={submit} className="w-64 max-w-full space-y-3 py-1">
       <div className="space-y-1.5">
-        <label htmlFor={inputId} className="block text-body-sm font-medium wrap-break-word text-fg">
+        <Text
+          htmlFor={inputId}
+          as="label"
+          variant="body-sm"
+          weight="medium"
+          tone="fg"
+          className="block wrap-break-word"
+        >
           Run {routine} once at
-        </label>
+        </Text>
         <Input
           id={inputId}
           type="datetime-local"
@@ -62,9 +69,9 @@ export function RunLaterForm({ routine, isPending, error, onSubmit, onCancel }: 
           }}
         />
         {shownError !== null && (
-          <p id={errorId} role="alert" className="text-body-sm text-negative">
+          <Text id={errorId} role="alert" as="p" variant="body-sm" tone="negative">
             {shownError}
-          </p>
+          </Text>
         )}
       </div>
       <div className="flex justify-end gap-2">

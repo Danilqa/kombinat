@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { EmptyState, ErrorState, LoadingState, PageHeader, Icon } from 'design-system';
+import { Box, EmptyState, ErrorState, Icon, LoadingState, PageHeader, Text } from 'design-system';
 import { DocumentTitle } from 'web-app/layout';
 import { RELEASES_URL } from '../constants';
 import { useChangelog } from '../domains/release/queries';
@@ -37,11 +37,15 @@ export function ChangelogPage() {
       <PageHeader.Root
         title="Changelog"
         aside={
-          <a
+          <Text
             href={RELEASES_URL}
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex items-center gap-0.5 text-body-sm text-fg-muted transition-colors hover:text-fg"
+            as="a"
+            variant="body-sm"
+            tone="muted"
+            hoverTone="fg"
+            className="group inline-flex items-center gap-0.5 transition-colors"
           >
             Release notes on GitHub
             <Icon
@@ -49,7 +53,7 @@ export function ChangelogPage() {
               size="xs"
               className="transition-transform duration-md ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
-          </a>
+          </Text>
         }
       />
       {isError && (
@@ -60,7 +64,7 @@ export function ChangelogPage() {
         (data.length === 0 ? (
           <EmptyState>No releases yet.</EmptyState>
         ) : (
-          <ol className="divide-y divide-line-faint">
+          <Box as="ol" divider="faint">
             {data.slice(0, visibleCount).map((release, index) => (
               <li
                 key={release.version}
@@ -69,7 +73,7 @@ export function ChangelogPage() {
                 <ReleaseEntry release={release} isLatest={index === 0} />
               </li>
             ))}
-          </ol>
+          </Box>
         ))}
     </div>
   );

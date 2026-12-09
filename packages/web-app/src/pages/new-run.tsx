@@ -1,7 +1,7 @@
 import { useRef, useState, type SubmitEvent } from 'react';
 import { Loader, Play } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
-import { Button, ErrorState, LoadingState, PageHeader, Icon } from 'design-system';
+import { Button, ErrorState, Icon, LoadingState, PageHeader, Text } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import { PromptEditor, RoutinePicker } from '@web-app/domains/routine/components';
 import { useRoutines, useStartRoutineRunWithPrompt } from '@web-app/domains/routine/queries';
@@ -53,13 +53,15 @@ export function NewRunPage() {
         aside={
           <div className="flex min-w-0 items-center gap-2">
             {startRun.error && (
-              <span
+              <Text
                 role="alert"
-                className="max-w-56 animate-in truncate text-body-sm text-negative duration-md fade-in slide-in-from-right-1"
+                variant="body-sm"
+                tone="negative"
+                className="max-w-56 animate-in truncate duration-md fade-in slide-in-from-right-1"
                 title={startRun.error.message}
               >
                 {startRun.error.message}
-              </span>
+              </Text>
             )}
             <Button type="button" variant="tertiary" size="small" onClick={cancel}>
               Cancel
@@ -87,10 +89,10 @@ export function NewRunPage() {
       />
       <header className="mb-6 space-y-1">
         <PageHeader.Title>New run</PageHeader.Title>
-        <p className="max-w-3xl text-body text-fg-secondary">
+        <Text as="p" variant="body" tone="secondary" className="max-w-3xl">
           The prompt runs once in a routine&apos;s folder, with its agent and settings. The routine
           file stays as it is.
-        </p>
+        </Text>
       </header>
       {error && <ErrorState message={error.message} />}
       {isPending && <LoadingState />}

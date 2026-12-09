@@ -2,7 +2,7 @@ import { Loader, RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
-import { Button, Callout, Icon, useLiveText, useLiveValue } from 'design-system';
+import { Button, Callout, Icon, Text, useLiveText, useLiveValue } from 'design-system';
 import { RETRY_DELAY_MINUTES } from 'domains/run/constants';
 import type { RunRecord, RunRetry, UsageLimitWaitAction } from 'domains/run/types';
 import { checkIsWaitingForSlot, getAttemptLabel, getRunStatusLabel } from 'domains/run/utils';
@@ -54,18 +54,23 @@ function RetryActions({ run, retry }: RetryActionsProps) {
             {isStopping ? 'Stopping…' : 'Stop retrying'}
           </Button>
         </div>
-        <p className="text-caption text-fg-muted">
-          <code className="font-mono text-fg-secondary">retries: {retry.attempts - 1}</code> in the
-          routine, {RETRY_DELAY_MINUTES} min apart
-        </p>
+        <Text as="p" variant="caption" tone="muted">
+          <Text as="code" font="mono" tone="secondary">
+            retries: {retry.attempts - 1}
+          </Text>{' '}
+          in the routine, {RETRY_DELAY_MINUTES} min apart
+        </Text>
       </div>
       {error && (
-        <p
+        <Text
           role="alert"
-          className="mt-3 animate-in text-body-sm text-negative duration-md fade-in sm:pl-6"
+          as="p"
+          variant="body-sm"
+          tone="negative"
+          className="mt-3 animate-in duration-md fade-in sm:pl-6"
         >
           {error.message}
-        </p>
+        </Text>
       )}
     </>
   );
@@ -90,9 +95,9 @@ function RetryWaitText({ retry }: RetryWaitTextProps) {
       {retry.continuesSession
         ? ' Kombinat continues its session right where it left off at '
         : ' Kombinat starts it over at '}
-      <time dateTime={retry.continuesAt} className="font-medium text-fg tabular-nums">
+      <Text dateTime={retry.continuesAt} as="time" weight="medium" tone="fg" isNumeric>
         {formatClockOrDayTime(retry.continuesAt)}
-      </time>
+      </Text>
       {/* A short relative time such as "in 4 min." ends with its own period. */}
       {countdown.endsWith('.') ? countdown : `${countdown}.`}
     </>
@@ -128,10 +133,13 @@ export function RetryCard({ run, retry }: RetryCardProps) {
       </Callout.Title>
       <Callout.Description className="wrap-anywhere">
         Attempt {retry.attempt - 1} stopped at{' '}
-        <time dateTime={retry.stoppedAt} className="text-fg-secondary tabular-nums">
+        <Text dateTime={retry.stoppedAt} as="time" tone="secondary" isNumeric>
           {formatClockOrDayTime(retry.stoppedAt)}
-        </time>
-        : <span className="font-mono text-fg-secondary">{error}</span>
+        </Text>
+        :{' '}
+        <Text font="mono" tone="secondary">
+          {error}
+        </Text>
         {/[.!?…]$/.test(error) ? '' : '.'}
         {isRetrying ? (
           <RetryWaitText retry={retry} />

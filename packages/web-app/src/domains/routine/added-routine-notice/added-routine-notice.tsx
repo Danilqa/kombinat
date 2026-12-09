@@ -1,4 +1,4 @@
-import { Badge } from 'design-system';
+import { Badge, HStack, Text } from 'design-system';
 
 interface AddedRoutineNoticeProps {
   file: string;
@@ -6,15 +6,24 @@ interface AddedRoutineNoticeProps {
 
 export function AddedRoutineNotice({ file }: AddedRoutineNoticeProps) {
   return (
-    <div
+    <HStack
       role="status"
-      className="mb-6 flex animate-in flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-line bg-surface px-4 py-3 text-body-sm duration-md fade-in"
+      radius="xl"
+      borderSide="all"
+      border="default"
+      surface="surface"
+      variant="body-sm"
+      isWrapping
+      align="center"
+      className="mb-6 animate-in gap-x-3 gap-y-1.5 px-4 py-3 duration-md fade-in"
     >
       <Badge size="small" variant="info">
         New
       </Badge>
-      <span className="text-fg">Added from a template. Commit it to keep it in git:</span>
-      <code className="font-mono break-all text-fg-muted">git add {file}</code>
-    </div>
+      <Text tone="fg">Added from a template. Commit it to keep it in git:</Text>
+      <Text as="code" font="mono" tone="muted" className="break-all">
+        git add {file}
+      </Text>
+    </HStack>
   );
 }

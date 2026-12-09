@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Spinner, useDebouncedValue } from 'design-system';
+import { Box, HStack, Spinner, Text, useDebouncedValue } from 'design-system';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { RunWithTranscript } from 'domains/run/types';
 import { checkCanMessageRun, checkIsRunActive } from 'domains/run/utils';
@@ -31,7 +31,7 @@ export function RunChat({
   return (
     <div className="space-y-6">
       {searchValue !== null && (
-        <div className="sticky top-below-headers z-sticky flex justify-end bg-page py-2">
+        <HStack surface="page" justify="end" className="sticky top-below-headers z-sticky py-2">
           <TranscriptSearch
             value={searchValue}
             matchCount={search === searchValue.trim() ? textSearch.count : null}
@@ -40,7 +40,7 @@ export function RunChat({
             onMove={textSearch.move}
             onClose={onSearchClose}
           />
-        </div>
+        </HStack>
       )}
       <div ref={transcriptRef}>
         <TranscriptList
@@ -50,18 +50,23 @@ export function RunChat({
         />
       </div>
       {run.replyPid !== null && (
-        <div role="status" className="flex items-center gap-2 text-body-sm text-fg-muted">
+        <HStack role="status" variant="body-sm" tone="muted" align="center" gap="2">
           <Spinner />
           {getAgentLabel(run.agent)} is replying
-        </div>
+        </HStack>
       )}
-      <div className="sticky bottom-0 z-raised bg-linear-to-t from-page from-70% to-transparent pt-6 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
+      <Box
+        surface="fade-up"
+        className="sticky bottom-0 z-raised pt-6 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]"
+      >
         {checkCanMessageRun(run) ? (
           <RunMessageForm run={run} onSent={stickToBottom} />
         ) : (
-          <p className="text-body-sm text-fg-muted">This run has no agent session to continue.</p>
+          <Text as="p" variant="body-sm" tone="muted">
+            This run has no agent session to continue.
+          </Text>
         )}
-      </div>
+      </Box>
     </div>
   );
 }

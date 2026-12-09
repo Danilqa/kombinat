@@ -1,4 +1,4 @@
-import { cn } from 'design-system';
+import { Box, cn } from 'design-system';
 
 interface UnreadBadgeProps {
   count: number;
@@ -8,14 +8,21 @@ interface UnreadBadgeProps {
 
 export function UnreadBadge({ count, max = Infinity, className }: UnreadBadgeProps) {
   return (
-    <span
+    <Box
+      as="span"
+      radius="full"
+      surface="fg"
+      variant="caption"
+      leading="snug"
+      tone="page"
+      isNumeric
       className={cn(
-        'min-w-4.5 animate-in rounded-full bg-fg px-1.5 text-center text-caption leading-4.5 text-page tabular-nums duration-md zoom-in-90 fade-in',
+        'min-w-4.5 animate-in px-1.5 text-center duration-md zoom-in-90 fade-in',
         className,
       )}
     >
       <span aria-hidden="true">{count > max ? `${max}+` : count}</span>
       <span className="sr-only"> {count} unread</span>
-    </span>
+    </Box>
   );
 }

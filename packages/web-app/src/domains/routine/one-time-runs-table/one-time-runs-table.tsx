@@ -1,6 +1,6 @@
 import { useRef, type RefObject } from 'react';
 import { X } from 'lucide-react';
-import { Button, RelativeTime, Table } from 'design-system';
+import { Box, Button, RelativeTime, Table } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import type { OneTimeRun } from 'domains/scheduler/types';
 import { formatDayTime } from 'utils/date-time';
@@ -73,9 +73,17 @@ export function OneTimeRunsTable({ routine, oneTimeRuns, runNowRef }: OneTimeRun
         </Table.Body>
       </Table.Root>
       {cancel.error && (
-        <p role="alert" className="border-t border-line px-4 py-2.5 text-body-sm text-negative">
+        <Box
+          role="alert"
+          as="p"
+          borderSide="top"
+          border="default"
+          variant="body-sm"
+          tone="negative"
+          className="px-4 py-2.5"
+        >
           {cancel.error.message}
-        </p>
+        </Box>
       )}
     </>
   );

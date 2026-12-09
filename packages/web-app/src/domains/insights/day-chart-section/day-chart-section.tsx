@@ -1,11 +1,12 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
   Card,
+  DayBar,
+  type DayBarSegment,
+  HStack,
   SectionHeader,
   cn,
-  DayBar,
   getNextDayBarIndex,
-  type DayBarSegment,
 } from 'design-system';
 import { parseLocalDate } from 'domains/run/utils';
 import { formatDayMonth, formatWeekday } from 'utils/date-time';
@@ -66,10 +67,10 @@ export function DayChartSection({ title, aside, bars }: DayChartSectionProps) {
           })}
         </ol>
         {!hasCaptions && first && (
-          <div aria-hidden="true" className="flex justify-between text-body-sm text-fg-muted">
+          <HStack aria-hidden="true" variant="body-sm" tone="muted" justify="between">
             <span>{formatDayMonth(parseLocalDate(first.date))}</span>
             <span>Today</span>
-          </div>
+          </HStack>
         )}
       </Card.Root>
     </section>

@@ -1,4 +1,4 @@
-import { RelativeTime, Table } from 'design-system';
+import { RelativeTime, Table, Text } from 'design-system';
 import type { Skip } from 'domains/scheduler/types';
 import { getSkipReasonLabel } from 'domains/scheduler/utils';
 
@@ -28,12 +28,16 @@ export function SkipsTable({ skips }: SkipsTableProps) {
             <Table.Cell tone="secondary">
               {getSkipReasonLabel(skip.reason)}
               {skip.checkOutput && (
-                <pre
-                  className="mt-1 line-clamp-2 font-mono text-caption wrap-anywhere whitespace-pre-wrap text-fg-muted"
+                <Text
+                  as="pre"
+                  font="mono"
+                  variant="caption"
+                  tone="muted"
+                  className="mt-1 line-clamp-2 wrap-anywhere whitespace-pre-wrap"
                   title={skip.checkOutput}
                 >
                   {skip.checkOutput}
-                </pre>
+                </Text>
               )}
             </Table.Cell>
           </Table.Row>

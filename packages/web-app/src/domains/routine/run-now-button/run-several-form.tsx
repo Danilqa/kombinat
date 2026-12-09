@@ -1,7 +1,7 @@
 import { useId, useState, type SubmitEvent } from 'react';
 import { match } from 'ts-pattern';
 
-import { Button, Input, cn } from 'design-system';
+import { Box, Button, HStack, Input, Text } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import type { StartRunRequest } from 'domains/routine/types';
 import { MAX_RUNS } from 'domains/run/constants';
@@ -67,9 +67,16 @@ export function RunSeveralForm({
   return (
     <form noValidate onSubmit={submit} className="w-64 max-w-full space-y-3 py-1">
       <div className="space-y-1.5">
-        <label htmlFor={inputId} className="block text-body-sm font-medium wrap-break-word text-fg">
+        <Text
+          htmlFor={inputId}
+          as="label"
+          variant="body-sm"
+          weight="medium"
+          tone="fg"
+          className="block wrap-break-word"
+        >
           Run {routine}
-        </label>
+        </Text>
         <div className="flex items-center gap-2">
           <Input
             id={inputId}
@@ -87,23 +94,38 @@ export function RunSeveralForm({
             }}
             className="w-20"
           />
-          <span className="text-body-sm text-fg-secondary">times</span>
+          <Text variant="body-sm" tone="secondary">
+            times
+          </Text>
         </div>
         {inputError !== null && (
-          <p id={errorId} role="alert" className="text-body-sm text-negative">
+          <Text id={errorId} role="alert" as="p" variant="body-sm" tone="negative">
             {inputError}
-          </p>
+          </Text>
         )}
       </div>
-      <fieldset className="grid grid-cols-2 gap-1 rounded-md border border-line bg-page p-0.5">
+      <Box
+        as="fieldset"
+        radius="md"
+        borderSide="all"
+        border="default"
+        surface="page"
+        className="grid grid-cols-2 gap-1 p-0.5"
+      >
         <legend className="sr-only">How the runs start</legend>
         {PACE_OPTIONS.map(option => (
-          <label
+          <HStack
+            as="label"
             key={option.pace}
-            className={cn(
-              'flex h-7 cursor-pointer items-center justify-center rounded-sm px-2 text-center text-body-sm whitespace-nowrap text-fg-secondary transition-colors hover:text-fg has-focus-visible:ring-2 has-focus-visible:ring-line-strong max-sm:h-10',
-              pace === option.pace && 'bg-overlay text-fg',
-            )}
+            align="center"
+            justify="center"
+            radius="sm"
+            variant="body-sm"
+            tone={pace === option.pace ? 'fg' : 'secondary'}
+            hoverTone="fg"
+            surface={pace === option.pace ? 'overlay' : undefined}
+            hasInnerFocusRing
+            className="h-7 cursor-pointer px-2 text-center whitespace-nowrap transition-colors max-sm:h-10"
           >
             <input
               type="radio"
@@ -114,14 +136,14 @@ export function RunSeveralForm({
               className="sr-only"
             />
             {option.label}
-          </label>
+          </HStack>
         ))}
-      </fieldset>
+      </Box>
       {/* Errors from the daemon, such as a routine that is running, are not about the number. */}
       {inputError === null && error !== null && (
-        <p role="alert" className="text-body-sm wrap-break-word text-negative">
+        <Text role="alert" as="p" variant="body-sm" tone="negative" className="wrap-break-word">
           {error}
-        </p>
+        </Text>
       )}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="tertiary" size="small" onClick={onCancel}>

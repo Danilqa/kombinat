@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { RelativeTime } from 'design-system';
+import { RelativeTime, Text, VStack } from 'design-system';
 import { getInboxRunSummary } from 'domains/inbox/utils';
 import type { ChainLink } from 'domains/routine/types';
 import { RunStatusBadge } from '@web-app/domains/run/components';
@@ -14,31 +14,42 @@ export function ChainRunRow({ link }: ChainRunRowProps) {
   if (run === null) {
     return (
       <li className="flex min-w-0 items-center gap-2 px-4 py-3">
-        <span className="truncate text-body font-medium text-fg">{link.name}</span>
-        <span className="ml-auto shrink-0 pl-2 text-body-sm text-fg-muted">No runs yet</span>
+        <Text variant="body" weight="medium" tone="fg" className="truncate">
+          {link.name}
+        </Text>
+        <Text variant="body-sm" tone="muted" className="ml-auto shrink-0 pl-2">
+          No runs yet
+        </Text>
       </li>
     );
   }
   const summary = getInboxRunSummary(run);
   return (
     <li>
-      <Link
-        to={getRunPath(run.routine, run.id)}
-        className="flex min-w-0 flex-col gap-0.5 px-4 py-3 transition-colors hover:bg-hover focus-visible:bg-hover"
+      <VStack
+        asChild
+        hoverSurface="hover"
+        focusSurface="hover"
+        gap="0.5"
+        className="min-w-0 px-4 py-3 transition-colors"
       >
-        <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-body font-medium text-fg">{link.name}</span>
-          <RunStatusBadge run={run} />
-          <span className="ml-auto shrink-0 pl-2 text-body-sm text-fg-muted">
-            <RelativeTime iso={run.endedAt ?? run.startedAt} />
+        <Link to={getRunPath(run.routine, run.id)}>
+          <span className="flex min-w-0 items-center gap-2">
+            <Text variant="body" weight="medium" tone="fg" className="truncate">
+              {link.name}
+            </Text>
+            <RunStatusBadge run={run} />
+            <Text variant="body-sm" tone="muted" className="ml-auto shrink-0 pl-2">
+              <RelativeTime iso={run.endedAt ?? run.startedAt} />
+            </Text>
           </span>
-        </span>
-        {summary && (
-          <span className="truncate text-body-sm text-fg-secondary" title={summary}>
-            {summary}
-          </span>
-        )}
-      </Link>
+          {summary && (
+            <Text variant="body-sm" tone="secondary" className="truncate" title={summary}>
+              {summary}
+            </Text>
+          )}
+        </Link>
+      </VStack>
     </li>
   );
 }

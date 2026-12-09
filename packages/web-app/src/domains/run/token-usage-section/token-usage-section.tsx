@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { Card, DayBar, Icon, SectionHeader, Stat, cn } from 'design-system';
+import { Card, DayBar, HStack, Icon, SectionHeader, Stat, Text, cn } from 'design-system';
 import type { TokenCounts, TokenDay, TokenUsage } from 'domains/run/types';
 import { formatTokens, formatTokenShare, getTokenTotal, parseLocalDate } from 'domains/run/utils';
 import { formatDayMonth, formatWeekday } from 'utils/date-time';
@@ -51,12 +51,17 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
           </SectionHeader.Aside>
         }
       >
-        <button
+        <HStack
           type="button"
           aria-expanded={isOpen}
           aria-controls={PANEL_ID}
           onClick={() => setIsOpen(!isOpen)}
-          className="group tap-area flex cursor-pointer items-center gap-1.5 rounded-sm transition-colors hover:text-fg"
+          as="button"
+          radius="sm"
+          hoverTone="fg"
+          align="center"
+          gap="1.5"
+          className="group tap-area cursor-pointer transition-colors"
         >
           Tokens, last 7 days
           <Icon
@@ -69,7 +74,7 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
               isOpen && 'rotate-180',
             )}
           />
-        </button>
+        </HStack>
       </SectionHeader.Root>
       {isOpen && (
         <Card.Root id={PANEL_ID} className="animate-in duration-md fade-in">
@@ -94,14 +99,25 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
               ))}
             </ol>
           </div>
-          <dl className="flex flex-wrap gap-x-6 gap-y-1 border-t border-line-faint px-4 py-3 text-body-sm">
+          <HStack
+            as="dl"
+            borderSide="top"
+            border="faint"
+            variant="body-sm"
+            isWrapping
+            className="gap-x-6 gap-y-1 px-4 py-3"
+          >
             {TOKEN_KINDS.map(([kind, label]) => (
               <div key={kind} className="flex gap-1.5">
-                <dt className="text-fg-muted">{label}</dt>
-                <dd className="text-fg tabular-nums">{formatTokens(usage.counts[kind])}</dd>
+                <Text as="dt" tone="muted">
+                  {label}
+                </Text>
+                <Text as="dd" tone="fg" isNumeric>
+                  {formatTokens(usage.counts[kind])}
+                </Text>
               </div>
             ))}
-          </dl>
+          </HStack>
         </Card.Root>
       )}
     </section>

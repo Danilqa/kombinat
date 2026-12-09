@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { EmptyState, RelativeTime, Table, cn } from 'design-system';
+import { EmptyState, RelativeTime, Table, Text, cn } from 'design-system';
 import type { RunRecord } from 'domains/run/types';
 import { formatTokens, getTokenTotal, getTriggerLabel } from 'domains/run/utils';
 import { formatDayTime } from 'utils/date-time';
@@ -92,13 +92,11 @@ export function RunsTable({ runs, total, hasRoutineColumn, onEndReached }: RunsT
         <>
           {hasRoutineColumn && (
             <Table.Cell className="truncate">
-              <Link
-                to={getRoutinePath(run.routine)}
-                title={run.routine}
-                className="text-body font-medium text-fg underline-offset-4 hover:underline"
-              >
-                {run.routine}
-              </Link>
+              <Text asChild hasHoverUnderline variant="body" weight="medium" tone="fg">
+                <Link to={getRoutinePath(run.routine)} title={run.routine}>
+                  {run.routine}
+                </Link>
+              </Text>
             </Table.Cell>
           )}
           <Table.Cell>
@@ -108,24 +106,26 @@ export function RunsTable({ runs, total, hasRoutineColumn, onEndReached }: RunsT
             </span>
           </Table.Cell>
           <Table.Cell>
-            <Link
-              to={getRunPath(run.routine, run.id)}
-              className={cn(
-                'font-mono text-body-sm underline-offset-4 transition-colors hover:underline',
-                hasRoutineColumn ? 'text-fg-secondary hover:text-fg' : 'text-fg',
-              )}
+            <Text
+              asChild
+              font="mono"
+              variant="body-sm"
+              hasHoverUnderline
+              tone={hasRoutineColumn ? 'secondary' : 'fg'}
+              hoverTone={hasRoutineColumn ? 'fg' : undefined}
+              className="transition-colors"
             >
-              {run.id}
-            </Link>
+              <Link to={getRunPath(run.routine, run.id)}>{run.id}</Link>
+            </Text>
           </Table.Cell>
           <Table.Cell tone="secondary" className="max-sm:hidden">
             {getTriggerLabel(run.trigger)}
           </Table.Cell>
           <Table.Cell tone="secondary">
             <RelativeTime iso={run.startedAt} className="block w-fit" />
-            <span aria-hidden="true" className="block text-body-sm text-fg-muted tabular-nums">
+            <Text aria-hidden="true" variant="body-sm" tone="muted" isNumeric className="block">
               {formatDayTime(run.startedAt)}
-            </span>
+            </Text>
           </Table.Cell>
           <Table.Cell align="end">
             <RunDuration run={run} />

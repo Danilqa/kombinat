@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { match } from 'ts-pattern';
-import { Button, ErrorState, cn, Icon } from 'design-system';
+import { Box, Button, ErrorState, HStack, Icon, Text, cn } from 'design-system';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { countOverlapPairs } from 'domains/calendar/utils';
 import { useStoredBoolean } from '@web-app/hooks';
@@ -142,28 +142,43 @@ export function WeekCalendar() {
   return (
     <>
       {currentWeek.error && <ErrorState message={currentWeek.error.message} />}
-      <div
+      <Text
+        as="div"
+        tone="fg"
         className={cn(
-          'text-fg [--hour-height:48px] max-sm:[--hour-height:60px]',
+          '[--hour-height:48px] max-sm:[--hour-height:60px]',
           isDetailed && '[--hour-height:120px]',
         )}
       >
-        <div className="sticky top-below-headers z-floating bg-page">
-          <div className="rounded-t-xl border-x border-t border-line bg-surface">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-              <h2 aria-live="polite" className="text-title-md text-fg tabular-nums">
+        <Box surface="page" className="sticky top-below-headers z-floating">
+          <Box radius="top-xl" borderSide="x-top" border="default" surface="surface">
+            <HStack
+              borderSide="bottom"
+              border="default"
+              isWrapping
+              align="center"
+              justify="between"
+              gap="3"
+              className="px-4 py-3"
+            >
+              <Text aria-live="polite" as="h2" variant="title-md" tone="fg" isNumeric>
                 <span
                   key={visiblePeriodStart.toISOString()}
                   className="inline-block animate-in duration-md fade-in"
                 >
                   {formatViewHeading(visibleDay, headingView)}
                 </span>
-              </h2>
+              </Text>
               <div className="flex items-center gap-1">
                 {!isPhone && (
                   <>
                     <CalendarViewSwitch view={view} onViewChange={showView} />
-                    <span aria-hidden="true" className="mx-1 h-4 w-px bg-line-strong" />
+                    <Box
+                      aria-hidden="true"
+                      as="span"
+                      surface="line-strong"
+                      className="mx-1 h-4 w-px"
+                    />
                   </>
                 )}
                 <Button
@@ -205,8 +220,8 @@ export function WeekCalendar() {
                   onHighlightOverlapsChange={setIsHighlightingOverlaps}
                 />
               </div>
-            </div>
-            <div className="border-b border-line">
+            </HStack>
+            <Box borderSide="bottom" border="default">
               {!isPhone && (
                 <div className="flex pr-2">
                   <div className="w-14 shrink-0" />
@@ -239,21 +254,25 @@ export function WeekCalendar() {
                   onSelect={index => setSelectedDay(addDays(visibleWeekStart, index))}
                 />
               )}
-            </div>
-          </div>
-        </div>
-        <div className="rounded-b-xl border-x border-b border-line bg-surface">
+            </Box>
+          </Box>
+        </Box>
+        <Box radius="bottom-xl" borderSide="x-bottom" border="default" surface="surface">
           <div className="py-2 pr-2">
-            <div className="flex h-[calc(var(--hour-height)*24)] border-b border-line-faint">
+            <HStack borderSide="bottom" border="faint" className="h-[calc(var(--hour-height)*24)]">
               <div className="relative w-12 shrink-0 sm:w-14">
                 {HOURS.map(hour => (
-                  <span
+                  <Text
                     key={hour}
-                    className="absolute right-2 -translate-y-1/2 text-caption font-normal text-fg-muted tabular-nums"
+                    variant="caption"
+                    weight="normal"
+                    tone="muted"
+                    isNumeric
+                    className="absolute right-2 -translate-y-1/2"
                     style={{ top: getLengthForMinutes(hour * 60) }}
                   >
                     {formatHour(hour)}
-                  </span>
+                  </Text>
                 ))}
               </div>
               <div
@@ -272,11 +291,11 @@ export function WeekCalendar() {
                   />
                 ))}
               </div>
-            </div>
+            </HStack>
           </div>
           <CalendarLegend isHighlightingOverlaps={isHighlightingOverlaps} />
-        </div>
-      </div>
+        </Box>
+      </Text>
     </>
   );
 }

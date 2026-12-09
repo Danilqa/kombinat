@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Stat } from 'design-system';
+import { Box, Stat, Text } from 'design-system';
 import { ESTIMATE_RUNS, MIN_FORECAST_USED_RATIO } from 'domains/calendar/constants';
 import type { PlanEstimate, PlanForecast, RoutineForecast } from 'domains/calendar/types';
 import { formatClock, formatRelativeCompact, formatSpan, formatWeekday } from 'utils/date-time';
@@ -63,13 +63,11 @@ interface RoutineLinkProps {
 
 function RoutineLink({ routine }: RoutineLinkProps) {
   return (
-    <Link
-      to={getRoutinePath(routine)}
-      title={routine}
-      className="truncate font-mono text-body-sm text-fg underline-offset-4 hover:underline"
-    >
-      {routine}
-    </Link>
+    <Text asChild hasHoverUnderline font="mono" variant="body-sm" tone="fg" className="truncate">
+      <Link to={getRoutinePath(routine)} title={routine}>
+        {routine}
+      </Link>
+    </Text>
   );
 }
 
@@ -82,23 +80,31 @@ function WaitingRuns({ estimate }: WaitingRunsProps) {
   const hiddenCount = estimate.waitingRunCount - shown.length;
   return (
     <section className="min-w-0 space-y-2">
-      <h3 className="text-body-sm font-medium text-fg">
+      <Text as="h3" variant="body-sm" weight="medium" tone="fg">
         {formatRunCount(estimate.waitingRunCount, 'planned run')} would wait for the reset
-      </h3>
+      </Text>
       <ul className="space-y-1.5">
         {shown.map(run => (
           <li key={`${run.routine}:${run.start}`} className="flex min-w-0 items-baseline gap-3">
-            <time
+            <Text
               dateTime={run.start}
-              className="w-20 shrink-0 text-body-sm text-fg-muted tabular-nums"
+              as="time"
+              variant="body-sm"
+              tone="muted"
+              isNumeric
+              className="w-20 shrink-0"
             >
               {formatWeekTime(run.start)}
-            </time>
+            </Text>
             <RoutineLink routine={run.routine} />
           </li>
         ))}
       </ul>
-      {hiddenCount > 0 && <p className="text-body-sm text-fg-muted">and {hiddenCount} more</p>}
+      {hiddenCount > 0 && (
+        <Text as="p" variant="body-sm" tone="muted">
+          and {hiddenCount} more
+        </Text>
+      )}
     </section>
   );
 }
@@ -112,20 +118,31 @@ function TopRoutines({ routines }: TopRoutinesProps) {
   const largest = shown[0]?.ratio ?? 0;
   return (
     <section className="min-w-0 space-y-2">
-      <h3 className="text-body-sm font-medium text-fg">Most of the forecast</h3>
+      <Text as="h3" variant="body-sm" weight="medium" tone="fg">
+        Most of the forecast
+      </Text>
       <ul className="space-y-2">
         {shown.map(routine => (
           <li key={routine.routine} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
             <RoutineLink routine={routine.routine} />
-            <span className="text-body-sm text-fg-secondary tabular-nums">
+            <Text variant="body-sm" tone="secondary" isNumeric>
               {formatShare(routine.ratio)} · {formatRunCount(routine.runs, 'run')}
-            </span>
-            <span aria-hidden="true" className="col-span-2 mt-1 h-1 rounded-full bg-line">
-              <span
-                className="block h-full rounded-full bg-fg-faint"
+            </Text>
+            <Box
+              aria-hidden="true"
+              as="span"
+              radius="full"
+              surface="line"
+              className="col-span-2 mt-1 h-1"
+            >
+              <Box
+                as="span"
+                radius="full"
+                surface="fg-faint"
+                className="block h-full"
                 style={{ width: largest === 0 ? 0 : `${(routine.ratio / largest) * 100}%` }}
               />
-            </span>
+            </Box>
           </li>
         ))}
       </ul>
@@ -139,7 +156,13 @@ interface EstimateNotesProps {
 
 function EstimateNotes({ estimate }: EstimateNotesProps) {
   return (
-    <div className="space-y-1 border-t border-line pt-3 text-body-sm text-fg-muted">
+    <Box
+      borderSide="top"
+      border="default"
+      variant="body-sm"
+      tone="muted"
+      className="space-y-1 pt-3"
+    >
       <p>
         Estimated from each routine’s last {ESTIMATE_RUNS} runs and what this week’s runs used so
         far. Your own Claude sessions count too.
@@ -153,7 +176,7 @@ function EstimateNotes({ estimate }: EstimateNotesProps) {
       {estimate.waitingRunCount > 0 && (
         <p>To stay under the limit, move a run, pick a smaller model or use another account.</p>
       )}
-    </div>
+    </Box>
   );
 }
 
@@ -166,7 +189,11 @@ export function AccountForecast({ forecast, label }: AccountForecastProps) {
   const { estimate } = forecast;
   return (
     <section className="space-y-4 p-4">
-      {label !== null && <h3 className="text-body font-medium break-all text-fg">{label}</h3>}
+      {label !== null && (
+        <Text as="h3" variant="body" weight="medium" tone="fg" className="break-all">
+          {label}
+        </Text>
+      )}
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
         <Stat
           label="Used now"
@@ -195,11 +222,11 @@ export function AccountForecast({ forecast, label }: AccountForecastProps) {
         )}
       </dl>
       {estimate === null && (
-        <p className="text-body-sm text-fg-muted">
+        <Text as="p" variant="body-sm" tone="muted">
           {forecast.usedRatio < MIN_FORECAST_USED_RATIO
             ? `Not enough of the weekly limit used to forecast yet. It starts once ${percentFormatter.format(MIN_FORECAST_USED_RATIO)} is used.`
             : 'No Claude runs this week to forecast from yet. It starts after the next one.'}
-        </p>
+        </Text>
       )}
       {estimate !== null && (
         <>

@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import { X } from 'lucide-react';
-import { Button, Card, SectionHeader } from 'design-system';
+import { Box, Button, Card, SectionHeader, Text } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import type { QueuedRun } from 'domains/run/types';
 import { useCancelQueuedRuns } from '../queries';
@@ -36,9 +36,9 @@ export function QueuedRunsSection({ routine, queuedRuns, runNowRef }: QueuedRuns
       </SectionHeader.Root>
       <Card.Root>
         <div className="flex min-h-11 items-center justify-between gap-3 px-4 py-1.5">
-          <p className="min-w-0 text-body-sm text-fg-secondary">
+          <Text as="p" variant="body-sm" tone="secondary" className="min-w-0">
             {getQueuedRunsNote(first.maxParallel)}
-          </p>
+          </Text>
           <Button
             variant="tertiary"
             size="small"
@@ -55,9 +55,17 @@ export function QueuedRunsSection({ routine, queuedRuns, runNowRef }: QueuedRuns
           </Button>
         </div>
         {cancel.error && (
-          <p role="alert" className="border-t border-line px-4 py-2.5 text-body-sm text-negative">
+          <Box
+            role="alert"
+            as="p"
+            borderSide="top"
+            border="default"
+            variant="body-sm"
+            tone="negative"
+            className="px-4 py-2.5"
+          >
             {cancel.error.message}
-          </p>
+          </Box>
         )}
       </Card.Root>
     </section>

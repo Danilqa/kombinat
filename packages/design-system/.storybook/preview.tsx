@@ -9,7 +9,7 @@ const preview: Preview = {
     a11y: { test: 'error' },
     backgrounds: { disabled: true },
     docs: { theme },
-    options: { storySort: { order: ['Guidelines', 'Foundations', 'Components'] } },
+    options: { storySort: { order: ['Guidelines', 'Foundations', 'Primitives', 'Components'] } },
   },
   tags: ['autodocs'],
   decorators: [

@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';
-import { Badge, type BadgeVariant, EmptyState, RelativeTime } from 'design-system';
+import { Badge, type BadgeVariant, Box, EmptyState, RelativeTime, Text } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import type { WebhookCall, WebhookCallOutcome } from 'domains/webhook/types';
 import {
@@ -38,28 +38,49 @@ function WebhookCallRow({ routine, call }: WebhookCallRowProps) {
           {getWebhookCallStatusLabel(call)}
         </Badge>
         {runId !== null ? (
-          <Link
-            to={getRunPath(routine, runId)}
-            className="truncate text-body font-medium text-fg underline-offset-4 hover:underline"
+          <Text
+            asChild
+            hasHoverUnderline
+            variant="body"
+            weight="medium"
+            tone="fg"
+            className="truncate"
           >
-            {label}
-          </Link>
+            <Link to={getRunPath(routine, runId)}>{label}</Link>
+          </Text>
         ) : (
-          <span className="truncate text-body font-medium text-fg">{label}</span>
+          <Text variant="body" weight="medium" tone="fg" className="truncate">
+            {label}
+          </Text>
         )}
-        <span className="ml-auto shrink-0 pl-2 text-body-sm text-fg-muted tabular-nums max-sm:ml-0 max-sm:basis-full max-sm:pl-0">
+        <Text
+          variant="body-sm"
+          tone="muted"
+          isNumeric
+          className="ml-auto shrink-0 pl-2 max-sm:ml-0 max-sm:basis-full max-sm:pl-0"
+        >
           <RelativeTime iso={call.receivedAt} /> · {formatPayloadSize(call.bytes)}
-        </span>
+        </Text>
       </div>
       {call.reason !== null && (
-        <p className="text-body-sm wrap-break-word text-negative">{call.reason}</p>
+        <Text as="p" variant="body-sm" tone="negative" className="wrap-break-word">
+          {call.reason}
+        </Text>
       )}
       {call.preview === '' ? (
-        <p className="text-body-sm text-fg-muted">Empty body</p>
+        <Text as="p" variant="body-sm" tone="muted">
+          Empty body
+        </Text>
       ) : (
-        <pre className="line-clamp-3 font-mono text-caption break-all whitespace-pre-wrap text-fg-secondary">
+        <Text
+          as="pre"
+          font="mono"
+          variant="caption"
+          tone="secondary"
+          className="line-clamp-3 break-all whitespace-pre-wrap"
+        >
           {call.preview}
-        </pre>
+        </Text>
       )}
     </li>
   );
@@ -77,7 +98,11 @@ export function WebhookCallsList({ routine, calls, hasWebhook }: WebhookCallsLis
       <EmptyState>
         {hasWebhook ? (
           <>
-            Calls to <code className="font-mono">POST {getWebhookPath(routine)}</code> show up here.
+            Calls to{' '}
+            <Text as="code" font="mono">
+              POST {getWebhookPath(routine)}
+            </Text>{' '}
+            show up here.
           </>
         ) : (
           'The new items of its poll show up here.'
@@ -86,10 +111,10 @@ export function WebhookCallsList({ routine, calls, hasWebhook }: WebhookCallsLis
     );
   }
   return (
-    <ul aria-label="Webhook calls" className="divide-y divide-line">
+    <Box aria-label="Webhook calls" as="ul" divider="default">
       {calls.map(call => (
         <WebhookCallRow key={call.id} routine={routine} call={call} />
       ))}
-    </ul>
+    </Box>
   );
 }

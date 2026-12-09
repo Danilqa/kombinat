@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Card, EmptyState, Table, SectionHeader } from 'design-system';
+import { Box, Card, EmptyState, SectionHeader, Table, Text } from 'design-system';
 import type { Insights, InsightsRoutine } from 'domains/insights/types';
 import { formatTokens, formatTokenShare } from 'domains/run/utils';
 import { formatDuration } from 'utils/date-time';
@@ -12,12 +12,14 @@ interface ShareBarProps {
 
 function ShareBar({ share }: ShareBarProps) {
   return (
-    <div aria-hidden="true" className="mt-1.5 h-1 w-full max-w-48 rounded-full bg-line">
-      <div
-        className="h-full rounded-full bg-fg-faint"
+    <Box aria-hidden="true" radius="full" surface="line" className="mt-1.5 h-1 w-full max-w-48">
+      <Box
+        radius="full"
+        surface="fg-faint"
+        className="h-full"
         style={{ width: share === 0 ? 0 : `max(${share * 100}%, 2px)` }}
       />
-    </div>
+    </Box>
   );
 }
 
@@ -31,13 +33,15 @@ function RoutineRow({ routine }: RoutineRowProps) {
   return (
     <Table.Row onClick={getRowClickHandler(path)}>
       <Table.Cell className="w-full max-w-0">
-        <Link
-          to={path}
-          className="block truncate font-medium underline-offset-4 hover:underline"
-          title={routine.routine}
-        >
-          {routine.routine}
-        </Link>
+        <Text asChild hasHoverUnderline weight="medium" className="block truncate">
+          <Link
+            to={path}
+
+            title={routine.routine}
+          >
+            {routine.routine}
+          </Link>
+        </Text>
         <ShareBar share={routine.share} />
       </Table.Cell>
       <Table.Cell align="end">

@@ -1,6 +1,6 @@
 import { Settings } from 'lucide-react';
 
-import { Button, DropdownMenu, Icon } from 'design-system';
+import { Button, DropdownMenu, Icon, Text } from 'design-system';
 import { RUN_RETENTION_DAYS_OPTIONS } from 'domains/settings/constants';
 import { getRunRetentionLabel } from 'domains/settings/utils';
 import { useSettings, useUpdateRunRetention } from '../queries';
@@ -19,13 +19,15 @@ export function RunRetentionMenu() {
   return (
     <>
       {error && (
-        <span
+        <Text
           role="alert"
-          className="max-w-56 animate-in truncate text-body-sm text-negative duration-md fade-in"
+          variant="body-sm"
+          tone="negative"
+          className="max-w-56 animate-in truncate duration-md fade-in"
           title={error.message}
         >
           {error.message}
-        </span>
+        </Text>
       )}
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
@@ -48,10 +50,16 @@ export function RunRetentionMenu() {
               </DropdownMenu.RadioItem>
             ))}
           </DropdownMenu.RadioGroup>
-          <p className="px-2.5 pt-1 pb-1.5 text-caption font-normal text-fg-muted">
+          <Text
+            as="p"
+            variant="caption"
+            weight="normal"
+            tone="muted"
+            className="px-2.5 pt-1 pb-1.5"
+          >
             Older runs and webhook calls are deleted right away, except the last run of each
             routine.
-          </p>
+          </Text>
         </DropdownMenu.Content>
       </DropdownMenu.Root>
     </>

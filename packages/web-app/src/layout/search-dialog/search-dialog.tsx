@@ -1,7 +1,7 @@
 import { History, Loader, Play, Search, Workflow } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Badge, Command, Kbd, useDebouncedValue, useLiveText, Icon } from 'design-system';
+import { Badge, Command, Icon, Kbd, Text, useDebouncedValue, useLiveText } from 'design-system';
 import type { RoutineSummary } from 'domains/routine/types';
 import type { RunRecord } from 'domains/run/types';
 import { formatRelativeCompact } from 'utils/date-time';
@@ -58,8 +58,12 @@ function RoutineItem({ routine, onSelect }: RoutineItemProps) {
   return (
     <Command.Item value={toRoutineValue(routine)} onSelect={onSelect}>
       <Workflow aria-hidden="true" />
-      <span className="max-w-1/2 truncate font-medium text-fg">{routine.name}</span>
-      <span className="min-w-0 flex-1 truncate text-fg-muted">{routine.description}</span>
+      <Text weight="medium" tone="fg" className="max-w-1/2 truncate">
+        {routine.name}
+      </Text>
+      <Text tone="muted" className="min-w-0 flex-1 truncate">
+        {routine.description}
+      </Text>
       {!routine.enabled && (
         <Badge size="small" variant="ghost">
           Disabled
@@ -85,18 +89,27 @@ function RunItem({ run, excerpt, onSelect }: RunItemProps) {
       <History aria-hidden="true" />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
-          <span className="max-w-3/5 shrink-0 truncate font-medium text-fg">{run.routine}</span>
-          <span className="min-w-0 truncate font-mono text-body-sm text-fg-muted max-sm:hidden">
+          <Text weight="medium" tone="fg" className="max-w-3/5 shrink-0 truncate">
+            {run.routine}
+          </Text>
+          <Text
+            font="mono"
+            variant="body-sm"
+            tone="muted"
+            className="min-w-0 truncate max-sm:hidden"
+          >
             {run.id}
-          </span>
+          </Text>
         </span>
         {excerpt !== null && (
-          <span className="block truncate text-body-sm text-fg-muted">{excerpt}</span>
+          <Text variant="body-sm" tone="muted" className="block truncate">
+            {excerpt}
+          </Text>
         )}
       </span>
-      <span className="shrink-0 text-body-sm text-fg-muted tabular-nums max-sm:hidden">
+      <Text variant="body-sm" tone="muted" isNumeric className="shrink-0 max-sm:hidden">
         {startedAgo}
-      </span>
+      </Text>
       <RunStatusBadge run={run} />
     </Command.Item>
   );
@@ -117,10 +130,14 @@ function RunNowItem({ routine, isStarting, isDisabled, onSelect }: RunNowItemPro
       onSelect={onSelect}
     >
       {isStarting ? <Icon icon={Loader} spin="regular" /> : <Icon icon={Play} isFilled />}
-      <span className="min-w-0 flex-1 truncate text-fg">
-        Run <span className="font-medium">{routine.name}</span> now
-      </span>
-      {routine.running && <span className="text-body-sm text-fg-muted">Running</span>}
+      <Text tone="fg" className="min-w-0 flex-1 truncate">
+        Run <Text weight="medium">{routine.name}</Text> now
+      </Text>
+      {routine.running && (
+        <Text variant="body-sm" tone="muted">
+          Running
+        </Text>
+      )}
     </Command.Item>
   );
 }
@@ -194,9 +211,9 @@ function SearchPanel({ onClose }: SearchPanelProps) {
           <Search aria-hidden="true" />
           Search
         </Badge>
-        <span className="flex items-center gap-1.5 text-body-sm text-fg-muted max-sm:hidden">
+        <Text variant="body-sm" tone="muted" className="flex items-center gap-1.5 max-sm:hidden">
           <Kbd>↵</Kbd> to open, <Kbd>esc</Kbd> to close
-        </span>
+        </Text>
       </Command.Header>
       <Command.Input
         value={search}
@@ -204,9 +221,9 @@ function SearchPanel({ onClose }: SearchPanelProps) {
         placeholder="Search routines, runs and pages"
       />
       {error && (
-        <p role="alert" className="m-1.5 px-2.5 py-2 text-body text-negative">
+        <Text role="alert" as="p" variant="body" tone="negative" className="m-1.5 px-2.5 py-2">
           {error.message}
-        </p>
+        </Text>
       )}
       {isLoadingRuns ? (
         foundRuns.length === 0 && <Command.Loading>Searching runs…</Command.Loading>
@@ -249,7 +266,7 @@ function SearchPanel({ onClose }: SearchPanelProps) {
                 onSelect={() => openPage(item.to)}
               >
                 <item.icon aria-hidden="true" />
-                <span className="text-fg">{item.label}</span>
+                <Text tone="fg">{item.label}</Text>
               </Command.Item>
             ))}
           </Command.Group>

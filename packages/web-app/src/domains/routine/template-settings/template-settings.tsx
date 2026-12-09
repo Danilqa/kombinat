@@ -1,4 +1,4 @@
-import { DetailList, type DetailEntry } from 'design-system';
+import { type DetailEntry, DetailList } from 'design-system';
 import type { RoutineTemplate } from 'domains/routine/types';
 import { getRetriesLabel } from 'domains/run/utils';
 
