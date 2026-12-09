@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { preparePage, settlePage } from './prepare-page';
 import { WEBSITE_URL } from './servers';
 
@@ -16,16 +16,28 @@ const PAGES = [
   '/templates/on-call-engineer',
 ];
 
+async function getSettledHeight(page: Page): Promise<number> {
+  await expect(page.getByRole('status').filter({ hasText: 'Loading…' })).toHaveCount(0);
+  let height = 0;
+  await expect
+    .poll(
+      async () => {
+        const previous = height;
+        height = await page.evaluate(() => document.documentElement.scrollHeight);
+        return height === previous;
+      },
+      { intervals: [500] },
+    )
+    .toBe(true);
+  return height;
+}
+
 for (const path of PAGES) {
   test(`page ${path}`, async ({ page }) => {
     await preparePage(page, WEBSITE_URL);
     await page.goto(`${WEBSITE_URL}${path}`, { waitUntil: 'networkidle' });
-    await page.setViewportSize(
-      await page.evaluate(() => ({
-        width: window.innerWidth,
-        height: document.documentElement.scrollHeight,
-      })),
-    );
+    const width = await page.evaluate(() => window.innerWidth);
+    await page.setViewportSize({ width, height: await getSettledHeight(page) });
     await settlePage(page);
     const name = path === '/' ? 'home' : path.slice(1).replaceAll('/', '--');
     await expect(page).toHaveScreenshot(`${name}.png`);
