@@ -1,5 +1,6 @@
-import { match, P } from 'ts-pattern';
+import { match } from 'ts-pattern';
 
+import { API_ROUTES } from 'domains/api/routes';
 import { CLAUDE_MODELS } from 'domains/agent/constants';
 import type { AgentOption, PlanUsage } from 'domains/agent/types';
 import { checkHasAccount } from 'domains/agent/utils';
@@ -61,6 +62,8 @@ import { findRoutineTemplate } from 'domains/template/templates';
 import { checkCanUseAgent } from 'domains/template/utils';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from 'utils/date-time';
 import { parseJson } from 'utils/json';
+import { dispatchRoute, toPathSegments } from 'utils/route';
+import type { RouteHandlers, RouteTable } from 'utils/route';
 
 import { HOME, STATE_DIR } from './constants';
 import { createDemoHistory } from './history';
@@ -73,7 +76,17 @@ export interface ApiResponse {
   body: unknown;
 }
 
-type ApiRequest = [method: string, segments: string[]];
+interface DemoRequest {
+  url: URL;
+  body: string;
+  now: Date;
+}
+
+type DemoHandlers<Routes extends RouteTable<Routes>> = RouteHandlers<
+  Routes,
+  DemoRequest,
+  ApiResponse
+>;
 
 export interface DemoApi {
   respond(method: string, url: URL, body: string, now?: Date): ApiResponse;
@@ -98,6 +111,8 @@ const RELEASE_UPDATE: ReleaseUpdate = {
 
 const ok = (body: unknown): ApiResponse => ({ status: 200, body });
 const fail = (status: number, error: string): ApiResponse => ({ status, body: { error } });
+
+const respondNotInDemo = (): ApiResponse => fail(404, 'Not found');
 
 function createFreeRunId(at: Date, taken: Set<RunId>): RunId {
   const id = createRunId(at, candidate => taken.has(candidate));
@@ -660,90 +675,78 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     return ok({ ok: true });
   }
 
-  function routeApi(request: ApiRequest, url: URL, body: string, now: Date): ApiResponse {
-    return match(request)
-      .with(['GET', ['status']], () => ok(getStatus(now)))
-      .with(['GET', ['routines']], () => {
-        const runs = listRuns(now);
-        const tokenUsages = getTokenUsages(now, runs);
-        return ok(routines.map(routine => getSummary(routine, now, runs, tokenUsages)));
-      })
-      .with(['POST', ['routines']], () => addRoutine(body, now))
-      .with(['GET', ['routines', P.string]], ([, [, name]]) =>
-        withRoutine(routineNameSchema.parse(name), routine => ok(getRoutineDetail(routine, now))),
-      )
-      .with(['POST', ['routines', P.string, 'run']], ([, [, name]]) =>
-        withRoutine(routineNameSchema.parse(name), routine => startRun(routine, body, now)),
-      )
-      .with(['POST', ['routines', P.string, 'queued-runs', 'cancel']], ([, [, name]]) =>
-        withRoutine(routineNameSchema.parse(name), cancelQueuedRuns),
-      )
-      .with(['POST', ['routines', P.string, 'one-time-runs']], ([, [, name]]) =>
-        withRoutine(routineNameSchema.parse(name), routine =>
-          scheduleOneTimeRun(routine, body, now),
-        ),
-      )
-      .with(['POST', ['routines', P.string, 'one-time-runs', 'cancel']], ([, [, name]]) =>
-        withRoutine(routineNameSchema.parse(name), routine => cancelOneTimeRun(routine, body)),
-      )
-      .with(['PUT', ['routines', P.string, 'memory']], ([, [, name]]) =>
-        withRoutine(routineNameSchema.parse(name), routine => saveMemory(routine, body, now)),
-      )
-      .with(['GET', ['calendar']], () => getCalendar(url, now))
-      .with(['GET', ['calendar', 'forecast']], () => getPlanForecasts(now))
-      .with(['GET', ['inbox']], () => ok({ runs: listUnreadRuns(listRuns(now), inbox), notify }))
-      .with(['POST', ['inbox', 'read']], () => markRunsRead(body, now))
-      .with(['GET', ['insights']], () => getInsights(url, now))
-      .with(['PUT', ['inbox', 'notify', P.string]], ([, [, , name]]) =>
-        withRoutine(routineNameSchema.parse(name), routine => setNotifyLevel(routine, body)),
-      )
-      .with(['GET', ['agents']], () => ok(AGENT_OPTIONS))
-      .with(['GET', ['settings']], () => ok(settings))
-      .with(['PUT', ['settings']], () => updateSettings(body))
-      .with(['GET', ['releases']], () => ok(RELEASE_UPDATE))
-      .with(['GET', ['runs']], () => getRunsPage(url, now))
-      .with(['GET', ['runs', P.string, P.string]], ([, [, routine, id]]) => {
-        const run = findRun(routineNameSchema.parse(routine), runIdSchema.parse(id), now);
-        return run === null ? fail(404, 'Run not found') : ok(run);
-      })
-      .with(['POST', ['runs', P.string, P.string, 'messages']], ([, [, name, id]]) =>
-        withRoutine(routineNameSchema.parse(name), routine => {
-          const run = findRun(routine.name, runIdSchema.parse(id), now);
-          return run === null ? fail(404, 'Run not found') : sendMessage(routine, run, body, now);
-        }),
-      )
-      .with(['POST', ['runs', P.string, P.string, 'blocked', 'allow']], ([, [, name, id]]) =>
-        withRoutine(routineNameSchema.parse(name), routine => {
-          const run = findRun(routine.name, runIdSchema.parse(id), now);
-          return run === null ? fail(404, 'Run not found') : allowBlockedActions(routine, run, now);
-        }),
-      )
-      .with(
-        ['POST', ['runs', P.string, P.string, 'wait', P.string]],
-        ([, [, name, id, , action]]) =>
-          withRoutine(routineNameSchema.parse(name), routine => {
-            const run = findRun(routine.name, runIdSchema.parse(id), now);
-            return run === null ? fail(404, 'Run not found') : sendWaitAction(run, action, now);
-          }),
-      )
-      .with(['POST', ['runs', P.string, P.string, 'worktree', 'remove']], ([, [, routine, id]]) => {
-        const run = findRun(routineNameSchema.parse(routine), runIdSchema.parse(id), now);
-        return run === null ? fail(404, 'Run not found') : removeWorktree(run);
-      })
-      .with(['GET', ['runs', P.string, P.string, 'transcript']], ([, [, routine, id]]) => {
-        const run = findRun(routineNameSchema.parse(routine), runIdSchema.parse(id), now);
-        const transcript = run && history.getTranscript(run.routine, run.id, now);
-        return transcript === null ? fail(404, 'Run not found') : ok(transcript);
-      })
-      .otherwise(() => fail(404, 'Not found'));
-  }
+  const handlers: DemoHandlers<typeof API_ROUTES> = {
+    getAgents: () => ok(AGENT_OPTIONS),
+    getDaemonStatus: (_, { now }) => ok(getStatus(now)),
+    getSettings: () => ok(settings),
+    updateSettings: (_, { body }) => updateSettings(body),
+    getReleaseUpdate: () => ok(RELEASE_UPDATE),
+    skipRelease: respondNotInDemo,
+    getRunsPage: (_, { url, now }) => getRunsPage(url, now),
+    getRun: ({ routine, id }, { now }) => {
+      const run = findRun(routineNameSchema.parse(routine), runIdSchema.parse(id), now);
+      return run === null ? fail(404, 'Run not found') : ok(run);
+    },
+    getRunTranscript: ({ routine, id }, { now }) => {
+      const run = findRun(routineNameSchema.parse(routine), runIdSchema.parse(id), now);
+      const transcript = run && history.getTranscript(run.routine, run.id, now);
+      return transcript === null ? fail(404, 'Run not found') : ok(transcript);
+    },
+    sendRunMessage: ({ routine: name, id }, { body, now }) =>
+      withRoutine(routineNameSchema.parse(name), routine => {
+        const run = findRun(routine.name, runIdSchema.parse(id), now);
+        return run === null ? fail(404, 'Run not found') : sendMessage(routine, run, body, now);
+      }),
+    allowBlockedActions: ({ routine: name, id }, { now }) =>
+      withRoutine(routineNameSchema.parse(name), routine => {
+        const run = findRun(routine.name, runIdSchema.parse(id), now);
+        return run === null ? fail(404, 'Run not found') : allowBlockedActions(routine, run, now);
+      }),
+    sendWaitAction: ({ routine: name, id, action }, { now }) =>
+      withRoutine(routineNameSchema.parse(name), routine => {
+        const run = findRun(routine.name, runIdSchema.parse(id), now);
+        return run === null ? fail(404, 'Run not found') : sendWaitAction(run, action, now);
+      }),
+    removeRunWorktree: ({ routine, id }, { now }) => {
+      const run = findRun(routineNameSchema.parse(routine), runIdSchema.parse(id), now);
+      return run === null ? fail(404, 'Run not found') : removeWorktree(run);
+    },
+    getRoutines: (_, { now }) => {
+      const runs = listRuns(now);
+      const tokenUsages = getTokenUsages(now, runs);
+      return ok(routines.map(routine => getSummary(routine, now, runs, tokenUsages)));
+    },
+    addRoutine: (_, { body, now }) => addRoutine(body, now),
+    getRoutine: ({ name }, { now }) =>
+      withRoutine(routineNameSchema.parse(name), routine => ok(getRoutineDetail(routine, now))),
+    startRoutineRun: ({ name }, { body, now }) =>
+      withRoutine(routineNameSchema.parse(name), routine => startRun(routine, body, now)),
+    cancelQueuedRuns: ({ name }) => withRoutine(routineNameSchema.parse(name), cancelQueuedRuns),
+    scheduleOneTimeRun: ({ name }, { body, now }) =>
+      withRoutine(routineNameSchema.parse(name), routine => scheduleOneTimeRun(routine, body, now)),
+    cancelOneTimeRun: ({ name }, { body }) =>
+      withRoutine(routineNameSchema.parse(name), routine => cancelOneTimeRun(routine, body)),
+    saveRoutineMemory: ({ name }, { body, now }) =>
+      withRoutine(routineNameSchema.parse(name), routine => saveMemory(routine, body, now)),
+    receiveWebhook: respondNotInDemo,
+    getCalendar: (_, { url, now }) => getCalendar(url, now),
+    getPlanForecasts: (_, { now }) => getPlanForecasts(now),
+    getInbox: (_, { now }) => ok({ runs: listUnreadRuns(listRuns(now), inbox), notify }),
+    markRunsRead: (_, { body, now }) => markRunsRead(body, now),
+    setNotifyLevel: ({ name }, { body }) =>
+      withRoutine(routineNameSchema.parse(name), routine => setNotifyLevel(routine, body)),
+    getInsights: (_, { url, now }) => getInsights(url, now),
+  };
 
   return {
     respond(method, url, body, now = new Date()) {
-      const segments = url.pathname.split('/').filter(Boolean).slice(1).map(decodeURIComponent);
+      const segments = toPathSegments(url.pathname).map(decodeURIComponent);
       startDueOneTimeRuns(now);
       startQueuedRuns(now);
-      return routeApi([method, segments], url, body, now);
+      return (
+        dispatchRoute(API_ROUTES, handlers, { method, segments }, { url, body, now }) ??
+        fail(404, 'Not found')
+      );
     },
   };
 }

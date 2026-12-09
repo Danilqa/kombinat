@@ -4,8 +4,9 @@ import { test, type TestContext } from 'node:test';
 
 import { isHTTPError } from 'ky';
 
-import { createApi } from './api';
+import { createApi, requestRoute } from './api';
 import { okSchema } from './response';
+import { defineRoute } from './route';
 
 const NETWORK_ERROR_MESSAGE = 'daemon not reachable';
 
@@ -178,4 +179,28 @@ test('an api made before fetch is replaced still calls the replacement', async t
   assert.equal(request.url, 'http://daemon.test/api/settings?a=1');
   assert.equal(request.headers.get('content-type'), 'application/json');
   assert.equal(await request.text(), '{"runRetentionDays":30}');
+});
+
+test('a request of a route takes its method and its path with the params', async t => {
+  const route = defineRoute({
+    method: 'PUT',
+    path: '/api/shelves/:shelf/note',
+    body: null,
+    response: okSchema,
+  });
+  const requests = fakeFetch(t, () => Response.json({ ok: true }));
+  const api = createApi({ baseUrl: 'http://daemon.test' });
+
+  assert.deepEqual(
+    await requestRoute(api, route, { shelf: 'top shelf' }, { json: { text: 'hi' } }).json(
+      route.response,
+    ),
+    { ok: true },
+  );
+
+  const [request] = requests;
+  assert.ok(request !== undefined);
+  assert.equal(request.method, 'PUT');
+  assert.equal(request.url, 'http://daemon.test/api/shelves/top%20shelf/note');
+  assert.equal(await request.text(), '{"text":"hi"}');
 });

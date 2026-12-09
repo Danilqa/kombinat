@@ -1,4 +1,5 @@
 import { NOTIFY_LEVELS } from 'domains/inbox/constants';
+import type { INBOX_ROUTES } from 'domains/inbox/routes';
 import { markReadRequestSchema, notifyRequestSchema } from 'domains/inbox/schemas';
 import {
   addReadRuns,
@@ -6,6 +7,7 @@ import {
   keepNotifyLevelsOf,
   listUnreadRuns,
 } from 'domains/inbox/utils';
+import { routineNameSchema } from 'domains/routine/ids';
 import { parseJson } from 'utils/json';
 
 import {
@@ -17,8 +19,8 @@ import {
 import { loadRoutines } from '../domains/routine/storage';
 import type { Routine } from '../domains/routine/types';
 import { listAllRuns } from '../domains/run/storage';
-import { fail, ok } from './response';
-import type { ApiResponse } from './response';
+import { fail, ok, withRoutine } from './response';
+import type { ApiHandlers, ApiResponse } from './response';
 
 export function getInbox(): ApiResponse {
   const routines = loadRoutines().map(routine => routine.name);
@@ -45,3 +47,12 @@ export function setNotifyLevel(routine: Routine, body: Buffer): ApiResponse {
   writeNotifyLevels(changeNotifyLevel(readNotifyLevels(), routine.name, request.data.level));
   return ok({ ok: true });
 }
+
+export const INBOX_HANDLERS: ApiHandlers<typeof INBOX_ROUTES> = {
+  getInbox: () => getInbox(),
+  markRunsRead: (_, context) => markRunsRead(context.request.body),
+  setNotifyLevel: ({ name }, context) =>
+    withRoutine(routineNameSchema.parse(name), routine =>
+      setNotifyLevel(routine, context.request.body),
+    ),
+};

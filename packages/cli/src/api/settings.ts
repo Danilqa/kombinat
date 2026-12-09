@@ -1,3 +1,4 @@
+import type { SETTINGS_ROUTES } from 'domains/settings/routes';
 import { settingsSchema } from 'domains/settings/schemas';
 import { parseJson } from 'utils/json';
 
@@ -5,7 +6,7 @@ import { deleteExpiredRuns } from '../domains/run/retention';
 import { readSettings, writeSettings } from '../domains/settings/storage';
 import { deleteExpiredWebhookCalls } from '../domains/webhook/call-log';
 import { fail, ok } from './response';
-import type { ApiResponse } from './response';
+import type { ApiHandlers, ApiResponse } from './response';
 
 export function getSettings(): ApiResponse {
   return ok(readSettings());
@@ -21,3 +22,8 @@ export function updateSettings(body: Buffer): ApiResponse {
   deleteExpiredWebhookCalls();
   return ok(settings.data);
 }
+
+export const SETTINGS_HANDLERS: ApiHandlers<typeof SETTINGS_ROUTES> = {
+  getSettings: () => getSettings(),
+  updateSettings: (_, context) => updateSettings(context.request.body),
+};

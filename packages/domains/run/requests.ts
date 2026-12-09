@@ -1,11 +1,9 @@
-import type { Api } from 'utils/api';
-import { okSchema } from 'utils/response';
+import { requestRoute, type Api } from 'utils/api';
 
 import type { RoutineName } from '../routine/ids';
-import { transcriptSchema } from '../transcript/schemas';
 import type { MessageTiming, Transcript } from '../transcript/types';
 import type { RunId } from './ids';
-import { runRecordSchema, runsPageSchema } from './schemas';
+import { RUN_ROUTES } from './routes';
 import type {
   RunRecord,
   RunsCursor,
@@ -14,28 +12,28 @@ import type {
   UsageLimitWaitAction,
 } from './types';
 
-function getRunApiPath(routine: RoutineName, id: RunId): string {
-  return `/api/runs/${encodeURIComponent(routine)}/${encodeURIComponent(id)}`;
-}
-
 export async function getRunsPage(
   api: Api,
   routine: RoutineName | null,
   cursor: RunsCursor | null,
 ): Promise<RunsPage> {
-  return api
-    .get('/api/runs', {
-      searchParams: { routine: routine ?? undefined, cursor: cursor ?? undefined },
-    })
-    .json(runsPageSchema);
+  const route = RUN_ROUTES.getRunsPage;
+  return requestRoute(
+    api,
+    route,
+    {},
+    { searchParams: { routine: routine ?? undefined, cursor: cursor ?? undefined } },
+  ).json(route.response);
 }
 
 export async function searchRuns(api: Api, search: string): Promise<RunsPage> {
-  return api.get('/api/runs', { searchParams: { q: search } }).json(runsPageSchema);
+  const route = RUN_ROUTES.getRunsPage;
+  return requestRoute(api, route, {}, { searchParams: { q: search } }).json(route.response);
 }
 
 export async function getRun(api: Api, routine: RoutineName, id: RunId): Promise<RunRecord> {
-  return api.get(getRunApiPath(routine, id)).json(runRecordSchema);
+  const route = RUN_ROUTES.getRun;
+  return requestRoute(api, route, { routine, id }).json(route.response);
 }
 
 export async function getRunTranscript(
@@ -43,7 +41,8 @@ export async function getRunTranscript(
   routine: RoutineName,
   id: RunId,
 ): Promise<Transcript> {
-  return api.get(`${getRunApiPath(routine, id)}/transcript`).json(transcriptSchema);
+  const route = RUN_ROUTES.getRunTranscript;
+  return requestRoute(api, route, { routine, id }).json(route.response);
 }
 
 export async function getRunWithTranscript(
@@ -65,9 +64,8 @@ export async function sendRunMessage(
   text: string,
   timing: MessageTiming = 'while_working',
 ): Promise<void> {
-  await api
-    .post(`${getRunApiPath(routine, id)}/messages`, { json: { text, timing } })
-    .json(okSchema);
+  const route = RUN_ROUTES.sendRunMessage;
+  await requestRoute(api, route, { routine, id }, { json: { text, timing } }).json(route.response);
 }
 
 export async function allowBlockedActions(
@@ -75,7 +73,8 @@ export async function allowBlockedActions(
   routine: RoutineName,
   id: RunId,
 ): Promise<void> {
-  await api.post(`${getRunApiPath(routine, id)}/blocked/allow`).json(okSchema);
+  const route = RUN_ROUTES.allowBlockedActions;
+  await requestRoute(api, route, { routine, id }).json(route.response);
 }
 
 export async function sendWaitAction(
@@ -84,9 +83,11 @@ export async function sendWaitAction(
   id: RunId,
   action: UsageLimitWaitAction,
 ): Promise<void> {
-  await api.post(`${getRunApiPath(routine, id)}/wait/${action}`).json(okSchema);
+  const route = RUN_ROUTES.sendWaitAction;
+  await requestRoute(api, route, { routine, id, action }).json(route.response);
 }
 
 export async function removeRunWorktree(api: Api, routine: RoutineName, id: RunId): Promise<void> {
-  await api.post(`${getRunApiPath(routine, id)}/worktree/remove`).json(okSchema);
+  const route = RUN_ROUTES.removeRunWorktree;
+  await requestRoute(api, route, { routine, id }).json(route.response);
 }

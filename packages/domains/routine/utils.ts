@@ -1,11 +1,14 @@
 import { match } from 'ts-pattern';
 
 import { describeCron, parseCron } from 'utils/cron';
+import { getRoutePath } from 'utils/route';
 
 import { RETRY_DELAY_MINUTES } from '../run/constants';
 import type { RunId } from '../run/ids';
 import { formatTokenLimit } from '../run/tokens';
 import { ALL_GROUPS, NO_GROUP } from './constants';
+import type { RoutineName } from './ids';
+import { ROUTINE_ROUTES } from './routes';
 import type { MemoryChange, RoutineMemory, RoutineSummary } from './types';
 
 type WebhookSettings = Pick<RoutineSummary, 'webhook' | 'poll'>;
@@ -18,6 +21,10 @@ interface ChangedLines {
 // A routine that polls has a queue and a call log too, though no request reaches it.
 export function checkHasWebhookOrPoll(routine: WebhookSettings): boolean {
   return routine.webhook || routine.poll !== null;
+}
+
+export function getWebhookPath(routine: RoutineName): string {
+  return getRoutePath(ROUTINE_ROUTES.receiveWebhook, { name: routine });
 }
 
 export function listGroups(routines: Pick<RoutineSummary, 'group'>[]): string[] {

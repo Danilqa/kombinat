@@ -1,12 +1,9 @@
 import { match } from 'ts-pattern';
 
 import type { RoutineName } from 'domains/routine/ids';
+import { getWebhookPath } from 'domains/routine/utils';
 import type { WebhookCall, WebhookCallOutcome } from 'domains/webhook/types';
-import {
-  getWebhookCallOutcomeLabel,
-  getWebhookCallStatusLabel,
-  getWebhookPath,
-} from 'domains/webhook/utils';
+import { getWebhookCallOutcomeLabel, getWebhookCallStatusLabel } from 'domains/webhook/utils';
 import { formatRelativeCompact } from 'utils/date-time';
 import { formatBytes } from 'utils/number-format';
 

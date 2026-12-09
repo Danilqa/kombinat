@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { routineNameSchema } from './ids';
 import {
   describeScheduleValue,
   getBudgetLabel,
   getGroupLabel,
   getScheduleLabel,
+  getWebhookPath,
   listGroupRoutines,
   listGroups,
 } from './utils';
@@ -54,4 +56,11 @@ test('a schedule reads as Manual or as its cron in words, also as a routine file
   assert.equal(describeScheduleValue(' manual '), 'Manual');
   assert.equal(describeScheduleValue('0 8 * * 1-5'), 'Weekdays at 08:00');
   assert.equal(describeScheduleValue('every day'), null);
+});
+
+test('the webhook of a routine is the path of its route, with the name encoded', () => {
+  assert.equal(
+    getWebhookPath(routineNameSchema.parse('linear-triage')),
+    '/api/routines/linear-triage/webhook',
+  );
 });

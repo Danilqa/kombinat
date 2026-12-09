@@ -6,8 +6,13 @@ import { getAccountLabel } from 'domains/agent/utils';
 import { getChainConditionLabel } from 'domains/routine/chain';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainCondition, ChainLink, RoutineSummary } from 'domains/routine/types';
-import { getBudgetLabel, getRetriesLabel, getRunCountLabel } from 'domains/routine/utils';
-import { getPollIntervalLabel, getWebhookPath } from 'domains/webhook/utils';
+import {
+  getBudgetLabel,
+  getRetriesLabel,
+  getRunCountLabel,
+  getWebhookPath,
+} from 'domains/routine/utils';
+import { getPollIntervalLabel } from 'domains/webhook/utils';
 import { getGroupPath, getRoutinePath } from '@web-app/paths';
 
 interface ChainedRoutineProps {

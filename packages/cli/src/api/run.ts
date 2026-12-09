@@ -1,8 +1,11 @@
 import { isMatching, match } from 'ts-pattern';
 
+import { routineNameSchema } from 'domains/routine/ids';
 import { buildAllowMessage, listBlockedRules } from 'domains/run/blocked-actions';
 import { RUNS_CURSOR_ERROR } from 'domains/run/constants';
+import { runIdSchema } from 'domains/run/ids';
 import { checkCanContinueRun, getActiveRunMessageTiming } from 'domains/run/messages';
+import type { RUN_ROUTES } from 'domains/run/routes';
 import { filterRuns, paginateRuns, parseRunsPageQuery } from 'domains/run/runs-page';
 import { runMessageSchema, usageLimitWaitActionSchema } from 'domains/run/schemas';
 import { checkIsRunActive, checkIsRunWaiting } from 'domains/run/status';
@@ -24,8 +27,8 @@ import {
 import { buildRunTranscript } from '../domains/run/transcript';
 import { requestWaitAction } from '../domains/run/usage-limit';
 import { reconcileWorktree, removeWorktree } from '../domains/run/worktree';
-import { fail, ok, withRoutine } from './response';
-import type { ApiResponse } from './response';
+import { fail, ok, withRoutine, withRun } from './response';
+import type { ApiHandlers, ApiResponse } from './response';
 
 export function getRunsPage(url: URL): ApiResponse {
   const query = parseRunsPageQuery(url.searchParams);
@@ -126,3 +129,27 @@ export function getRunTranscript(run: RunRecord): ApiResponse {
   );
   return ok({ ...transcript, items: [...transcript.items, ...queued] });
 }
+
+export const RUN_HANDLERS: ApiHandlers<typeof RUN_ROUTES> = {
+  getRunsPage: (_, { url }) => getRunsPage(url),
+  getRun: ({ routine, id }) =>
+    withRun(routineNameSchema.parse(routine), runIdSchema.parse(id), getRun),
+  getRunTranscript: ({ routine, id }) =>
+    withRun(routineNameSchema.parse(routine), runIdSchema.parse(id), getRunTranscript),
+  sendRunMessage: ({ routine, id }, context) =>
+    withRoutine(routineNameSchema.parse(routine), found =>
+      withRun(found.name, runIdSchema.parse(id), run =>
+        sendMessage(found, run, context.request.body),
+      ),
+    ),
+  allowBlockedActions: ({ routine, id }) =>
+    withRoutine(routineNameSchema.parse(routine), found =>
+      withRun(found.name, runIdSchema.parse(id), run => allowBlockedActions(found, run)),
+    ),
+  sendWaitAction: ({ routine, id, action }) =>
+    withRun(routineNameSchema.parse(routine), runIdSchema.parse(id), run =>
+      sendWaitAction(run, action),
+    ),
+  removeRunWorktree: ({ routine, id }) =>
+    withRun(routineNameSchema.parse(routine), runIdSchema.parse(id), removeRunWorktree),
+};

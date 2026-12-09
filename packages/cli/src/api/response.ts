@@ -3,6 +3,7 @@ import type { IncomingHttpHeaders } from 'node:http';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
 import type { RunRecord } from 'domains/run/types';
+import type { RouteHandlers, RouteTable } from 'utils/route';
 
 import { loadRoutines } from '../domains/routine/storage';
 import type { Routine } from '../domains/routine/types';
@@ -12,8 +13,6 @@ export interface ApiResponse {
   status: number;
   body: unknown;
 }
-
-export type ApiRequest = [method: string, segments: string[]];
 
 interface RequestContent {
   body: Buffer;
@@ -26,6 +25,12 @@ export interface ApiContext {
   request: RequestContent;
   log: (line: string) => void;
 }
+
+export type ApiHandlers<Routes extends RouteTable<Routes>> = RouteHandlers<
+  Routes,
+  ApiContext,
+  ApiResponse | Promise<ApiResponse>
+>;
 
 export const ok = (body: unknown): ApiResponse => ({ status: 200, body });
 export const fail = (status: number, error: string): ApiResponse => ({ status, body: { error } });

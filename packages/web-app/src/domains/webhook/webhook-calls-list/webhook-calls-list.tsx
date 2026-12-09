@@ -3,12 +3,9 @@ import { match } from 'ts-pattern';
 import { Badge, type BadgeVariant, EmptyState, RelativeTime } from 'design-system';
 import { Box, Text, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
+import { getWebhookPath } from 'domains/routine/utils';
 import type { WebhookCall, WebhookCallOutcome } from 'domains/webhook/types';
-import {
-  getWebhookCallOutcomeLabel,
-  getWebhookCallStatusLabel,
-  getWebhookPath,
-} from 'domains/webhook/utils';
+import { getWebhookCallOutcomeLabel, getWebhookCallStatusLabel } from 'domains/webhook/utils';
 import { formatBytes } from 'utils/number-format';
 import { getRunPath } from '@web-app/paths';
 

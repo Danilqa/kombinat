@@ -1,11 +1,12 @@
-import type { Api } from 'utils/api';
+import { requestRoute, type Api } from 'utils/api';
 
 import { CHANGES_RECONNECT_MS } from './constants';
-import { daemonStatusSchema } from './schemas';
+import { DAEMON_ROUTES, DAEMON_STREAM_ROUTES } from './routes';
 import type { DaemonStatus } from './types';
 
 export async function getDaemonStatus(api: Api): Promise<DaemonStatus> {
-  return api.get('/api/status').json(daemonStatusSchema);
+  const route = DAEMON_ROUTES.getDaemonStatus;
+  return requestRoute(api, route, {}).json(route.response);
 }
 
 function waitToReconnect(signal: AbortSignal): Promise<void> {
@@ -59,11 +60,16 @@ export async function watchDaemonChanges(
   while (!signal.aborted) {
     try {
       // The stream has no end, so no timeout. A daemon without the change feed answers with an error.
-      const response = await api.get('/api/events', {
-        signal,
-        totalTimeout: false,
-        throwHttpErrors: false,
-      });
+      const response = await requestRoute(
+        api,
+        DAEMON_STREAM_ROUTES.watchDaemonChanges,
+        {},
+        {
+          signal,
+          totalTimeout: false,
+          throwHttpErrors: false,
+        },
+      );
       const changes = response.ok ? response.body : null;
       if (changes === null) return;
       if (hasConnected) onChange();

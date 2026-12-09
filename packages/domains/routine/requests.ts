@@ -1,16 +1,8 @@
-import { z } from 'zod';
-
-import type { Api } from 'utils/api';
-import { okSchema } from 'utils/response';
+import { requestRoute, type Api } from 'utils/api';
 
 import type { RunId } from '../run/ids';
 import type { RoutineName } from './ids';
-import {
-  addedRoutineSchema,
-  routineDetailSchema,
-  routineSummarySchema,
-  startedRunWithIdSchema,
-} from './schemas';
+import { ROUTINE_ROUTES } from './routes';
 import type {
   AddRoutineRequest,
   AddedRoutine,
@@ -21,21 +13,20 @@ import type {
   StartRunRequest,
 } from './types';
 
-function getRoutineApiPath(name: RoutineName): string {
-  return `/api/routines/${encodeURIComponent(name)}`;
-}
-
 export async function getRoutines(api: Api): Promise<RoutineSummary[]> {
-  return api.get('/api/routines').json(z.array(routineSummarySchema));
+  const route = ROUTINE_ROUTES.getRoutines;
+  return requestRoute(api, route, {}).json(route.response);
 }
 
 // Writes routines/<name>.md from the template, and never replaces a file that exists.
 export async function addRoutine(api: Api, body: AddRoutineRequest): Promise<AddedRoutine> {
-  return api.post('/api/routines', { json: body }).json(addedRoutineSchema);
+  const route = ROUTINE_ROUTES.addRoutine;
+  return requestRoute(api, route, {}, { json: body }).json(route.response);
 }
 
 export async function getRoutine(api: Api, name: RoutineName): Promise<RoutineDetail> {
-  return api.get(getRoutineApiPath(name)).json(routineDetailSchema);
+  const route = ROUTINE_ROUTES.getRoutine;
+  return requestRoute(api, route, { name }).json(route.response);
 }
 
 // Without runs and maxParallel, the routine's own apply.
@@ -44,11 +35,13 @@ export async function startRoutineRun(
   name: RoutineName,
   body?: StartRunRequest,
 ): Promise<void> {
-  await api.post(`${getRoutineApiPath(name)}/run`, { json: body }).json(okSchema);
+  const route = ROUTINE_ROUTES.startRoutineRun;
+  await requestRoute(api, route, { name }, { json: body }).json(route.response);
 }
 
 export async function cancelQueuedRuns(api: Api, name: RoutineName): Promise<void> {
-  await api.post(`${getRoutineApiPath(name)}/queued-runs/cancel`).json(okSchema);
+  const route = ROUTINE_ROUTES.cancelQueuedRuns;
+  await requestRoute(api, route, { name }).json(route.response);
 }
 
 export async function startRoutineRunWithPrompt(
@@ -58,24 +51,26 @@ export async function startRoutineRunWithPrompt(
 ): Promise<RunId> {
   // A prompt written for this run runs once, whatever number of runs the routine makes.
   const body: StartRunRequest = { prompt, runs: 1 };
-  const { runId } = await api
-    .post(`${getRoutineApiPath(name)}/run`, { json: body })
-    .json(startedRunWithIdSchema);
+  const route = ROUTINE_ROUTES.startRoutineRun;
+  const { runId } = await requestRoute(api, route, { name }, { json: body }).json(route.response);
   return runId;
 }
 
 export async function scheduleOneTimeRun(api: Api, name: RoutineName, at: string): Promise<void> {
   const body: OneTimeRunRequest = { at };
-  await api.post(`${getRoutineApiPath(name)}/one-time-runs`, { json: body }).json(okSchema);
+  const route = ROUTINE_ROUTES.scheduleOneTimeRun;
+  await requestRoute(api, route, { name }, { json: body }).json(route.response);
 }
 
 export async function cancelOneTimeRun(api: Api, name: RoutineName, at: string): Promise<void> {
   const body: OneTimeRunRequest = { at };
-  await api.post(`${getRoutineApiPath(name)}/one-time-runs/cancel`, { json: body }).json(okSchema);
+  const route = ROUTINE_ROUTES.cancelOneTimeRun;
+  await requestRoute(api, route, { name }, { json: body }).json(route.response);
 }
 
 // Empty text clears the notes.
 export async function saveRoutineMemory(api: Api, name: RoutineName, text: string): Promise<void> {
   const body: MemoryRequest = { text };
-  await api.put(`${getRoutineApiPath(name)}/memory`, { json: body }).json(okSchema);
+  const route = ROUTINE_ROUTES.saveRoutineMemory;
+  await requestRoute(api, route, { name }, { json: body }).json(route.response);
 }

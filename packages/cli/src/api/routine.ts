@@ -4,6 +4,7 @@ import { match } from 'ts-pattern';
 
 import { MEMORY_MAX_LENGTH } from 'domains/routine/constants';
 import { routineNameSchema } from 'domains/routine/ids';
+import type { ROUTINE_ROUTES } from 'domains/routine/routes';
 import {
   addRoutineRequestSchema,
   memoryRequestSchema,
@@ -46,8 +47,9 @@ import { getSkips, readOneTimeRuns, writeOneTimeRuns } from '../domains/schedule
 import { startQueuedRuns } from '../domains/scheduler/tick';
 import { listWebhookCalls } from '../domains/webhook/call-log';
 import { countQueuedWebhooks, listQueuedWebhooks } from '../domains/webhook/queue';
-import { fail, ok } from './response';
-import type { ApiResponse } from './response';
+import { fail, ok, withRoutine } from './response';
+import type { ApiHandlers, ApiResponse } from './response';
+import { handleWebhook } from './webhook';
 
 function toRoutineSummary(
   routine: Routine,
@@ -254,3 +256,27 @@ export function cancelRoutineQueuedRuns(routine: Routine): ApiResponse {
   cancelQueuedRuns(routine.name);
   return ok({ ok: true });
 }
+
+export const ROUTINE_HANDLERS: ApiHandlers<typeof ROUTINE_ROUTES> = {
+  getRoutines: () => ok(getRoutineSummaries()),
+  addRoutine: (_, context) => addRoutine(context.request.body),
+  getRoutine: ({ name }) => withRoutine(routineNameSchema.parse(name), getRoutineDetail),
+  startRoutineRun: ({ name }, context) =>
+    withRoutine(routineNameSchema.parse(name), routine => startRun(routine, context.request.body)),
+  cancelQueuedRuns: ({ name }) =>
+    withRoutine(routineNameSchema.parse(name), cancelRoutineQueuedRuns),
+  scheduleOneTimeRun: ({ name }, context) =>
+    withRoutine(routineNameSchema.parse(name), routine =>
+      scheduleOneTimeRun(routine, context.request.body),
+    ),
+  cancelOneTimeRun: ({ name }, context) =>
+    withRoutine(routineNameSchema.parse(name), routine =>
+      cancelOneTimeRun(routine, context.request.body),
+    ),
+  saveRoutineMemory: ({ name }, context) =>
+    withRoutine(routineNameSchema.parse(name), routine =>
+      saveMemory(routine, context.request.body),
+    ),
+  receiveWebhook: ({ name }, context) =>
+    withRoutine(routineNameSchema.parse(name), routine => handleWebhook(routine, context)),
+};

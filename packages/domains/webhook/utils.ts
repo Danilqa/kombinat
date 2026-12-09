@@ -2,12 +2,7 @@ import { match } from 'ts-pattern';
 
 import { DAY_MS } from 'utils/date-time';
 
-import type { RoutineName } from '../routine/ids';
 import type { WebhookCall, WebhookCallOutcome } from './types';
-
-export function getWebhookPath(routine: RoutineName): string {
-  return `/api/routines/${encodeURIComponent(routine)}/webhook`;
-}
 
 export function getPollIntervalLabel(minutes: number): string {
   return minutes === 1 ? 'Every minute' : `Every ${minutes} minutes`;

@@ -45,6 +45,7 @@ export const SHARED_DOMAIN_LEVELS = [
   ['run'],
   ['routine', 'calendar', 'inbox', 'insights'],
   ['template'],
+  ['api'],
 ];
 
 export const DAEMON_DOMAIN_LEVELS = [
