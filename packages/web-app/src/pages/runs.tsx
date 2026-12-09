@@ -23,7 +23,7 @@ export function RunsPage() {
               </PageHeader.Aside>
             )}
             <RunRetentionMenu />
-            <Button asChild size="small" className="tap-area max-sm:after:inset-x-0">
+            <Button asChild size="small" tapArea="vertical">
               <Link to={NEW_RUN_PATH}>
                 <Plus aria-hidden="true" />
                 New run

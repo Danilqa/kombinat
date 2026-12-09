@@ -254,6 +254,10 @@
   --color-info-tint: var(--info-tint);
   --color-neutral-tint: var(--neutral-tint);
   --color-scrim: rgb(0 0 0 / 0.4);
+  --color-glass: color-mix(in oklab, var(--page) 70%, transparent);
+  --color-glass-light: color-mix(in oklab, var(--page) 60%, transparent);
+  --color-shade: color-mix(in oklab, var(--page) 10%, transparent);
+  --color-info-line: color-mix(in oklab, var(--info) 60%, transparent);
 
   --radius-xl-inner: calc(var(--radius-xl) - 1px);
 

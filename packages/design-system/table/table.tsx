@@ -6,6 +6,7 @@ import type {
   ItemProps,
   TableProps as VirtuosoTableProps,
 } from 'react-virtuoso';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../utils';
 
 const TABLE_CLASS_NAME = 'w-full caption-bottom text-body tabular-nums';
@@ -290,6 +291,7 @@ function TableRow({ className, ...props }: TableRowProps) {
       data-slot="table-row"
       className={cn(
         'border-b border-line-faint transition-colors hover:bg-hover has-aria-expanded:bg-hover data-[state=selected]:bg-overlay',
+        props.onClick !== undefined && 'cursor-pointer',
         className,
       )}
       {...props}
@@ -297,15 +299,25 @@ function TableRow({ className, ...props }: TableRowProps) {
   );
 }
 
-interface TableHeadProps extends React.ComponentProps<'th'> {}
+type TableAlign = 'start' | 'end';
 
-function TableHead({ className, ...props }: TableHeadProps) {
+const headAlignClassNames: Record<TableAlign, string> = {
+  start: '',
+  end: 'text-right',
+};
+
+interface TableHeadProps extends Omit<React.ComponentProps<'th'>, 'align'> {
+  align?: TableAlign;
+}
+
+function TableHead({ className, align = 'start', ...props }: TableHeadProps) {
   return (
     <th
       data-slot="table-head"
       scope="col"
       className={cn(
         'h-9 px-2 text-left align-middle text-body-sm font-normal whitespace-nowrap text-fg-muted first:pl-4 last:pr-4',
+        headAlignClassNames[align],
         className,
       )}
       {...props}
@@ -313,16 +325,32 @@ function TableHead({ className, ...props }: TableHeadProps) {
   );
 }
 
-interface TableCellProps extends React.ComponentProps<'td'> {}
+const tableCellVariants = cva(
+  'h-11 p-2 align-middle text-body whitespace-nowrap first:pl-4 last:pr-4',
+  {
+    variants: {
+      align: {
+        start: '',
+        end: 'text-right',
+      },
+      tone: {
+        default: 'text-fg',
+        secondary: 'text-fg-secondary',
+        negative: 'text-negative',
+      },
+    },
+    defaultVariants: { align: 'start', tone: 'default' },
+  },
+);
 
-function TableCell({ className, ...props }: TableCellProps) {
+interface TableCellProps
+  extends Omit<React.ComponentProps<'td'>, 'align'>, VariantProps<typeof tableCellVariants> {}
+
+function TableCell({ className, align = 'start', tone = 'default', ...props }: TableCellProps) {
   return (
     <td
       data-slot="table-cell"
-      className={cn(
-        'h-11 p-2 align-middle text-body whitespace-nowrap text-fg first:pl-4 last:pr-4',
-        className,
-      )}
+      className={cn(tableCellVariants({ align, tone }), className)}
       {...props}
     />
   );

@@ -8,7 +8,9 @@ function formatOptionalTime(iso: string | null) {
   return iso ? (
     <span className="flex flex-wrap gap-x-2 tabular-nums">
       <span>{formatShort(iso)}</span>
-      <RelativeTime iso={iso} className="text-fg-muted" />
+      <span className="text-fg-muted">
+        <RelativeTime iso={iso} />
+      </span>
     </span>
   ) : (
     '-'

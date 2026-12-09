@@ -279,9 +279,10 @@ function CarouselContent({ className, ...props }: CarouselContentProps) {
 
 interface CarouselItemProps extends ComponentProps<'div'> {
   index: number;
+  hasPageGutter?: boolean;
 }
 
-function CarouselItem({ index, className, ...props }: CarouselItemProps) {
+function CarouselItem({ index, hasPageGutter = false, className, ...props }: CarouselItemProps) {
   const { activeIndex } = useCarousel();
   const isActive = index === activeIndex;
   return (
@@ -291,7 +292,11 @@ function CarouselItem({ index, className, ...props }: CarouselItemProps) {
       data-slot="carousel-item"
       inert={!isActive}
       data-active={isActive || undefined}
-      className={cn('splide__slide min-w-0 shrink-0 grow-0 basis-full', className)}
+      className={cn(
+        'splide__slide min-w-0 shrink-0 grow-0 basis-full',
+        hasPageGutter && 'px-4 sm:px-6',
+        className,
+      )}
       {...props}
     />
   );

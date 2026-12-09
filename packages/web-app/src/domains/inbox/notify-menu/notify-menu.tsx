@@ -60,12 +60,7 @@ export function NotifyMenu({ routine }: NotifyMenuProps) {
         <DropdownMenu.Trigger asChild>
           <Tooltip.Trigger asChild>
             {/* Phones have room for the icon only. */}
-            <Button
-              variant="tertiary"
-              size="small"
-              isActive={isOn}
-              className="tap-area max-sm:size-7 max-sm:px-0"
-            >
+            <Button variant="tertiary" size="small" isActive={isOn} isIconOnPhone tapArea="around">
               {isShown ? <Bell aria-hidden="true" /> : <BellOff aria-hidden="true" />}
               <span className="max-sm:sr-only">Notify: {getNotifyLevelShortLabel(level)}</span>
               <span className="sr-only"> for {routine}</span>
@@ -95,7 +90,7 @@ export function NotifyMenu({ routine }: NotifyMenuProps) {
           </p>
         </DropdownMenu.Content>
       </DropdownMenu.Root>
-      <Tooltip.Content role="alert" collisionPadding={8} className="max-w-64 text-negative">
+      <Tooltip.Content role="alert" collisionPadding={8} tone="negative" className="max-w-64">
         {error?.message}
       </Tooltip.Content>
     </Tooltip.Root>

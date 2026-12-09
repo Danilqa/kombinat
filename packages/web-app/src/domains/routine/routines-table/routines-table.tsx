@@ -1,6 +1,6 @@
 import { UserRound, Webhook } from 'lucide-react';
 import { Link } from 'react-router';
-import { Badge, EmptyState, RelativeTime, Table, Tooltip, cn } from 'design-system';
+import { Badge, EmptyState, RelativeTime, Table, Tooltip, cn, Icon } from 'design-system';
 import { checkHasAccount, getAccountLabel, listAccounts } from 'domains/agent/utils';
 import type { RoutineSummary } from 'domains/routine/types';
 import { checkHasWebhookOrPoll } from 'domains/routine/utils';
@@ -33,7 +33,7 @@ function ScheduleCell({ routine }: ScheduleCellProps) {
           <Tooltip.Trigger asChild>
             <span>{routine.scheduleHuman}</span>
           </Tooltip.Trigger>
-          <Tooltip.Content className="font-mono">{routine.schedule}</Tooltip.Content>
+          <Tooltip.Content isMono>{routine.schedule}</Tooltip.Content>
         </Tooltip.Root>
       ) : (
         routine.scheduleHuman
@@ -46,7 +46,7 @@ function ScheduleCell({ routine }: ScheduleCellProps) {
               aria-label={webhookLabel}
               className="ml-1.5 inline-flex cursor-default align-[-2px] text-fg-muted"
             >
-              <Webhook aria-hidden="true" className="icon-sm" />
+              <Icon icon={Webhook} size="sm" />
             </span>
           </Tooltip.Trigger>
           <Tooltip.Content>{webhookLabel}</Tooltip.Content>
@@ -181,11 +181,7 @@ export function RoutinesTable({ routines }: RoutinesTableProps) {
       </Table.Header>
       <Table.Body>
         {routines.map(routine => (
-          <Table.Row
-            key={routine.name}
-            className="cursor-pointer"
-            onClick={getRowClickHandler(getRoutinePath(routine.name))}
-          >
+          <Table.Row key={routine.name} onClick={getRowClickHandler(getRoutinePath(routine.name))}>
             <Table.Cell className="max-sm:min-w-44 max-sm:whitespace-normal">
               <div className="flex items-center gap-2">
                 <Link
@@ -207,7 +203,10 @@ export function RoutinesTable({ routines }: RoutinesTableProps) {
                 <RoutineTokens usage={routine.tokenUsage} maxTotal={maxTokenTotal} />
               )}
             </Table.Cell>
-            <Table.Cell className="w-full min-w-48 whitespace-normal text-fg-secondary max-md:hidden">
+            <Table.Cell
+              tone="secondary"
+              className="w-full min-w-48 whitespace-normal max-md:hidden"
+            >
               <div className="line-clamp-2" title={routine.description}>
                 {routine.description}
               </div>
@@ -215,7 +214,7 @@ export function RoutinesTable({ routines }: RoutinesTableProps) {
             <Table.Cell className="min-w-36 whitespace-normal max-sm:min-w-56">
               <ScheduleCell routine={routine} />
             </Table.Cell>
-            <Table.Cell className="text-fg-secondary tabular-nums">
+            <Table.Cell tone="secondary">
               <RelativeTime iso={routine.nextRunAt} />
             </Table.Cell>
             <Table.Cell>

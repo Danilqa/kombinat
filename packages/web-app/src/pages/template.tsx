@@ -49,7 +49,7 @@ function TemplateView({ template }: TemplateViewProps) {
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge size="small">{getAgentLabel(agent)}</Badge>
           {model !== null && (
-            <Badge size="small" className="font-mono">
+            <Badge size="small" isMono>
               {model}
             </Badge>
           )}

@@ -1,7 +1,7 @@
 import { Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Button, Kbd, SlidingPill, BrandMark, cn, useHeightProperty } from 'design-system';
+import { BrandMark, Button, Icon, Kbd, SlidingPill, cn, useHeightProperty } from 'design-system';
 import { DaemonStatusIndicator, PlanUsageIndicator } from '@web-app/domains/daemon/components';
 import { InboxIconLink, UnreadBadge } from '@web-app/domains/inbox/components';
 import { useInbox } from '@web-app/domains/inbox/queries';
@@ -29,7 +29,6 @@ interface NavLinkItemProps {
 }
 
 function NavLinkItem({ item, pathname, unreadCount }: NavLinkItemProps) {
-  const Icon = item.icon;
   const isActive = item.checkIsActive(pathname);
   return (
     <Link
@@ -41,7 +40,7 @@ function NavLinkItem({ item, pathname, unreadCount }: NavLinkItemProps) {
         isActive ? 'text-fg forced-colors:underline' : 'text-fg-muted hover:bg-hover hover:text-fg',
       )}
     >
-      <Icon aria-hidden="true" className="icon-sm shrink-0" />
+      <Icon icon={item.icon} size="sm" className="shrink-0" />
       <span className={cn(item.to === INSIGHTS_PATH && 'max-sm:sr-only')}>{item.label}</span>
       {unreadCount > 0 && <UnreadBadge count={unreadCount} className="ml-0.5" />}
     </Link>
@@ -62,7 +61,7 @@ export function AppHeader() {
       <div aria-hidden="true" className="scroll-fade top-(--app-header-height,0px)" />
       <header
         ref={headerRef}
-        className="sticky top-0 z-overlay mb-6 bg-page pt-[env(safe-area-inset-top)] after:absolute after:inset-x-0 after:bottom-0 after:z-behind after:h-6 after:bg-linear-to-b after:to-page supports-backdrop-filter:bg-page/70 supports-backdrop-filter:backdrop-blur-xl supports-backdrop-filter:backdrop-saturate-150"
+        className="sticky top-0 z-overlay mb-6 bg-page pt-[env(safe-area-inset-top)] after:absolute after:inset-x-0 after:bottom-0 after:z-behind after:h-6 after:bg-linear-to-b after:to-page supports-backdrop-filter:bg-glass supports-backdrop-filter:backdrop-blur-xl supports-backdrop-filter:backdrop-saturate-150"
       >
         <div className="mx-auto flex max-w-page flex-wrap items-center gap-2 px-4 pt-4 pb-3 sm:gap-y-3 sm:px-6 sm:pt-6 sm:pb-4">
           <Link
@@ -92,7 +91,8 @@ export function AppHeader() {
             size="small"
             aria-label="Search"
             aria-keyshortcuts={SEARCH_SHORTCUT_ARIA}
-            className="max-sm:size-8 max-sm:px-0"
+            phoneSize="medium"
+            isIconOnPhone
             onClick={() => setIsSearchOpen(true)}
           >
             <Search aria-hidden="true" />

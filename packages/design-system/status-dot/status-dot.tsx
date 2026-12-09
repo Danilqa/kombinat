@@ -17,7 +17,14 @@ interface StatusDotProps extends React.ComponentProps<'span'> {
 
 function StatusDot({ tone, className, ...props }: StatusDotProps) {
   return (
-    <span className={cn('size-1.5 rounded-full', toneClassNames[tone], className)} {...props} />
+    <span
+      className={cn(
+        'size-1.5 rounded-full forced-colors:bg-[CanvasText]',
+        toneClassNames[tone],
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -40,7 +47,11 @@ function PingingStatusDot({ tone, isPinging, className, ...props }: PingingStatu
         />
       )}
       <span
-        className={cn('relative inline-flex size-1.5 rounded-full', toneClassName, className)}
+        className={cn(
+          'relative inline-flex size-1.5 rounded-full transition-colors duration-lg forced-colors:bg-[CanvasText]',
+          toneClassName,
+          className,
+        )}
       />
     </span>
   );

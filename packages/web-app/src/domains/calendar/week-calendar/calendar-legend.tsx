@@ -1,4 +1,4 @@
-import { cn } from 'design-system';
+import { Icon, cn } from 'design-system';
 import { getBlockStyle, getBlockSurfaceClassName, type BlockVariant } from './block-styles';
 
 interface LegendItem {
@@ -24,7 +24,6 @@ interface LegendSwatchProps {
 
 function LegendSwatch({ variant }: LegendSwatchProps) {
   const icon = getBlockStyle(variant).icon;
-  const Icon = icon?.component;
   return (
     <span
       aria-hidden="true"
@@ -33,7 +32,7 @@ function LegendSwatch({ variant }: LegendSwatchProps) {
         getBlockSurfaceClassName(variant),
       )}
     >
-      {Icon && <Icon strokeWidth={3} className={cn('icon-2xs', icon.className)} />}
+      {icon && <Icon icon={icon.component} size="2xs" tone={icon.tone} />}
     </span>
   );
 }

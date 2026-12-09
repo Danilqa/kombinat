@@ -43,8 +43,10 @@ export function OneTimeRunsTable({ routine, oneTimeRuns, runNowRef }: OneTimeRun
                 <Table.Cell>
                   <RelativeTime iso={at} isFocusable />
                 </Table.Cell>
-                <Table.Cell className="w-full text-fg-secondary">{time}</Table.Cell>
-                <Table.Cell className="text-right">
+                <Table.Cell tone="secondary" className="w-full">
+                  {time}
+                </Table.Cell>
+                <Table.Cell align="end">
                   <Button
                     ref={button => {
                       if (button !== null) cancelButtons.current.set(at, button);
@@ -54,7 +56,7 @@ export function OneTimeRunsTable({ routine, oneTimeRuns, runNowRef }: OneTimeRun
                     }}
                     variant="tertiary"
                     size="small"
-                    className="max-sm:h-9"
+                    phoneSize="large"
                     aria-disabled={isCancelling || undefined}
                     onClick={() => {
                       if (!isCancelling) cancel.mutate(at);

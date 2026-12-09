@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import { useId } from 'react';
 import type { KeyboardEvent } from 'react';
-import { Button } from 'design-system';
+import { Button, Icon } from 'design-system';
 
 function getMatchCountLabel(matchCount: number, current: number): string {
   return matchCount === 0 ? 'No matches' : `${current + 1} of ${matchCount}`;
@@ -42,7 +42,7 @@ export function TranscriptSearch({
       role="search"
       className="flex h-9 w-full items-center gap-1 rounded-full border border-line bg-surface pr-1 pl-3 transition-colors focus-within:border-line-strong max-sm:h-11 sm:w-80"
     >
-      <Search aria-hidden="true" className="icon-sm shrink-0 text-fg-muted" />
+      <Icon icon={Search} size="sm" tone="muted" className="shrink-0" />
       <label htmlFor={id} className="sr-only">
         Search the transcript
       </label>
@@ -65,27 +65,27 @@ export function TranscriptSearch({
           <Button
             variant="tertiary"
             size="icon-small"
-            className="max-sm:size-9"
+            phoneSize="large"
             aria-disabled={!canMove || undefined}
             onClick={() => onMove(-1)}
           >
-            <ChevronUp aria-hidden="true" className="icon-md" />
+            <Icon icon={ChevronUp} size="md" />
             <span className="sr-only">Previous match</span>
           </Button>
           <Button
             variant="tertiary"
             size="icon-small"
-            className="max-sm:size-9"
+            phoneSize="large"
             aria-disabled={!canMove || undefined}
             onClick={() => onMove(1)}
           >
-            <ChevronDown aria-hidden="true" className="icon-md" />
+            <Icon icon={ChevronDown} size="md" />
             <span className="sr-only">Next match</span>
           </Button>
         </>
       )}
-      <Button variant="tertiary" size="icon-small" className="max-sm:size-9" onClick={onClose}>
-        <X aria-hidden="true" className="icon-sm" />
+      <Button variant="tertiary" size="icon-small" phoneSize="large" onClick={onClose}>
+        <Icon icon={X} size="sm" />
         <span className="sr-only">Close search</span>
       </Button>
     </div>

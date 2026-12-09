@@ -34,7 +34,7 @@ function WebhookCallRow({ routine, call }: WebhookCallRowProps) {
   return (
     <li className="space-y-1.5 px-4 py-3">
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-        <Badge variant={getStatusVariant(call.outcome)} size="small" className="tabular-nums">
+        <Badge variant={getStatusVariant(call.outcome)} size="small">
           {getWebhookCallStatusLabel(call)}
         </Badge>
         {runId !== null ? (

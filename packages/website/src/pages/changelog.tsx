@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { EmptyState, ErrorState, LoadingState, PageHeader } from 'design-system';
+import { EmptyState, ErrorState, LoadingState, PageHeader, Icon } from 'design-system';
 import { DocumentTitle } from 'web-app/layout';
 import { RELEASES_URL } from '../constants';
 import { useChangelog } from '../domains/release/queries';
@@ -44,9 +44,10 @@ export function ChangelogPage() {
             className="group inline-flex items-center gap-0.5 text-body-sm text-fg-muted transition-colors hover:text-fg"
           >
             Release notes on GitHub
-            <ArrowUpRight
-              aria-hidden="true"
-              className="icon-xs transition-transform duration-md ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            <Icon
+              icon={ArrowUpRight}
+              size="xs"
+              className="transition-transform duration-md ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
           </a>
         }

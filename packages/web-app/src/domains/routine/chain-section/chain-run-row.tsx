@@ -29,10 +29,9 @@ export function ChainRunRow({ link }: ChainRunRowProps) {
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate text-body font-medium text-fg">{link.name}</span>
           <RunStatusBadge run={run} />
-          <RelativeTime
-            iso={run.endedAt ?? run.startedAt}
-            className="ml-auto shrink-0 pl-2 text-body-sm text-fg-muted"
-          />
+          <span className="ml-auto shrink-0 pl-2 text-body-sm text-fg-muted">
+            <RelativeTime iso={run.endedAt ?? run.startedAt} />
+          </span>
         </span>
         {summary && (
           <span className="truncate text-body-sm text-fg-secondary" title={summary}>

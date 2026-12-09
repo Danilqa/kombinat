@@ -2,7 +2,7 @@ import { ListOrdered } from 'lucide-react';
 import { useState } from 'react';
 import { match } from 'ts-pattern';
 
-import { Badge, Button, Popover, Spinner } from 'design-system';
+import { Badge, Button, Popover, Spinner, Icon } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import { WebhookQueueList } from '@web-app/domains/webhook/components';
 import { useRoutine } from '../queries';
@@ -24,7 +24,7 @@ export function WebhookQueueButton({ routine, count, look = 'button' }: WebhookQ
   const trigger = match(look)
     .with('button', () => (
       <Button variant="tertiary" size="small">
-        <ListOrdered aria-hidden="true" className="icon-sm" />
+        <Icon icon={ListOrdered} size="sm" />
         {count} in queue
         {routineLabel}
       </Button>
@@ -49,7 +49,8 @@ export function WebhookQueueButton({ routine, count, look = 'button' }: WebhookQ
       <Popover.Content
         align="end"
         aria-label={`Webhook queue of ${routine}`}
-        className="w-96 max-w-[calc(100vw-2rem)] p-0"
+        isFlush
+        className="w-96 max-w-[calc(100vw-2rem)]"
         onClick={event => event.stopPropagation()}
       >
         <div className="border-b border-line px-3 py-2.5">

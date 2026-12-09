@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { Button, DropdownMenu } from 'design-system';
+import { Button, DropdownMenu, Icon } from 'design-system';
 import { ALL_GROUPS, NO_GROUP } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
 import { getGroupLabel, listGroupRoutines } from 'domains/routine/utils';
@@ -62,9 +62,10 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
               <span className="truncate">{group === NO_GROUP ? 'None' : getGroupLabel(group)}</span>
             </>
           )}
-          <ChevronDown
-            aria-hidden="true"
-            className="text-fg-muted transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180"
+          <Icon
+            icon={ChevronDown}
+            tone="muted"
+            className="transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180"
           />
         </Button>
       </DropdownMenu.Trigger>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
-import { PageHeader, cn } from 'design-system';
+import { PageHeader, cn, Icon } from 'design-system';
 
 interface Crumb {
   label: string;
@@ -25,9 +25,10 @@ function CrumbLabel({ crumb, hasBackArrow }: CrumbLabelProps) {
         )}
       >
         {hasBackArrow && (
-          <ArrowLeft
-            aria-hidden="true"
-            className="icon-sm shrink-0 transition-transform duration-md ease-out-quint group-hover:-translate-x-0.5"
+          <Icon
+            icon={ArrowLeft}
+            size="sm"
+            className="shrink-0 transition-transform duration-md ease-out-quint group-hover:-translate-x-0.5"
           />
         )}
         <span className="truncate">{crumb.label}</span>
@@ -55,7 +56,7 @@ export function Breadcrumbs({ crumbs, aside }: BreadcrumbsProps) {
             {crumbs.map((crumb, index) => (
               <li key={crumb.label} className="flex min-w-0 items-center gap-2">
                 {index > 0 && (
-                  <ChevronRight aria-hidden="true" className="icon-sm shrink-0 text-fg-faint" />
+                  <Icon icon={ChevronRight} size="sm" tone="faint" className="shrink-0" />
                 )}
                 <CrumbLabel crumb={crumb} hasBackArrow={index === 0} />
               </li>

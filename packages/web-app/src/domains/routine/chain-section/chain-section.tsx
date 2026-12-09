@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { ArrowDown, ArrowRight, ChevronDown } from 'lucide-react';
-import { Card, SectionHeader, cn } from 'design-system';
+import { Card, SectionHeader, cn, Icon } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainLink } from 'domains/routine/types';
 import { formatChainRunsSummary, listChainLoops } from 'domains/routine/utils';
@@ -25,8 +25,8 @@ function ChainStep({ link, previous }: ChainStepProps) {
   const subject = link.startsAfter === previous?.name ? 'it' : link.startsAfter;
   return (
     <span className="flex shrink-0 items-center gap-1.5 px-3 text-body-sm text-fg-muted sm:flex-col sm:gap-0.5 sm:px-1">
-      <ArrowDown aria-hidden="true" className="icon-sm sm:hidden" />
-      <ArrowRight aria-hidden="true" className="icon-sm max-sm:hidden" />
+      <Icon icon={ArrowDown} size="sm" className="sm:hidden" />
+      <Icon icon={ArrowRight} size="sm" className="max-sm:hidden" />
       {getChainConditionLabel(link.startsWhen, subject)}
     </span>
   );
@@ -77,10 +77,12 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
                 className="group tap-area flex cursor-pointer items-center gap-1.5 rounded-sm transition-colors hover:text-fg"
               >
                 Last runs
-                <ChevronDown
-                  aria-hidden="true"
+                <Icon
+                  icon={ChevronDown}
+                  size="md"
+                  hoverTone="fg"
                   className={cn(
-                    'icon-md transition-[rotate,color] duration-md ease-out-quint group-hover:text-fg',
+                    'transition-[rotate,color] duration-md ease-out-quint',
                     isLastRunsOpen && 'rotate-180',
                   )}
                 />

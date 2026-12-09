@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Check, Search } from 'lucide-react';
+import { Icon } from '../icon';
 import { cn } from '../utils';
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 
@@ -98,9 +99,10 @@ function DropdownMenuCheckboxItem({
     >
       <span className="absolute left-2.5 flex size-3.5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
-          <Check
-            aria-hidden="true"
-            className="icon-sm animate-in duration-md ease-out-quint zoom-in-50 fade-in"
+          <Icon
+            icon={Check}
+            size="sm"
+            className="animate-in duration-md ease-out-quint zoom-in-50 fade-in"
           />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
@@ -145,9 +147,10 @@ function DropdownMenuRadioItem({ className, children, ...props }: DropdownMenuRa
     >
       <span className="absolute left-2.5 flex size-3.5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
-          <Check
-            aria-hidden="true"
-            className="icon-sm animate-in duration-md ease-out-quint zoom-in-50 fade-in"
+          <Icon
+            icon={Check}
+            size="sm"
+            className="animate-in duration-md ease-out-quint zoom-in-50 fade-in"
           />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
@@ -248,7 +251,7 @@ function DropdownMenuSearch({ className, onKeyDown, ...props }: DropdownMenuSear
       data-slot="dropdown-menu-search"
       className="-mx-1 -mt-1 mb-1 flex h-9 items-center gap-2 border-b border-line px-3.5 max-sm:h-11"
     >
-      <Search aria-hidden="true" className="icon-sm shrink-0 text-fg-muted" />
+      <Icon icon={Search} size="sm" tone="muted" className="shrink-0" />
       <input
         ref={inputRef}
         type="search"

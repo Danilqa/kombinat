@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { Eraser, Loader, Pencil, Undo2 } from 'lucide-react';
 import { Link } from 'react-router';
-import { Button, Card, EmptyState, Markdown, RelativeTime } from 'design-system';
+import { Button, Card, EmptyState, Markdown, RelativeTime, Icon } from 'design-system';
 import { MEMORY_MAX_LENGTH } from 'domains/routine/constants';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineMemory } from 'domains/routine/types';
@@ -154,7 +154,7 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
                   type="button"
                   variant="tertiary"
                   size="small"
-                  className="max-sm:h-9"
+                  phoneSize="large"
                   onClick={stopEditing}
                 >
                   Cancel
@@ -163,12 +163,10 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
                   type="submit"
                   form={FORM_ID}
                   size="small"
-                  className="max-sm:h-9"
+                  phoneSize="large"
                   aria-disabled={save.isPending || isTooLong || undefined}
                 >
-                  {save.isPending && (
-                    <Loader aria-hidden="true" className="icon-sm spin-in-place" />
-                  )}
+                  {save.isPending && <Icon icon={Loader} size="sm" spin="regular" />}
                   Save
                 </Button>
               </div>
@@ -202,7 +200,7 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
               ref={editButton}
               variant="tertiary"
               size="small"
-              className="max-sm:h-9"
+              phoneSize="large"
               onClick={startEditing}
             >
               <Pencil aria-hidden="true" />
@@ -213,7 +211,7 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
                 ref={undoButton}
                 variant="tertiary"
                 size="small"
-                className="max-sm:h-9"
+                phoneSize="large"
                 aria-disabled={save.isPending || undefined}
                 onClick={undo}
               >
@@ -225,7 +223,7 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
                 <Button
                   variant="tertiary"
                   size="small"
-                  className="max-sm:h-9"
+                  phoneSize="large"
                   aria-disabled={save.isPending || undefined}
                   onClick={clear}
                 >

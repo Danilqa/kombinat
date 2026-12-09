@@ -1,7 +1,7 @@
 import { useRef, useState, type SubmitEvent } from 'react';
 import { Loader, Play } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
-import { Button, ErrorState, LoadingState, PageHeader } from 'design-system';
+import { Button, ErrorState, LoadingState, PageHeader, Icon } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import { PromptEditor, RoutinePicker } from '@web-app/domains/routine/components';
 import { useRoutines, useStartRoutineRunWithPrompt } from '@web-app/domains/routine/queries';
@@ -71,11 +71,13 @@ export function NewRunPage() {
               aria-disabled={isUnavailable || undefined}
             >
               {startRun.isPending || isRunning ? (
-                <Loader aria-hidden="true" className="icon-sm spin-in-place" />
+                <Icon icon={Loader} size="sm" spin="regular" />
               ) : (
-                <Play
-                  aria-hidden="true"
-                  className="icon-sm fill-current transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
+                <Icon
+                  icon={Play}
+                  size="sm"
+                  isFilled
+                  className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
                 />
               )}
               {isRunning ? 'Running' : 'Run'}

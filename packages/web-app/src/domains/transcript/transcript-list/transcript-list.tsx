@@ -2,7 +2,7 @@ import { ChevronRight, CircleAlert, CircleCheck, Loader, X } from 'lucide-react'
 import { useState } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
-import { CodeBlock, Collapsible, EmptyState, Markdown, cn } from 'design-system';
+import { CodeBlock, Collapsible, EmptyState, Markdown, cn, Icon } from 'design-system';
 import type {
   HookItem,
   InitItem,
@@ -165,9 +165,13 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
   return (
     <Collapsible.Root>
       <Collapsible.Trigger className="group flex min-h-7 w-full items-center gap-2 rounded-sm text-left font-mono text-body-sm text-fg-muted">
-        <ChevronRight
-          aria-hidden="true"
-          className="icon-sm shrink-0 text-fg-faint transition-[rotate,color] duration-md ease-out-quint group-hover:text-fg-muted group-data-[state=open]:rotate-90 group-data-[state=open]:text-fg-muted"
+        <Icon
+          icon={ChevronRight}
+          size="sm"
+          tone="faint"
+          hoverTone="muted"
+          openTone="muted"
+          className="shrink-0 transition-[rotate,color] duration-md ease-out-quint group-data-[state=open]:rotate-90"
         />
         <span className="min-w-0 font-medium wrap-anywhere text-fg-secondary transition-colors group-hover:text-fg">
           {item.name}
@@ -181,13 +185,13 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
         </span>
         {hasError && (
           <>
-            <CircleAlert className="icon-sm shrink-0 text-negative" />
+            <Icon icon={CircleAlert} size="sm" tone="negative" className="shrink-0" />
             <span className="sr-only">Failed</span>
           </>
         )}
         {isPending && !item.result && (
           <>
-            <Loader className="icon-sm shrink-0 spin-in-place text-fg-muted" />
+            <Icon icon={Loader} size="sm" spin="regular" tone="muted" className="shrink-0" />
             <span className="sr-only">In progress</span>
           </>
         )}
@@ -210,10 +214,8 @@ function ToolRow({ item, isPending, search }: ToolRowProps) {
               </div>
               <CodeBlock
                 label={hasError ? 'Tool error' : 'Tool result'}
-                className={cn(
-                  'max-h-96',
-                  hasError && 'border-transparent bg-negative-soft text-negative',
-                )}
+                tone={hasError ? 'negative' : 'default'}
+                className="max-h-96"
               >
                 {getToolResultText(item)}
               </CodeBlock>
@@ -232,9 +234,11 @@ interface FinishedRowProps {
 function FinishedRow({ item }: FinishedRowProps) {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1 text-body-sm text-fg-muted">
-      <CircleCheck
-        aria-hidden="true"
-        className="icon-sm shrink-0 animate-in text-positive duration-lg ease-out-quint zoom-in-50 fade-in"
+      <Icon
+        icon={CircleCheck}
+        size="sm"
+        tone="positive"
+        className="shrink-0 animate-in duration-lg ease-out-quint zoom-in-50 fade-in"
       />
       <span className="text-fg-secondary">{getTranscriptResultLabel(false)}</span>
       <span aria-hidden="true" className="text-fg-faint">
@@ -260,7 +264,7 @@ function FailedRow({ item }: FailedRowProps) {
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-negative-soft px-4 py-3 text-body text-fg-secondary">
       <span className="flex items-center gap-2 font-medium text-negative">
         <span className="grid size-4 animate-in place-items-center rounded-full bg-negative text-page duration-lg ease-out-quint zoom-in-50 fade-in">
-          <X className="icon-2xs" strokeWidth={3.5} />
+          <Icon icon={X} size="2xs" weight="bold" />
         </span>
         {getTranscriptResultLabel(true)}
       </span>

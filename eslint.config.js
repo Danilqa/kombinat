@@ -44,8 +44,6 @@ const componentPropsName = {
   },
 };
 
-const ICON_SIZE_CLASS = /(?:^|:)-?(?:size|w|h)-\S+/;
-
 const collectStrings = node => {
   if (node === null || typeof node !== 'object') return [];
   if (node.type === 'Literal' && typeof node.value === 'string') return [node.value];
@@ -57,16 +55,19 @@ const collectStrings = node => {
     );
 };
 
-const iconSize = {
+const findClassNameAttribute = node =>
+  node.attributes.find(item => item.type === 'JSXAttribute' && item.name.name === 'className');
+
+const lucideIcon = {
   meta: {
     type: 'suggestion',
     messages: {
-      size: 'Size an icon with icon-2xs, icon-xs, icon-sm or icon-md (and icon-lh to centre it on a line), not `{{className}}`.',
+      icon: 'Render the icon as <Icon icon={{{name}}} size tone />, so its size, colour and stroke come from the design system.',
     },
     schema: [],
   },
   create(context) {
-    const icons = new Set(['Icon']);
+    const icons = new Set();
     return {
       ImportDeclaration: node => {
         if (node.source.value !== 'lucide-react') return;
@@ -74,15 +75,86 @@ const iconSize = {
       },
       JSXOpeningElement: node => {
         if (node.name.type !== 'JSXIdentifier' || !icons.has(node.name.name)) return;
-        const attribute = node.attributes.find(
-          item => item.type === 'JSXAttribute' && item.name.name === 'className',
+        const styling = node.attributes.find(
+          item =>
+            item.type === 'JSXAttribute' &&
+            ['className', 'strokeWidth', 'size', 'color'].includes(item.name.name),
         );
+        if (styling !== undefined) {
+          context.report({ node: styling, messageId: 'icon', data: { name: node.name.name } });
+        }
+      },
+    };
+  },
+};
+
+// A className on a design-system component only places it. Its look comes from its variants.
+const LAYOUT_CLASS = new RegExp(
+  `^(?:${[
+    '-?m[xytrblse]?-.+',
+    '(?:min-|max-)?w-.+',
+    '(?:min-|max-)h-.+',
+    'relative|absolute|fixed|sticky|static',
+    '-?(?:inset(?:-[xy])?|top|right|bottom|left|start|end)-.+',
+    'z-.+',
+    'hidden|invisible|visible|sr-only|not-sr-only|block|inline|inline-block|contents',
+    'flex-(?:1|auto|initial|none|wrap|nowrap)|grow(?:-0)?|shrink(?:-0)?|basis-.+|order-.+',
+    '(?:self|justify-self|place-self)-.+',
+    '(?:col|row)-(?:span|start|end)-.+',
+    '(?:gap(?:-[xy])?|space-[xy])-.+',
+    'overflow(?:-[xy])?-.+',
+    'truncate|whitespace-.+|break-.+|wrap-.+',
+    'animate-.+|(?:fade|zoom|spin)-(?:in|out)(?:-.+)?|slide-(?:in|out)-.+|fill-mode-.+|paused|running',
+    '(?:duration|delay|animation-duration|ease)-.+|transition(?:-.+)?',
+    '-?(?:translate-[xy]|rotate|scale)-.+|origin-.+',
+    'pointer-events-.+',
+    '(?:group|peer)(?:/.+)?',
+  ].join('|')})$`,
+);
+
+// Radix parts without a look of their own, which a caller styles as its own element.
+const UNSTYLED_PARTS = new Set([
+  'Collapsible.Trigger',
+  'DropdownMenu.Trigger',
+  'Popover.Anchor',
+  'Popover.Trigger',
+  'Tooltip.Trigger',
+]);
+
+const toUtility = className =>
+  (className.match(/(?:[^:[\]]|\[[^\]]*\])+$/)?.[0] ?? className).replace(/^!|!$/g, '');
+
+const designSystemClassName = {
+  meta: {
+    type: 'suggestion',
+    messages: {
+      look: '`{{className}}` changes how {{component}} looks. Use a variant of it, add one in design-system, or put the class on an element you own. A className on a design-system component only places it: margin, width, position, layer, visibility, flex and grid placement, overflow, wrapping and motion.',
+    },
+    schema: [],
+  },
+  create(context) {
+    const components = new Set();
+    return {
+      ImportDeclaration: node => {
+        if (node.source.value !== 'design-system' || node.importKind === 'type') return;
+        for (const specifier of node.specifiers) {
+          if (specifier.importKind !== 'type') components.add(specifier.local.name);
+        }
+      },
+      JSXOpeningElement: node => {
+        const name = context.sourceCode.getText(node.name);
+        if (!components.has(name.split('.')[0]) || UNSTYLED_PARTS.has(name)) return;
+        const attribute = findClassNameAttribute(node);
         if (attribute === undefined) return;
         const className = collectStrings(attribute.value)
           .flatMap(value => value.split(/\s+/))
-          .find(item => ICON_SIZE_CLASS.test(item));
+          .find(item => item !== '' && !LAYOUT_CLASS.test(toUtility(item)));
         if (className !== undefined) {
-          context.report({ node: attribute, messageId: 'size', data: { className } });
+          context.report({
+            node: attribute,
+            messageId: 'look',
+            data: { className, component: name },
+          });
         }
       },
     };
@@ -128,44 +200,51 @@ const TAILWIND_CORRECTNESS = {
 
 const ANY_VARIANTS = '^(?:.*:)?';
 
-// The apps take every colour, type style, radius, shadow, layer and duration from a token, and
-// spacing from one scale. Arbitrary values stay for layout: grid templates, calc() and insets.
-const TAILWIND_TOKENS = {
-  ...TAILWIND_CORRECTNESS,
-  'better-tailwindcss/no-restricted-classes': [
-    'error',
-    {
-      restrict: [
-        {
-          pattern: `${ANY_VARIANTS}-?z-\\d+$`,
-          message:
-            'Use a layer: z-behind, z-fade, z-marker, z-raised, z-sticky, z-header, z-floating, z-overlay or z-skip-link.',
-        },
-        {
-          pattern: `${ANY_VARIANTS}(?:duration|delay|animation-duration)-\\d+$`,
-          message: 'Use a duration: xs (100ms), sm (150ms), md (200ms), lg (300ms) or xl (500ms).',
-        },
-        {
-          pattern: `${ANY_VARIANTS}-?(?:text|leading|tracking|font|rounded(?:-[a-z]+)?|shadow|inset-shadow|drop-shadow|ease|opacity|z|duration|delay|icon)-(?:\\[.*\\]|\\(.*\\))$`,
-          message: 'Use a token from design-system/styles/index.css, or add one there.',
-        },
-        {
-          pattern: `${ANY_VARIANTS}[^\\[]*\\[[^\\]]*(?:#[0-9a-fA-F]{3,8}|rgba?\\(|hsla?\\(|oklch\\()`,
-          message: 'Use a colour token from design-system/styles/index.css, not a literal colour.',
-        },
-        {
-          pattern: `${ANY_VARIANTS}-?(?:p|px|py|pt|pb|pl|pr|ps|pe|gap|gap-x|gap-y|space-x|space-y)-(?!(?:0|px|0\\.5|1|1\\.5|2|2\\.5|3|3\\.5|4|5|6|8|10|12|16|20)$)[\\d.]+$`,
-          message:
-            'Use a step of the spacing scale: 0, px, 0.5 to 4 by 0.5, then 5, 6, 8, 10, 12, 16 or 20.',
-        },
-        {
-          pattern: '^!|!$',
-          message: 'Do not force a class with !. Add a variant to the component instead.',
-        },
-      ],
-    },
-  ],
+const TOKEN_RESTRICTIONS = [
+  {
+    pattern: `${ANY_VARIANTS}-?z-\\d+$`,
+    message:
+      'Use a layer: z-behind, z-fade, z-marker, z-raised, z-sticky, z-header, z-floating, z-overlay or z-skip-link.',
+  },
+  {
+    pattern: `${ANY_VARIANTS}(?:duration|delay|animation-duration)-\\d+$`,
+    message: 'Use a duration: xs (100ms), sm (150ms), md (200ms), lg (300ms) or xl (500ms).',
+  },
+  {
+    pattern: `${ANY_VARIANTS}-?(?:text|leading|tracking|font|rounded(?:-[a-z]+)?|shadow|inset-shadow|drop-shadow|ease|opacity|z|duration|delay|icon)-(?:\\[.*\\]|\\(.*\\))$`,
+    message: 'Use a token from design-system/styles/index.css, or add one there.',
+  },
+  {
+    pattern: `${ANY_VARIANTS}[^\\[]*\\[[^\\]]*(?:#[0-9a-fA-F]{3,8}|rgba?\\(|hsla?\\(|oklch\\()`,
+    message: 'Use a colour token from design-system/styles/index.css, not a literal colour.',
+  },
+  {
+    pattern: `${ANY_VARIANTS}-?(?:p|px|py|pt|pb|pl|pr|ps|pe|gap|gap-x|gap-y|space-x|space-y)-(?!(?:0|px|0\\.5|1|1\\.5|2|2\\.5|3|3\\.5|4|5|6|8|10|12|16|20)$)[\\d.]+$`,
+    message:
+      'Use a step of the spacing scale: 0, px, 0.5 to 4 by 0.5, then 5, 6, 8, 10, 12, 16 or 20.',
+  },
+  {
+    pattern: '^!|!$',
+    message: 'Do not force a class with !. Add a variant to the component instead.',
+  },
+];
+
+const OPACITY_RESTRICTION = {
+  pattern: `${ANY_VARIANTS}(?:bg|text|border(?:-[xytrblse])?|ring|outline|fill|stroke|from|via|to|shadow|decoration|divide|placeholder|caret|accent)-[a-z-]+/(?:\\d+|\\[.+\\]|\\(.+\\))$`,
+  message: 'Use a colour token, such as bg-glass or border-info-line, not an opacity on one.',
 };
+
+const restrictTailwindClasses = restrictions => ({
+  ...TAILWIND_CORRECTNESS,
+  'better-tailwindcss/no-restricted-classes': ['error', { restrict: restrictions }],
+});
+
+// The design system takes every colour, type style, radius, shadow, layer and duration from a
+// token, and spacing from one scale. Arbitrary values stay for layout: grid templates, calc() and
+// insets. The apps also take no opacity on a colour.
+const TAILWIND_TOKENS = restrictTailwindClasses(TOKEN_RESTRICTIONS);
+
+const TAILWIND_APP_TOKENS = restrictTailwindClasses([...TOKEN_RESTRICTIONS, OPACITY_RESTRICTION]);
 
 const KEBAB_CASE_FILES = {
   plugins: { unicorn },
@@ -531,17 +610,27 @@ export default defineConfig(
   {
     files: ['**/*.tsx'],
     plugins: {
-      kombinat: { rules: { 'component-props-name': componentPropsName, 'icon-size': iconSize } },
+      kombinat: {
+        rules: {
+          'component-props-name': componentPropsName,
+          'lucide-icon': lucideIcon,
+          'design-system-class-name': designSystemClassName,
+        },
+      },
     },
     rules: { 'kombinat/component-props-name': 'error' },
   },
   {
     files: ['packages/{design-system,web-app,website}/**/*.tsx'],
-    rules: { 'kombinat/icon-size': 'error' },
+    rules: { 'kombinat/lucide-icon': 'error' },
+  },
+  {
+    files: ['packages/{web-app,website}/**/*.tsx'],
+    rules: { 'kombinat/design-system-class-name': 'error' },
   },
   lintTailwindClasses('design-system', TAILWIND_TOKENS),
-  lintTailwindClasses('web-app', TAILWIND_TOKENS),
-  lintTailwindClasses('website', TAILWIND_TOKENS),
+  lintTailwindClasses('web-app', TAILWIND_APP_TOKENS),
+  lintTailwindClasses('website', TAILWIND_APP_TOKENS),
   lintTailwindClasses('promo', TAILWIND_CORRECTNESS),
   {
     // Parses raw terminal input, which is made of escape sequences.

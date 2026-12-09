@@ -1,7 +1,7 @@
 import { ArrowUpRight, Check, Copy, X } from 'lucide-react';
 import { useEffect, useId, useState, type AnimationEvent } from 'react';
 
-import { Button, Markdown, checkPrefersReducedMotion, cn } from 'design-system';
+import { Button, Markdown, checkPrefersReducedMotion, cn, Icon } from 'design-system';
 import { getOfferedRelease } from 'domains/release/utils';
 import { formatDayMonth } from 'utils/date-time';
 import { useReleaseUpdate, useSkipRelease } from '../queries';
@@ -95,7 +95,7 @@ export function UpdateCard() {
           title="Skip this version"
           onClick={close}
         >
-          <X aria-hidden="true" className="icon-md" />
+          <Icon icon={X} size="md" />
         </Button>
       </header>
       <div
@@ -112,13 +112,7 @@ export function UpdateCard() {
                 {formatDayMonth(new Date(release.publishedAt))}
               </time>
             </h3>
-            {release.notes && (
-              <Markdown
-                source={release.notes}
-                minHeadingLevel={3}
-                className="text-body-sm prose-ul:my-1 prose-ul:pl-4"
-              />
-            )}
+            {release.notes && <Markdown source={release.notes} minHeadingLevel={3} size="small" />}
           </section>
         ))}
       </div>
@@ -136,9 +130,10 @@ export function UpdateCard() {
           className="group inline-flex w-fit items-center gap-0.5 text-fg-muted transition-colors hover:text-fg"
         >
           Release notes on GitHub
-          <ArrowUpRight
-            aria-hidden="true"
-            className="icon-xs transition-transform duration-md ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          <Icon
+            icon={ArrowUpRight}
+            size="xs"
+            className="transition-transform duration-md ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
           />
         </a>
       </footer>

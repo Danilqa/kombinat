@@ -33,7 +33,7 @@ export function ReleaseEntry({ release, isLatest }: ReleaseEntryProps) {
         </time>
       </header>
       <div className="flex max-w-2xl min-w-0 flex-col gap-4">
-        {notes && <Markdown source={notes} minHeadingLevel={3} className="prose-ul:my-0" />}
+        {notes && <Markdown source={notes} minHeadingLevel={3} listSpacing="none" />}
         {images.length > 0 && <ReleaseImages images={images} />}
       </div>
     </article>

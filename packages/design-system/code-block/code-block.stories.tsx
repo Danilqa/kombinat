@@ -27,3 +27,7 @@ export const HeightCapped: Story = {
     children: Array.from({ length: 20 }, (_, index) => `line ${index + 1}`).join('\n'),
   },
 };
+
+export const Negative: Story = {
+  args: { label: 'Error', tone: 'negative', children: 'Error: the agent exited with code 1' },
+};

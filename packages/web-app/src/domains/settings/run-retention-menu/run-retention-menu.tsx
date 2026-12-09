@@ -1,6 +1,6 @@
 import { Settings } from 'lucide-react';
 
-import { Button, DropdownMenu } from 'design-system';
+import { Button, DropdownMenu, Icon } from 'design-system';
 import { RUN_RETENTION_DAYS_OPTIONS } from 'domains/settings/constants';
 import { getRunRetentionLabel } from 'domains/settings/utils';
 import { useSettings, useUpdateRunRetention } from '../queries';
@@ -29,8 +29,11 @@ export function RunRetentionMenu() {
       )}
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
-          <Button variant="tertiary" size="icon-small" className="tap-area" aria-label="Settings">
-            <Settings className="transition-transform duration-lg ease-out-quint group-data-[state=open]/button:rotate-45" />
+          <Button variant="tertiary" size="icon-small" tapArea="around" aria-label="Settings">
+            <Icon
+              icon={Settings}
+              className="transition-transform duration-lg ease-out-quint group-data-[state=open]/button:rotate-45"
+            />
           </Button>
         </DropdownMenu.Trigger>
         <DropdownMenu.Content className="w-56">

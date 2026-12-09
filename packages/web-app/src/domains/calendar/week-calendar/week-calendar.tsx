@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { match } from 'ts-pattern';
-import { Button, ErrorState, cn } from 'design-system';
+import { Button, ErrorState, cn, Icon } from 'design-system';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { countOverlapPairs } from 'domains/calendar/utils';
 import { useStoredBoolean } from '@web-app/hooks';
@@ -173,14 +173,16 @@ export function WeekCalendar() {
                   aria-keyshortcuts="K"
                   onClick={() => showAdjacentPeriod(-1)}
                 >
-                  <ChevronLeft className="transition-transform duration-md ease-out-quint group-hover/button:-translate-x-0.5" />
+                  <Icon
+                    icon={ChevronLeft}
+                    className="transition-transform duration-md ease-out-quint group-hover/button:-translate-x-0.5"
+                  />
                 </Button>
                 <Button
                   variant="tertiary"
-                  size="small"
+                  size="nav"
                   isActive={isShowingToday}
                   aria-keyshortcuts="T"
-                  className="text-nav-sm"
                   onClick={() => showToday()}
                 >
                   Today
@@ -192,7 +194,10 @@ export function WeekCalendar() {
                   aria-keyshortcuts="J"
                   onClick={() => showAdjacentPeriod(1)}
                 >
-                  <ChevronRight className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5" />
+                  <Icon
+                    icon={ChevronRight}
+                    className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
+                  />
                 </Button>
                 <CalendarOptions
                   isHighlightingOverlaps={isHighlightingOverlaps}

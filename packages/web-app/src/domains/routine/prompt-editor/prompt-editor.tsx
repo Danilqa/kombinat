@@ -40,7 +40,7 @@ export function PromptEditor({
   ref,
 }: PromptEditorProps) {
   return (
-    <Card.Root className="transition-colors focus-within:border-line-strong">
+    <Card.Root hasFocusBorder>
       {header && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-6 py-2.5 text-body-sm text-fg-muted">
           {header}

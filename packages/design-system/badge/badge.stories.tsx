@@ -62,3 +62,7 @@ export const WithIcon: Story = {
     ),
   },
 };
+
+export const Mono: Story = {
+  args: { variant: 'neutral', isMono: true, children: '0 9 * * 1' },
+};

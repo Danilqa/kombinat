@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from 'react';
 import { Loader, Play, RotateCcw } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { Button, ErrorState, LoadingState, PageHeader } from 'design-system';
+import { Button, ErrorState, LoadingState, PageHeader, Icon } from 'design-system';
 import { routineNameSchema } from 'domains/routine/ids';
 import { PromptEditor } from '@web-app/domains/routine/components';
 import { useRoutine, useStartRoutineRunWithPrompt } from '@web-app/domains/routine/queries';
@@ -75,11 +75,13 @@ export function ChangePromptPage() {
                 aria-disabled={isUnavailable || undefined}
               >
                 {startRun.isPending || data.running ? (
-                  <Loader aria-hidden="true" className="icon-sm spin-in-place" />
+                  <Icon icon={Loader} size="sm" spin="regular" />
                 ) : (
-                  <Play
-                    aria-hidden="true"
-                    className="icon-sm fill-current transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
+                  <Icon
+                    icon={Play}
+                    size="sm"
+                    isFilled
+                    className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
                   />
                 )}
                 {data.running ? 'Running' : 'Run'}

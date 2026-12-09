@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { Icon } from '../icon';
 import { cn } from '../utils';
 
 interface ConveyorItem {
@@ -67,12 +68,12 @@ export function Conveyor({ label, items, className }: ConveyorProps) {
             className="flex shrink-0 flex-col"
           >
             <ul aria-label={copy === 0 ? label : undefined} className="flex gap-2 pr-2">
-              {items.map(({ icon: Icon, label: itemLabel }) => (
+              {items.map(({ icon, label: itemLabel }) => (
                 <li
                   key={itemLabel}
                   className="flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 text-body-sm whitespace-nowrap text-fg-muted"
                 >
-                  <Icon aria-hidden="true" className="icon-sm text-fg-faint" />
+                  <Icon icon={icon} size="sm" tone="faint" />
                   {itemLabel}
                 </li>
               ))}

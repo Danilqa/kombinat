@@ -33,7 +33,7 @@ function RoutinesHeader({ title, count, filter }: RoutinesHeaderProps) {
       aside={
         <div className="flex min-w-0 items-center gap-3 max-sm:contents">
           {filter && <div className="min-w-0 max-sm:order-last max-sm:w-full">{filter}</div>}
-          <Button asChild size="small" className="tap-area max-sm:size-7 max-sm:px-0">
+          <Button asChild size="small" isIconOnPhone tapArea="around">
             <Link to={TEMPLATES_PATH}>
               <Plus aria-hidden="true" />
               <span className="max-sm:sr-only">New routine</span>

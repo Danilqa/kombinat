@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { ChevronDown, Loader, Play, Repeat } from 'lucide-react';
 import { match } from 'ts-pattern';
 
-import { Button, DropdownMenu, Popover, Tooltip, cn } from 'design-system';
+import { Button, ButtonGroup, DropdownMenu, Popover, Tooltip, Icon } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import type { StartRunRequest } from 'domains/routine/types';
 import { formatDayTime } from 'utils/date-time';
@@ -16,11 +16,6 @@ const SCHEDULED_NOTE_MS = 4000;
 type RunNowVariant = 'primary' | 'secondary';
 
 type RunNowForm = 'later' | 'several';
-
-const MENU_TRIGGER_CLASS_NAMES: Record<RunNowVariant, string> = {
-  primary: 'border-l border-page/25',
-  secondary: '-ml-px',
-};
 
 interface RunNowButtonProps {
   routine: RoutineName;
@@ -111,21 +106,23 @@ export function RunNowButton({
         }}
       >
         <Popover.Anchor asChild>
-          <div className="flex">
+          <ButtonGroup>
             <Button
               ref={ref}
               variant={variant}
               size="small"
               aria-disabled={isUnavailable || undefined}
-              className={cn(menu && 'rounded-r-none pr-2.5 interactive:active:scale-100')}
+              segment={menu ? 'first' : 'alone'}
               onClick={runNow}
             >
               {isUnavailable ? (
-                <Loader aria-hidden="true" className="icon-sm spin-in-place" />
+                <Icon icon={Loader} size="sm" spin="regular" />
               ) : (
-                <Play
-                  aria-hidden="true"
-                  className="icon-sm fill-current transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
+                <Icon
+                  icon={Play}
+                  size="sm"
+                  isFilled
+                  className="transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5"
                 />
               )}
               {isRunning ? 'Running' : 'Run now'}
@@ -146,13 +143,10 @@ export function RunNowButton({
                         variant={variant}
                         size="small"
                         aria-label={`More ways to run ${routine}`}
-                        className={cn(
-                          'rounded-l-none pr-2 pl-1.5 interactive:active:scale-100',
-                          MENU_TRIGGER_CLASS_NAMES[variant],
-                        )}
+                        segment="last"
                       >
-                        <ChevronDown
-                          aria-hidden="true"
+                        <Icon
+                          icon={ChevronDown}
                           className="transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180"
                         />
                       </Button>
@@ -194,7 +188,7 @@ export function RunNowButton({
                 </Tooltip.Content>
               </Tooltip.Root>
             )}
-          </div>
+          </ButtonGroup>
         </Popover.Anchor>
         <Popover.Content
           align="end"

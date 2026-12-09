@@ -23,7 +23,7 @@ export function InboxPage() {
               <Button
                 variant="secondary"
                 size="small"
-                className="tap-area"
+                tapArea="around"
                 disabled={markRead.isPending}
                 onClick={() => markRead.mutate(runs.map(toInboxRunKey))}
               >

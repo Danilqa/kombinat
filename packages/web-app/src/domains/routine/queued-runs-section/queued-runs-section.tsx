@@ -42,7 +42,8 @@ export function QueuedRunsSection({ routine, queuedRuns, runNowRef }: QueuedRuns
           <Button
             variant="tertiary"
             size="small"
-            className="shrink-0 max-sm:h-9"
+            phoneSize="large"
+            className="shrink-0"
             aria-disabled={cancel.isPending || undefined}
             onClick={() => {
               if (!cancel.isPending) cancel.mutate();

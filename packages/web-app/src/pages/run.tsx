@@ -70,7 +70,8 @@ function RunView({ run, transcript }: RunViewProps) {
             ref={searchButtonRef}
             variant="tertiary"
             size="icon-small"
-            className="max-sm:-my-0.5 max-sm:size-9"
+            phoneSize="large"
+            className="max-sm:-my-0.5"
             isActive={isSearchOpen}
             aria-expanded={isSearchOpen}
             onClick={() => (isSearchOpen ? handleSearchClose() : setSearchValue(''))}
@@ -149,7 +150,9 @@ export function RunPage() {
       />
       {/* The title comes from the route, so the page has its heading while loading and on errors too. */}
       <header className="mb-6 flex max-w-full flex-wrap items-center gap-3">
-        <PageHeader.Title className="max-w-full font-mono">{id}</PageHeader.Title>
+        <PageHeader.Title isMono className="max-w-full">
+          {id}
+        </PageHeader.Title>
         {data && <RunStatusBadge run={data.run} />}
         {data && data.run.blockedActions.length > 0 && (
           <BlockedBadge count={data.run.blockedActions.length} />

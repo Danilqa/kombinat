@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
+import { Icon } from 'design-system';
 import type { ReactNode } from 'react';
 import { CHANGELOG_URL, GITHUB_REPO_URL } from 'domains/release/constants';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
@@ -18,9 +19,10 @@ function FooterLink({ href, children }: FooterLinkProps) {
     >
       {children}
       {/* Takes back the icon's inner padding, so the gap before the next "·" matches the others. */}
-      <ArrowUpRight
-        aria-hidden="true"
-        className="-mr-0.75 icon-xs transition-transform duration-md ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+      <Icon
+        icon={ArrowUpRight}
+        size="xs"
+        className="-mr-0.75 transition-transform duration-md ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
       />
     </a>
   );

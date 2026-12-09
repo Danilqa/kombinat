@@ -11,10 +11,7 @@ export function RunOutput({ run }: RunOutputProps) {
       {run.error && (
         <div>
           <div className="mb-2 eyebrow">Error</div>
-          <CodeBlock
-            label="Run error"
-            className="max-h-80 border-transparent bg-negative-soft text-negative"
-          >
+          <CodeBlock label="Run error" tone="negative" className="max-h-80">
             {run.error}
           </CodeBlock>
         </div>
