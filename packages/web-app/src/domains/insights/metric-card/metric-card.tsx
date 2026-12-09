@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router';
-import { Card, DayBar, cn, getNextDayBarIndex } from 'design-system';
+import { Card, DayBar, Text, cn, getNextDayBarIndex } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import { formatMetric, getMetricLabel } from 'domains/run/utils';
 import { getRoutinePath } from '@web-app/paths';
@@ -39,23 +39,28 @@ export function MetricCard({ name, routine, value, note, bars }: MetricCardProps
     <Card.Root padding="small" className="gap-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-body font-medium text-fg" title={name}>
+          <Text as="h3" variant="body" weight="medium" tone="fg" className="truncate" title={name}>
             {label}
-          </h3>
+          </Text>
           {routine !== null && (
-            <Link
-              to={getRoutinePath(routine)}
-              className="block truncate text-body-sm text-fg-muted underline-offset-4 hover:underline"
+            <Text
+              asChild
+              hasHoverUnderline
+              variant="body-sm"
+              tone="muted"
+              className="block truncate"
             >
-              {routine}
-            </Link>
+              <Link to={getRoutinePath(routine)}>{routine}</Link>
+            </Text>
           )}
         </div>
         <div className="shrink-0 text-right">
-          <div className="text-title-sm font-medium text-fg tabular-nums">
+          <Text as="div" variant="title-sm" weight="medium" tone="fg" isNumeric>
             {formatMetric(value)}
-          </div>
-          <div className="text-body-sm text-fg-muted">{note}</div>
+          </Text>
+          <Text as="div" variant="body-sm" tone="muted">
+            {note}
+          </Text>
         </div>
       </div>
       <ol

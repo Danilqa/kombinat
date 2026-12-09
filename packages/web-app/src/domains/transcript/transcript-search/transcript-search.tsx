@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import { useId } from 'react';
 import type { KeyboardEvent } from 'react';
-import { Button, Icon } from 'design-system';
+import { Button, HStack, Icon, Input, Text } from 'design-system';
 
 function getMatchCountLabel(matchCount: number, current: number): string {
   return matchCount === 0 ? 'No matches' : `${current + 1} of ${matchCount}`;
@@ -38,15 +38,22 @@ export function TranscriptSearch({
   }
 
   return (
-    <div
+    <HStack
       role="search"
-      className="flex h-9 w-full items-center gap-1 rounded-full border border-line bg-surface pr-1 pl-3 transition-colors focus-within:border-line-strong max-sm:h-11 sm:w-80"
+      radius="full"
+      borderSide="all"
+      border="default"
+      surface="surface"
+      focusWithinBorder="strong"
+      align="center"
+      gap="1"
+      className="h-9 w-full pr-1 pl-3 transition-colors max-sm:h-11 sm:w-80"
     >
       <Icon icon={Search} size="sm" tone="muted" className="shrink-0" />
       <label htmlFor={id} className="sr-only">
         Search the transcript
       </label>
-      <input
+      <Input
         id={id}
         value={value}
         autoFocus
@@ -55,13 +62,15 @@ export function TranscriptSearch({
         spellCheck={false}
         onChange={event => onValueChange(event.target.value)}
         onKeyDown={handleKeyDown}
-        className="h-full min-w-0 flex-1 bg-transparent px-1.5 text-body text-fg placeholder:text-fg-muted focus-visible:shadow-none"
+        look="bare"
+        variant="body"
+        className="h-full min-w-0 flex-1 px-1.5"
       />
       {hasSearch && (
         <>
-          <span role="status" className="shrink-0 px-1 text-body-sm text-fg-muted tabular-nums">
+          <Text role="status" variant="body-sm" tone="muted" isNumeric className="shrink-0 px-1">
             {matchCount !== null && getMatchCountLabel(matchCount, current)}
-          </span>
+          </Text>
           <Button
             variant="tertiary"
             size="icon-small"
@@ -88,6 +97,6 @@ export function TranscriptSearch({
         <Icon icon={X} size="sm" />
         <span className="sr-only">Close search</span>
       </Button>
-    </div>
+    </HStack>
   );
 }

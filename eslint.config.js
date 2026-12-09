@@ -111,6 +111,21 @@ const LAYOUT_CLASS = new RegExp(
   ].join('|')})$`,
 );
 
+const PRIMITIVE_CLASS = new RegExp(
+  `^(?:${[
+    'p[xytrblse]?-.+',
+    'h-.+|size-.+|aspect-.+',
+    'flex|inline-flex|grid|inline-grid|block|inline-block|contents|flow-root|table-.+',
+    'flex-(?:row|col)(?:-reverse)?|items-.+|justify-.+|content-.+|place-.+',
+    '(?:grid-cols|grid-rows|grid-flow|auto-cols|auto-rows)-.+',
+    'text-(?:left|right|center|start|end)|align-.+|line-clamp-.+|list-.+',
+    'resize(?:-.+)?|field-sizing-.+|cursor-.+|select-.+|appearance-.+|object-.+',
+    'tap-area|@container(?:/.+)?|\\[--[a-z-]+:.+\\]',
+  ].join('|')})$`,
+);
+
+const PRIMITIVES = new Set(['Box', 'Text', 'HStack', 'VStack', 'Input', 'Textarea']);
+
 const toUtility = className =>
   (className.match(/(?:[^:[\]]|\[[^\]]*\])+$/)?.[0] ?? className).replace(/^!|!$/g, '');
 
@@ -136,9 +151,17 @@ const designSystemClassName = {
         if (!components.has(name.split('.')[0])) return;
         const attribute = findClassNameAttribute(node);
         if (attribute === undefined) return;
+        const isPrimitive = PRIMITIVES.has(name);
         const className = collectStrings(attribute.value)
           .flatMap(value => value.split(/\s+/))
-          .find(item => item !== '' && !LAYOUT_CLASS.test(toUtility(item)));
+          .find(item => {
+            const utility = toUtility(item);
+            return (
+              item !== '' &&
+              !LAYOUT_CLASS.test(utility) &&
+              !(isPrimitive && PRIMITIVE_CLASS.test(utility))
+            );
+          });
         if (className !== undefined) {
           context.report({
             node: attribute,
@@ -223,6 +246,12 @@ const OPACITY_RESTRICTION = {
   message: 'Use a colour token, such as bg-glass or border-info-line, not an opacity on one.',
 };
 
+const LOOK_RESTRICTION = {
+  pattern: `${ANY_VARIANTS}(?:text-(?!(?:left|right|center|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$)[a-z]|bg-(?!(?:size|clip|origin|position|repeat|no-repeat|cover|contain|center|fixed|local|scroll)(?:-|$))|border|rounded|shadow|ring|outline|font-|tracking-|leading-|italic|not-italic|underline|no-underline|decoration|opacity-|fill-|stroke-|tabular-nums|uppercase|lowercase|capitalize|placeholder|eyebrow|backdrop|brightness|blur|divide-|from-|via-|to-|inset-ring|caret-|accent-)`,
+  message:
+    'Give it its look through the design system: Text for type and colour, Box, HStack or VStack for a surface, or a component. The apps take only layout classes.',
+};
+
 const restrictTailwindClasses = restrictions => ({
   ...TAILWIND_CORRECTNESS,
   'better-tailwindcss/no-restricted-classes': ['error', { restrict: restrictions }],
@@ -230,7 +259,13 @@ const restrictTailwindClasses = restrictions => ({
 
 const TAILWIND_TOKENS = restrictTailwindClasses(TOKEN_RESTRICTIONS);
 
-const TAILWIND_APP_TOKENS = restrictTailwindClasses([...TOKEN_RESTRICTIONS, OPACITY_RESTRICTION]);
+const TAILWIND_APP_TOKENS = restrictTailwindClasses([
+  ...TOKEN_RESTRICTIONS,
+  OPACITY_RESTRICTION,
+  LOOK_RESTRICTION,
+]);
+
+const TAILWIND_ART_TOKENS = restrictTailwindClasses([...TOKEN_RESTRICTIONS, OPACITY_RESTRICTION]);
 
 const KEBAB_CASE_FILES = {
   plugins: { unicorn },
@@ -617,6 +652,10 @@ export default defineConfig(
   lintTailwindClasses('design-system', TAILWIND_TOKENS),
   lintTailwindClasses('web-app', TAILWIND_APP_TOKENS),
   lintTailwindClasses('website', TAILWIND_APP_TOKENS),
+  {
+    files: ['packages/website/src/layout/{welcome-banner,star-bar}/**/*.{ts,tsx}'],
+    rules: TAILWIND_ART_TOKENS,
+  },
   lintTailwindClasses('promo', TAILWIND_CORRECTNESS),
   {
     // Parses raw terminal input, which is made of escape sequences.

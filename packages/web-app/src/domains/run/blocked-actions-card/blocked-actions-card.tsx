@@ -2,7 +2,7 @@ import { Check, Copy, Loader, ShieldAlert } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { isMatching } from 'ts-pattern';
 
-import { Button, Callout, Icon } from 'design-system';
+import { Box, Button, Callout, Icon, Text } from 'design-system';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { BlockedAction, RunRecord } from 'domains/run/types';
 import {
@@ -43,9 +43,17 @@ function AllowRule({ rule }: AllowRuleProps) {
   const [isCopied, copy] = useCopyText(rule);
   return (
     <span className="flex max-w-full min-w-0 items-center gap-0.5">
-      <code className="min-w-0 rounded-md bg-warning-soft px-1.5 py-0.5 font-mono text-caption break-all text-warning">
+      <Box
+        as="code"
+        radius="md"
+        surface="warning-soft"
+        font="mono"
+        variant="caption"
+        tone="warning"
+        className="min-w-0 px-1.5 py-0.5 break-all"
+      >
         {rule}
-      </code>
+      </Box>
       <Button
         variant="tertiary"
         size="icon-small"
@@ -69,10 +77,19 @@ function BlockedActionRow({ action }: BlockedActionRowProps) {
   return (
     <li className="flex flex-col gap-1.5 py-2.5 pr-1.5 pl-3 sm:flex-row sm:items-center sm:gap-4">
       <div className="min-w-0 flex-1">
-        <p className="text-caption text-fg-muted">{action.tool}</p>
-        <p className="line-clamp-2 font-mono text-body-sm break-all text-fg" title={action.preview}>
+        <Text as="p" variant="caption" tone="muted">
+          {action.tool}
+        </Text>
+        <Text
+          as="p"
+          font="mono"
+          variant="body-sm"
+          tone="fg"
+          className="line-clamp-2 break-all"
+          title={action.preview}
+        >
           {action.preview}
-        </p>
+        </Text>
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:max-w-1/2 sm:justify-end">
         {action.rules.map(rule => (
@@ -126,11 +143,18 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
         without {isOne ? 'it' : 'them'}.
         {isMatching('succeeded', run.status) && ' The run still counts as succeeded.'}
       </Callout.Description>
-      <ul className="mt-4 divide-y divide-line-faint rounded-lg border border-line-faint sm:ml-6">
+      <Box
+        as="ul"
+        divider="faint"
+        radius="lg"
+        borderSide="all"
+        border="faint"
+        className="mt-4 sm:ml-6"
+      >
         {visible.map(action => (
           <BlockedActionRow key={`${action.tool}\n${action.preview}`} action={action} />
         ))}
-      </ul>
+      </Box>
       {hiddenCount > 0 && (
         <Button
           variant="tertiary"
@@ -161,10 +185,16 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
             {isCopied ? 'Copied' : hasOneRule ? 'Copy the rule' : 'Copy all rules'}
           </Button>
         </div>
-        <p className="text-caption text-fg-muted">
+        <Text as="p" variant="caption" tone="muted">
           To allow {isOne ? 'it' : 'them'} in every run, add {hasOneRule ? 'the rule' : 'the rules'}{' '}
-          to <code className="font-mono text-fg-secondary">permissions.allow</code> in{' '}
-          <code className="font-mono break-all text-fg-secondary">{settingsPath}</code>
+          to{' '}
+          <Text as="code" font="mono" tone="secondary">
+            permissions.allow
+          </Text>{' '}
+          in{' '}
+          <Text as="code" font="mono" tone="secondary" className="break-all">
+            {settingsPath}
+          </Text>
           {baseStep !== null &&
             (baseStep.branch === null ? (
               " and commit the change. Each run's worktree starts from the checkout's current commit."
@@ -172,19 +202,24 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
               <>
                 {' '}
                 and {baseStep.verb} the change to{' '}
-                <code className="font-mono break-all text-fg-secondary">{baseStep.branch}</code>.
-                Each run's worktree starts from there.
+                <Text as="code" font="mono" tone="secondary" className="break-all">
+                  {baseStep.branch}
+                </Text>
+                . Each run's worktree starts from there.
               </>
             ))}
-        </p>
+        </Text>
       </div>
       {error && (
-        <p
+        <Text
           role="alert"
-          className="mt-3 animate-in text-body-sm text-negative duration-md fade-in sm:pl-6"
+          as="p"
+          variant="body-sm"
+          tone="negative"
+          className="mt-3 animate-in duration-md fade-in sm:pl-6"
         >
           {error.message}
-        </p>
+        </Text>
       )}
     </Callout.Root>
   );

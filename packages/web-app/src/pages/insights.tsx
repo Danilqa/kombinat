@@ -1,4 +1,4 @@
-import { ErrorState, LoadingState, Tabs, PageHeader, SectionHeader } from 'design-system';
+import { Box, ErrorState, LoadingState, PageHeader, SectionHeader, Tabs } from 'design-system';
 import { insightsPeriodSchema } from 'domains/insights/schemas';
 import type { Insights } from 'domains/insights/types';
 import {
@@ -19,7 +19,7 @@ function FailedLegend() {
   return (
     <SectionHeader.Aside>
       <span className="inline-flex items-center gap-1.5">
-        <span aria-hidden="true" className="size-2 rounded-full bg-negative" />
+        <Box aria-hidden="true" as="span" radius="full" surface="negative" className="size-2" />
         Failed
       </span>
     </SectionHeader.Aside>

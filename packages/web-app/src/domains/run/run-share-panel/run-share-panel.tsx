@@ -2,7 +2,7 @@ import { Check, Copy, Download, FileCode, Loader, ShieldAlert, ShieldCheck, X } 
 import { useEffect, useId, useState, type KeyboardEvent, type Ref } from 'react';
 import { isMatching } from 'ts-pattern';
 
-import { Button, CodeBlock, cn, Icon } from 'design-system';
+import { Box, Button, CodeBlock, HStack, Icon, Text } from 'design-system';
 import { buildRunExport, getHiddenSecretsLabel, getRunExportFileName } from 'domains/run/export';
 import type { RunWithTranscript } from 'domains/run/types';
 import { buildRunHtml } from './run-html';
@@ -97,21 +97,27 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
   }
 
   return (
-    <section
+    <Box
       ref={ref}
       tabIndex={-1}
       aria-labelledby={titleId}
       onKeyDown={closeOnEscape}
-      className="mb-6 animate-in rounded-xl border border-line bg-surface p-4 duration-md ease-out-quint outline-none fade-in slide-in-from-top-1 sm:p-5"
+      as="section"
+      focusRing="no-outline"
+      radius="xl"
+      borderSide="all"
+      border="default"
+      surface="surface"
+      className="mb-6 animate-in p-4 duration-md ease-out-quint fade-in slide-in-from-top-1 sm:p-5"
     >
       <header className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h2 id={titleId} className="text-body font-medium text-fg">
+          <Text id={titleId} as="h2" variant="body" weight="medium" tone="fg">
             Share this run
-          </h2>
-          <p className="mt-1 text-body-sm text-fg-muted">
+          </Text>
+          <Text as="p" variant="body-sm" tone="muted" className="mt-1">
             One file a teammate can read without your dashboard.
-          </p>
+          </Text>
         </div>
         <Button
           variant="tertiary"
@@ -125,9 +131,9 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
         </Button>
       </header>
       <div role="group" aria-label="Include" className="mt-4 flex flex-wrap items-center gap-2">
-        <span aria-hidden="true" className="mr-1 text-body-sm text-fg-muted">
+        <Text aria-hidden="true" variant="body-sm" tone="muted" className="mr-1">
           Include
-        </span>
+        </Text>
         <IncludeToggle
           label="Tool calls"
           isOn={hasToolCalls}
@@ -143,15 +149,17 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
         {preview}
       </CodeBlock>
       {isPreviewCut && (
-        <p className="mt-1.5 text-caption text-fg-muted">
+        <Text as="p" variant="caption" tone="muted" className="mt-1.5">
           The preview shows the start. The file has the whole run.
-        </p>
+        </Text>
       )}
-      <p
-        className={cn(
-          'mt-3 flex items-start gap-1.5 text-body-sm',
-          hasHiddenSecrets ? 'text-warning' : 'text-positive',
-        )}
+      <HStack
+        as="p"
+        align="start"
+        gap="1.5"
+        variant="body-sm"
+        tone={hasHiddenSecrets ? 'warning' : 'positive'}
+        className="mt-3"
       >
         {hasHiddenSecrets ? (
           <Icon icon={ShieldAlert} size="sm" isLineAligned className="shrink-0" />
@@ -159,7 +167,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
           <Icon icon={ShieldCheck} size="sm" isLineAligned className="shrink-0" />
         )}
         <span className="min-w-0">{hiddenSecretsLabel}</span>
-      </p>
+      </HStack>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
         <Button
           variant="tertiary"
@@ -197,12 +205,12 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
         {isCopied ? 'Copied the Markdown' : ''}
       </span>
       {isMatching('failed', copyState) && (
-        <p role="alert" className="mt-3 text-right text-body-sm text-negative">
+        <Text role="alert" as="p" variant="body-sm" tone="negative" className="mt-3 text-right">
           {window.isSecureContext
             ? 'Couldn’t copy. Download the .md file instead.'
             : 'This browser copies only on localhost or HTTPS. Download the .md file instead.'}
-        </p>
+        </Text>
       )}
-    </section>
+    </Box>
   );
 }

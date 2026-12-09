@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
-import { PageHeader, cn, Icon } from 'design-system';
+import { Icon, PageHeader, Text } from 'design-system';
 
 interface Crumb {
   label: string;
@@ -14,31 +14,33 @@ interface CrumbLabelProps {
 }
 
 function CrumbLabel({ crumb, hasBackArrow }: CrumbLabelProps) {
-  const className = 'min-w-0 text-nav font-medium';
   if (crumb.to) {
     return (
-      <Link
-        to={crumb.to}
-        className={cn(
-          className,
-          'group flex items-center gap-1.5 py-1 text-fg-muted transition-colors hover:text-fg',
-        )}
+      <Text
+        asChild
+        variant="nav"
+        weight="medium"
+        tone="muted"
+        hoverTone="fg"
+        className="group flex min-w-0 items-center gap-1.5 py-1 transition-colors"
       >
-        {hasBackArrow && (
-          <Icon
-            icon={ArrowLeft}
-            size="sm"
-            className="shrink-0 transition-transform duration-md ease-out-quint group-hover:-translate-x-0.5"
-          />
-        )}
-        <span className="truncate">{crumb.label}</span>
-      </Link>
+        <Link to={crumb.to}>
+          {hasBackArrow && (
+            <Icon
+              icon={ArrowLeft}
+              size="sm"
+              className="shrink-0 transition-transform duration-md ease-out-quint group-hover:-translate-x-0.5"
+            />
+          )}
+          <span className="truncate">{crumb.label}</span>
+        </Link>
+      </Text>
     );
   }
   return (
-    <span aria-current="page" className={cn(className, 'truncate text-fg')}>
+    <Text aria-current="page" variant="nav" weight="medium" tone="fg" className="min-w-0 truncate">
       {crumb.label}
-    </span>
+    </Text>
   );
 }
 

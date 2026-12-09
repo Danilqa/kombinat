@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CalendarClock, Clock } from 'lucide-react';
 
-import { DropdownMenu } from 'design-system';
+import { DropdownMenu, Text } from 'design-system';
 import { getRunLaterPresets } from 'domains/scheduler/utils';
 import { formatDayTime } from 'utils/date-time';
 
@@ -20,9 +20,9 @@ export function RunLaterMenuItems({ onSchedule, onPickTime }: RunLaterMenuItemsP
         <DropdownMenu.Item key={label} onSelect={() => onSchedule(at)}>
           <Clock aria-hidden="true" />
           {label}
-          <span className="ml-auto pl-4 text-fg-muted tabular-nums">
+          <Text tone="muted" isNumeric className="ml-auto pl-4">
             {formatDayTime(at.toISOString())}
-          </span>
+          </Text>
         </DropdownMenu.Item>
       ))}
       <DropdownMenu.Item onSelect={onPickTime}>

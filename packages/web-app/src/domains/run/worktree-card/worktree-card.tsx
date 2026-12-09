@@ -2,7 +2,7 @@ import { Check, Copy, FolderGit2, GitBranch, Loader, Trash2 } from 'lucide-react
 import { useEffect, useId, useRef, useState } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
-import { Button, Callout, Icon, cn } from 'design-system';
+import { Box, Button, Callout, HStack, Icon, Text } from 'design-system';
 import type { RunRecord, RunWorktree, WorktreeChanges } from 'domains/run/types';
 import { checkIsRunActive, getWorktreeChangesLabel } from 'domains/run/utils';
 import { useRemoveRunWorktree } from '../queries';
@@ -21,10 +21,10 @@ interface LineCountsProps {
 function LineCounts({ added, removed }: LineCountsProps) {
   if (added === null || removed === null) return null;
   return (
-    <span className="flex shrink-0 gap-1.5 font-mono text-caption tabular-nums">
-      <span className="text-positive">+{added}</span>
-      <span className="text-negative">&minus;{removed}</span>
-    </span>
+    <HStack as="span" font="mono" variant="caption" isNumeric gap="1.5" className="shrink-0">
+      <Text tone="positive">+{added}</Text>
+      <Text tone="negative">&minus;{removed}</Text>
+    </HStack>
   );
 }
 
@@ -39,45 +39,68 @@ function ChangedFiles({ changes }: ChangedFilesProps) {
   const unlistedCount = changes.fileCount - changes.files.length;
 
   return (
-    <div className="mt-3 overflow-hidden rounded-lg border border-line-faint sm:ml-6">
+    <Box radius="lg" borderSide="all" border="faint" className="mt-3 overflow-hidden sm:ml-6">
       {shown.length > 0 && (
-        <ul aria-label="Changed files" className="divide-y divide-line-faint">
+        <Box aria-label="Changed files" as="ul" divider="faint">
           {shown.map(file => (
             <li key={file.path} className="flex items-baseline gap-3 px-3 py-2">
-              <span className="min-w-0 flex-1 font-mono text-caption wrap-anywhere text-fg-secondary">
+              <Text
+                font="mono"
+                variant="caption"
+                tone="secondary"
+                className="min-w-0 flex-1 wrap-anywhere"
+              >
                 {file.path}
-              </span>
+              </Text>
               <LineCounts added={file.added} removed={file.removed} />
             </li>
           ))}
-        </ul>
+        </Box>
       )}
       {hiddenCount > 0 && (
-        <button
+        <Box
+          as="button"
           type="button"
-          className="w-full cursor-pointer border-t border-line-faint px-3 py-2 text-left text-caption text-fg-muted transition-colors interactive:hover:bg-hover interactive:hover:text-fg"
+          borderSide="top"
+          border="faint"
+          variant="caption"
+          tone="muted"
+          hoverSurface="hover"
+          hoverTone="fg"
+          className="w-full cursor-pointer px-3 py-2 text-left transition-colors"
           onClick={() => setIsExpanded(true)}
         >
           Show {countMoreFiles(hiddenCount)}
-        </button>
+        </Box>
       )}
       {hiddenCount === 0 && unlistedCount > 0 && (
-        <p className="border-t border-line-faint px-3 py-2 text-caption text-fg-muted">
+        <Box
+          as="p"
+          borderSide="top"
+          border="faint"
+          variant="caption"
+          tone="muted"
+          className="px-3 py-2"
+        >
           {countMoreFiles(unlistedCount)} not listed
-        </p>
+        </Box>
       )}
-      <p
-        className={cn(
-          'flex items-baseline gap-3 px-3 py-2 text-caption text-fg-muted',
-          shown.length > 0 && 'border-t border-line-faint',
-        )}
+      <HStack
+        as="p"
+        align="baseline"
+        gap="3"
+        variant="caption"
+        tone="muted"
+        borderSide={shown.length > 0 ? 'top' : undefined}
+        border={shown.length > 0 ? 'faint' : undefined}
+        className="px-3 py-2"
       >
         <span className="min-w-0 flex-1">{getWorktreeChangesLabel(changes)}</span>
         {changes.added + changes.removed > 0 && (
           <LineCounts added={changes.added} removed={changes.removed} />
         )}
-      </p>
-    </div>
+      </HStack>
+    </Box>
   );
 }
 
@@ -122,10 +145,12 @@ function CopyCommandButton({ label, command }: CopyCommandButtonProps) {
         {isCopied ? 'Copied' : ''}
       </span>
       {hasFailed && (
-        <p role="alert" className="basis-full text-body-sm text-negative">
+        <Text role="alert" as="p" variant="body-sm" tone="negative" className="basis-full">
           Couldn&rsquo;t copy. Copy it yourself:{' '}
-          <code className="font-mono wrap-anywhere select-all">{command}</code>
-        </p>
+          <Text as="code" font="mono" className="wrap-anywhere select-all">
+            {command}
+          </Text>
+        </Text>
       )}
     </>
   );
@@ -164,23 +189,29 @@ export function WorktreeCard({ run, worktree }: WorktreeCardProps) {
       </Callout.Title>
       <Callout.Description>
         Your checkout in{' '}
-        <code className="font-mono wrap-anywhere text-fg-secondary">{worktree.checkout}</code>{' '}
+        <Text as="code" font="mono" tone="secondary" className="wrap-anywhere">
+          {worktree.checkout}
+        </Text>{' '}
         {isActive
           ? 'stays as it is. The agent works on its own branch:'
           : 'stayed as it was. The agent worked on its own branch:'}
       </Callout.Description>
-      <div className="mt-3 flex items-start gap-2 text-body-sm sm:pl-6">
+      <HStack variant="body-sm" align="start" gap="2" className="mt-3 sm:pl-6">
         <Icon icon={GitBranch} size="sm" isLineAligned tone="muted" className="shrink-0" />
         <div className="min-w-0">
-          <p className="font-mono text-body-sm wrap-anywhere text-fg">
+          <Text as="p" font="mono" variant="body-sm" tone="fg" className="wrap-anywhere">
             {worktree.branch}
-            <span className="font-sans text-fg-muted"> from {worktree.base}</span>
-          </p>
-          <p
-            className={cn(
-              'mt-0.5 text-caption wrap-anywhere text-fg-muted',
-              isPresent && 'font-mono',
-            )}
+            <Text font="sans" tone="muted">
+              {' '}
+              from {worktree.base}
+            </Text>
+          </Text>
+          <Text
+            as="p"
+            variant="caption"
+            tone="muted"
+            font={isPresent ? 'mono' : undefined}
+            className="mt-0.5 wrap-anywhere"
           >
             {match(state)
               .with('present', () => worktree.path)
@@ -190,9 +221,9 @@ export function WorktreeCard({ run, worktree }: WorktreeCardProps) {
                 () => 'Nothing changed. Kombinat removed the worktree and its branch.',
               )
               .exhaustive()}
-          </p>
+          </Text>
         </div>
-      </div>
+      </HStack>
       {changes !== null && !isDiscarded && <ChangedFiles changes={changes} />}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:pl-6">
         {!isDiscarded && (
@@ -228,17 +259,23 @@ export function WorktreeCard({ run, worktree }: WorktreeCardProps) {
             )}
           </div>
         )}
-        <p className="text-caption text-fg-muted">
-          <code className="font-mono text-fg-secondary">worktree: true</code> in the routine
-        </p>
+        <Text as="p" variant="caption" tone="muted">
+          <Text as="code" font="mono" tone="secondary">
+            worktree: true
+          </Text>{' '}
+          in the routine
+        </Text>
       </div>
       {error && (
-        <p
+        <Text
           role="alert"
-          className="mt-3 animate-in text-body-sm text-negative duration-md fade-in sm:pl-6"
+          as="p"
+          variant="body-sm"
+          tone="negative"
+          className="mt-3 animate-in duration-md fade-in sm:pl-6"
         >
           {error.message}
-        </p>
+        </Text>
       )}
     </Callout.Root>
   );

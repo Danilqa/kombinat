@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, ChevronDown, Workflow } from 'lucide-react';
-import { Button, Command, Popover, cn, Icon } from 'design-system';
+import { Button, Command, Icon, Popover, Text, cn } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineSummary } from 'domains/routine/types';
 import { checkMatchesSearch } from 'utils/search';
@@ -47,9 +47,9 @@ export function RoutinePicker({
           className="max-w-full min-w-0 shrink-0"
         >
           <Icon icon={Workflow} tone="muted" />
-          <span className={cn('truncate', value === null && 'text-fg-secondary')}>
+          <Text tone={value === null ? 'secondary' : undefined} className="truncate">
             {value ?? 'Choose a routine'}
-          </span>
+          </Text>
           <Icon
             icon={ChevronDown}
             tone="muted"
@@ -73,7 +73,10 @@ export function RoutinePicker({
           <Command.Empty>
             {routines.length === 0 ? (
               <>
-                No routines yet. Add a markdown file to <code className="font-mono">routines/</code>{' '}
+                No routines yet. Add a markdown file to{' '}
+                <Text as="code" font="mono">
+                  routines/
+                </Text>{' '}
                 to create one.
               </>
             ) : (
@@ -88,14 +91,20 @@ export function RoutinePicker({
                 onSelect={() => choose(routine.name)}
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium text-fg">{routine.name}</span>
+                  <Text weight="medium" tone="fg" className="block truncate">
+                    {routine.name}
+                  </Text>
                   {routine.description !== '' && (
-                    <span className="block truncate text-body-sm text-fg-muted">
+                    <Text variant="body-sm" tone="muted" className="block truncate">
                       {routine.description}
-                    </span>
+                    </Text>
                   )}
                 </span>
-                {routine.running && <span className="text-body-sm text-fg-muted">Running</span>}
+                {routine.running && (
+                  <Text variant="body-sm" tone="muted">
+                    Running
+                  </Text>
+                )}
                 <Icon icon={Check} className={cn(routine.name !== value && 'invisible')} />
               </Command.Item>
             ))}

@@ -2,7 +2,7 @@ import { ListOrdered } from 'lucide-react';
 import { useState } from 'react';
 import { match } from 'ts-pattern';
 
-import { Badge, Button, Popover, Spinner, Icon } from 'design-system';
+import { Badge, Box, Button, HStack, Icon, Popover, Spinner, Text } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import { WebhookQueueList } from '@web-app/domains/webhook/components';
 import { useRoutine } from '../queries';
@@ -31,13 +31,16 @@ export function WebhookQueueButton({ routine, count, look = 'button' }: WebhookQ
     ))
     .with('chip', () => (
       <Badge asChild size="medium">
-        <button
+        <Box
           type="button"
-          className="cursor-pointer transition-[color,filter] hover:text-fg hover:brightness-125"
+          as="button"
+          hoverTone="fg"
+          hoverEffect="brighten"
+          className="cursor-pointer transition-[color,filter]"
         >
           {count} queued
           {routineLabel}
-        </button>
+        </Box>
       </Badge>
     ))
     .exhaustive();
@@ -53,21 +56,21 @@ export function WebhookQueueButton({ routine, count, look = 'button' }: WebhookQ
         className="w-96 max-w-[calc(100vw-2rem)]"
         onClick={event => event.stopPropagation()}
       >
-        <div className="border-b border-line px-3 py-2.5">
-          <div className="font-medium">
+        <Box borderSide="bottom" border="default" className="px-3 py-2.5">
+          <Text as="div" weight="medium">
             {shownCount} {shownCount === 1 ? 'webhook' : 'webhooks'} in queue
-          </div>
-        </div>
+          </Text>
+        </Box>
         {error && (
-          <p role="alert" className="px-3 py-2.5 text-negative">
+          <Text role="alert" as="p" tone="negative" className="px-3 py-2.5">
             {error.message}
-          </p>
+          </Text>
         )}
         {data === undefined && error === null && (
-          <p className="flex items-center gap-2 px-3 py-2.5 text-fg-muted">
+          <HStack as="p" tone="muted" align="center" gap="2" className="px-3 py-2.5">
             <Spinner />
             Loading…
-          </p>
+          </HStack>
         )}
         <WebhookQueueList queue={data?.queue ?? []} />
       </Popover.Content>

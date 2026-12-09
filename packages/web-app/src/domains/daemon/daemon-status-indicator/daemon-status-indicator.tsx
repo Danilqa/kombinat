@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { P, match } from 'ts-pattern';
 
-import { PingingStatusDot, Popover, StatusPill, type StatusDotTone, cn } from 'design-system';
+import { PingingStatusDot, Popover, type StatusDotTone, StatusPill, Text } from 'design-system';
 import type { DaemonHealth, DaemonStatus } from 'domains/daemon/types';
 import {
   checkIsDiskLow,
@@ -26,7 +26,11 @@ const daemonHealthAppearances: Record<DaemonHealth, DaemonHealthAppearance> = {
     label: 'Daemon is unreachable',
     hint: (
       <>
-        Check it with <code className="font-mono">kombinat status</code> in your routines folder.
+        Check it with{' '}
+        <Text as="code" font="mono">
+          kombinat status
+        </Text>{' '}
+        in your routines folder.
       </>
     ),
     tone: 'negative',
@@ -45,11 +49,11 @@ interface DaemonStatusSummaryProps {
 // Every unhealthy state gets its own visible text, so the dot colour is not the only cue.
 function DaemonStatusSummary({ health, status }: DaemonStatusSummaryProps) {
   return match({ health, status })
-    .with({ health: 'stale' }, () => <span className="text-warning">Scheduler stalled</span>)
+    .with({ health: 'stale' }, () => <Text tone="warning">Scheduler stalled</Text>)
     .with({ health: 'healthy', status: P.nonNullable }, ({ status: healthy }) => (
       <span>
-        <span className="text-fg-secondary">{healthy.running}</span> of{' '}
-        <span className="text-fg-secondary">{healthy.maxConcurrentRuns}</span> running
+        <Text tone="secondary">{healthy.running}</Text> of{' '}
+        <Text tone="secondary">{healthy.maxConcurrentRuns}</Text> running
       </span>
     ))
     .otherwise(() => <span>Offline</span>);
@@ -62,30 +66,48 @@ interface DaemonStatusDetailsProps {
 function DaemonStatusDetails({ status }: DaemonStatusDetailsProps) {
   return (
     <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
-      <dt className="text-fg-muted">Running</dt>
-      <dd className="tabular-nums">
+      <Text as="dt" tone="muted">
+        Running
+      </Text>
+      <Text as="dd" isNumeric>
         {status.running} of {status.maxConcurrentRuns}
-      </dd>
-      <dt className="text-fg-muted">Daemon PID</dt>
-      <dd className="font-mono tabular-nums">{status.pid}</dd>
-      <dt className="text-fg-muted">Last tick</dt>
-      <dd className="tabular-nums">
+      </Text>
+      <Text as="dt" tone="muted">
+        Daemon PID
+      </Text>
+      <Text as="dd" font="mono" isNumeric>
+        {status.pid}
+      </Text>
+      <Text as="dt" tone="muted">
+        Last tick
+      </Text>
+      <Text as="dd" isNumeric>
         {status.lastTickAt === null ? 'never' : <LiveRelativeTime iso={status.lastTickAt} />}
-      </dd>
-      <dt className="text-fg-muted">Time zone</dt>
-      <dd className="font-mono">{status.timezone}</dd>
+      </Text>
+      <Text as="dt" tone="muted">
+        Time zone
+      </Text>
+      <Text as="dd" font="mono">
+        {status.timezone}
+      </Text>
       {status.disk && (
         <>
-          <dt className="text-fg-muted">Disk</dt>
-          <dd className={cn('tabular-nums', checkIsDiskLow(status.disk) && 'text-warning')}>
+          <Text as="dt" tone="muted">
+            Disk
+          </Text>
+          <Text as="dd" isNumeric tone={checkIsDiskLow(status.disk) ? 'warning' : undefined}>
             {formatDiskSpace(status.disk)}
-          </dd>
+          </Text>
         </>
       )}
       {status.cpuLoad !== undefined && (
         <>
-          <dt className="text-fg-muted">CPU load</dt>
-          <dd className="tabular-nums">{formatCpuLoad(status.cpuLoad)}</dd>
+          <Text as="dt" tone="muted">
+            CPU load
+          </Text>
+          <Text as="dd" isNumeric>
+            {formatCpuLoad(status.cpuLoad)}
+          </Text>
         </>
       )}
     </dl>
@@ -130,8 +152,14 @@ export function DaemonStatusIndicator() {
           align="end"
           className="max-h-(--radix-popover-content-available-height) overflow-y-auto"
         >
-          <p className="mb-1.5 font-medium">{appearance.label}</p>
-          {appearance.hint && <p className="text-fg-muted">{appearance.hint}</p>}
+          <Text as="p" weight="medium" className="mb-1.5">
+            {appearance.label}
+          </Text>
+          {appearance.hint && (
+            <Text as="p" tone="muted">
+              {appearance.hint}
+            </Text>
+          )}
           {data && <DaemonStatusDetails status={data} />}
           {data && <PlanUsageDetails status={data} className="mt-3 md:hidden" />}
         </Popover.Content>

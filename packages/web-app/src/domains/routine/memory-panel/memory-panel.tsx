@@ -8,7 +8,16 @@ import {
 } from 'react';
 import { Eraser, Loader, Pencil, Undo2 } from 'lucide-react';
 import { Link } from 'react-router';
-import { Button, Card, EmptyState, Markdown, RelativeTime, Icon } from 'design-system';
+import {
+  Button,
+  Card,
+  EmptyState,
+  HStack,
+  Icon,
+  Markdown,
+  RelativeTime,
+  Text,
+} from 'design-system';
 import { MEMORY_MAX_LENGTH } from 'domains/routine/constants';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineMemory } from 'domains/routine/types';
@@ -35,22 +44,19 @@ function MemoryChangeLine({ routine, memory, lastRunId }: MemoryChangeLineProps)
     <span className="min-w-0">
       {getMemoryChangeVerb(memory)} by{' '}
       {change.runId === null ? (
-        <span className="text-fg-secondary">{author}</span>
+        <Text tone="secondary">{author}</Text>
       ) : (
-        <Link
-          to={getRunPath(routine, change.runId)}
-          className="text-fg-secondary underline-offset-4 hover:text-fg hover:underline"
-        >
-          {author}
-        </Link>
+        <Text asChild hasHoverUnderline tone="secondary" hoverTone="fg">
+          <Link to={getRunPath(routine, change.runId)}>{author}</Link>
+        </Text>
       )}{' '}
       <RelativeTime iso={change.at} isFocusable />
       {hasCounts && (
-        <span className="tabular-nums">
+        <Text isNumeric>
           {' · '}
-          <span className="text-positive">+{change.added}</span>{' '}
-          <span className="text-negative">−{change.removed}</span> lines
-        </span>
+          <Text tone="positive">+{change.added}</Text>{' '}
+          <Text tone="negative">−{change.removed}</Text> lines
+        </Text>
       )}
     </span>
   );
@@ -126,9 +132,9 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
   }
 
   const error = save.error && (
-    <span role="alert" className="min-w-0 wrap-break-word text-negative">
+    <Text role="alert" tone="negative" className="min-w-0 wrap-break-word">
       {save.error.message}
-    </span>
+    </Text>
   );
 
   if (draft !== null) {
@@ -179,10 +185,10 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
           }
         />
         {isTooLong && (
-          <p role="alert" className="px-1 text-body-sm text-negative">
+          <Text role="alert" as="p" variant="body-sm" tone="negative" className="px-1">
             Notes can be up to {MEMORY_MAX_LENGTH.toLocaleString('en')} characters. Shorten them to
             save.
-          </p>
+          </Text>
         )}
       </form>
     );
@@ -191,7 +197,15 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
   return (
     <div className="space-y-3">
       <Card.Root>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-6 py-2.5 text-body-sm text-fg-muted">
+        <HStack
+          borderSide="bottom"
+          border="default"
+          variant="body-sm"
+          tone="muted"
+          isWrapping
+          align="center"
+          className="gap-x-3 gap-y-1 px-6 py-2.5"
+        >
           <span className="min-w-48 flex-1">
             {error ?? <MemoryChangeLine routine={routine} memory={memory} lastRunId={lastRunId} />}
           </span>
@@ -233,7 +247,7 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
               )
             )}
           </div>
-        </div>
+        </HStack>
         {isEmpty ? (
           <EmptyState>No notes yet. The next run starts them.</EmptyState>
         ) : (
@@ -242,10 +256,14 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
           </div>
         )}
       </Card.Root>
-      <p className="px-1 text-body-sm text-fg-muted">
+      <Text as="p" variant="body-sm" tone="muted" className="px-1">
         The agent reads these notes before each run and updates them at the end. They stay on this
-        machine, in <code className="font-mono break-all">{memory.file}</code>, not in git.
-      </p>
+        machine, in{' '}
+        <Text as="code" font="mono" className="break-all">
+          {memory.file}
+        </Text>
+        , not in git.
+      </Text>
     </div>
   );
 }

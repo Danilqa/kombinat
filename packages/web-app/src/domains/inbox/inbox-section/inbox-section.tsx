@@ -1,4 +1,4 @@
-import { Card, SectionHeader } from 'design-system';
+import { Box, Card, SectionHeader } from 'design-system';
 import type { InboxSection as InboxSectionData } from 'domains/inbox/types';
 import { getInboxGroupLabel } from 'domains/inbox/utils';
 import { InboxRunRow } from './inbox-run-row';
@@ -15,11 +15,11 @@ export function InboxSection({ section: { group, runs } }: InboxSectionProps) {
         {label}
       </SectionHeader.Root>
       <Card.Root>
-        <ul className="divide-y divide-line">
+        <Box as="ul" divider="default">
           {runs.map(run => (
             <InboxRunRow key={`${run.routine}/${run.id}`} run={run} group={group} />
           ))}
-        </ul>
+        </Box>
       </Card.Root>
     </section>
   );

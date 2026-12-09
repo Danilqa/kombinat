@@ -7,7 +7,7 @@ Its Storybook shows every token and component: https://kombinat.tech/design-syst
 ## The rules
 
 1. **A class uses a token.** Colours, text styles, radii, shadows, layers, durations and icon sizes come from `styles/index.css`. Tailwind's own palette and scales do not exist here: `bg-red-500`, `text-sm` and `font-bold` are not classes.
-2. **A component's look comes from its props.** A caller picks a variant, such as `<Button size="small" phoneSize="large">`. A `className` on a design-system component only places it.
+2. **A look comes from props.** A caller picks a variant, such as `<Button size="small" phoneSize="large">`, or builds from the primitives `Box`, `Text`, `HStack` and `VStack`, such as `<Text variant="body-sm" tone="muted">`. A `className` in the apps only lays things out.
 3. **A missing look is a new variant.** When no variant fits, add one to the component, with a story. Do not patch the component from the outside.
 4. **An icon is an `Icon`.** Its size, colour and stroke come from props.
 5. **Lint and the story tests check all of this.** `pnpm validate` and CI fail on a rule that is broken. There is no `eslint-disable`.
@@ -32,6 +32,21 @@ The text styles grow on phones, so `text-body` is 13px on a laptop and 16px on a
 
 An opacity on a colour, such as `bg-page/70`, is not allowed in the apps. A see-through colour is a token, such as `bg-glass`.
 
+## Primitives
+
+The primitives take the tokens as props, so a plain element in the apps never needs a colour, text or border class.
+
+| Primitive | Renders             | Props that set its look                                                                                                                                                        |
+| --------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Text`    | a `span`            | `variant` (a text style, `body-sm-relaxed` or `eyebrow`), `tone`, `weight`, `font`, `leading`, `isNumeric`, `isUnderlined`, `hasHoverUnderline`, `hoverTone`, `groupHoverTone` |
+| `Box`     | a `div`             | All of `Text`'s, and `surface`, `border` with `borderSide` and `isDashed`, `radius`, `shadow`, `divider`, `focusRing`, `hasInnerFocusRing` and their hover and focus states    |
+| `HStack`  | a `div`, `flex`     | All of `Box`'s, and `gap`, `align`, `justify` and `isWrapping`                                                                                                                 |
+| `VStack`  | a `div`, `flex-col` | The same as `HStack`                                                                                                                                                           |
+
+Each takes `as`, such as `<Text as="h2">` or `<HStack as="label">`, or `asChild` to give its look to its one child, such as a router `Link`.
+
+A primitive's `className` may also set padding, height and size, display, flex and grid layout, text alignment, line clamping, the cursor and an `@container`. `Input` and `Textarea` take the same classes.
+
 ## Components and their props
 
 | Component                  | Props that set its look                                                                                                                                                         |
@@ -43,7 +58,9 @@ An opacity on a colour, such as `bg-page/70`, is not allowed in the apps. A see-
 | `Card.Root`                | `padding` (`none`, `small`, `medium`, `large`), `hasFocusBorder`                                                                                                                |
 | `Callout`                  | `tone` (`neutral`, `info`, `warning`) on the root, `icon` and `iconTone` on the title                                                                                           |
 | `Table.Head`, `Table.Cell` | `align`, and `tone` on a cell. The table sets `tabular-nums`, and a row with `onClick` gets the pointer                                                                         |
-| `Input`, `Select`          | `isMono` for names and paths. Both are 44px tall on a phone                                                                                                                     |
+| `Input`, `Select`          | `isMono` for names and paths. Both are 44px tall on a phone. `look="bare"` and `variant` on an Input for one inside another field                                               |
+| `Textarea`                 | `variant` (`body`, `body-sm-relaxed`), `isMono`. It has no frame, so its container gives it one                                                                                 |
+| `NavPill`                  | `isActive`, around a link of the app header                                                                                                                                     |
 | `SegmentedControl`         | `isSelected` on each item                                                                                                                                                       |
 | `CodeBlock`, `Tooltip`     | `tone`, and `isMono` on a tooltip                                                                                                                                               |
 | `Popover.Content`          | `isFlush` for content that brings its own padding, such as a `Command`                                                                                                          |
@@ -72,7 +89,7 @@ A `className` on a design-system component only places it:
 
 Anything else, such as a colour, a text style, padding or a radius, is a variant of the component. A Radix trigger takes the same rule: give it its look with `asChild` and a design-system component, such as `<Popover.Trigger asChild><StatusPill>`, or with an element you own.
 
-An element the caller owns, such as a `div` or a `span` around a component, takes any token class.
+A plain element in the apps, such as a `div`, `td` or `svg`, takes layout classes only: no colour, text style, border, radius or shadow. Use a primitive or a component instead. The website's welcome banner and star bar are drawings, so their elements may take any token class.
 
 ## Adding a variant or a component
 
@@ -91,7 +108,8 @@ An element the caller owns, such as a `div` or a `span` around a component, take
   - a literal colour;
   - a padding or gap off the spacing scale;
   - a forced `!` class;
-  - in the apps, an opacity on a colour.
-- **`kombinat/design-system-class-name`** fails on a `className` that changes how a design-system component looks.
+  - in the apps, an opacity on a colour;
+  - in the apps, a class that sets a look rather than a layout.
+- **`kombinat/design-system-class-name`** fails on a `className` that changes how a design-system component looks, and lets a primitive take only the layout classes above.
 - **`kombinat/lucide-icon`** fails on a lucide icon that takes a `className`, `strokeWidth`, `size` or `color`. An icon inside a Button, a menu item or a command item can stay bare, since they size it.
 - **`pnpm --filter design-system test:stories`** renders every story in Chromium and fails on any accessibility violation that axe finds. CI runs it in the website build job.

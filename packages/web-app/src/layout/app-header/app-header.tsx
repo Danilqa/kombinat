@@ -1,7 +1,18 @@
 import { Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { BrandMark, Button, Icon, Kbd, SlidingPill, cn, useHeightProperty } from 'design-system';
+import {
+  Box,
+  BrandMark,
+  Button,
+  HStack,
+  Icon,
+  Kbd,
+  NavPill,
+  SlidingPill,
+  cn,
+  useHeightProperty,
+} from 'design-system';
 import { DaemonStatusIndicator, PlanUsageIndicator } from '@web-app/domains/daemon/components';
 import { InboxIconLink, UnreadBadge } from '@web-app/domains/inbox/components';
 import { useInbox } from '@web-app/domains/inbox/queries';
@@ -31,19 +42,17 @@ interface NavLinkItemProps {
 function NavLinkItem({ item, pathname, unreadCount }: NavLinkItemProps) {
   const isActive = item.checkIsActive(pathname);
   return (
-    <Link
-      to={item.to}
-      aria-current={getNavCurrent(item, pathname)}
-      data-active={isActive || undefined}
-      className={cn(
-        'relative flex h-8 items-center gap-1.5 rounded-full px-3 text-nav font-medium transition-[color,background-color,scale] duration-sm active:scale-[0.97] forced-colors:underline-offset-4',
-        isActive ? 'text-fg forced-colors:underline' : 'text-fg-muted hover:bg-hover hover:text-fg',
-      )}
-    >
-      <Icon icon={item.icon} size="sm" className="shrink-0" />
-      <span className={cn(item.to === INSIGHTS_PATH && 'max-sm:sr-only')}>{item.label}</span>
-      {unreadCount > 0 && <UnreadBadge count={unreadCount} className="ml-0.5" />}
-    </Link>
+    <NavPill isActive={isActive}>
+      <Link
+        to={item.to}
+        aria-current={getNavCurrent(item, pathname)}
+        data-active={isActive || undefined}
+      >
+        <Icon icon={item.icon} size="sm" className="shrink-0" />
+        <span className={cn(item.to === INSIGHTS_PATH && 'max-sm:sr-only')}>{item.label}</span>
+        {unreadCount > 0 && <UnreadBadge count={unreadCount} className="ml-0.5" />}
+      </Link>
+    </NavPill>
   );
 }
 
@@ -59,18 +68,27 @@ export function AppHeader() {
   return (
     <>
       <div aria-hidden="true" className="scroll-fade top-(--app-header-height,0px)" />
-      <header
+      <Box
+        as="header"
         ref={headerRef}
-        className="sticky top-0 z-overlay mb-6 bg-page pt-[env(safe-area-inset-top)] after:absolute after:inset-x-0 after:bottom-0 after:z-behind after:h-6 after:bg-linear-to-b after:to-page supports-backdrop-filter:bg-glass supports-backdrop-filter:backdrop-blur-xl supports-backdrop-filter:backdrop-saturate-150"
+        surface="frosted"
+        className="sticky top-0 z-overlay mb-6 pt-[env(safe-area-inset-top)]"
       >
         <div className="mx-auto flex max-w-page flex-wrap items-center gap-2 px-4 pt-4 pb-3 sm:gap-y-3 sm:px-6 sm:pt-6 sm:pb-4">
-          <Link
-            to={ROUTINES_PATH}
-            className="mr-auto flex shrink-0 items-center gap-2 rounded-md text-title-md text-fg"
+          <HStack
+            asChild
+            radius="md"
+            variant="title-md"
+            tone="fg"
+            align="center"
+            gap="2"
+            className="mr-auto shrink-0"
           >
-            <BrandMark />
-            Kombinat
-          </Link>
+            <Link to={ROUTINES_PATH}>
+              <BrandMark />
+              Kombinat
+            </Link>
+          </HStack>
           <nav aria-label="Main" className="relative max-lg:order-last max-lg:w-full">
             <SlidingPill activeSelector="[data-active]" />
             <ul className="flex items-center gap-1">
@@ -100,12 +118,17 @@ export function AppHeader() {
               {SEARCH_SHORTCUT_LABEL}
             </Kbd>
           </Button>
-          <span aria-hidden="true" className="mx-1 h-4 w-px bg-line-strong max-sm:hidden" />
+          <Box
+            aria-hidden="true"
+            as="span"
+            surface="line-strong"
+            className="mx-1 h-4 w-px max-sm:hidden"
+          />
           <DaemonStatusIndicator />
           <PlanUsageIndicator />
         </div>
         <SearchDialog open={isSearchOpen} onOpenChange={setIsSearchOpen} />
-      </header>
+      </Box>
     </>
   );
 }

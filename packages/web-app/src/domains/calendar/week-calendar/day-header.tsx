@@ -1,20 +1,22 @@
 import { match } from 'ts-pattern';
-import { cn } from 'design-system';
+import { HStack, Text, type BoxVariantProps } from 'design-system';
 import { formatWeekday } from 'utils/date-time';
 import { checkIsWeekend } from './calendar-layout';
 
 type DayTone = 'today' | 'weekday' | 'weekend';
 
-const dayHeaderTextClassNames: Record<DayTone, string> = {
-  today: 'text-fg',
-  weekday: 'text-fg-muted',
-  weekend: 'text-fg-muted',
+interface DayLook extends Pick<BoxVariantProps, 'surface' | 'tone'> {}
+
+const dayHeaderLooks: Record<DayTone, DayLook> = {
+  today: { tone: 'fg' },
+  weekday: { tone: 'muted' },
+  weekend: { tone: 'muted' },
 };
 
-const dayNumberClassNames: Record<DayTone, string> = {
-  today: 'bg-fg text-page',
-  weekday: 'text-fg',
-  weekend: 'text-fg-muted',
+const dayNumberLooks: Record<DayTone, DayLook> = {
+  today: { surface: 'fg', tone: 'page' },
+  weekday: { tone: 'fg' },
+  weekend: { tone: 'muted' },
 };
 
 function getDayTone(day: Date, isToday: boolean): DayTone {
@@ -33,17 +35,21 @@ export function DayHeader({ day, isToday }: DayHeaderProps) {
   const tone = getDayTone(day, isToday);
   return (
     <span className="flex flex-col items-center gap-1 py-2.5">
-      <span className={cn('text-caption', dayHeaderTextClassNames[tone])}>
+      <Text variant="caption" tone={dayHeaderLooks[tone].tone}>
         {formatWeekday(day)}
-      </span>
-      <span
-        className={cn(
-          'flex size-7 items-center justify-center rounded-full text-title-sm tabular-nums',
-          dayNumberClassNames[tone],
-        )}
+      </Text>
+      <HStack
+        as="span"
+        radius="full"
+        variant="title-sm"
+        isNumeric
+        align="center"
+        justify="center"
+        {...dayNumberLooks[tone]}
+        className="size-7"
       >
         {day.getDate()}
-      </span>
+      </HStack>
     </span>
   );
 }

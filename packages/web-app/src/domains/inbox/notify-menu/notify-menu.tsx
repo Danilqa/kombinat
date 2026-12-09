@@ -1,7 +1,7 @@
 import { Bell, BellOff } from 'lucide-react';
 import { isMatching, match } from 'ts-pattern';
 
-import { Button, DropdownMenu, Tooltip } from 'design-system';
+import { Button, DropdownMenu, Text, Tooltip } from 'design-system';
 import { DEFAULT_NOTIFY_LEVEL, NOTIFY_LEVELS } from 'domains/inbox/constants';
 import { getNotifyLevelLabel, getNotifyLevelShortLabel } from 'domains/inbox/utils';
 import type { RoutineName } from 'domains/routine/ids';
@@ -85,9 +85,15 @@ export function NotifyMenu({ routine }: NotifyMenuProps) {
               </DropdownMenu.Item>
             </>
           )}
-          <p className="px-2.5 pt-1 pb-1.5 text-caption font-normal text-fg-muted">
+          <Text
+            as="p"
+            variant="caption"
+            weight="normal"
+            tone="muted"
+            className="px-2.5 pt-1 pb-1.5"
+          >
             {getAccessNote(access)}
-          </p>
+          </Text>
         </DropdownMenu.Content>
       </DropdownMenu.Root>
       <Tooltip.Content role="alert" collisionPadding={8} tone="negative" className="max-w-64">

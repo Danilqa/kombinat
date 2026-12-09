@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from 'react';
 import { Loader, Play, RotateCcw } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { Button, ErrorState, LoadingState, PageHeader, Icon } from 'design-system';
+import { Button, ErrorState, Icon, LoadingState, PageHeader, Text } from 'design-system';
 import { routineNameSchema } from 'domains/routine/ids';
 import { PromptEditor } from '@web-app/domains/routine/components';
 import { useRoutine, useStartRoutineRunWithPrompt } from '@web-app/domains/routine/queries';
@@ -46,13 +46,15 @@ export function ChangePromptPage() {
           data && (
             <div className="flex min-w-0 items-center gap-2">
               {startRun.error && (
-                <span
+                <Text
                   role="alert"
-                  className="max-w-56 animate-in truncate text-body-sm text-negative duration-md fade-in slide-in-from-right-1"
+                  variant="body-sm"
+                  tone="negative"
+                  className="max-w-56 animate-in truncate duration-md fade-in slide-in-from-right-1"
                   title={startRun.error.message}
                 >
                   {startRun.error.message}
-                </span>
+                </Text>
               )}
               {isChanged && (
                 <Button
@@ -92,9 +94,9 @@ export function ChangePromptPage() {
       />
       <header className="mb-6 space-y-1">
         <PageHeader.Title>Change prompt and run</PageHeader.Title>
-        <p className="max-w-3xl text-body text-fg-secondary">
+        <Text as="p" variant="body" tone="secondary" className="max-w-3xl">
           The prompt below runs once. The routine file stays as it is.
-        </p>
+        </Text>
       </header>
       {error && <ErrorState message={error.message} />}
       {isPending && <LoadingState />}

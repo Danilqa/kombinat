@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router';
+import { Box } from 'design-system';
 import { AppProviders } from '@web-app/app-providers';
 import { AppRoutes } from '@web-app/app-routes';
 import { useCustomization, type Customization } from '@web-app/customization';
@@ -27,15 +28,17 @@ function AppLayout() {
         {announcement}
         <AppHeader />
         {banner}
-        <main
+        <Box
           id={MAIN_ID}
           tabIndex={-1}
-          className="mx-auto max-w-page px-4 outline-none focus-visible:shadow-none sm:px-6"
+          as="main"
+          focusRing="hidden"
+          className="mx-auto max-w-page px-4 sm:px-6"
         >
           <div key={pathname} className="animate-in duration-sm ease-out-quint fade-in">
             <AppRoutes />
           </div>
-        </main>
+        </Box>
       </div>
       {footer === undefined ? <AppFooter /> : footer}
       <UpdateCard />

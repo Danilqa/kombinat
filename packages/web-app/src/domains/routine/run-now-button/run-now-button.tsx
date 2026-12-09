@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { ChevronDown, Loader, Play, Repeat } from 'lucide-react';
 import { match } from 'ts-pattern';
 
-import { Button, ButtonGroup, DropdownMenu, Popover, Tooltip, Icon } from 'design-system';
+import { Button, ButtonGroup, DropdownMenu, Icon, Popover, Text, Tooltip } from 'design-system';
 import type { RoutineName } from 'domains/routine/ids';
 import type { StartRunRequest } from 'domains/routine/types';
 import { formatDayTime } from 'utils/date-time';
@@ -91,13 +91,15 @@ export function RunNowButton({
         {scheduledTime !== null && `${routine} runs once at ${scheduledTime}`}
       </span>
       {error && (
-        <span
+        <Text
           role="alert"
-          className="max-w-56 animate-in truncate text-body-sm text-negative duration-md fade-in slide-in-from-right-1"
+          variant="body-sm"
+          tone="negative"
+          className="max-w-56 animate-in truncate duration-md fade-in slide-in-from-right-1"
           title={error.message}
         >
           {error.message}
-        </span>
+        </Text>
       )}
       <Popover.Root
         open={openForm !== null}

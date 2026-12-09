@@ -1,4 +1,4 @@
-import { cn } from 'design-system';
+import { Box } from 'design-system';
 import { checkIsSameDay } from './calendar-layout';
 import { DayHeader } from './day-header';
 
@@ -16,19 +16,20 @@ export function DayPicker({ days, selectedIndex, now, onSelect }: DayPickerProps
         const isToday = checkIsSameDay(day, now);
         const isSelected = index === selectedIndex;
         return (
-          <button
+          <Box
+            as="button"
             key={day.toISOString()}
             type="button"
             aria-pressed={isSelected}
             aria-current={isToday ? 'date' : undefined}
             onClick={() => onSelect(index)}
-            className={cn(
-              'rounded-lg transition-colors',
-              isSelected ? 'bg-overlay' : 'hover:bg-hover',
-            )}
+            radius="lg"
+            surface={isSelected ? 'overlay' : undefined}
+            hoverSurface={isSelected ? undefined : 'hover'}
+            className="transition-colors"
           >
             <DayHeader day={day} isToday={isToday} />
-          </button>
+          </Box>
         );
       })}
     </div>

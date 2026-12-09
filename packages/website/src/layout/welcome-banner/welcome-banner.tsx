@@ -37,7 +37,7 @@ import {
 } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Button, Carousel, Conveyor, cn, type ConveyorItem, Icon } from 'design-system';
+import { Button, Carousel, Conveyor, type ConveyorItem, Icon, cn } from 'design-system';
 import { routineNameSchema } from 'domains/routine/ids';
 import { CALENDAR_PATH, ROUTINES_PATH, RUNS_PATH, getRoutinePath } from 'web-app/paths';
 import { NPM_URL, REPO_URL } from '../../constants';

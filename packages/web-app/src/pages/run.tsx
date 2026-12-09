@@ -2,7 +2,16 @@ import { Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { isMatching, P } from 'ts-pattern';
-import { Button, Card, ErrorState, LoadingState, Separator, Tabs, PageHeader } from 'design-system';
+import {
+  Button,
+  Card,
+  ErrorState,
+  LoadingState,
+  PageHeader,
+  Separator,
+  Tabs,
+  Text,
+} from 'design-system';
 import { routineNameSchema } from 'domains/routine/ids';
 import { runIdSchema } from 'domains/run/ids';
 import type { RunWithTranscript } from 'domains/run/types';
@@ -62,7 +71,9 @@ function RunView({ run, transcript }: RunViewProps) {
           <Tabs.Trigger value="information">Information</Tabs.Trigger>
           <Tabs.Trigger value="transcript">
             Transcript & chat
-            <span className="text-fg-secondary tabular-nums">{transcript.eventCount}</span>
+            <Text tone="secondary" isNumeric>
+              {transcript.eventCount}
+            </Text>
           </Tabs.Trigger>
         </Tabs.List>
         {canSearch && (

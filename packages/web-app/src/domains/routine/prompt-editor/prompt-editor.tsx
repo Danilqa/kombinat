@@ -1,5 +1,5 @@
 import type { KeyboardEvent, ReactNode, Ref } from 'react';
-import { Card, Kbd, cn } from 'design-system';
+import { Card, HStack, Kbd, Textarea, cn } from 'design-system';
 import { isApplePlatform } from '@web-app/hooks';
 
 const SUBMIT_SHORTCUT_LABEL = isApplePlatform ? '⌘↵' : 'Ctrl ↵';
@@ -42,11 +42,19 @@ export function PromptEditor({
   return (
     <Card.Root hasFocusBorder>
       {header && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-6 py-2.5 text-body-sm text-fg-muted">
+        <HStack
+          borderSide="bottom"
+          border="default"
+          variant="body-sm"
+          tone="muted"
+          isWrapping
+          align="center"
+          className="gap-x-3 gap-y-1 px-6 py-2.5"
+        >
           {header}
-        </div>
+        </HStack>
       )}
-      <textarea
+      <Textarea
         ref={ref}
         aria-label={label}
         value={value}
@@ -55,23 +63,26 @@ export function PromptEditor({
         onChange={event => onChange(event.target.value)}
         onKeyDown={submitOnShortcut}
         spellCheck={false}
-        className={cn(
-          'min-h-[60vh] w-full resize-y bg-transparent p-6 font-mono text-body-sm/relaxed text-fg placeholder:text-fg-muted focus-visible:shadow-none',
-          inputClassName,
-        )}
+        variant="body-sm-relaxed"
+        isMono
+        className={cn('min-h-[60vh] w-full resize-y p-6', inputClassName)}
       />
       {/* Phones have no shortcut, so a footer without its own content would stay empty. */}
-      <div
-        className={cn(
-          'flex items-center justify-between gap-3 border-t border-line px-6 py-2.5 text-body-sm text-fg-muted',
-          !footer && 'justify-end max-sm:hidden',
-        )}
+      <HStack
+        borderSide="top"
+        border="default"
+        variant="body-sm"
+        tone="muted"
+        align="center"
+        justify="between"
+        gap="3"
+        className={cn('px-6 py-2.5', !footer && 'justify-end max-sm:hidden')}
       >
         {footer}
         <span className="flex shrink-0 items-center gap-1.5 max-sm:hidden">
           <Kbd>{SUBMIT_SHORTCUT_LABEL}</Kbd> to {submitLabel}
         </span>
-      </div>
+      </HStack>
     </Card.Root>
   );
 }

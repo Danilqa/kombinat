@@ -1,4 +1,4 @@
-import { DetailList, RelativeTime, type DetailEntry } from 'design-system';
+import { type DetailEntry, DetailList, HStack, RelativeTime, Text } from 'design-system';
 import type { RunRecord } from 'domains/run/types';
 import { formatTokens, getTokenTotal, getTriggerLabel } from 'domains/run/utils';
 import { formatShort } from 'utils/date-time';
@@ -6,12 +6,12 @@ import { RunDuration } from '../run-duration';
 
 function formatOptionalTime(iso: string | null) {
   return iso ? (
-    <span className="flex flex-wrap gap-x-2 tabular-nums">
+    <HStack as="span" isNumeric isWrapping className="gap-x-2">
       <span>{formatShort(iso)}</span>
-      <span className="text-fg-muted">
+      <Text tone="muted">
         <RelativeTime iso={iso} />
-      </span>
-    </span>
+      </Text>
+    </HStack>
   ) : (
     '-'
   );

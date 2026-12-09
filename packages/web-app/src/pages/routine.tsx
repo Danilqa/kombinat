@@ -6,9 +6,10 @@ import {
   ErrorState,
   LoadingState,
   Markdown,
-  Tabs,
   PageHeader,
   SectionHeader,
+  Tabs,
+  Text,
 } from 'design-system';
 import { checkHasAccount } from 'domains/agent/utils';
 import { checkHasSeveralAccounts } from 'domains/daemon/utils';
@@ -66,7 +67,9 @@ function RoutineHeader({ name, routine }: RoutineHeaderProps) {
       <div className="space-y-1">
         <PageHeader.Title>{name}</PageHeader.Title>
         {routine?.description && (
-          <p className="max-w-3xl text-body text-fg-secondary">{routine.description}</p>
+          <Text as="p" variant="body" tone="secondary" className="max-w-3xl">
+            {routine.description}
+          </Text>
         )}
       </div>
       {routine && <RoutineBadges routine={routine} />}
@@ -112,14 +115,20 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
         <Tabs.List className="flex-wrap">
           <Tabs.Trigger value="runs">
             Runs
-            {runs.data && <span className="text-fg-secondary tabular-nums">{runs.data.total}</span>}
+            {runs.data && (
+              <Text tone="secondary" isNumeric>
+                {runs.data.total}
+              </Text>
+            )}
           </Tabs.Trigger>
           <Tabs.Trigger value="prompt">Prompt</Tabs.Trigger>
           {memory !== null && <Tabs.Trigger value="memory">Memory</Tabs.Trigger>}
           {hasWebhookOrPoll && (
             <Tabs.Trigger value="webhooks">
               Webhooks
-              <span className="text-fg-secondary tabular-nums">{routine.webhookCalls.length}</span>
+              <Text tone="secondary" isNumeric>
+                {routine.webhookCalls.length}
+              </Text>
             </Tabs.Trigger>
           )}
         </Tabs.List>

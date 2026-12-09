@@ -1,6 +1,6 @@
 import { Star, X } from 'lucide-react';
 import { useState, type TransitionEvent } from 'react';
-import { checkPrefersReducedMotion, cn, Icon } from 'design-system';
+import { Icon, checkPrefersReducedMotion, cn } from 'design-system';
 import { useStoredBoolean } from 'web-app/hooks';
 import { REPO_URL } from '../../constants';
 

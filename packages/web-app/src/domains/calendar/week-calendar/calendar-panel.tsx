@@ -1,4 +1,4 @@
-import { cn } from 'design-system';
+import { Box, cn } from 'design-system';
 import type { CalendarEntryId } from 'domains/calendar/ids';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { getCalendarEntryOverlapLabel } from 'domains/calendar/utils';
@@ -19,13 +19,14 @@ interface CurrentTimeLineProps {
 
 function CurrentTimeLine({ now, dayStart }: CurrentTimeLineProps) {
   return (
-    <div
+    <Box
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 z-marker h-0.5 bg-warning"
+      surface="warning"
+      className="pointer-events-none absolute inset-x-0 z-marker h-0.5"
       style={{ top: `calc(${getLengthForMinutes(getMinutesIntoDay(now, dayStart))} - 1px)` }}
     >
-      <span className="absolute -top-0.75 left-0 size-2 rounded-full bg-warning" />
-    </div>
+      <Box as="span" radius="full" surface="warning" className="absolute -top-0.75 left-0 size-2" />
+    </Box>
   );
 }
 
@@ -42,8 +43,11 @@ function DayColumn({ dayTime, entries, now, routinesById, isDetailed }: DayColum
   const day = new Date(dayTime);
   const positioned = layoutDay(entries, day);
   return (
-    <div
-      className={cn('relative border-l border-line-faint', checkIsWeekend(day) && 'bg-hover')}
+    <Box
+      borderSide="left"
+      border="faint"
+      surface={checkIsWeekend(day) ? 'hover' : undefined}
+      className="relative"
       style={{
         backgroundImage: `linear-gradient(to bottom, var(--line-faint) 1px, transparent 1px)`,
         backgroundSize: '100% var(--hour-height)',
@@ -63,7 +67,7 @@ function DayColumn({ dayTime, entries, now, routinesById, isDetailed }: DayColum
         </div>
       )}
       {now && <CurrentTimeLine now={now} dayStart={day} />}
-    </div>
+    </Box>
   );
 }
 

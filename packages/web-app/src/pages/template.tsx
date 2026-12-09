@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Badge, Card, ErrorState, LoadingState, PageHeader } from 'design-system';
+import { Badge, Card, ErrorState, LoadingState, PageHeader, Text } from 'design-system';
 import type { AgentName } from 'domains/agent/types';
 import { getAgentLabel } from 'domains/agent/utils';
 import { routineTemplateIdSchema } from 'domains/routine/ids';
@@ -44,7 +44,9 @@ function TemplateView({ template }: TemplateViewProps) {
       <header className="mb-6 min-w-0 space-y-3">
         <div className="space-y-1">
           <PageHeader.Title>{template.title}</PageHeader.Title>
-          <p className="max-w-3xl text-body text-fg-secondary">{template.description}</p>
+          <Text as="p" variant="body" tone="secondary" className="max-w-3xl">
+            {template.description}
+          </Text>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge size="small">{getAgentLabel(agent)}</Badge>
@@ -54,7 +56,9 @@ function TemplateView({ template }: TemplateViewProps) {
             </Badge>
           )}
           {template.needs.length > 0 && (
-            <span className="ml-1 text-body-sm text-fg-muted">Needs</span>
+            <Text variant="body-sm" tone="muted" className="ml-1">
+              Needs
+            </Text>
           )}
           {template.needs.map(need => (
             <TemplateNeedBadge key={need} need={need} />

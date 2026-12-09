@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 
-import { HelpTip, cn } from 'design-system';
+import { Box, HelpTip, Text, cn } from 'design-system';
 import type { AccountLimits, DaemonStatus } from 'domains/daemon/types';
 import {
   checkHasSeveralAccounts,
@@ -22,30 +22,40 @@ function AccountLimitList({ account }: AccountLimitListProps) {
         const isLow = checkIsUsageLow(limit);
         return (
           <Fragment key={limit.label}>
-            <dt className="text-fg-muted">{limit.label}</dt>
-            <dd className="tabular-nums">
-              <span className={cn(isLow && 'text-warning')}>{formatUsageLeft(limit)} left</span>
-              <span className="text-fg-muted">
+            <Text as="dt" tone="muted">
+              {limit.label}
+            </Text>
+            <Text as="dd" isNumeric>
+              <Text tone={isLow ? 'warning' : undefined}>{formatUsageLeft(limit)} left</Text>
+              <Text tone="muted">
                 {' '}
                 · resets <LiveRelativeTime iso={limit.resetsAt} />
-              </span>
-              <span aria-hidden="true" className="mt-1 mb-1.5 block h-1 rounded-full bg-overlay">
-                <span
-                  className={cn(
-                    'block h-full rounded-full',
-                    isLow ? 'bg-warning' : 'bg-fg-secondary',
-                  )}
+              </Text>
+              <Box
+                aria-hidden="true"
+                as="span"
+                radius="full"
+                surface="overlay"
+                className="mt-1 mb-1.5 block h-1"
+              >
+                <Box
+                  as="span"
+                  radius="full"
+                  surface={isLow ? 'warning' : 'fg-secondary'}
+                  className="block h-full"
                   style={{ width: `${getLeftRatio(limit) * 100}%` }}
                 />
-              </span>
-            </dd>
+              </Box>
+            </Text>
           </Fragment>
         );
       })}
-      <dt className="text-fg-muted">Updated</dt>
-      <dd className="tabular-nums">
+      <Text as="dt" tone="muted">
+        Updated
+      </Text>
+      <Text as="dd" isNumeric>
         <LiveRelativeTime iso={account.updatedAt} />
-      </dd>
+      </Text>
     </dl>
   );
 }
@@ -54,8 +64,14 @@ function AccountHint() {
   return (
     <HelpTip label="Run on another account" className="ml-1.5">
       To run a routine on another account, add{' '}
-      <code className="font-mono whitespace-nowrap">account: &lt;name&gt;</code> to it and run{' '}
-      <code className="font-mono whitespace-nowrap">kombinat login &lt;name&gt;</code>.
+      <Text as="code" font="mono" className="whitespace-nowrap">
+        account: &lt;name&gt;
+      </Text>{' '}
+      to it and run{' '}
+      <Text as="code" font="mono" className="whitespace-nowrap">
+        kombinat login &lt;name&gt;
+      </Text>
+      .
     </HelpTip>
   );
 }
@@ -73,20 +89,20 @@ export function PlanUsageDetails({ status, className }: PlanUsageDetailsProps) {
     <div className={cn('space-y-3', className)}>
       {accounts.map((account, index) => (
         <div key={account.label}>
-          <p className="mb-1.5 font-medium">
+          <Text as="p" weight="medium" className="mb-1.5">
             {hasSeveralAccounts ? (
               <>
                 <span className="break-all">{account.label}</span>
-                <span className="font-normal text-fg-muted">
+                <Text weight="normal" tone="muted">
                   {' '}
                   · {account.routines} {account.routines === 1 ? 'routine' : 'routines'}
-                </span>
+                </Text>
               </>
             ) : (
               'Claude plan'
             )}
             {index === 0 && <AccountHint />}
-          </p>
+          </Text>
           <AccountLimitList account={account} />
         </div>
       ))}

@@ -1,7 +1,16 @@
 import { ArrowUpRight, Check, Copy, X } from 'lucide-react';
 import { useEffect, useId, useState, type AnimationEvent } from 'react';
 
-import { Button, Markdown, checkPrefersReducedMotion, cn, Icon } from 'design-system';
+import {
+  Button,
+  HStack,
+  Icon,
+  Markdown,
+  Text,
+  VStack,
+  checkPrefersReducedMotion,
+  cn,
+} from 'design-system';
 import { getOfferedRelease } from 'domains/release/utils';
 import { formatDayMonth } from 'utils/date-time';
 import { useReleaseUpdate, useSkipRelease } from '../queries';
@@ -27,10 +36,24 @@ function UpdateCommand({ command }: UpdateCommandProps) {
   }
 
   return (
-    <div className="flex items-center gap-1 rounded-lg border border-line-faint bg-surface py-1 pr-1 pl-3">
-      <code className="min-w-0 flex-1 font-mono text-body-sm wrap-break-word text-fg-prose">
+    <HStack
+      radius="lg"
+      borderSide="all"
+      border="faint"
+      surface="surface"
+      align="center"
+      gap="1"
+      className="py-1 pr-1 pl-3"
+    >
+      <Text
+        as="code"
+        font="mono"
+        variant="body-sm"
+        tone="prose"
+        className="min-w-0 flex-1 wrap-break-word"
+      >
         {command}
-      </code>
+      </Text>
       <Button
         variant="tertiary"
         size="icon-small"
@@ -39,7 +62,7 @@ function UpdateCommand({ command }: UpdateCommandProps) {
       >
         {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
       </Button>
-    </div>
+    </HStack>
   );
 }
 
@@ -70,12 +93,20 @@ export function UpdateCard() {
   }
 
   return (
-    <aside
+    <VStack
       aria-labelledby={titleId}
       inert={isClosing}
       onAnimationEnd={finishClosing}
+      as="aside"
+      radius="xl"
+      borderSide="all"
+      border="default"
+      surface="raised"
+      variant="body-sm"
+      tone="fg"
+      shadow="popover"
       className={cn(
-        'sticky bottom-[calc(--spacing(4)+env(safe-area-inset-bottom))] z-floating mx-4 mb-4 flex max-h-[min(30rem,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] max-w-104 flex-col rounded-xl border border-line bg-raised text-body-sm text-fg shadow-popover ease-out-quint',
+        'sticky bottom-[calc(--spacing(4)+env(safe-area-inset-bottom))] z-floating mx-4 mb-4 max-h-[min(30rem,calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] max-w-104 ease-out-quint',
         isClosing
           ? 'animate-out duration-sm fade-out-0 slide-out-to-bottom-2'
           : 'animate-in duration-lg fade-in-0 slide-in-from-bottom-2',
@@ -83,10 +114,12 @@ export function UpdateCard() {
     >
       <header className="flex items-start gap-3 py-3 pr-2 pl-4">
         <div className="min-w-0 flex-1">
-          <h2 id={titleId} className="text-body font-medium">
+          <Text id={titleId} as="h2" variant="body" weight="medium">
             Kombinat {version} is available
-          </h2>
-          <p className="text-fg-muted">You have {data.installedVersion}</p>
+          </Text>
+          <Text as="p" tone="muted">
+            You have {data.installedVersion}
+          </Text>
         </div>
         <Button
           variant="tertiary"
@@ -98,36 +131,46 @@ export function UpdateCard() {
           <Icon icon={X} size="md" />
         </Button>
       </header>
-      <div
+      <VStack
         tabIndex={0}
         role="region"
         aria-label="Changelog"
-        className="flex min-h-0 flex-col gap-4 overflow-y-auto border-y border-line-faint px-4 py-3"
+        borderSide="y"
+        border="faint"
+        gap="4"
+        className="min-h-0 overflow-y-auto px-4 py-3"
       >
         {data.releases.map(release => (
           <section key={release.version}>
-            <h3 className="flex items-baseline justify-between text-caption text-fg-muted">
-              <span className="font-medium text-fg-secondary">{release.version}</span>
+            <HStack as="h3" variant="caption" tone="muted" align="baseline" justify="between">
+              <Text weight="medium" tone="secondary">
+                {release.version}
+              </Text>
               <time dateTime={release.publishedAt}>
                 {formatDayMonth(new Date(release.publishedAt))}
               </time>
-            </h3>
+            </HStack>
             {release.notes && <Markdown source={release.notes} minHeadingLevel={3} size="small" />}
           </section>
         ))}
-      </div>
+      </VStack>
       <footer className="flex flex-col gap-2 px-4 py-3">
         {data.updateCommand !== null && (
           <>
-            <p className="text-fg-muted">To update, run this in your routines folder:</p>
+            <Text as="p" tone="muted">
+              To update, run this in your routines folder:
+            </Text>
             <UpdateCommand command={data.updateCommand} />
           </>
         )}
-        <a
+        <Text
           href={offered.url}
           target="_blank"
           rel="noreferrer"
-          className="group inline-flex w-fit items-center gap-0.5 text-fg-muted transition-colors hover:text-fg"
+          as="a"
+          tone="muted"
+          hoverTone="fg"
+          className="group inline-flex w-fit items-center gap-0.5 transition-colors"
         >
           Release notes on GitHub
           <Icon
@@ -135,8 +178,8 @@ export function UpdateCard() {
             size="xs"
             className="transition-transform duration-md ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
           />
-        </a>
+        </Text>
       </footer>
-    </aside>
+    </VStack>
   );
 }

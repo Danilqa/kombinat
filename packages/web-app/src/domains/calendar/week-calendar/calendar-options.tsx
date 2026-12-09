@@ -1,5 +1,5 @@
 import { Ellipsis } from 'lucide-react';
-import { Button, DropdownMenu, Icon } from 'design-system';
+import { Button, DropdownMenu, Icon, Text } from 'design-system';
 
 interface CalendarOptionsProps {
   isHighlightingOverlaps: boolean;
@@ -29,9 +29,9 @@ export function CalendarOptions({
         >
           Highlight overlaps
           {overlapCount !== null && (
-            <span className="ml-auto pl-6 text-fg-muted tabular-nums">
+            <Text tone="muted" isNumeric className="ml-auto pl-6">
               {overlapCount} this week
-            </span>
+            </Text>
           )}
         </DropdownMenu.CheckboxItem>
       </DropdownMenu.Content>

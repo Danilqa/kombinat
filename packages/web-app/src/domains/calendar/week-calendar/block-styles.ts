@@ -1,13 +1,26 @@
 import { Ban, Check, Clock, Hourglass, Loader, RotateCcw, X } from 'lucide-react';
 import { P, match } from 'ts-pattern';
-import { cn, type IconTone } from 'design-system';
+import { cn, type BoxVariantProps, type IconTone } from 'design-system';
 import type { CalendarEntry } from 'domains/calendar/types';
 import type { RunStatus, RunStatusTone } from 'domains/run/types';
 import { getRunStatusTone } from 'domains/run/utils';
 
 export type BlockVariant = 'planned' | 'plannedDefault' | RunStatus;
 
+interface BlockLook extends Pick<
+  BoxVariantProps,
+  | 'surface'
+  | 'shadow'
+  | 'border'
+  | 'borderSide'
+  | 'isDashed'
+  | 'hoverBorder'
+  | 'hoverEffect'
+  | 'focusShadow'
+> {}
+
 interface BlockStyle {
+  look: BlockLook;
   className: string;
   icon: BlockIcon | null;
   isIconSpinning?: boolean;
@@ -19,12 +32,12 @@ interface BlockIcon {
 }
 
 // Opaque tints, so the current-time line passes behind a block instead of through its text.
-const toneSurfaceClassNames: Record<RunStatusTone, string> = {
-  positive: 'bg-positive-tint shadow-stripe-positive',
-  negative: 'bg-negative-tint shadow-stripe-negative',
-  warning: 'bg-warning-tint shadow-stripe-warning',
-  info: 'bg-info-tint shadow-stripe-info',
-  ghost: 'bg-neutral-tint shadow-stripe-neutral',
+const toneSurfaces: Record<RunStatusTone, BlockLook> = {
+  positive: { surface: 'positive-tint', shadow: 'stripe-positive' },
+  negative: { surface: 'negative-tint', shadow: 'stripe-negative' },
+  warning: { surface: 'warning-tint', shadow: 'stripe-warning' },
+  info: { surface: 'info-tint', shadow: 'stripe-info' },
+  ghost: { surface: 'neutral-tint', shadow: 'stripe-neutral' },
 };
 
 const toneIconTones: Record<RunStatusTone, IconTone> = {
@@ -46,15 +59,18 @@ const statusIcons: Record<RunStatus, typeof Check> = {
   retrying: RotateCcw,
 };
 
-const outlinedBlockClassName = 'hover:border-fg-faint';
-const tintedBlockClassName =
-  'pl-[calc(--spacing(1.5)+1px)] hover:brightness-125 focus-visible:shadow-focus';
+const TINTED_BLOCK_CLASS_NAME = 'pl-[calc(--spacing(1.5)+1px)]';
 
-export function getBlockSurfaceClassName(variant: BlockVariant): string {
+export function getBlockSurface(variant: BlockVariant): BlockLook {
   return match(variant)
-    .with('planned', () => 'border border-line-strong bg-raised')
-    .with('plannedDefault', () => 'border border-dashed border-line-strong bg-raised')
-    .with(P.string, status => toneSurfaceClassNames[getRunStatusTone(status)])
+    .with('planned', (): BlockLook => ({ borderSide: 'all', border: 'strong', surface: 'raised' }))
+    .with('plannedDefault', (): BlockLook => ({
+      borderSide: 'all',
+      border: 'strong',
+      isDashed: true,
+      surface: 'raised',
+    }))
+    .with(P.string, status => toneSurfaces[getRunStatusTone(status)])
     .exhaustive();
 }
 
@@ -66,19 +82,22 @@ function getBlockIcon(status: RunStatus): BlockIcon {
 }
 
 export function getBlockStyle(variant: BlockVariant): BlockStyle {
-  const surfaceClassName = getBlockSurfaceClassName(variant);
+  const surface = getBlockSurface(variant);
   return match(variant)
     .with('planned', 'plannedDefault', (): BlockStyle => ({
-      className: cn(surfaceClassName, outlinedBlockClassName),
+      look: { ...surface, hoverBorder: 'fg-faint' },
+      className: '',
       icon: null,
     }))
     .with('running', (status): BlockStyle => ({
-      className: cn(surfaceClassName, tintedBlockClassName, 'animate-soft-pulse'),
+      look: { ...surface, hoverEffect: 'brighten', focusShadow: 'focus' },
+      className: cn(TINTED_BLOCK_CLASS_NAME, 'animate-soft-pulse'),
       icon: getBlockIcon(status),
       isIconSpinning: true,
     }))
     .with(P.string, (status): BlockStyle => ({
-      className: cn(surfaceClassName, tintedBlockClassName),
+      look: { ...surface, hoverEffect: 'brighten', focusShadow: 'focus' },
+      className: TINTED_BLOCK_CLASS_NAME,
       icon: getBlockIcon(status),
     }))
     .exhaustive();

@@ -1,5 +1,5 @@
-import { Icon, cn } from 'design-system';
-import { getBlockStyle, getBlockSurfaceClassName, type BlockVariant } from './block-styles';
+import { Box, HStack, Icon } from 'design-system';
+import { getBlockStyle, getBlockSurface, type BlockVariant } from './block-styles';
 
 interface LegendItem {
   label: string;
@@ -25,15 +25,17 @@ interface LegendSwatchProps {
 function LegendSwatch({ variant }: LegendSwatchProps) {
   const icon = getBlockStyle(variant).icon;
   return (
-    <span
+    <HStack
       aria-hidden="true"
-      className={cn(
-        'flex h-3.5 w-5 items-center justify-center rounded-xs',
-        getBlockSurfaceClassName(variant),
-      )}
+      as="span"
+      radius="xs"
+      align="center"
+      justify="center"
+      {...getBlockSurface(variant)}
+      className="h-3.5 w-5"
     >
       {icon && <Icon icon={icon.component} size="2xs" tone={icon.tone} />}
-    </span>
+    </HStack>
   );
 }
 
@@ -43,7 +45,15 @@ interface CalendarLegendProps {
 
 export function CalendarLegend({ isHighlightingOverlaps }: CalendarLegendProps) {
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line px-4 py-3 text-body-sm text-fg-muted">
+    <HStack
+      borderSide="top"
+      border="default"
+      variant="body-sm"
+      tone="muted"
+      isWrapping
+      align="center"
+      className="gap-x-5 gap-y-2 px-4 py-3"
+    >
       {legendItems.map(item => (
         <span key={item.label} className="flex items-center gap-1.5">
           <LegendSwatch variant={item.variant} />
@@ -52,10 +62,16 @@ export function CalendarLegend({ isHighlightingOverlaps }: CalendarLegendProps) 
       ))}
       {isHighlightingOverlaps && (
         <span className="flex animate-in items-center gap-1.5 duration-md fade-in slide-in-from-left-1">
-          <span className="size-1.5 rounded-full bg-surface shadow-outline-negative" />
+          <Box
+            as="span"
+            radius="full"
+            surface="surface"
+            shadow="outline-negative"
+            className="size-1.5"
+          />
           Overlaps another routine
         </span>
       )}
-    </div>
+    </HStack>
   );
 }

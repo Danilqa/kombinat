@@ -1,6 +1,6 @@
 import { match } from 'ts-pattern';
 
-import { Badge, StatusDot, type StatusDotTone } from 'design-system';
+import { Badge, StatusDot, type StatusDotTone, Text } from 'design-system';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { RoutineSummary } from 'domains/routine/types';
 
@@ -49,7 +49,7 @@ export function RoutineBadges({ routine }: RoutineBadgesProps) {
       )}
       {routine.fallbackModel && (
         <Badge size="small">
-          Fallback <span className="font-mono">{routine.fallbackModel}</span>
+          Fallback <Text font="mono">{routine.fallbackModel}</Text>
         </Badge>
       )}
       {routine.effort !== null && <Badge size="small">Effort {routine.effort}</Badge>}

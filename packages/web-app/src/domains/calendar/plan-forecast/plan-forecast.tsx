@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { Button, Card, ErrorState, Icon, LoadingState, cn } from 'design-system';
+import { Box, Button, Card, ErrorState, Icon, LoadingState, Text, cn } from 'design-system';
 import { getAccountLabel } from 'domains/agent/utils';
 import { checkHasWeeklyLimit } from 'domains/daemon/utils';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
@@ -51,15 +51,15 @@ function ForecastList({ isPolling }: ForecastListProps) {
   if (error) return <ErrorState message={error.message} />;
   if (forecasts.length === 0) {
     return (
-      <p className="p-4 text-body-sm text-fg-muted">
+      <Text as="p" variant="body-sm" tone="muted" className="p-4">
         No weekly limit to forecast yet. It shows once a Claude routine runs.
-      </p>
+      </Text>
     );
   }
   const hasSeveralAccounts = forecasts.length > 1;
   return forecasts.map((forecast, index) => (
     <Fragment key={getAccountLabel(forecast.account)}>
-      {index > 0 && <hr className="border-line" />}
+      {index > 0 && <Box as="hr" border="default" />}
       <AccountForecast
         forecast={forecast}
         label={hasSeveralAccounts ? getAccountLabel(forecast.account) : null}

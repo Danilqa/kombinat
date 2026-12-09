@@ -1,6 +1,6 @@
 import { Gauge } from 'lucide-react';
 
-import { Icon, Popover, StatusPill, cn } from 'design-system';
+import { Icon, Popover, StatusPill, Text } from 'design-system';
 import type { CurrentUsageLimit } from 'domains/daemon/types';
 import {
   checkHasSeveralAccounts,
@@ -33,9 +33,7 @@ function AccountLeft({ account, hasName }: AccountLeftProps) {
       ) : (
         'Claude'
       )}{' '}
-      <span className={cn(account.isLow ? 'text-warning' : 'text-fg-secondary')}>
-        {formatUsageLeft(account.limit)}
-      </span>
+      <Text tone={account.isLow ? 'warning' : 'secondary'}>{formatUsageLeft(account.limit)}</Text>
     </>
   );
 }

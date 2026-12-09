@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import type { KeyboardEvent, SyntheticEvent } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
-import { Button, Icon } from 'design-system';
+import { Box, Button, Icon, Text, Textarea } from 'design-system';
 import { getAgentLabel } from 'domains/agent/utils';
 import type { RunRecord } from 'domains/run/types';
 import { checkIsRunActive, checkIsRunWaiting, getActiveRunMessageTiming } from 'domains/run/utils';
@@ -78,15 +78,22 @@ export function RunMessageForm({ run, onSent }: RunMessageFormProps) {
   }
 
   return (
-    <form
+    <Box
       onSubmit={send}
-      className="rounded-2xl border border-line bg-surface p-2 shadow-popover transition-colors focus-within:border-line-strong"
+      as="form"
+      radius="2xl"
+      borderSide="all"
+      border="default"
+      surface="surface"
+      shadow="popover"
+      focusWithinBorder="strong"
+      className="p-2 transition-colors"
     >
       <div className="flex items-end gap-2">
         <label htmlFor={id} className="sr-only">
           Message
         </label>
-        <textarea
+        <Textarea
           id={id}
           rows={1}
           value={text}
@@ -94,7 +101,7 @@ export function RunMessageForm({ run, onSent }: RunMessageFormProps) {
           aria-describedby={copy.hint === null ? undefined : hintId}
           onChange={event => setText(event.target.value)}
           onKeyDown={sendOnEnter}
-          className="field-sizing-content max-h-48 min-h-7 flex-1 resize-none bg-transparent px-2 py-1 text-body text-fg placeholder:text-fg-muted focus-visible:shadow-none"
+          className="field-sizing-content max-h-48 min-h-7 flex-1 resize-none px-2 py-1"
         />
         <Button
           type="submit"
@@ -112,9 +119,9 @@ export function RunMessageForm({ run, onSent }: RunMessageFormProps) {
       </div>
       {copy.hint !== null && (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pl-2">
-          <p id={hintId} className="py-1 text-caption text-fg-muted">
+          <Text id={hintId} as="p" variant="caption" tone="muted" className="py-1">
             {copy.hint}
-          </p>
+          </Text>
           {isActive && canReadWhileWorking && (
             <Button
               type="button"
@@ -132,13 +139,16 @@ export function RunMessageForm({ run, onSent }: RunMessageFormProps) {
         </div>
       )}
       {error && (
-        <p
+        <Text
           role="alert"
-          className="animate-in px-2 pt-1 text-body-sm text-negative duration-md fade-in"
+          as="p"
+          variant="body-sm"
+          tone="negative"
+          className="animate-in px-2 pt-1 duration-md fade-in"
         >
           {error.message}
-        </p>
+        </Text>
       )}
-    </form>
+    </Box>
   );
 }
