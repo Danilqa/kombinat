@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { Button } from '../button';
 import { SlidingPill } from '../sliding-pill';
-import { cn } from '../utils';
+import { cn, tv } from '../utils';
 
 interface SegmentedControlProps extends ComponentProps<'div'> {}
 
@@ -19,6 +19,16 @@ function SegmentedControl({ className, children, ...props }: SegmentedControlPro
   );
 }
 
+const segmentedControlItemVariants = tv({
+  base: 'relative forced-colors:underline-offset-4',
+  variants: {
+    isSelected: {
+      true: 'text-fg forced-colors:underline interactive:hover:bg-transparent interactive:active:bg-transparent',
+      false: '',
+    },
+  },
+});
+
 interface SegmentedControlItemProps extends Omit<ComponentProps<'button'>, 'aria-pressed'> {
   isSelected: boolean;
 }
@@ -30,12 +40,7 @@ function SegmentedControlItem({ isSelected, className, ...props }: SegmentedCont
       size="nav"
       data-active={isSelected || undefined}
       aria-pressed={isSelected}
-      className={cn(
-        'relative forced-colors:underline-offset-4',
-        isSelected &&
-          'text-fg forced-colors:underline interactive:hover:bg-transparent interactive:active:bg-transparent',
-        className,
-      )}
+      className={segmentedControlItemVariants({ isSelected, className })}
       {...props}
     />
   );

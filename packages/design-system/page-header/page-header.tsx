@@ -1,5 +1,15 @@
 import { useRef, type ReactNode } from 'react';
-import { cn, useHeightProperty } from '../utils';
+import { tv, useHeightProperty } from '../utils';
+
+const pageHeaderTitleVariants = tv({
+  base: 'min-w-0 text-title-lg wrap-anywhere text-fg',
+  variants: {
+    isMono: {
+      true: 'font-mono',
+      false: '',
+    },
+  },
+});
 
 interface PageHeaderTitleProps {
   children: ReactNode;
@@ -8,17 +18,7 @@ interface PageHeaderTitleProps {
 }
 
 function PageHeaderTitle({ children, isMono = false, className }: PageHeaderTitleProps) {
-  return (
-    <h1
-      className={cn(
-        'min-w-0 text-title-lg wrap-anywhere text-fg',
-        isMono && 'font-mono',
-        className,
-      )}
-    >
-      {children}
-    </h1>
-  );
+  return <h1 className={pageHeaderTitleVariants({ isMono, className })}>{children}</h1>;
 }
 
 interface PageHeaderBarProps {

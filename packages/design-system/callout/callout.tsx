@@ -1,25 +1,37 @@
 import type { ComponentProps } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'tailwind-variants';
 import { Icon } from '../icon';
-import { cn } from '../utils';
+import { tv } from '../utils';
 
-const calloutVariants = cva('rounded-xl border bg-surface p-4 sm:p-5', {
+const calloutVariants = tv({
+  slots: {
+    root: 'rounded-xl border bg-surface p-4 sm:p-5',
+    title: 'flex items-start gap-2 text-body font-medium text-fg',
+    icon: 'shrink-0',
+    description: 'mt-1 text-body-sm text-fg-muted sm:pl-6',
+  },
   variants: {
     tone: {
-      neutral: 'border-line',
-      info: 'border-info/30',
-      warning: 'border-warning/30',
+      neutral: { root: 'border-line' },
+      info: { root: 'border-info/30' },
+      warning: { root: 'border-warning/30' },
     },
   },
   defaultVariants: { tone: 'neutral' },
 });
 
+const { title, icon: iconSlot, description } = calloutVariants();
+
 interface CalloutProps extends ComponentProps<'section'>, VariantProps<typeof calloutVariants> {}
 
 function Callout({ tone = 'neutral', className, ...props }: CalloutProps) {
   return (
-    <section data-slot="callout" className={cn(calloutVariants({ tone }), className)} {...props} />
+    <section
+      data-slot="callout"
+      className={calloutVariants({ tone }).root({ className })}
+      {...props}
+    />
   );
 }
 
@@ -32,12 +44,8 @@ interface CalloutTitleProps extends ComponentProps<'h2'> {
 
 function CalloutTitle({ icon, iconTone, className, children, ...props }: CalloutTitleProps) {
   return (
-    <h2
-      data-slot="callout-title"
-      className={cn('flex items-start gap-2 text-body font-medium text-fg', className)}
-      {...props}
-    >
-      <Icon icon={icon} size="md" tone={iconTone} isLineAligned className="shrink-0" />
+    <h2 data-slot="callout-title" className={title({ className })} {...props}>
+      <Icon icon={icon} size="md" tone={iconTone} isLineAligned className={iconSlot()} />
       {children}
     </h2>
   );
@@ -46,13 +54,7 @@ function CalloutTitle({ icon, iconTone, className, children, ...props }: Callout
 interface CalloutDescriptionProps extends ComponentProps<'p'> {}
 
 function CalloutDescription({ className, ...props }: CalloutDescriptionProps) {
-  return (
-    <p
-      data-slot="callout-description"
-      className={cn('mt-1 text-body-sm text-fg-muted sm:pl-6', className)}
-      {...props}
-    />
-  );
+  return <p data-slot="callout-description" className={description({ className })} {...props} />;
 }
 
 export { Callout as Root, CalloutTitle as Title, CalloutDescription as Description };

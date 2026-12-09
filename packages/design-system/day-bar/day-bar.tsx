@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Tooltip } from '../tooltip';
-import { cn } from '../utils';
+import { tv } from '../utils';
 
 export type DayBarTone = 'strong' | 'faint' | 'negative';
 
@@ -11,17 +11,24 @@ export interface DayBarSegment {
   tone: DayBarTone;
 }
 
-const toneClassNames: Record<DayBarTone, string> = {
-  strong: 'bg-fg',
-  faint: 'bg-fg-faint',
-  negative: 'bg-negative',
-};
-
-const sizeClassNames: Record<DayBarSize, string> = {
-  small: 'h-16',
-  medium: 'h-20',
-  large: 'h-32',
-};
+const dayBarVariants = tv({
+  slots: {
+    bar: 'flex w-full cursor-default flex-col-reverse gap-px rounded-sm',
+    segment: 'w-full rounded-sm',
+  },
+  variants: {
+    size: {
+      small: { bar: 'h-16' },
+      medium: { bar: 'h-20' },
+      large: { bar: 'h-32' },
+    },
+    tone: {
+      strong: { segment: 'bg-fg' },
+      faint: { segment: 'bg-fg-faint' },
+      negative: { segment: 'bg-negative' },
+    },
+  },
+});
 
 interface DayBarProps {
   label: string;
@@ -57,10 +64,7 @@ export function DayBar({
             role="img"
             aria-label={label}
             tabIndex={tabIndex}
-            className={cn(
-              'flex w-full cursor-default flex-col-reverse gap-px rounded-sm',
-              sizeClassNames[size],
-            )}
+            className={dayBarVariants({ size }).bar()}
           >
             {total === 0 ? (
               <div className="h-0.5 w-full rounded-sm bg-line-strong" />
@@ -70,7 +74,7 @@ export function DayBar({
                 .map(segment => (
                   <div
                     key={segment.tone}
-                    className={cn('w-full rounded-sm', toneClassNames[segment.tone])}
+                    className={dayBarVariants({ tone: segment.tone }).segment()}
                     style={{ height: `max(${(segment.value / maxTotal) * 100}%, 2px)` }}
                   />
                 ))

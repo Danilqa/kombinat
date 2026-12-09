@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import ReactMarkdown, { type Components, type Options } from 'react-markdown';
 import remarkBreaks from 'remark-breaks';
 import remarkGfm from 'remark-gfm';
-import { cn } from '../utils';
+import { tv } from '../utils';
 
 const MAX_HEADING_LEVEL = 6;
 
@@ -54,15 +54,19 @@ type MarkdownSize = 'medium' | 'small';
 
 type MarkdownListSpacing = 'default' | 'none';
 
-const sizeClassNames: Record<MarkdownSize, string> = {
-  medium: '',
-  small: 'text-body-sm prose-ul:my-1 prose-ul:pl-4',
-};
-
-const listSpacingClassNames: Record<MarkdownListSpacing, string> = {
-  default: '',
-  none: 'prose-ul:my-0',
-};
+const markdownVariants = tv({
+  base: 'markdown prose prose-sm max-w-none text-body wrap-break-word prose-headings:font-semibold prose-headings:text-fg prose-h2:text-title-md prose-h3:text-title-sm prose-h4:text-title-sm prose-h5:text-title-sm prose-h6:text-title-sm prose-p:my-2 prose-code:rounded-sm prose-code:bg-neutral-soft prose-code:px-1 prose-code:py-0.5 prose-code:font-mono prose-code:text-body-sm prose-code:font-normal prose-code:text-fg prose-code:before:content-none prose-code:after:content-none prose-pre:rounded-lg prose-pre:border prose-pre:border-line-faint prose-pre:bg-raised prose-pre:p-3 prose-pre:font-mono prose-pre:text-body-sm prose-pre:text-fg-prose prose-li:my-0.5 prose-table:text-body-sm prose-th:font-medium prose-th:text-fg-muted prose-td:text-fg-prose [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-inherit',
+  variants: {
+    size: {
+      medium: '',
+      small: 'text-body-sm prose-ul:my-1 prose-ul:pl-4',
+    },
+    listSpacing: {
+      default: '',
+      none: 'prose-ul:my-0',
+    },
+  },
+});
 
 interface MarkdownProps {
   source: string;
@@ -85,20 +89,7 @@ export function Markdown({
     [remarkShiftHeadings, { minHeadingLevel }],
   ];
   return (
-    <div
-      className={cn(
-        'markdown prose prose-sm max-w-none text-body wrap-break-word',
-        'prose-headings:font-semibold prose-headings:text-fg prose-h2:text-title-md prose-h3:text-title-sm prose-h4:text-title-sm prose-h5:text-title-sm prose-h6:text-title-sm',
-        'prose-p:my-2 prose-li:my-0.5',
-        'prose-table:text-body-sm prose-th:font-medium prose-th:text-fg-muted prose-td:text-fg-prose',
-        'prose-pre:rounded-lg prose-pre:border prose-pre:border-line-faint prose-pre:bg-raised prose-pre:p-3 prose-pre:font-mono prose-pre:text-body-sm prose-pre:text-fg-prose',
-        'prose-code:rounded-sm prose-code:bg-neutral-soft prose-code:px-1 prose-code:py-0.5 prose-code:font-mono prose-code:text-body-sm prose-code:font-normal prose-code:text-fg prose-code:before:content-none prose-code:after:content-none',
-        '[&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-inherit',
-        sizeClassNames[size],
-        listSpacingClassNames[listSpacing],
-        className,
-      )}
-    >
+    <div className={markdownVariants({ size, listSpacing, className })}>
       <ReactMarkdown remarkPlugins={remarkPlugins} components={components}>
         {source}
       </ReactMarkdown>

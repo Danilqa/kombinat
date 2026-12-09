@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { cn } from '../utils';
+import { tv } from '../utils';
 import { Tooltip as TooltipPrimitive } from 'radix-ui';
 
 interface TooltipProviderProps extends React.ComponentProps<typeof TooltipPrimitive.Provider> {}
@@ -28,10 +28,19 @@ function TooltipTrigger({ ...props }: TooltipTriggerProps) {
 
 type TooltipTone = 'default' | 'negative';
 
-const toneClassNames: Record<TooltipTone, string> = {
-  default: '',
-  negative: 'text-negative',
-};
+const tooltipContentVariants = tv({
+  base: 'z-overlay w-fit origin-(--radix-tooltip-content-transform-origin) animate-in rounded-lg border border-line bg-raised px-2.5 py-1.5 text-body-sm text-balance text-fg shadow-popover ease-out-quint fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:duration-xs data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=instant-open]:animate-none',
+  variants: {
+    tone: {
+      default: '',
+      negative: 'text-negative',
+    },
+    isMono: {
+      true: 'font-mono',
+      false: '',
+    },
+  },
+});
 
 interface TooltipContentProps extends React.ComponentProps<typeof TooltipPrimitive.Content> {
   tone?: TooltipTone;
@@ -51,12 +60,7 @@ function TooltipContent({
       <TooltipPrimitive.Content
         data-slot="tooltip-content"
         sideOffset={sideOffset}
-        className={cn(
-          'z-overlay w-fit origin-(--radix-tooltip-content-transform-origin) animate-in rounded-lg border border-line bg-raised px-2.5 py-1.5 text-body-sm text-balance text-fg shadow-popover ease-out-quint fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:duration-xs data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=instant-open]:animate-none',
-          toneClassNames[tone],
-          isMono && 'font-mono',
-          className,
-        )}
+        className={tooltipContentVariants({ tone, isMono, className })}
         {...props}
       >
         {children}

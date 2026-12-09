@@ -6,8 +6,8 @@ import type {
   ItemProps,
   TableProps as VirtuosoTableProps,
 } from 'react-virtuoso';
-import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from '../utils';
+import type { VariantProps } from 'tailwind-variants';
+import { cn, tv } from '../utils';
 
 const TABLE_CLASS_NAME = 'w-full caption-bottom text-body tabular-nums';
 const VIRTUAL_TABLE_OVERSCAN_PX = 600;
@@ -289,11 +289,7 @@ function TableRow({ className, ...props }: TableRowProps) {
   return (
     <tr
       data-slot="table-row"
-      className={cn(
-        'border-b border-line-faint transition-colors hover:bg-hover has-aria-expanded:bg-hover data-[state=selected]:bg-overlay',
-        props.onClick !== undefined && 'cursor-pointer',
-        className,
-      )}
+      className={tableRowVariants({ isClickable: props.onClick !== undefined, className })}
       {...props}
     />
   );
@@ -301,10 +297,25 @@ function TableRow({ className, ...props }: TableRowProps) {
 
 type TableAlign = 'start' | 'end';
 
-const headAlignClassNames: Record<TableAlign, string> = {
-  start: '',
-  end: 'text-right',
-};
+const tableRowVariants = tv({
+  base: 'border-b border-line-faint transition-colors hover:bg-hover has-aria-expanded:bg-hover data-[state=selected]:bg-overlay',
+  variants: {
+    isClickable: {
+      true: 'cursor-pointer',
+      false: '',
+    },
+  },
+});
+
+const tableHeadVariants = tv({
+  base: 'h-9 px-2 text-left align-middle text-body-sm font-normal whitespace-nowrap text-fg-muted first:pl-4 last:pr-4',
+  variants: {
+    align: {
+      start: '',
+      end: 'text-right',
+    },
+  },
+});
 
 interface TableHeadProps extends Omit<React.ComponentProps<'th'>, 'align'> {
   align?: TableAlign;
@@ -315,33 +326,27 @@ function TableHead({ className, align = 'start', ...props }: TableHeadProps) {
     <th
       data-slot="table-head"
       scope="col"
-      className={cn(
-        'h-9 px-2 text-left align-middle text-body-sm font-normal whitespace-nowrap text-fg-muted first:pl-4 last:pr-4',
-        headAlignClassNames[align],
-        className,
-      )}
+      className={tableHeadVariants({ align, className })}
       {...props}
     />
   );
 }
 
-const tableCellVariants = cva(
-  'h-11 p-2 align-middle text-body whitespace-nowrap first:pl-4 last:pr-4',
-  {
-    variants: {
-      align: {
-        start: '',
-        end: 'text-right',
-      },
-      tone: {
-        default: 'text-fg',
-        secondary: 'text-fg-secondary',
-        negative: 'text-negative',
-      },
+const tableCellVariants = tv({
+  base: 'h-11 p-2 align-middle text-body whitespace-nowrap first:pl-4 last:pr-4',
+  variants: {
+    align: {
+      start: '',
+      end: 'text-right',
     },
-    defaultVariants: { align: 'start', tone: 'default' },
+    tone: {
+      default: 'text-fg',
+      secondary: 'text-fg-secondary',
+      negative: 'text-negative',
+    },
   },
-);
+  defaultVariants: { align: 'start', tone: 'default' },
+});
 
 interface TableCellProps
   extends Omit<React.ComponentProps<'td'>, 'align'>, VariantProps<typeof tableCellVariants> {}
