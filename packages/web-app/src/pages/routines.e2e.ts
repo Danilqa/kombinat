@@ -83,6 +83,22 @@ test('lists the routines without a group under No group', async ({ page, kombina
   await expect(page.getByRole('row', { name: /say-hello/ })).toBeVisible();
 });
 
+test('searches the groups once the filter has more than ten', async ({ page, kombinat }) => {
+  const groups = ['alerts', 'billing', 'docs', 'growth', 'inbox', 'infra', 'legal', 'ops', 'sales'];
+  for (const group of groups) kombinat.addRoutine({ name: `${group}-check`, group });
+  kombinat.addRoutine({ name: 'skill-audit', group: 'skill-loop' });
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Group', exact: true }).click();
+  await expect(page.getByRole('searchbox', { name: 'Search groups' })).toBeFocused();
+  await page.keyboard.type('skill');
+  await expect(page.getByRole('menuitemradio')).toHaveCount(1);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\?group=skill-loop$/);
+  await expect(page.getByRole('row')).toHaveCount(2);
+});
+
 test('routines without groups show no group filter', async ({ page, kombinat }) => {
   kombinat.addRoutine({ name: 'say-hello' });
   await page.goto('/');

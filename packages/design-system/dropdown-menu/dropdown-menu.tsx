@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Check } from 'lucide-react';
+import { Check, Search } from 'lucide-react';
 import { cn } from '../utils';
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 
@@ -156,6 +156,136 @@ function DropdownMenuRadioItem({ className, children, ...props }: DropdownMenuRa
   );
 }
 
+const ITEM_SELECTOR = '[role^="menuitem"]:not([data-disabled])';
+const SEARCH_KEYS = ['ArrowDown', 'ArrowUp', 'Escape', 'Tab'];
+
+function useScrollEdges(scrollerRef: React.RefObject<HTMLDivElement | null>) {
+  const [hasMoreAbove, setHasMoreAbove] = React.useState(false);
+  const [hasMoreBelow, setHasMoreBelow] = React.useState(false);
+
+  React.useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const update = () => {
+      const end = scroller.scrollHeight - scroller.clientHeight;
+      setHasMoreAbove(scroller.scrollTop > 1);
+      setHasMoreBelow(scroller.scrollTop < end - 1);
+    };
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(scroller);
+    for (const child of scroller.children) resizeObserver.observe(child);
+    scroller.addEventListener('scroll', update, { passive: true });
+    return () => {
+      resizeObserver.disconnect();
+      scroller.removeEventListener('scroll', update);
+    };
+  }, [scrollerRef]);
+
+  return { hasMoreAbove, hasMoreBelow };
+}
+
+interface DropdownMenuScrollAreaProps extends React.ComponentProps<'div'> {}
+
+function DropdownMenuScrollArea({ className, ...props }: DropdownMenuScrollAreaProps) {
+  const scrollerRef = React.useRef<HTMLDivElement>(null);
+  const { hasMoreAbove, hasMoreBelow } = useScrollEdges(scrollerRef);
+  return (
+    <div data-slot="dropdown-menu-scroll-area" className="relative">
+      <div
+        ref={scrollerRef}
+        className={cn('max-h-40 overflow-y-auto overscroll-contain max-sm:max-h-55', className)}
+        {...props}
+      />
+      <span
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute inset-x-0 top-0 h-6 bg-linear-to-b from-raised transition-opacity max-sm:h-10',
+          !hasMoreAbove && 'opacity-0',
+        )}
+      />
+      <span
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-linear-to-t from-raised transition-opacity max-sm:h-10',
+          !hasMoreBelow && 'opacity-0',
+        )}
+      />
+    </div>
+  );
+}
+
+interface DropdownMenuSearchProps extends React.ComponentProps<'input'> {}
+
+function DropdownMenuSearch({ className, onKeyDown, ...props }: DropdownMenuSearchProps) {
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    const input = inputRef.current;
+    const content = input?.closest<HTMLElement>('[data-radix-menu-content]');
+    if (!input || !content) return;
+    const frame = window.matchMedia('(pointer: fine)').matches
+      ? requestAnimationFrame(() => input.focus())
+      : null;
+    const sendKeyToSearch = (event: KeyboardEvent) => {
+      if (event.target === input || event.ctrlKey || event.metaKey || event.altKey) return;
+      const isTyping = (event.key.length === 1 && event.key !== ' ') || event.key === 'Backspace';
+      const isUpFromFirstItem =
+        event.key === 'ArrowUp' && event.target === content.querySelector(ITEM_SELECTOR);
+      if (!isTyping && !isUpFromFirstItem) return;
+      event.stopPropagation();
+      if (isUpFromFirstItem) event.preventDefault();
+      input.focus();
+    };
+    content.addEventListener('keydown', sendKeyToSearch, true);
+    return () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      content.removeEventListener('keydown', sendKeyToSearch, true);
+    };
+  }, []);
+
+  return (
+    <div
+      data-slot="dropdown-menu-search"
+      className="-mx-1 -mt-1 mb-1 flex h-9 items-center gap-2 border-b border-line px-3.5 max-sm:h-11"
+    >
+      <Search aria-hidden="true" className="size-3.5 shrink-0 text-fg-muted" />
+      <input
+        ref={inputRef}
+        type="search"
+        className={cn(
+          'h-full min-w-0 flex-1 bg-transparent text-fg placeholder:text-fg-muted focus-visible:shadow-none [&::-webkit-search-cancel-button]:hidden',
+          className,
+        )}
+        onKeyDown={event => {
+          onKeyDown?.(event);
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            event.currentTarget
+              .closest('[data-radix-menu-content]')
+              ?.querySelector<HTMLElement>(ITEM_SELECTOR)
+              ?.focus();
+          } else if (!SEARCH_KEYS.includes(event.key)) {
+            event.stopPropagation();
+          }
+        }}
+        {...props}
+      />
+    </div>
+  );
+}
+
+interface DropdownMenuEmptyProps extends React.ComponentProps<'div'> {}
+
+function DropdownMenuEmpty({ className, ...props }: DropdownMenuEmptyProps) {
+  return (
+    <div
+      data-slot="dropdown-menu-empty"
+      className={cn('px-2.5 py-6 text-center text-fg-muted', className)}
+      {...props}
+    />
+  );
+}
+
 export {
   DropdownMenu as Root,
   DropdownMenuTrigger as Trigger,
@@ -167,4 +297,7 @@ export {
   DropdownMenuLabel as Label,
   DropdownMenuRadioGroup as RadioGroup,
   DropdownMenuRadioItem as RadioItem,
+  DropdownMenuScrollArea as ScrollArea,
+  DropdownMenuSearch as Search,
+  DropdownMenuEmpty as Empty,
 };
