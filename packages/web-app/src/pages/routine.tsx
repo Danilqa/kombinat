@@ -83,7 +83,7 @@ interface RoutineViewProps {
 }
 
 function RoutineView({ routine, runNowRef }: RoutineViewProps) {
-  const runs = useRuns(routine.name, routine.lastRun);
+  const runs = useRuns(routine.name, { latestRun: routine.lastRun });
   const { data: status } = useDaemonStatus();
   const hasAccount =
     checkHasAccount(routine.agent) &&

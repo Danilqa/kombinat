@@ -2,17 +2,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ReleaseVersion } from 'domains/release/ids';
 import { getReleaseUpdate, skipRelease } from 'domains/release/requests';
 import type { ReleaseUpdate } from 'domains/release/types';
-import { MINUTE_MS } from 'utils/date-time';
 import { api } from '@web-app/api';
-import { RELEASES_QUERY_KEY } from '@web-app/query-keys';
+import { RELEASES_POLL_MS, type PollingOptions } from '@web-app/polling';
+import {
+  QUERY_KEYS_OF_RELEASES,
+  RELEASES_QUERY_KEY,
+  invalidateQueryKeys,
+} from '@web-app/query-keys';
 
-const POLL_MS = 5 * MINUTE_MS;
-
-export function useReleaseUpdate() {
+export function useReleaseUpdate({ isPolling = true }: PollingOptions = {}) {
   return useQuery({
     queryKey: RELEASES_QUERY_KEY,
     queryFn: () => getReleaseUpdate(api),
-    refetchInterval: POLL_MS,
+    refetchInterval: isPolling ? RELEASES_POLL_MS : false,
   });
 }
 
@@ -21,7 +23,7 @@ export function useSkipRelease() {
   const queryClient = useQueryClient();
   const { mutate } = useMutation({
     mutationFn: (version: ReleaseVersion) => skipRelease(api, version),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: RELEASES_QUERY_KEY }),
+    onSettled: () => invalidateQueryKeys(queryClient, QUERY_KEYS_OF_RELEASES),
   });
   return (version: ReleaseVersion) => {
     queryClient.setQueryData<ReleaseUpdate>(

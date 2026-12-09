@@ -71,9 +71,9 @@ export function WeekCalendar() {
   const weekStart = getWeekStart(selectedDay);
   const stepDays = VIEW_DAYS[view];
   const panelRadius = isPhone ? PHONE_PANEL_RADIUS : 1;
-  const previousWeek = useCalendarWeek(addDays(weekStart, -7), false);
-  const currentWeek = useCalendarWeek(weekStart, true);
-  const nextWeek = useCalendarWeek(addDays(weekStart, 7), false);
+  const previousWeek = useCalendarWeek(addDays(weekStart, -7));
+  const currentWeek = useCalendarWeek(weekStart, { isPolling: true });
+  const nextWeek = useCalendarWeek(addDays(weekStart, 7));
   const entries = currentWeek.data ?? [];
   const overlapCount = countOverlapPairs(entries);
   const panelAnchors = Array.from({ length: panelRadius * 2 + 1 }, (_, index) =>

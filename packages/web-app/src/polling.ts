@@ -1,5 +1,9 @@
+import { MINUTE_MS } from 'utils/date-time';
+
 const ACTIVE_POLL_MS = 5000;
-const IDLE_POLL_MS = 15000;
+export const IDLE_POLL_MS = 15000;
+export const CALENDAR_POLL_MS = MINUTE_MS;
+export const RELEASES_POLL_MS = 5 * MINUTE_MS;
 
 export interface PollingOptions {
   isPolling?: boolean;

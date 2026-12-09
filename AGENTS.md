@@ -72,8 +72,9 @@ packages/
   web-app/src/                    The browser dashboard.
     main.tsx  app.tsx  app-providers.tsx  app-routes.tsx
     api.ts                        The ky client of the daemon's API.
-    query-keys.ts                 The root query keys and the keys each kind of change invalidates.
-    polling.ts  paths.ts  customization.ts
+    query-keys.ts                 The root query keys, and the keys that change with each kind of data.
+    polling.ts                    Every poll interval.
+    paths.ts  customization.ts
     layout/                       The shell around the pages: app-header/, app-footer/, search-dialog/, breadcrumbs/, document-title/, nav-items.ts.
     hooks/                        Hooks that know no domain.
     domains/<domain>/
@@ -169,7 +170,7 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 ### web-app
 
 - `src/app.tsx`, `app-providers.tsx` and `app-routes.tsx` make the shell. `App` takes an optional `customization` that the layout and the pages read with `useCustomization()` from `src/customization.ts`, so an embedding app such as `website` can fill the slots around the pages and change their text. Route patterns and path helpers live in `src/paths.ts`.
-- Server data comes through React Query. `src/api.ts` is the ky client, a request is a function of `domains/<domain>/requests`, and its hook lives in `src/domains/<domain>/queries.ts`: only those files call the requests, `useQuery` and `useMutation`. A query key starts with the API path, such as `['routines', name]` for `/api/routines/<name>`. Queries poll with `refetchInterval`, and a mutation invalidates the keys of all the data it changes, which `src/query-keys.ts` lists. `useLiveUpdates` invalidates every query each time the daemon's `GET /api/events` stream reports a change, and follows the stream only while the tab is visible. The polls stay as the fallback for when the stream is down.
+- Server data comes through React Query. `src/api.ts` is the ky client, a request is a function of `domains/<domain>/requests`, and its hook lives in `src/domains/<domain>/queries.ts`: only those files call the requests, `useQuery` and `useMutation`. A query key starts with the API path, such as `['routines', name]` for `/api/routines/<name>`. Every query that polls takes `{ isPolling }` and polls with `refetchInterval` at an interval of `src/polling.ts`, the only place that holds one. `src/query-keys.ts` lists the keys that change with each kind of data, such as the running runs, the schedule or the inbox, and names each list after that data, not after a mutation: a mutation passes the list of the data it changes to `invalidateQueryKeys`, and a new mutation picks a list that exists before it adds one. `useLiveUpdates` invalidates every query each time the daemon's `GET /api/events` stream reports a change, and follows the stream only while the tab is visible. The polls stay as the fallback for when the stream is down.
 - A page in `src/pages/` puts the components of several domains together, and `src/layout/` is the shell around the pages. A domain never imports a page, the layout or the app files. `queries.ts` never imports react-router: what follows a mutation, such as opening the new run, is a callback that the caller passes to the hook.
 - Imports across folders inside `web-app` use the `@web-app/*` alias and go through barrels, so one line brings several things: a domain's components come from its `components.ts`, such as `import { RetryCard, RunChat } from '@web-app/domains/run/components'`, its hooks from `queries.ts` and its `use-*.ts` files, and the rest from `@web-app/hooks`, `@web-app/layout` and `@web-app/pages`. Inside one domain, folders import each other by relative path, such as `../run-duration` and `../queries`, never their own barrel, and so do the files of `hooks/`, `layout/` and `pages/`. A new component folder goes into the `components.ts` of its domain, which the domain's first component creates.
 - `src/index.css` imports the design-system stylesheet. Tailwind scans the package, so every class lives in `web-app` or `design-system`.

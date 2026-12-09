@@ -16,11 +16,12 @@ import type { RunId } from 'domains/run/ids';
 import { api } from '@web-app/api';
 import { getPollInterval, type PollingOptions } from '@web-app/polling';
 import {
-  QUERY_KEYS_CHANGED_BY_ADDING,
-  QUERY_KEYS_CHANGED_BY_ONE_TIME_RUNS,
-  QUERY_KEYS_CHANGED_BY_RUN,
+  QUERY_KEYS_OF_ROUTINE_LIST,
+  QUERY_KEYS_OF_RUNNING_RUNS,
+  QUERY_KEYS_OF_SCHEDULE,
   ROUTINES_QUERY_KEY,
   invalidateQueryKeys,
+  toQueryKeysOfRoutineDetail,
 } from '@web-app/query-keys';
 
 export function useRoutines({ isPolling = false }: PollingOptions = {}) {
@@ -59,7 +60,7 @@ export function useStartRoutineRun(routine: RoutineName, onSuccess: () => void) 
     mutationFn: (request?: StartRunRequest) => startRoutineRun(api, routine, request),
     onSuccess: () => {
       onSuccess();
-      return invalidateQueryKeys(queryClient, QUERY_KEYS_CHANGED_BY_RUN);
+      return invalidateQueryKeys(queryClient, QUERY_KEYS_OF_RUNNING_RUNS);
     },
   });
 }
@@ -69,7 +70,7 @@ export function useStartRoutineRunByName(onSuccess: (routine: RoutineName) => vo
   return useMutation({
     mutationFn: (routine: RoutineName) => startRoutineRun(api, routine),
     onSuccess: (_, routine) => {
-      void invalidateQueryKeys(queryClient, QUERY_KEYS_CHANGED_BY_RUN);
+      void invalidateQueryKeys(queryClient, QUERY_KEYS_OF_RUNNING_RUNS);
       onSuccess(routine);
     },
   });
@@ -88,7 +89,7 @@ export function useStartRoutineRunWithPrompt(
     mutationFn: ({ routine, prompt }: RunWithPromptRequest) =>
       startRoutineRunWithPrompt(api, routine, prompt),
     onSuccess: (runId, { routine }) => {
-      void invalidateQueryKeys(queryClient, QUERY_KEYS_CHANGED_BY_RUN);
+      void invalidateQueryKeys(queryClient, QUERY_KEYS_OF_RUNNING_RUNS);
       onSuccess(runId, routine);
     },
   });
@@ -100,7 +101,7 @@ export function useScheduleOneTimeRun(routine: RoutineName, onSuccess: () => voi
     mutationFn: (at: Date) => scheduleOneTimeRun(api, routine, at.toISOString()),
     onSuccess: () => {
       onSuccess();
-      return invalidateQueryKeys(queryClient, QUERY_KEYS_CHANGED_BY_ONE_TIME_RUNS);
+      return invalidateQueryKeys(queryClient, QUERY_KEYS_OF_SCHEDULE);
     },
   });
 }
@@ -110,7 +111,7 @@ export function useCancelOneTimeRun(routine: RoutineName, onSuccess: (at: string
   return useMutation({
     mutationFn: (at: string) => cancelOneTimeRun(api, routine, at),
     onSuccess: (_, at) => onSuccess(at),
-    onSettled: () => invalidateQueryKeys(queryClient, QUERY_KEYS_CHANGED_BY_ONE_TIME_RUNS),
+    onSettled: () => invalidateQueryKeys(queryClient, QUERY_KEYS_OF_SCHEDULE),
   });
 }
 
@@ -119,7 +120,7 @@ export function useCancelQueuedRuns(routine: RoutineName, onSuccess: () => void)
   return useMutation({
     mutationFn: () => cancelQueuedRuns(api, routine),
     onSuccess: () => onSuccess(),
-    onSettled: () => invalidateQueryKeys(queryClient, QUERY_KEYS_CHANGED_BY_RUN),
+    onSettled: () => invalidateQueryKeys(queryClient, QUERY_KEYS_OF_RUNNING_RUNS),
   });
 }
 
@@ -127,7 +128,7 @@ export function useSaveRoutineMemory(routine: RoutineName) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (text: string) => saveRoutineMemory(api, routine, text),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: [...ROUTINES_QUERY_KEY, routine] }),
+    onSettled: () => invalidateQueryKeys(queryClient, toQueryKeysOfRoutineDetail(routine)),
   });
 }
 
@@ -136,7 +137,7 @@ export function useAddRoutine(onSuccess: (added: AddedRoutine) => void) {
   return useMutation({
     mutationFn: (request: AddRoutineRequest) => addRoutine(api, request),
     onSuccess: added => {
-      void invalidateQueryKeys(queryClient, QUERY_KEYS_CHANGED_BY_ADDING);
+      void invalidateQueryKeys(queryClient, QUERY_KEYS_OF_ROUTINE_LIST);
       onSuccess(added);
     },
   });
