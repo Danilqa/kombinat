@@ -630,18 +630,27 @@ const findGuideFailures = workspace => {
 
 const COMPONENTS_FOLDER = 'components';
 
+const HOOKS_FOLDER = 'hooks';
+
+const DOMAIN_FOLDERS = [COMPONENTS_FOLDER, HOOKS_FOLDER];
+
 const toDomainPaths = (workspace, domainRoot) =>
   [...workspace.files]
     .filter(file => file.startsWith(`${domainRoot.folder}/`))
     .map(file => file.slice(domainRoot.folder.length + 1).split('/'));
 
-const toFoldersOutsideComponents = (workspace, domainRoot) => [
+const toUnknownDomainFolders = (workspace, domainRoot) => [
   ...new Set(
     toDomainPaths(workspace, domainRoot)
-      .filter(parts => parts.length > 2 && parts[1] !== COMPONENTS_FOLDER)
+      .filter(parts => parts.length > 2 && !DOMAIN_FOLDERS.includes(parts[1]))
       .map(parts => `${parts[0]}/${parts[1]}`),
   ),
 ];
+
+const toHooksAtDomainRoots = (workspace, domainRoot) =>
+  toDomainPaths(workspace, domainRoot)
+    .filter(parts => parts.length === 2 && /^use-.+\.tsx?$/.test(parts[1]))
+    .map(parts => parts.join('/'));
 
 const toComponentFolders = (workspace, domainRoot) =>
   Map.groupBy(
@@ -653,13 +662,17 @@ const toComponentFolders = (workspace, domainRoot) =>
     folder => folder.split('/')[0],
   );
 
-const findDomainSizeFailures = (workspace, architecture) =>
+const findDomainLayoutFailures = (workspace, architecture) =>
   architecture.domainRoots
     .filter(domainRoot => domainRoot.mostComponentFolders !== null)
     .flatMap(domainRoot => [
-      ...toFoldersOutsideComponents(workspace, domainRoot).map(
+      ...toUnknownDomainFolders(workspace, domainRoot).map(
         folder =>
-          `${domainRoot.folder}/${folder} is a folder at the root of its domain; move it into ${domainRoot.folder}/${folder.split('/')[0]}/${COMPONENTS_FOLDER}/, where the component folders of a domain live.`,
+          `${domainRoot.folder}/${folder} is a folder at the root of its domain, which holds only ${toListText(DOMAIN_FOLDERS.map(name => `${name}/`))}; move it into ${domainRoot.folder}/${folder.split('/')[0]}/${COMPONENTS_FOLDER}/, where the component folders of a domain live.`,
+      ),
+      ...toHooksAtDomainRoots(workspace, domainRoot).map(
+        file =>
+          `${domainRoot.folder}/${file} is a hook at the root of its domain; move it into ${domainRoot.folder}/${file.split('/')[0]}/${HOOKS_FOLDER}/ and export it from the index.ts there if another folder uses it.`,
       ),
       ...[...toComponentFolders(workspace, domainRoot)]
         .filter(([, folders]) => folders.length > domainRoot.mostComponentFolders)
@@ -742,7 +755,7 @@ const toFixtureFailures = (sources, architecture = FIXTURE_ARCHITECTURE) => {
     ...findResolutionFailures(graph, architecture),
     ...findFileCycleFailures(graph),
     ...findDomainCycleFailures(graph, architecture),
-    ...findDomainSizeFailures(workspace, architecture),
+    ...findDomainLayoutFailures(workspace, architecture),
   ];
 };
 
@@ -847,7 +860,7 @@ test('the checker finds a runtime cycle and ignores one made of type imports', (
   assert.match(failures[0], /^These files import each other at runtime in a cycle: /);
 });
 
-test('the checker rejects a domain with more component folders than architecture.js allows, and a folder outside its components', () => {
+test('the checker rejects a domain with more component folders than architecture.js allows, a folder outside its components and hooks, and a hook at its root', () => {
   const failures = toFixtureFailures(
     {
       'packages/domains/run/components/index.ts': '',
@@ -855,9 +868,12 @@ test('the checker rejects a domain with more component folders than architecture
       'packages/domains/run/components/run-row/index.ts': '',
       'packages/domains/run/components/runs-list/runs-list.tsx': '',
       'packages/domains/run/components/run-chat/run-chat.tsx': '',
+      'packages/domains/run/hooks/index.ts': '',
+      'packages/domains/run/hooks/use-run.ts': '',
       'packages/domains/run/queries.ts': '',
       'packages/domains/routine/components/routine-header/routine-header.tsx': '',
       'packages/domains/routine/routine-picker/routine-picker.tsx': '',
+      'packages/domains/routine/use-routine.ts': '',
     },
     {
       ...FIXTURE_ARCHITECTURE,
@@ -865,7 +881,8 @@ test('the checker rejects a domain with more component folders than architecture
     },
   );
   assert.deepEqual(failures, [
-    'packages/domains/routine/routine-picker is a folder at the root of its domain; move it into packages/domains/routine/components/, where the component folders of a domain live.',
+    'packages/domains/routine/routine-picker is a folder at the root of its domain, which holds only components/ and hooks/; move it into packages/domains/routine/components/, where the component folders of a domain live.',
+    'packages/domains/routine/use-routine.ts is a hook at the root of its domain; move it into packages/domains/routine/hooks/ and export it from the index.ts there if another folder uses it.',
     'packages/domains/run holds 3 component folders in components/, more than the 2 that mostComponentFolders of architecture.js allows; split it by concept into a new domain, as template was split from routine.',
   ]);
 });
@@ -881,10 +898,17 @@ test('the checker rejects an import past the barrel of a domain, and of its own 
         "import { RunRow } from '..';",
         "import { RunRow as Row } from '../index';",
         "import { RunRow as Item } from '../run-row';",
+        "import { useRun } from '../../hooks';",
+        "import { useRun as useItem } from '../../hooks/use-run';",
       ].join('\n'),
+      'packages/cli/src/domains/run/hooks/index.ts': "export * from './use-run';",
+      'packages/cli/src/domains/run/hooks/use-run.ts': '',
+      'packages/cli/src/domains/run/hooks/use-runs.ts': "import { useRun } from '.';",
       'packages/cli/src/api/runs.ts': [
         "import { RunRow } from '../domains/run/components';",
         "import { RunRow as Row } from '../domains/run/components/run-row';",
+        "import { useRun } from '../domains/run/hooks';",
+        "import { useRun as useItem } from '../domains/run/hooks/use-run';",
       ].join('\n'),
     },
     {
@@ -893,7 +917,7 @@ test('the checker rejects an import past the barrel of a domain, and of its own 
         {
           folder: 'packages/cli/src',
           hasRelativeImportsOnly: false,
-          enteredThrough: { 'domains/*/': ['components/index.ts', 'queries.ts'] },
+          enteredThrough: { 'domains/*/': ['components/index.ts', 'hooks/index.ts', 'queries.ts'] },
           layers: [
             { name: 'api/', files: ['api/**'], neverImports: [] },
             { name: 'domains/', files: ['domains/**'], neverImports: ['api/'] },
@@ -908,7 +932,10 @@ test('the checker rejects an import past the barrel of a domain, and of its own 
       'packages/cli/src/domains/run/queries.ts:1',
       'packages/cli/src/domains/run/components/runs-list/runs-list.tsx:1',
       'packages/cli/src/domains/run/components/runs-list/runs-list.tsx:2',
+      'packages/cli/src/domains/run/components/runs-list/runs-list.tsx:4',
+      'packages/cli/src/domains/run/hooks/use-runs.ts:1',
       'packages/cli/src/api/runs.ts:2',
+      'packages/cli/src/api/runs.ts:4',
     ],
   );
 });
@@ -948,8 +975,8 @@ test('no domains import each other in a cycle, except through ids.ts', () => {
   assertNoFailures(findDomainCycleFailures(GRAPH, ARCHITECTURE));
 });
 
-test('a web-app domain holds its component folders in its components folder, no more than architecture.js allows', () => {
-  assertNoFailures(findDomainSizeFailures(WORKSPACE, ARCHITECTURE));
+test('a web-app domain holds its component folders in its components folder, no more than architecture.js allows, and its own hooks in its hooks folder', () => {
+  assertNoFailures(findDomainLayoutFailures(WORKSPACE, ARCHITECTURE));
 });
 
 test('AGENTS.md shows the map of architecture.js as it is', () => {

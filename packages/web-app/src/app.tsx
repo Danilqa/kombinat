@@ -5,7 +5,7 @@ import { AppRoutes } from '@web-app/app-routes';
 import { useCustomization, type Customization } from '@web-app/customization';
 import { useLiveUpdates } from '@web-app/domains/daemon/queries';
 import { useInbox } from '@web-app/domains/inbox/queries';
-import { useRunNotifications } from '@web-app/domains/inbox/use-run-notifications';
+import { useRunNotifications } from '@web-app/domains/inbox/hooks';
 import { UpdateCard } from '@web-app/domains/release/components';
 import { useAppBadge, useFocusMainOnNavigate } from '@web-app/hooks';
 import { AppFooter, AppHeader } from '@web-app/layout';

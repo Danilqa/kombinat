@@ -437,7 +437,7 @@ const noOwnWebAppBarrel = folder => ({
 });
 
 const noOwnDomainBarrel = domain => ({
-  regex: String.raw`^(@web-app/domains/${domain}/components|(\./|(\.\./)+)components|\.\.)(/index)?/?$`,
+  regex: String.raw`^(@web-app/domains/${domain}/(components|hooks)|(\./|(\.\./)+)(components|hooks)|\.{1,2})(/index)?/?$`,
   message:
     'Inside a domain, folders import each other by relative path, such as ../run-duration, never their own barrel.',
 });

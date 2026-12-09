@@ -11,7 +11,7 @@ import type { RunRetry } from 'domains/transcript/types';
 import { toPreview } from 'domains/transcript/utils';
 import { formatClockOrDayTime } from 'utils/date-time';
 import { useSendWaitAction } from '../../queries';
-import { useWaitCountdown } from '../../use-wait-countdown';
+import { useWaitCountdown } from '../../hooks/use-wait-countdown';
 
 interface RetryActionsProps {
   run: RunRecord;

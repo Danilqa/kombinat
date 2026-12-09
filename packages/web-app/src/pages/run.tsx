@@ -9,7 +9,7 @@ import { runIdSchema } from 'domains/run/ids';
 import type { RunWithTranscript } from 'domains/run/types';
 import { getCheckoutCwd } from 'domains/run/worktree';
 import { getAgentCwd } from 'domains/transcript/utils';
-import { useMarkRunRead } from '@web-app/domains/inbox/use-mark-run-read';
+import { useMarkRunRead } from '@web-app/domains/inbox/hooks';
 import {
   BlockedActionsCard,
   BlockedBadge,

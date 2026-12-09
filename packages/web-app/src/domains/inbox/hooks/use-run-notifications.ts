@@ -7,7 +7,7 @@ import { buildRunNotifications, listRunsToNotify } from 'domains/inbox/notificat
 import type { RunRecord } from 'domains/run/types';
 import { readNotificationAccess } from '@web-app/hooks';
 import { getRunPath, INBOX_PATH } from '@web-app/paths';
-import { useInbox } from './queries';
+import { useInbox } from '../queries';
 
 function toNotificationPath({ run }: RunNotification): string {
   return run === null ? INBOX_PATH : getRunPath(run.routine, run.id);

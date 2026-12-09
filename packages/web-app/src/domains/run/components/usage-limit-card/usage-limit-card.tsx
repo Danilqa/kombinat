@@ -10,7 +10,7 @@ import type { RunRecord, UsageLimitWaitAction } from 'domains/run/types';
 import type { UsageLimitWait } from 'domains/transcript/types';
 import { formatClockOrDayTime } from 'utils/date-time';
 import { useSendWaitAction } from '../../queries';
-import { useWaitCountdown } from '../../use-wait-countdown';
+import { useWaitCountdown } from '../../hooks/use-wait-countdown';
 
 interface UsageLimitCardProps {
   run: RunRecord;

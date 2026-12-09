@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 
 import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
-import { useMarkRunsRead } from './queries';
+import { useMarkRunsRead } from '../queries';
 
 export function useMarkRunRead(run: RunRecord | undefined) {
   const { mutate: markRunsRead } = useMarkRunsRead();
