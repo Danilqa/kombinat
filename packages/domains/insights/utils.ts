@@ -16,6 +16,7 @@ import { insightsPeriodSchema } from './schemas';
 import type {
   Insights,
   InsightsMetric,
+  InsightsMetricDay,
   InsightsPeriod,
   InsightsRoutine,
   InsightsTotals,
@@ -103,11 +104,21 @@ function sumMetric(runs: RunRecord[], name: string): number {
   return runs.reduce((sum, run) => sum + (run.metrics?.[name] ?? 0), 0);
 }
 
-// By routine, then in the order its runs name them. A metric that no run of the period reported is left out.
+function sumMetricByDay(runs: RunRecord[], name: string, dates: string[]): InsightsMetricDay[] {
+  const totals = new Map(dates.map(date => [date, 0]));
+  for (const run of runs) {
+    const date = toLocalDate(new Date(run.startedAt));
+    const total = totals.get(date);
+    if (total !== undefined) totals.set(date, total + (run.metrics?.[name] ?? 0));
+  }
+  return dates.map(date => ({ date, total: totals.get(date) ?? 0 }));
+}
+
 function listMetrics(
   runs: RunRecord[],
   previousRuns: RunRecord[],
   isPreviousDeleted: boolean,
+  dates: string[],
 ): InsightsMetric[] {
   const previousGroups = groupByRoutine(previousRuns);
   return [...groupByRoutine(runs)]
@@ -120,6 +131,7 @@ function listMetrics(
         total: sumMetric(group, name),
         runs: group.filter(run => run.metrics?.[name] !== undefined).length,
         previous: isPreviousDeleted ? null : sumMetric(previousGroups.get(routine) ?? [], name),
+        daily: sumMetricByDay(group, name, dates),
       }));
     });
 }
@@ -167,7 +179,7 @@ export function buildInsights(
     previous: isPreviousDeleted ? null : sumRuns(previous),
     daily,
     routines: listRoutines(current, currentTotals.tokens),
-    metrics: listMetrics(current, previous, isPreviousDeleted),
+    metrics: listMetrics(current, previous, isPreviousDeleted, dates),
   };
 }
 

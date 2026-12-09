@@ -401,7 +401,7 @@ The Insights page's read model, `GET /api/insights?days`, for a period of 7 days
 - `averageRunMs` is the average time from start to end of the finished runs, aborted runs left out, `null` without any. An aborted run ends when the daemon notices its runner is gone, which can be hours after it stopped, such as after the Mac slept.
 - `tokens` add up the [tokens](#tokens) of every run that reported them. `daily` holds the runs, failed runs and tokens of each day of the period, oldest first.
 - `routines` holds each routine that ran in the period with the same totals and its share of the tokens, most tokens first, then most runs. A routine whose runs reported no tokens, such as a command, has `null` tokens and comes after those that did.
-- `metrics` holds, for each routine by name and each of the [metrics](#metrics) its runs of the period reported, the sum, how many runs reported it and the sum of the period before, `null` when the retention has deleted those runs.
+- `metrics` holds, for each routine by name and each of the [metrics](#metrics) its runs of the period reported, the sum, how many runs reported it, the sum of each day of the period and the sum of the period before, `null` when the retention has deleted those runs.
 
 ### daemon
 

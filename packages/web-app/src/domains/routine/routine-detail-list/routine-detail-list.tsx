@@ -94,16 +94,6 @@ function getStatEntries(
         ]
       : []),
     { label: 'File', value: routine.file, isMono: true, span: 'wide' },
-    ...(routine.metrics.length === 0
-      ? []
-      : [
-          {
-            label: 'Metrics',
-            value: routine.metrics.join(', '),
-            isMono: true,
-            span: 'wide' as const,
-          },
-        ]),
     ...(routine.check === null
       ? []
       : [{ label: 'Check', value: routine.check, isMono: true, span: 'full' as const }]),

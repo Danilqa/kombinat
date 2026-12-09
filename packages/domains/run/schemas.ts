@@ -97,7 +97,6 @@ export const runWorktreeSchema = z.object({
   state: worktreeStateSchema,
 });
 
-// The numbers a run reported, by the names its routine sets in metrics.
 export const runMetricsSchema = z.record(z.string(), z.number());
 
 export const runRecordSchema = z.object({
@@ -138,7 +137,6 @@ export const runRecordSchema = z.object({
   memorySentAt: z.string().nullable().default(null),
   // Records written before runs could have a worktree have none.
   worktree: runWorktreeSchema.nullable().default(null),
-  // null when the routine sets no metrics or the run reported none. Older records have none.
   metrics: runMetricsSchema.nullable().default(null),
 });
 

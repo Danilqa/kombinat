@@ -7,7 +7,6 @@ const CLOSE_TAG = '</run-metrics>';
 
 interface MetricsBlock {
   text: string;
-  // What the block holds, null when the message has none or it is not JSON.
   values: unknown;
 }
 
@@ -24,7 +23,6 @@ function unwrapFence(text: string): string {
   return /^```[\w-]*\n(?<body>[\s\S]*)\n```$/.exec(text)?.groups?.['body']?.trim() ?? text;
 }
 
-// The numbers are the last such block of the agent's message.
 export function splitMetricsBlock(text: string): MetricsBlock {
   const start = text.lastIndexOf(OPEN_TAG);
   const end = start === -1 ? -1 : text.indexOf(CLOSE_TAG, start);
@@ -36,7 +34,6 @@ export function splitMetricsBlock(text: string): MetricsBlock {
   };
 }
 
-// Only the names the routine sets, in its order, and only the values that are numbers.
 export function pickMetrics(values: unknown, names: string[]): RunMetrics | null {
   if (!checkIsRecord(values)) return null;
   const metrics: RunMetrics = {};

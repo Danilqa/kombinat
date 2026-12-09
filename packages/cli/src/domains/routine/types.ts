@@ -19,7 +19,6 @@ export interface Routine extends AgentSettings {
   runs: number;
   maxParallel: number;
   memory: boolean;
-  // The names of the numbers each run reports, empty when it reports none.
   metrics: string[];
   worktree: boolean;
   check: string | null;

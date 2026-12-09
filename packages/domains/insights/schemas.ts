@@ -29,15 +29,15 @@ export const insightsRoutineSchema = z.object({
   share: z.number(),
 });
 
-// The sum of a number that the runs of a routine reported, see the metrics of a run.
+export const insightsMetricDaySchema = z.object({ date: z.string(), total: z.number() });
+
 export const insightsMetricSchema = z.object({
   routine: routineNameSchema,
   name: z.string(),
   total: z.number(),
-  // The runs of the period that reported it.
   runs: z.number(),
-  // null when the run retention has deleted the runs of the days before the period.
   previous: z.number().nullable(),
+  daily: z.array(insightsMetricDaySchema),
 });
 
 export const insightsSchema = z.object({
@@ -48,6 +48,5 @@ export const insightsSchema = z.object({
   previous: insightsTotalsSchema.nullable(),
   daily: z.array(insightsDaySchema),
   routines: z.array(insightsRoutineSchema),
-  // Older daemons do not send them.
   metrics: z.array(insightsMetricSchema).default([]),
 });

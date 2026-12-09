@@ -220,7 +220,7 @@ metrics: pullRequests, issuesFiled
 
 Kombinat asks the agent to end its last message with those numbers, saves them with the run and takes them out of the message. Say in the prompt what each one counts when its name does not.
 
-- The run's page shows them, and the Insights page adds them up for each routine over the last 7 or 30 days, next to the days before.
+- The run's page lists them, and the Insights page and the routine's page chart them per day and add them up over the last 7 or 30 days, next to the days before.
 - The `after` hook and `kombinat run` get them as `metrics` in the run's JSON, and `GET /api/insights` the sums.
 - A name holds letters, digits and `_` and starts with a letter. A routine has at most 12.
 - A number that the agent left out, or a value that is not a number, is not saved. A run that failed before its last message has none.

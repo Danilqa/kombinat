@@ -15,6 +15,7 @@ import { checkHasSeveralAccounts } from 'domains/daemon/utils';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import type { RoutineDetail } from 'domains/routine/types';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
+import { RoutineMetricsSection } from '@web-app/domains/insights/components';
 import { NotifyMenu } from '@web-app/domains/inbox/components';
 import {
   AddedRoutineNotice,
@@ -99,6 +100,9 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
           nextRoutines={routine.chain.filter(link => link.startsAfter === routine.name)}
         />
       </Card.Root>
+      {routine.metrics.length > 0 && (
+        <RoutineMetricsSection routine={routine.name} names={routine.metrics} />
+      )}
       {routine.chain.length > 0 && <ChainSection routine={routine.name} chain={routine.chain} />}
       {routine.tokenUsage && <TokenUsageSection usage={routine.tokenUsage} />}
       <Tabs.Root value={tab} onValueChange={setTab} className="gap-4">
