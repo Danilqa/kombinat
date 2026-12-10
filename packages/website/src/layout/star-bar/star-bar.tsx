@@ -30,13 +30,13 @@ export function StarBar() {
         isClosing ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]',
       )}
     >
-      <Box className="overflow-hidden">
-        <Box className="relative bg-linear-to-r from-brand-violet via-brand-pink to-brand-peach text-page">
+      <Box className="overflow-hidden sm:mx-auto sm:w-full sm:max-w-page sm:px-6">
+        <Box className="relative bg-linear-to-r from-brand-violet via-brand-pink to-brand-peach text-page sm:mt-6 sm:rounded-xl">
           <a
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
-            className="group flex min-h-9 items-center justify-center gap-1.5 px-10 py-2 text-center text-body-sm font-medium transition-[filter] hover:brightness-110"
+            className="group flex min-h-9 items-center justify-center gap-1.5 px-10 py-2 text-center text-body-sm font-medium transition-[filter] hover:brightness-110 sm:rounded-xl"
           >
             <Icon
               icon={Star}

@@ -73,7 +73,7 @@ const twMergeConfig = {
       top: [{ top: ['below-app-header', 'below-page-header', 'below-headers'] }],
       bottom: [{ bottom: [checkIsSafeSpacing] }],
       pt: [{ pt: ['safe'] }],
-      pr: [{ pr: ['safe'] }],
+      pr: [{ pr: ['safe', 'safe-drawer'] }],
       pl: [{ pl: ['safe'] }],
       pb: [{ pb: [checkIsSafeSpacing] }],
       'max-w': [{ 'max-w': ['screen-inset', 'bubble'] }],

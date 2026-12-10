@@ -13,9 +13,8 @@ import {
 } from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
 import { DaemonStatusIndicator, PlanUsageIndicator } from '@web-app/domains/daemon/components';
-import { InboxIconLink, UnreadBadge } from '@web-app/domains/inbox/components';
-import { useInbox } from '@web-app/domains/inbox/queries';
-import { INBOX_PATH, INSIGHTS_PATH, ROUTINES_PATH } from '@web-app/paths';
+import { InboxDrawer } from '@web-app/domains/inbox/components';
+import { INSIGHTS_PATH, ROUTINES_PATH } from '@web-app/paths';
 import { navItems, type NavItem } from '../nav-items';
 import {
   SEARCH_SHORTCUT_ARIA,
@@ -35,10 +34,9 @@ function getNavCurrent(item: NavItem, pathname: string): NavCurrent | undefined 
 interface NavLinkItemProps {
   item: NavItem;
   pathname: string;
-  unreadCount: number;
 }
 
-function NavLinkItem({ item, pathname, unreadCount }: NavLinkItemProps) {
+function NavLinkItem({ item, pathname }: NavLinkItemProps) {
   const isActive = item.checkIsActive(pathname);
   return (
     <NavPill isActive={isActive}>
@@ -49,7 +47,6 @@ function NavLinkItem({ item, pathname, unreadCount }: NavLinkItemProps) {
       >
         <Icon icon={item.icon} size="sm" className="shrink-0" />
         <Text className={cn(item.to === INSIGHTS_PATH && 'max-sm:sr-only')}>{item.label}</Text>
-        {unreadCount > 0 && <UnreadBadge count={unreadCount} className="ml-0.5" />}
       </Link>
     </NavPill>
   );
@@ -59,11 +56,10 @@ export function AppHeader() {
   const { pathname } = useLocation();
   const headerRef = useRef<HTMLElement>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const unreadCount = useInbox({ isPolling: true }).data?.runs.length ?? 0;
   useHeightProperty(headerRef, '--app-header-height');
   useSearchShortcut(() => setIsSearchOpen(isOpen => !isOpen));
-  // Below lg the nav takes a row of its own. Five tabs don't fit it on phones, so there the Inbox
-  // moves up beside the search and Insights keeps only its icon.
+  // Below lg the nav takes a row of its own. Its tabs don't fit it on phones, so there Insights
+  // keeps only its icon.
   return (
     <>
       <Box aria-hidden="true" className="scroll-fade top-below-app-header" />
@@ -97,21 +93,13 @@ export function AppHeader() {
             <SlidingPill activeSelector="[data-active]" />
             <HStack as="ul" align="center" gap="1">
               {navItems.map(item => (
-                <Box
-                  key={item.to}
-                  as="li"
-                  className={cn(item.to === INBOX_PATH && 'max-sm:hidden')}
-                >
-                  <NavLinkItem
-                    item={item}
-                    pathname={pathname}
-                    unreadCount={item.to === INBOX_PATH ? unreadCount : 0}
-                  />
+                <Box key={item.to} as="li">
+                  <NavLinkItem item={item} pathname={pathname} />
                 </Box>
               ))}
             </HStack>
           </Box>
-          <InboxIconLink pathname={pathname} unreadCount={unreadCount} className="sm:hidden" />
+          <InboxDrawer />
           <Button
             variant="tertiary"
             size="small"

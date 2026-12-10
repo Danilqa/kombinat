@@ -14,6 +14,13 @@
 @custom-variant dark (&:is(.dark *));
 /* Matches controls that can be used: neither disabled nor aria-disabled (which stays focusable). */
 @custom-variant interactive (&:not(:disabled):not([aria-disabled='true']));
+@custom-variant drawer-pushed {
+  @media (width >= 90rem) {
+    :root[data-drawer-push] & {
+      @slot;
+    }
+  }
+}
 
 :root {
   color-scheme: dark;
@@ -51,6 +58,8 @@
   --warning-tint: color-mix(in srgb, var(--warning) 13%, var(--surface));
   --info-tint: color-mix(in srgb, var(--info) 14%, var(--surface));
   --neutral-tint: color-mix(in srgb, #fff 6%, var(--surface));
+
+  --drawer-width: 384px;
 
   --font-size-title-lg: 22px;
   --line-height-title-lg: 28px;
@@ -408,6 +417,18 @@
 
 @utility pr-safe {
   padding-right: env(safe-area-inset-right);
+}
+
+@utility pr-safe-drawer {
+  padding-right: env(safe-area-inset-right);
+  transition: padding-right var(--duration-md) var(--ease-out-quint);
+
+  @media (width >= 90rem) {
+    :root[data-drawer-push] & {
+      padding-right: calc(env(safe-area-inset-right) + var(--drawer-width) + --spacing(6));
+      transition-duration: var(--duration-lg);
+    }
+  }
 }
 
 @utility pl-safe {
