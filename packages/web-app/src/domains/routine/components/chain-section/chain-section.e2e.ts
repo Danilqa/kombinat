@@ -31,6 +31,11 @@ test('shows the routines that start before and after a routine, in a chain with 
       - link "write-release-notes"
       - text: ", when it has findings"
   `);
+  await expect(page.getByRole('heading', { name: 'Flow', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open flow' })).toHaveAttribute(
+    'href',
+    '/flows/night-agent-tasks',
+  );
   const chain = page.getByRole('list', { name: 'Routines in the order they start' });
   await expect(chain).toMatchAriaSnapshot(`
     - listitem:

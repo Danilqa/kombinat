@@ -1,7 +1,8 @@
-import { CalendarDays, ChartColumn, History, Workflow } from 'lucide-react';
+import { CalendarDays, ChartColumn, History, Waypoints, Workflow } from 'lucide-react';
 
 import {
   CALENDAR_PATH,
+  FLOWS_PATH,
   INSIGHTS_PATH,
   ROUTINES_PATH,
   ROUTINE_PATH_PREFIX,
@@ -13,6 +14,7 @@ export interface NavItem {
   label: string;
   to: string;
   icon: typeof Workflow;
+  isIconOnPhone?: boolean;
   checkIsActive: (pathname: string) => boolean;
 }
 
@@ -24,13 +26,14 @@ export const navItems: NavItem[] = [
     checkIsActive: pathname =>
       pathname === ROUTINES_PATH ||
       pathname.startsWith(ROUTINE_PATH_PREFIX) ||
-      pathname.startsWith(TEMPLATES_PATH),
+      pathname.startsWith(TEMPLATES_PATH) ||
+      pathname.startsWith(CALENDAR_PATH),
   },
   {
-    label: 'Calendar',
-    to: CALENDAR_PATH,
-    icon: CalendarDays,
-    checkIsActive: pathname => pathname.startsWith(CALENDAR_PATH),
+    label: 'Flows',
+    to: FLOWS_PATH,
+    icon: Waypoints,
+    checkIsActive: pathname => pathname.startsWith(FLOWS_PATH),
   },
   {
     label: 'Runs',
@@ -42,6 +45,17 @@ export const navItems: NavItem[] = [
     label: 'Insights',
     to: INSIGHTS_PATH,
     icon: ChartColumn,
+    isIconOnPhone: true,
     checkIsActive: pathname => pathname.startsWith(INSIGHTS_PATH),
+  },
+];
+
+export const searchPages: NavItem[] = [
+  ...navItems,
+  {
+    label: 'Calendar',
+    to: CALENDAR_PATH,
+    icon: CalendarDays,
+    checkIsActive: pathname => pathname.startsWith(CALENDAR_PATH),
   },
 ];

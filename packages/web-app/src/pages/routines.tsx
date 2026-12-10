@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { CalendarDays, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Button, Card, ErrorState, LoadingState, PageHeader } from 'design-system';
@@ -11,7 +11,7 @@ import { useRoutines } from '@web-app/domains/routine/queries';
 import { GroupFilter, RoutinesTable } from '@web-app/domains/routine/components';
 import { useTabSearchParam } from '@web-app/hooks';
 import { DocumentTitle } from '@web-app/layout';
-import { TEMPLATES_PATH } from '@web-app/paths';
+import { CALENDAR_PATH, TEMPLATES_PATH } from '@web-app/paths';
 
 interface RoutinesHeaderProps {
   title: string;
@@ -34,12 +34,20 @@ function RoutinesHeader({ title, count, filter }: RoutinesHeaderProps) {
       aside={
         <HStack align="center" gap="3" className="min-w-0 max-sm:contents">
           {filter && <Box className="min-w-0 max-sm:order-last max-sm:w-full">{filter}</Box>}
-          <Button asChild size="small" isIconOnPhone tapArea="around">
-            <Link to={TEMPLATES_PATH}>
-              <Plus aria-hidden="true" />
-              <Text className="max-sm:sr-only">New routine</Text>
-            </Link>
-          </Button>
+          <HStack align="center" gap="3" className="shrink-0">
+            <Button asChild variant="secondary" size="small" isIconOnPhone tapArea="around">
+              <Link to={CALENDAR_PATH}>
+                <CalendarDays aria-hidden="true" />
+                <Text className="max-sm:sr-only">Calendar</Text>
+              </Link>
+            </Button>
+            <Button asChild size="small" isIconOnPhone tapArea="around">
+              <Link to={TEMPLATES_PATH}>
+                <Plus aria-hidden="true" />
+                <Text className="max-sm:sr-only">New routine</Text>
+              </Link>
+            </Button>
+          </HStack>
         </HStack>
       }
     />

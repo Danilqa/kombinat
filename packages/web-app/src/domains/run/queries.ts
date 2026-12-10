@@ -12,6 +12,7 @@ import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
 import {
   allowBlockedActions,
+  getFlowRunRuns,
   getRunsPage,
   getRunWithTranscript,
   removeRunWorktree,
@@ -19,9 +20,11 @@ import {
   sendRunMessage,
   sendWaitAction,
 } from 'domains/run/requests';
+import { formatRunKey } from 'domains/run/run-key';
 import { compareRunsByNewest } from 'domains/run/runs-page';
 import { checkIsRunActive } from 'domains/run/status';
 import type {
+  RunKey,
   RunMessage,
   RunRecord,
   RunsCursor,
@@ -108,6 +111,16 @@ export function useRuns(
     isFetchingNextPage,
     loadNextPage: () => setEndReachedAt(loadedCount),
   };
+}
+
+export function useFlowRunRuns(flowRun: RunKey, { isPolling = false }: PollingOptions = {}) {
+  return useQuery({
+    queryKey: [...RUNS_QUERY_KEY, { flowRun: formatRunKey(flowRun) }],
+    queryFn: () => getFlowRunRuns(api, flowRun),
+    refetchInterval: isPolling
+      ? query => getPollInterval(query.state.data?.some(checkIsRunActive) === true)
+      : false,
+  });
 }
 
 export function useRunsSearch(search: string) {

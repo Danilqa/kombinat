@@ -2,7 +2,6 @@ import { isMatching, match } from 'ts-pattern';
 
 import { routineNameSchema } from 'domains/routine/ids';
 import { decideAllowBlockedActions } from 'domains/run/blocked-actions';
-import { RUNS_CURSOR_ERROR } from 'domains/run/constants';
 import { runIdSchema } from 'domains/run/ids';
 import { decideRunMessage } from 'domains/run/messages';
 import type { RUN_ROUTES } from 'domains/run/routes';
@@ -33,9 +32,8 @@ import type { ApiHandlers } from './response';
 
 function getRunsPage(url: URL): ApiResponse {
   const query = parseRunsPageQuery(url.searchParams);
-  if (query === null) return failWith(RUNS_CURSOR_ERROR);
-  const toPage = (runs: RunRecord[]) =>
-    ok(paginateRuns(filterRuns(runs, query.search), query.cursor));
+  if (checkIsApiError(query)) return failWith(query);
+  const toPage = (runs: RunRecord[]) => ok(paginateRuns(filterRuns(runs, query), query.cursor));
   if (query.routine === null) return toPage(listAllRuns());
   return withRoutine(query.routine, routine => toPage(listRuns(routine.name)));
 }

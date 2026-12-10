@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
 import { checkIsRunActive } from 'domains/run/status';
+import { formatRunKey } from 'domains/run/run-key';
 import type { RunRecord } from 'domains/run/types';
 import { MINUTE_MS } from 'utils/date-time';
 
@@ -73,6 +74,8 @@ export function startDetachedRun(routineName: RoutineName, options: RunOptions):
   if (options.scheduledFor) args.push('--scheduled-for', options.scheduledFor);
   // With =, a key that starts with a dash is still the value.
   if (options.conversation) args.push(`--conversation=${options.conversation}`);
+  if (options.startedAfter) args.push(`--started-after=${formatRunKey(options.startedAfter)}`);
+  if (options.flowRun) args.push(`--flow-run=${formatRunKey(options.flowRun)}`);
   pendingStarts.set(runId, {
     routine: routineName,
     startedAt: Date.now(),
@@ -115,6 +118,8 @@ export function startDetachedRuns(
         scheduledFor: options.scheduledFor ?? null,
         maxParallel,
         queuedAt,
+        startedAfter: options.startedAfter ?? null,
+        flowRun: options.flowRun ?? null,
       })),
     ]);
   }

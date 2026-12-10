@@ -7,8 +7,9 @@ import { isMatching, match } from 'ts-pattern';
 
 import { routineNameSchema } from 'domains/routine/ids';
 import { runIdSchema, type RunId } from 'domains/run/ids';
+import { parseRunKey } from 'domains/run/run-key';
 import { runTriggerSchema } from 'domains/run/schemas';
-import type { RunTrigger } from 'domains/run/types';
+import type { RunKey, RunTrigger } from 'domains/run/types';
 import { getRoutineNextRunAt } from 'domains/scheduler/utils';
 import { runTui } from 'tui';
 import { describeCron } from 'utils/cron';
@@ -81,6 +82,8 @@ interface CliOptions {
   scheduledFor: string | null;
   runId: RunId | null;
   conversation: string | null;
+  startedAfter: RunKey | null;
+  flowRun: RunKey | null;
   watch: boolean;
   scheduler: boolean;
   url: string | null;
@@ -109,6 +112,13 @@ function parseTrigger(value: string): RunTrigger {
 function parseRunId(value: string): RunId {
   if (!/^[\w-]+$/.test(value)) throw new Error('--run-id must be letters, digits, _ and -');
   return runIdSchema.parse(value);
+}
+
+function parseRunKeyFlag(flag: string, value: string | undefined): RunKey | null {
+  if (value === undefined) return null;
+  const key = parseRunKey(value);
+  if (key === null) throw new Error(`--${flag} must be <routine>/<run id>, for example review/r1`);
+  return key;
 }
 
 function parseUrl(value: string): string {
@@ -203,6 +213,8 @@ async function runOne(name: string | undefined, options: CliOptions): Promise<vo
     scheduledFor: options.scheduledFor,
     runId: options.runId,
     conversation: options.conversation,
+    startedAfter: options.startedAfter,
+    flowRun: options.flowRun,
   });
   await replyToQueuedMessages(routine, record);
   console.log(JSON.stringify(record, null, 2));
@@ -328,6 +340,8 @@ async function main(): Promise<void> {
       'scheduled-for': { type: 'string' },
       'run-id': { type: 'string' },
       conversation: { type: 'string' },
+      'started-after': { type: 'string' },
+      'flow-run': { type: 'string' },
       'no-watch': { type: 'boolean', default: false },
       'no-scheduler': { type: 'boolean', default: false },
       url: { type: 'string' },
@@ -339,6 +353,8 @@ async function main(): Promise<void> {
   });
   const [command, name, runId] = positionals;
   checkFlag(values.conversation !== undefined, 'conversation', command, 'run');
+  checkFlag(values['started-after'] !== undefined, 'started-after', command, 'run');
+  checkFlag(values['flow-run'] !== undefined, 'flow-run', command, 'run');
   checkFlag(values.url !== undefined, 'url', command, 'tui');
   checkFlag(values.port !== undefined, 'port', command, 'connect');
   checkFlag(values.tui, 'tui', command, 'connect');
@@ -349,6 +365,8 @@ async function main(): Promise<void> {
     scheduledFor: values['scheduled-for'] ?? null,
     runId: values['run-id'] === undefined ? null : parseRunId(values['run-id']),
     conversation: values.conversation ?? null,
+    startedAfter: parseRunKeyFlag('started-after', values['started-after']),
+    flowRun: parseRunKeyFlag('flow-run', values['flow-run']),
     watch: !values['no-watch'],
     scheduler: !values['no-scheduler'],
     url: values.url === undefined ? null : parseUrl(values.url),

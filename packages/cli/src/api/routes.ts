@@ -4,6 +4,7 @@ import { dispatchRoute } from 'utils/route';
 import type { RouteRequest } from 'utils/route';
 
 import { AGENT_HANDLERS } from './agent';
+import { APPROVAL_HANDLERS } from './approval';
 import { CALENDAR_HANDLERS } from './calendar';
 import { DAEMON_HANDLERS } from './daemon';
 import { INBOX_HANDLERS } from './inbox';
@@ -20,6 +21,7 @@ const API_HANDLERS: ApiHandlers<typeof API_ROUTES> = {
   ...SETTINGS_HANDLERS,
   ...RELEASE_HANDLERS,
   ...RUN_HANDLERS,
+  ...APPROVAL_HANDLERS,
   ...ROUTINE_HANDLERS,
   ...CALENDAR_HANDLERS,
   ...INBOX_HANDLERS,

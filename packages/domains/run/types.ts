@@ -7,6 +7,7 @@ import type {
   changedFileSchema,
   queuedRunSchema,
   runMessageSchema,
+  runKeySchema,
   runMetricsSchema,
   runRecordSchema,
   runsCursorKeySchema,
@@ -29,6 +30,7 @@ export type RunTrigger = z.infer<typeof runTriggerSchema>;
 export type RunMessage = z.infer<typeof runMessageSchema>;
 export type RunMetrics = z.infer<typeof runMetricsSchema>;
 export type RunRecord = z.infer<typeof runRecordSchema>;
+export type RunKey = z.infer<typeof runKeySchema>;
 export type RunsCursor = z.infer<typeof runsCursorSchema>;
 export type RunsCursorKey = z.infer<typeof runsCursorKeySchema>;
 export type RunsPage = z.infer<typeof runsPageSchema>;
@@ -46,6 +48,7 @@ export interface RunsPageQuery {
   routine: RoutineName | null;
   cursor: RunsCursorKey | null;
   search: string | null;
+  flowRun: RunKey | null;
 }
 
 export interface WorktreeBaseStep {

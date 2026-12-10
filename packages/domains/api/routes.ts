@@ -1,4 +1,5 @@
 import { AGENT_ROUTES } from '../agent/routes';
+import { APPROVAL_ROUTES } from '../approval/routes';
 import { CALENDAR_ROUTES } from '../calendar/routes';
 import { DAEMON_ROUTES, DAEMON_STREAM_ROUTES } from '../daemon/routes';
 import { INBOX_ROUTES } from '../inbox/routes';
@@ -16,6 +17,7 @@ export const API_ROUTES = {
   ...SETTINGS_ROUTES,
   ...RELEASE_ROUTES,
   ...RUN_ROUTES,
+  ...APPROVAL_ROUTES,
   ...ROUTINE_ROUTES,
   ...CALENDAR_ROUTES,
   ...INBOX_ROUTES,

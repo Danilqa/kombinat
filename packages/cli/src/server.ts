@@ -12,7 +12,8 @@ import { getRoutePath, toPathSegments } from 'utils/route';
 import type { ApiContext } from './api/response';
 import { routeApi } from './api/routes';
 import { config } from './config';
-import { deleteExpiredRuns, startCleanup } from './domains/run/retention';
+import { deleteExpiredRunsOutsideReview } from './domains/approval/retention';
+import { startCleanup } from './domains/run/retention';
 import { deleteExpiredWebhookCalls } from './domains/webhook/call-log';
 import { startLiveUpdates } from './features/live-updates/live-updates';
 import { startCpuSampling } from './features/machine-usage/machine-usage';
@@ -140,7 +141,7 @@ export function startServer(log: (line: string) => void): http.Server {
   server.on(
     'close',
     startCleanup(log, [
-      { items: 'runs', deleteExpired: deleteExpiredRuns },
+      { items: 'runs', deleteExpired: deleteExpiredRunsOutsideReview },
       { items: 'webhook calls', deleteExpired: deleteExpiredWebhookCalls },
     ]),
   );

@@ -25,6 +25,7 @@ import {
   WorktreeCard,
 } from '@web-app/domains/run/components';
 import { useRun } from '@web-app/domains/run/queries';
+import { useRunFlowLinks } from '@web-app/domains/routine/hooks';
 import { useTabSearchParam } from '@web-app/hooks';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { RUNS_PATH, getRoutinePath } from '@web-app/paths';
@@ -34,6 +35,7 @@ const TABS = ['information', 'transcript'] as const;
 interface RunViewProps extends RunWithTranscript {}
 
 function RunView({ run, transcript }: RunViewProps) {
+  const flowLinks = useRunFlowLinks(run);
   const hasOutput = Boolean(run.error) || Boolean(run.resultText);
   const [tab, setTab] = useTabSearchParam(TABS);
   const [searchValue, setSearchValue] = useState<string | null>(null);
@@ -81,7 +83,7 @@ function RunView({ run, transcript }: RunViewProps) {
       </HStack>
       <Tabs.Content value="information" className="space-y-10">
         <Card.Root>
-          <RunDetailList run={run} />
+          <RunDetailList run={run} links={flowLinks} />
           {hasOutput && (
             <>
               <Separator />

@@ -33,6 +33,8 @@ export function makeRunRecord(overrides: Partial<RunRecord> = {}): RunRecord {
     memorySentAt: null,
     worktree: null,
     metrics: null,
+    startedAfter: null,
+    flowRun: null,
     ...overrides,
   };
 }

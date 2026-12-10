@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { sessionIdSchema } from 'domains/agent/ids';
 import type { TokenCounts } from 'domains/run/types';
 import type { ToolResult, TranscriptItem } from 'domains/transcript/types';
-import { toPreview } from 'domains/transcript/utils';
+import { toErrorText, toPreview } from 'domains/transcript/utils';
 
 import { config } from '../../config';
 import {
@@ -177,7 +177,7 @@ function toItem(item: CodexItem, index: number): TranscriptItem | null {
     .with({ type: 'error' }, ({ message }): TranscriptItem => ({
       kind: 'text',
       key,
-      text: `**Error:** ${message ?? 'unknown error'}`,
+      text: toErrorText(message ?? 'unknown error'),
       isSubagent: false,
     }))
     .otherwise(() => null);
@@ -352,7 +352,7 @@ export const codexAgent: Agent = {
           .with({ type: 'error' }, ({ message }): TranscriptItem => ({
             kind: 'text',
             key: `error-${index}`,
-            text: `**Error:** ${message ?? 'unknown error'}`,
+            text: toErrorText(message ?? 'unknown error'),
             isSubagent: false,
           }))
           .otherwise(() => null),

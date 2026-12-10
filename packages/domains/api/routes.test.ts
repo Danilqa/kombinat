@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { toPathSegments, type RouteTarget } from 'utils/route';
 
 import { AGENT_ROUTES } from '../agent/routes';
+import { APPROVAL_ROUTES } from '../approval/routes';
 import { CALENDAR_ROUTES } from '../calendar/routes';
 import { DAEMON_ROUTES, DAEMON_STREAM_ROUTES } from '../daemon/routes';
 import { INBOX_ROUTES } from '../inbox/routes';
@@ -16,6 +17,7 @@ import { API_PATH_PREFIX, API_ROUTES, API_STREAM_ROUTES } from './routes';
 
 const DOMAIN_ROUTES = [
   AGENT_ROUTES,
+  APPROVAL_ROUTES,
   CALENDAR_ROUTES,
   DAEMON_ROUTES,
   INBOX_ROUTES,

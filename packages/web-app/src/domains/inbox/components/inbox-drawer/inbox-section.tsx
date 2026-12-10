@@ -1,11 +1,12 @@
 import { match } from 'ts-pattern';
 import type { StatusDotTone } from 'design-system';
-import { Box, HStack, Text } from 'design-system/primitives';
+import { Box } from 'design-system/primitives';
 import type { InboxGroup, InboxSection as InboxSectionData } from 'domains/inbox/types';
 import { getInboxGroupLabel } from 'domains/inbox/groups';
 import { checkHasRunFailed } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
 import { RunRow } from '@web-app/domains/run/components';
+import { InboxSectionHeader } from './inbox-section-header';
 
 interface RowAppearance {
   tone: StatusDotTone;
@@ -52,14 +53,7 @@ export function InboxSection({ section: { group, runs }, onRunClick }: InboxSect
   const label = getInboxGroupLabel(group);
   return (
     <Box as="section" aria-label={label}>
-      <HStack align="baseline" justify="between" gap="4" className="px-4 pt-4 pb-1.5">
-        <Text as="h3" variant="eyebrow">
-          {label}
-        </Text>
-        <Text variant="body-sm" tone="muted" isNumeric>
-          {runs.length}
-        </Text>
-      </HStack>
+      <InboxSectionHeader label={label} count={runs.length} />
       <Box as="ul" divider="default">
         {runs.map(run => (
           <InboxRunRow

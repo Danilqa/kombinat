@@ -18,28 +18,31 @@ import { getGroupPath, getRoutinePath } from '@web-app/paths';
 interface ChainedRoutineProps {
   name: RoutineName;
   condition: ChainCondition;
+  hasApproval: boolean;
 }
 
-function ChainedRoutine({ name, condition }: ChainedRoutineProps) {
+function ChainedRoutine({ name, condition, hasApproval }: ChainedRoutineProps) {
   return (
     <>
       <Text asChild hasHoverUnderline>
         <Link to={getRoutinePath(name)}>{name}</Link>
       </Text>
-      , {getChainConditionLabel(condition)}
+      , {getChainConditionLabel(condition, { hasApproval })}
     </>
   );
 }
 
 function getChainEntries(routine: RoutineSummary, nextRoutines: ChainLink[]): DetailEntry[] {
-  const { startsAfter, startsWhen } = routine;
+  const { startsAfter, startsWhen, approval } = routine;
   return [
     ...(startsAfter === null || startsWhen === null
       ? []
       : [
           {
             label: 'Starts after',
-            value: <ChainedRoutine name={startsAfter} condition={startsWhen} />,
+            value: (
+              <ChainedRoutine name={startsAfter} condition={startsWhen} hasApproval={approval} />
+            ),
             span: 'wide' as const,
           },
         ]),
@@ -48,10 +51,12 @@ function getChainEntries(routine: RoutineSummary, nextRoutines: ChainLink[]): De
       : [
           {
             label: 'Then runs',
-            value: nextRoutines.map(({ name, startsWhen }, index) => (
+            value: nextRoutines.map(({ name, startsWhen, approval }, index) => (
               <Fragment key={name}>
                 {index > 0 && <br />}
-                {startsWhen !== null && <ChainedRoutine name={name} condition={startsWhen} />}
+                {startsWhen !== null && (
+                  <ChainedRoutine name={name} condition={startsWhen} hasApproval={approval} />
+                )}
               </Fragment>
             )),
             span: 'wide' as const,

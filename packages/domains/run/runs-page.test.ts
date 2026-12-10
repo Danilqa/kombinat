@@ -12,7 +12,8 @@ import {
   paginateRuns,
   parseRunsPageQuery,
 } from './runs-page';
-import type { RunRecord, RunsPage } from './types';
+import { RUNS_CURSOR_ERROR, RUNS_FLOW_RUN_ERROR } from './constants';
+import type { RunKey, RunRecord, RunsPage } from './types';
 
 const run = (routine: string, minute: number, id = `run-${minute}`): RunRecord =>
   makeRunRecord({
@@ -59,19 +60,28 @@ test('reads the page query and rejects a cursor it cannot use', () => {
     routine: 'daily-digest',
     cursor: { startedAt: '2026-11-10T09:07:00.000Z', routine: 'daily-digest', id: 'run-7' },
     search: null,
+    flowRun: null,
   });
   assert.deepEqual(parseRunsPageQuery(new URLSearchParams({ q: '  flaky test ' })), {
     routine: null,
     cursor: null,
     search: 'flaky test',
+    flowRun: null,
   });
   assert.deepEqual(parseRunsPageQuery(new URLSearchParams({ q: ' ' })), {
     routine: null,
     cursor: null,
     search: null,
+    flowRun: null,
   });
-  assert.equal(parseRunsPageQuery(new URLSearchParams({ cursor: 'not-a-cursor' })), null);
-  assert.equal(parseRunsPageQuery(new URLSearchParams({ cursor: '{"id":"run-7"}' })), null);
+  assert.deepEqual(
+    parseRunsPageQuery(new URLSearchParams({ cursor: 'not-a-cursor' })),
+    RUNS_CURSOR_ERROR,
+  );
+  assert.deepEqual(
+    parseRunsPageQuery(new URLSearchParams({ cursor: '{"id":"run-7"}' })),
+    RUNS_CURSOR_ERROR,
+  );
 });
 
 test('filters runs by their routine, id, status, trigger, model, result and error', () => {
@@ -82,13 +92,23 @@ test('filters runs by their routine, id, status, trigger, model, result and erro
     { ...run('review-requests', 4), trigger: 'poll' as const },
   ];
 
-  assert.deepEqual(toIds(filterRuns(runs, 'slack')), ['daily-digest/run-3']);
-  assert.deepEqual(toIds(filterRuns(runs, 'failed exit')), ['fix-e2e-tests/run-2']);
-  assert.deepEqual(toIds(filterRuns(runs, 'WEBHOOK sonnet')), ['triage-sentry/run-1']);
-  assert.deepEqual(toIds(filterRuns(runs, 'poll')), ['review-requests/run-4']);
-  assert.deepEqual(toIds(filterRuns(runs, 'run-2')), ['fix-e2e-tests/run-2']);
-  assert.deepEqual(filterRuns(runs, 'email'), []);
-  assert.equal(filterRuns(runs, null), runs);
+  assert.deepEqual(toIds(filterRuns(runs, { search: 'slack', flowRun: null })), [
+    'daily-digest/run-3',
+  ]);
+  assert.deepEqual(toIds(filterRuns(runs, { search: 'failed exit', flowRun: null })), [
+    'fix-e2e-tests/run-2',
+  ]);
+  assert.deepEqual(toIds(filterRuns(runs, { search: 'WEBHOOK sonnet', flowRun: null })), [
+    'triage-sentry/run-1',
+  ]);
+  assert.deepEqual(toIds(filterRuns(runs, { search: 'poll', flowRun: null })), [
+    'review-requests/run-4',
+  ]);
+  assert.deepEqual(toIds(filterRuns(runs, { search: 'run-2', flowRun: null })), [
+    'fix-e2e-tests/run-2',
+  ]);
+  assert.deepEqual(filterRuns(runs, { search: 'email', flowRun: null }), []);
+  assert.equal(filterRuns(runs, { search: null, flowRun: null }), runs);
 });
 
 test('a found run shows the words around the search in its result, else in its error', () => {
@@ -97,4 +117,48 @@ test('a found run shows the words around the search in its result, else in its e
   assert.equal(getRunSearchExcerpt(run, 'flaky'), 'Opened PR #42 for the flaky checkout test');
   assert.equal(getRunSearchExcerpt(run, 'exit'), 'Exit code 1');
   assert.equal(getRunSearchExcerpt({ resultText: null, error: null }, 'flaky'), null);
+});
+
+const key = (routine: string, id: string): RunKey => ({
+  routine: routineNameSchema.parse(routine),
+  id: runIdSchema.parse(id),
+});
+
+test('a flow run is asked for as <routine>/<id>, and anything else answers 400', () => {
+  assert.deepEqual(parseRunsPageQuery(new URLSearchParams({ flowRun: 'build/run-1' })), {
+    routine: null,
+    cursor: null,
+    search: null,
+    flowRun: key('build', 'run-1'),
+  });
+  for (const flowRun of ['build', 'build/', '/run-1', 'build/run-1/x']) {
+    assert.deepEqual(
+      parseRunsPageQuery(new URLSearchParams({ flowRun })),
+      RUNS_FLOW_RUN_ERROR,
+      flowRun,
+    );
+  }
+});
+
+test('the runs of a flow run are its first run and every run that names it, newest first', () => {
+  const first = key('build', 'run-1');
+  const runs = [
+    { ...run('ship', 9), flowRun: first, startedAfter: key('review', 'run-5') },
+    { ...run('build', 8), flowRun: null },
+    { ...run('review', 5), flowRun: first, startedAfter: first },
+    { ...run('review', 4), flowRun: key('build', 'run-0'), startedAfter: key('build', 'run-0') },
+    run('build', 1),
+    run('review', 0, 'old-review'),
+  ];
+
+  assert.deepEqual(toIds(filterRuns(runs, { search: null, flowRun: first })), [
+    'ship/run-9',
+    'review/run-5',
+    'build/run-1',
+  ]);
+  assert.deepEqual(
+    toIds(filterRuns(runs, { search: null, flowRun: key('review', 'old-review') })),
+    ['review/old-review'],
+  );
+  assert.deepEqual(toIds(filterRuns(runs, { search: 'ship', flowRun: first })), ['ship/run-9']);
 });

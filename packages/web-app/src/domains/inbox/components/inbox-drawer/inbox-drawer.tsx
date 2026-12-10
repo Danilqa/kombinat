@@ -11,11 +11,15 @@ import {
   useIsPhone,
 } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
+import { checkNeedsDecision } from 'domains/approval/labels';
 import { groupInboxRuns } from 'domains/inbox/groups';
 import { toInboxRunKey } from 'domains/inbox/unread-runs';
+import { useApprovals } from '@web-app/domains/approval/queries';
 import { INBOX_PATH } from '@web-app/paths';
 import { useInbox, useMarkRunsRead } from '../../queries';
+import { ApprovalSection } from './approval-section';
 import { InboxSection } from './inbox-section';
+import { formatInboxCount } from './inbox-count';
 import { UnreadBadge } from './unread-badge';
 
 export function InboxDrawer() {
@@ -24,7 +28,11 @@ export function InboxDrawer() {
   const markRead = useMarkRunsRead();
   const isPhone = useIsPhone();
   const [isOpen, setIsOpen] = useState(false);
+  const approvals = useApprovals({ isPolling: true });
   const runs = data?.runs ?? [];
+  const waitingApprovals = (approvals.data ?? []).filter(checkNeedsDecision);
+  const count = runs.length + waitingApprovals.length;
+  const countLabel = formatInboxCount(runs.length, waitingApprovals.length);
   if (pathname === INBOX_PATH && !isOpen) setIsOpen(true);
 
   function closeOnPhone() {
@@ -37,8 +45,8 @@ export function InboxDrawer() {
         <Button variant="tertiary" size="icon-medium" isActive={isOpen} className="relative mr-2">
           <Inbox aria-hidden="true" />
           <Text className="sr-only">Inbox</Text>
-          {runs.length > 0 && (
-            <UnreadBadge count={runs.length} className="absolute -top-1 left-4" />
+          {count > 0 && (
+            <UnreadBadge count={count} label={countLabel} className="absolute -top-1 left-4" />
           )}
         </Button>
       </Drawer.Trigger>
@@ -46,10 +54,10 @@ export function InboxDrawer() {
         <Drawer.Header>
           <HStack align="center" gap="2" className="mr-auto min-w-0">
             <Drawer.Title>Inbox</Drawer.Title>
-            {runs.length > 0 && (
+            {count > 0 && (
               <Badge size="small">
-                {runs.length}
-                <Text className="sr-only"> unread</Text>
+                <Text aria-hidden="true">{count}</Text>
+                <Text className="sr-only">{countLabel}</Text>
               </Badge>
             )}
           </HStack>
@@ -74,12 +82,15 @@ export function InboxDrawer() {
           </Box>
           <VStack justify="center" className="min-h-full px-8 empty:hidden">
             {isPending && <LoadingState />}
-            {data && runs.length === 0 && (
+            {data && count === 0 && !approvals.isPending && (
               <EmptyState>
                 You are all caught up. New runs show up here when they finish.
               </EmptyState>
             )}
           </VStack>
+          {waitingApprovals.length > 0 && (
+            <ApprovalSection approvals={waitingApprovals} onApprovalClick={closeOnPhone} />
+          )}
           {groupInboxRuns(runs).map(section => (
             <InboxSection key={section.group} section={section} onRunClick={closeOnPhone} />
           ))}

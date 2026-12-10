@@ -411,6 +411,16 @@
   top: var(--app-header-height, 0px);
 }
 
+@utility top-below-page-header-gap {
+  top: calc(var(--app-header-height, 0px) + var(--page-header-height, 0px) + --spacing(6));
+}
+
+@utility max-h-below-page-header {
+  max-height: calc(
+    100dvh - var(--app-header-height, 0px) - var(--page-header-height, 0px) - --spacing(12)
+  );
+}
+
 @utility h-reading-rail {
   --rail-headers: calc(var(--app-header-height, 0px) + var(--page-header-height, 0px));
   height: max(calc(86dvh - 2 * var(--rail-headers)), min(100dvh - var(--rail-headers), 24rem));

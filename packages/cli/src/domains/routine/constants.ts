@@ -32,6 +32,7 @@ export const ROUTINE_SETTINGS = [
   'after',
   'startsAfter',
   'startsWhen',
+  'approval',
 ] as const;
 
 export const ROUTINE_DEFAULTS_FILE = 'defaults.yaml';

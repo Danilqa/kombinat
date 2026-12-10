@@ -35,6 +35,7 @@ Start with the facts. Run `kombinat` from the folder with `routines/`, with its 
 - It has `webhook: true` and no `webhookGate`. Anyone who can reach the URL then starts a run with their own text.
 - The prompt doesn't forbid what must not happen, such as merge, deploy, delete or close.
 - It edits code without `worktree: true`, so it works in the checkout a person may use.
+- It starts after another routine and pushes, sends or deploys what that run made, with no `approval: true`, so no person reads it first.
 - A secret is written in the file. It belongs in a `KOMBINAT_` variable.
 
 ## Prompt

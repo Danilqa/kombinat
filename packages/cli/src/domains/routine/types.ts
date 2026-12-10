@@ -30,6 +30,7 @@ export interface Routine extends AgentSettings {
   startsAfter: RoutineName | null;
   // null when the routine does not start after another one.
   startsWhen: ChainCondition | null;
+  approval: boolean;
   prompt: string;
   file: string;
 }

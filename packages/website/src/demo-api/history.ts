@@ -6,8 +6,10 @@ import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
 import { checkMeetsChainCondition } from 'domains/routine/chain';
 import { createRunId } from 'domains/run/run-id';
+import { toChainedRunLinks } from 'domains/run/run-key';
 import { compareRunsByNewest } from 'domains/run/runs-page';
 import type {
+  RunKey,
   RunRecord,
   RunStatus,
   RunTrigger,
@@ -35,7 +37,13 @@ import { DAY_MS, MINUTE_MS } from 'utils/date-time';
 import { STATE_DIR } from './constants';
 import { createRandom, randomInt, randomUuid, type Random } from './random';
 import { check } from './sample/steps';
-import type { DemoOutcome, DemoPin, DemoRoutine, DemoStartedRun } from './sample/types';
+import type {
+  DemoDecision,
+  DemoOutcome,
+  DemoPin,
+  DemoRoutine,
+  DemoStartedRun,
+} from './sample/types';
 
 // Twice the longest period of the Insights page, so it has the days before to compare with.
 const HISTORY_DAYS = 60;
@@ -62,6 +70,10 @@ interface DemoRun {
   startedAt: Date;
   pid: number;
   sessionId: SessionId;
+  decision?: DemoDecision;
+  after: DemoRun | null;
+  startedAfter: RunKey | null;
+  flowRun: RunKey | null;
 }
 
 interface DemoMessage {
@@ -70,6 +82,7 @@ interface DemoMessage {
   timing: MessageTiming;
   // Allow and continue sends the message that allows what the run was blocked from.
   isAllowing: boolean;
+  answer: string;
 }
 
 interface DemoWaitAction {
@@ -103,12 +116,20 @@ interface ScheduledEvents {
   skips: Skip[];
 }
 
+export interface DemoRunDecision {
+  run: RunKey;
+  decision: DemoDecision;
+  decidedAt: Date;
+}
+
 export interface DemoHistory {
   listRuns(now: Date): RunRecord[];
   listSkips(routine: DemoRoutine, now: Date): Skip[];
   getTranscript(routine: RoutineName, id: RunId, now: Date): Transcript | null;
   // A one-time run passes the time it was scheduled for.
   startRun(routine: DemoRoutine, now: Date, scheduledFor?: Date): RunId;
+  startApprovedRun(routine: DemoRoutine, reviewedRun: RunKey, now: Date): RunId;
+  listDecisions(now: Date): DemoRunDecision[];
   sendMessage(
     routine: RoutineName,
     id: RunId,
@@ -117,6 +138,7 @@ export interface DemoHistory {
     now: Date,
   ): void;
   allowBlockedActions(routine: RoutineName, id: RunId, text: string, now: Date): void;
+  askForChanges(routine: RoutineName, id: RunId, text: string, now: Date): void;
   sendWaitAction(routine: RoutineName, id: RunId, action: UsageLimitWaitAction, now: Date): void;
   removeWorktree(routine: RoutineName, id: RunId): void;
   // A routine added from a template runs from the time it was added.
@@ -144,6 +166,16 @@ function findOutcome(routine: DemoRoutine, id: string): DemoOutcome {
   );
 }
 
+function pickChainedOutcome(
+  routine: DemoRoutine,
+  before: DemoOutcome,
+  random: Random,
+): DemoOutcome {
+  const id =
+    (routine.approval === true ? before.approvedOutcome : undefined) ?? routine.chainedOutcome;
+  return id === undefined ? pickOutcome(routine, random) : findOutcome(routine, id);
+}
+
 function createRun(
   routine: DemoRoutine,
   outcome: DemoOutcome,
@@ -162,7 +194,23 @@ function createRun(
     startedAt,
     pid: randomInt(random, 20_000, 89_999),
     sessionId: sessionIdSchema.parse(randomUuid(random)),
+    after: null,
+    startedAfter: null,
+    flowRun: null,
   };
+}
+
+function withRunLinks(runs: DemoRun[], unique: DemoRun[]): DemoRun[] {
+  const uniqueRuns = new Map(runs.map((run, index) => [run, unique[index] ?? run]));
+  const toLinkedRun = (run: DemoRun): Pick<RunRecord, 'routine' | 'id' | 'flowRun'> => ({
+    routine: run.routine.name,
+    id: (uniqueRuns.get(run) ?? run).id,
+    flowRun: run.after === null ? null : toChainedRunLinks(toLinkedRun(run.after)).flowRun,
+  });
+  return unique.map((run, index) => {
+    const { after } = runs[index] ?? run;
+    return after === null ? run : { ...run, ...toChainedRunLinks(toLinkedRun(after)) };
+  });
 }
 
 function withUniqueIds(runs: DemoRun[]): DemoRun[] {
@@ -359,6 +407,7 @@ function toReplies(run: DemoRun, pause: DemoPause | null, messages: DemoMessage[
     sentAt: new Date(endTime),
     timing: 'after_run',
     isAllowing: false,
+    answer: queued.at(-1)?.answer ?? REPLY_TEXT,
   };
   return [merged, ...later];
 }
@@ -434,6 +483,8 @@ function toRunRecord(
     memorySentAt: null,
     worktree: routine.worktree === true ? getWorktree(run, !isRunning, isWorktreeRemoved) : null,
     metrics: null,
+    startedAfter: run.startedAfter,
+    flowRun: run.flowRun,
   };
 }
 
@@ -569,7 +620,7 @@ function getRunningItems(run: DemoRun, pause: DemoPause | null, now: Date): Tran
 
 // A reply shows its text halfway through and its result once it is done.
 function getReplyItems(messages: DemoMessage[], now: Date): TranscriptItem[] {
-  return messages.flatMap(({ text, sentAt }, index): TranscriptItem[] => {
+  return messages.flatMap(({ text, sentAt, answer }, index): TranscriptItem[] => {
     const key = `reply-${index}`;
     const elapsedMs = now.getTime() - sentAt.getTime();
     const message: TranscriptItem = {
@@ -584,7 +635,7 @@ function getReplyItems(messages: DemoMessage[], now: Date): TranscriptItem[] {
     const reply: TranscriptItem = {
       kind: 'text',
       key: `${key}-text`,
-      text: REPLY_TEXT,
+      text: answer,
       isSubagent: false,
     };
     if (elapsedMs < REPLY_MS) return [message, reply];
@@ -594,7 +645,7 @@ function getReplyItems(messages: DemoMessage[], now: Date): TranscriptItem[] {
       {
         kind: 'result',
         key: `${key}-result`,
-        text: REPLY_TEXT,
+        text: answer,
         isError: false,
         costUsd: null,
         numTurns: 1,
@@ -741,7 +792,8 @@ function buildScheduledEvents(
           : pin.lateMinutes * MINUTE_MS;
       const trigger = pin?.lateMinutes === undefined ? 'schedule' : 'catch_up';
       const startedAt = new Date(slot.getTime() + delayMs);
-      runs.push(createRun(routine, withCheck(routine, outcome), trigger, slot, startedAt, random));
+      const run = createRun(routine, withCheck(routine, outcome), trigger, slot, startedAt, random);
+      runs.push(pin?.decision === undefined ? run : { ...run, decision: pin.decision });
     } else {
       skips.push(toSkip(slot, pin.skip, random));
       if (isMatching({ skip: 'already_running' }, pin)) {
@@ -805,19 +857,32 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
     };
   }
 
+  function getDecidedAt(before: DemoRun, decision: DemoDecision): number {
+    return getEndTime(before, findPause(before)) + decision.minutesAfter * MINUTE_MS;
+  }
+
+  function getChainReadyAt(routine: DemoRoutine, before: DemoRun): number | null {
+    if (routine.approval !== true) return getEndTime(before, findPause(before));
+    const { decision } = before;
+    return decision !== undefined && isMatching({ decision: 'approve' }, decision)
+      ? getDecidedAt(before, decision)
+      : null;
+  }
+
   function startAfter(routine: DemoRoutine, before: DemoRun, now: Date): DemoRun[] {
-    const endedAt = getEndTime(before, findPause(before));
+    const readyAt = getChainReadyAt(routine, before);
     const { status, resultText = null, blockedActions = [] } = before.outcome;
     const isMet = checkMeetsChainCondition(
       { status, resultText, blockedActions },
       routine.startsWhen ?? 'succeeds',
     );
-    if (endedAt > now.getTime() || !isMet) return [];
+    if (readyAt === null || readyAt > now.getTime() || !isMet) return [];
     const random = createRandom(`${routine.name}:chain:${before.routine.name}:${before.id}`);
     const delaySeconds = randomInt(random, CHAIN_DELAY_SECONDS.min, CHAIN_DELAY_SECONDS.max);
-    const startedAt = new Date(endedAt + delaySeconds * 1000);
+    const startedAt = new Date(readyAt + delaySeconds * 1000);
     if (startedAt > now) return [];
-    return [createRun(routine, pickOutcome(routine, random), 'chain', null, startedAt, random)];
+    const outcome = pickChainedOutcome(routine, before.outcome, random);
+    return [{ ...createRun(routine, outcome, 'chain', null, startedAt, random), after: before }];
   }
 
   // Each pass starts the routines after the runs of the pass before, one step of the chains at a time.
@@ -841,11 +906,57 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
       ...routines.flatMap(routine => getScheduledEvents(routine, now).runs),
       ...startedRuns.filter(run => run.startedAt <= now),
     ];
-    return withUniqueIds([...runs, ...listChainedRuns(runs, now)]);
+    const all = [...runs, ...listChainedRuns(runs, now)];
+    return withRunLinks(all, withUniqueIds(all));
   }
 
   function findDemoRun(routine: RoutineName, id: RunId, now: Date): DemoRun | undefined {
     return listDemoRuns(now).find(run => run.routine.name === routine && run.id === id);
+  }
+
+  function toDecisions(run: DemoRun, now: Date): DemoRunDecision[] {
+    const { decision } = run;
+    if (decision === undefined) return [];
+    const decidedAt = getDecidedAt(run, decision);
+    if (decidedAt > now.getTime()) return [];
+    return [
+      { run: { routine: run.routine.name, id: run.id }, decision, decidedAt: new Date(decidedAt) },
+    ];
+  }
+
+  function addStartedRun(
+    routine: DemoRoutine,
+    now: Date,
+    trigger: RunTrigger,
+    scheduledFor: Date | null,
+    after: DemoRun | null,
+  ): RunId {
+    // Runs of one start that begin together still get ids of their own.
+    const random = createRandom(
+      `${routine.name}:run-now:${now.toISOString()}:${startedRuns.length}`,
+    );
+    const picked =
+      after === null
+        ? pickOutcome(routine, random)
+        : pickChainedOutcome(routine, after.outcome, random);
+    const outcome = { ...picked, minutes: RUN_NOW_MINUTES };
+    const taken = new Set(
+      listDemoRuns(now)
+        .filter(started => started.routine.name === routine.name)
+        .map(started => started.id),
+    );
+    const run = {
+      ...createRun(routine, outcome, trigger, scheduledFor, now, random, id => taken.has(id)),
+      after,
+    };
+    startedRuns.push(run);
+    return run.id;
+  }
+
+  function addMessage(routine: RoutineName, id: RunId, message: DemoMessage): void {
+    // A reply brings the worktree back, as it does on your machine.
+    removedWorktrees.delete(`${routine}/${id}`);
+    messages.set(`${routine}/${id}`, [...getMessages(routine, id), message]);
   }
 
   return {
@@ -869,37 +980,35 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
         : buildTranscript(run, now, getMessages(routine, id), findPause(run));
     },
     startRun(routine, now, scheduledFor) {
-      // Runs of one start that begin together still get ids of their own.
-      const random = createRandom(
-        `${routine.name}:run-now:${now.toISOString()}:${startedRuns.length}`,
-      );
-      const outcome = { ...pickOutcome(routine, random), minutes: RUN_NOW_MINUTES };
       const trigger = scheduledFor === undefined ? 'manual' : 'schedule';
-      const taken = new Set(
-        listDemoRuns(now)
-          .filter(started => started.routine.name === routine.name)
-          .map(started => started.id),
-      );
-      const run = createRun(routine, outcome, trigger, scheduledFor ?? null, now, random, id =>
-        taken.has(id),
-      );
-      startedRuns.push(run);
-      return run.id;
+      return addStartedRun(routine, now, trigger, scheduledFor ?? null, null);
     },
+    startApprovedRun(routine, reviewedRun, now) {
+      const before = findDemoRun(reviewedRun.routine, reviewedRun.id, now) ?? null;
+      return addStartedRun(routine, now, 'chain', null, before);
+    },
+    listDecisions: now => listDemoRuns(now).flatMap(run => toDecisions(run, now)),
     sendMessage(routine, id, text, timing, now) {
-      // A reply brings the worktree back, as it does on your machine.
-      removedWorktrees.delete(`${routine}/${id}`);
-      messages.set(`${routine}/${id}`, [
-        ...getMessages(routine, id),
-        { text, sentAt: now, timing, isAllowing: false },
-      ]);
+      addMessage(routine, id, { text, sentAt: now, timing, isAllowing: false, answer: REPLY_TEXT });
     },
     allowBlockedActions(routine, id, text, now) {
-      removedWorktrees.delete(`${routine}/${id}`);
-      messages.set(`${routine}/${id}`, [
-        ...getMessages(routine, id),
-        { text, sentAt: now, timing: 'after_run', isAllowing: true },
-      ]);
+      addMessage(routine, id, {
+        text,
+        sentAt: now,
+        timing: 'after_run',
+        isAllowing: true,
+        answer: REPLY_TEXT,
+      });
+    },
+    askForChanges(routine, id, text, now) {
+      const answer = findDemoRun(routine, id, now)?.outcome.revisedResultText ?? REPLY_TEXT;
+      addMessage(routine, id, {
+        text,
+        sentAt: now,
+        timing: 'after_run',
+        isAllowing: false,
+        answer,
+      });
     },
     sendWaitAction(routine, id, action, now) {
       waitActions.set(`${routine}/${id}`, { action, at: now });

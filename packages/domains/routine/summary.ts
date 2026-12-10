@@ -82,5 +82,6 @@ export function buildRoutineSummary({
     metrics: settings.metrics,
     startsAfter: settings.startsAfter,
     startsWhen: settings.startsWhen,
+    approval: settings.approval,
   };
 }

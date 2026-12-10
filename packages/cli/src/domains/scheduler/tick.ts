@@ -5,6 +5,7 @@ import { getCurrentUsageLimits } from 'domains/agent/plan-usage';
 import type { RoutineName } from 'domains/routine/ids';
 import { listChainLoops } from 'domains/routine/chain';
 import { checkHasWebhookOrPoll } from 'domains/routine/utils';
+import { toChainedRunLinks } from 'domains/run/run-key';
 import { checkIsRunAtWork } from 'domains/run/status';
 import type { QueuedRun, RunRecord } from 'domains/run/types';
 import type {
@@ -37,6 +38,8 @@ import { checkIsWaitOver, requestWaitAction } from '../run/usage-limit';
 import { checkIsPollDue, runPoll } from '../webhook/poll';
 import { listQueuedRoutines, takeQueuedWebhook } from '../webhook/queue';
 import { startWebhook } from '../webhook/start';
+import { syncApprovals } from './approvals';
+import type { RequestedApproval } from './approvals';
 import { findChainStart } from './chain';
 import { checkIsChecking, prepareCheckedRun, runCheck } from './check';
 import {
@@ -169,6 +172,8 @@ function takeQueuedRuns(
       trigger: queued.trigger,
       scheduledFor: queued.scheduledFor,
       runId: queued.id,
+      startedAfter: queued.startedAfter,
+      flowRun: queued.flowRun,
     });
     doneRuns.add(queued);
     runningCount += 1;
@@ -183,6 +188,28 @@ export function startQueuedRuns(now = new Date()): RoutineName[] {
   const routines = loadRoutines();
   const runningRuns = getRunningRuns();
   return takeQueuedRuns(routines, runningRuns, countRunsAtWork(routines, runningRuns), now);
+}
+
+function listBusyRoutines(routines: Routine[], runningRuns: RunRecord[]): Set<RoutineName> {
+  const startingNames = routines.map(r => r.name).filter(name => countStarting(name) > 0);
+  return new Set([
+    ...runningRuns.map(r => r.routine),
+    ...startingNames,
+    ...readQueuedRuns().map(queued => queued.routine),
+  ]);
+}
+
+export function startApprovedRuns(): RoutineName[] {
+  const routines = loadRoutines();
+  const runningRuns = getRunningRuns();
+  const { started } = syncApprovals({
+    routines,
+    requests: [],
+    runningNames: listBusyRoutines(routines, runningRuns),
+    freeSlots: config.maxConcurrentRuns - countRunsAtWork(routines, runningRuns),
+    now: new Date(),
+  });
+  return started.length === 0 ? [] : [...started, ...startQueuedRuns()];
 }
 
 interface TickResult {
@@ -244,12 +271,7 @@ export function tick(now = new Date()): TickResult {
   const lastTick = new Date(state.lastTickAt);
   const routines = loadRoutines();
   const runningRuns = getRunningRuns();
-  const startingNames = routines.map(r => r.name).filter(name => countStarting(name) > 0);
-  const runningNames = new Set([
-    ...runningRuns.map(r => r.routine),
-    ...startingNames,
-    ...readQueuedRuns().map(queued => queued.routine),
-  ]);
+  const runningNames = listBusyRoutines(routines, runningRuns);
   const caughtUpNames = new Set<RoutineName>();
   // A run that waits out a usage limit or a retry keeps its routine busy but takes no slot.
   let runningCount = countRunsAtWork(routines, runningRuns);
@@ -348,6 +370,7 @@ export function tick(now = new Date()): TickResult {
 
   // Unlike a scheduled time, a chained start waits while its routine runs instead of being skipped.
   const loopedNames = new Set(listChainLoops(routines).flat());
+  const approvalRequests: RequestedApproval[] = [];
   for (const routine of routines) {
     const { startsAfter, startsWhen } = routine;
     if (startsAfter === null || startsWhen === null || loopedNames.has(routine.name)) continue;
@@ -363,6 +386,11 @@ export function tick(now = new Date()): TickResult {
       entry.chainedAfter = { routine: startsAfter, endedAt: start.endedAt };
       continue;
     }
+    if (routine.approval) {
+      approvalRequests.push({ nextRoutine: routine.name, reviewedRun: start.run });
+      entry.chainedAfter = { routine: startsAfter, endedAt: start.endedAt };
+      continue;
+    }
     if (runningNames.has(routine.name)) continue;
     if (runningCount >= config.maxConcurrentRuns) {
       skipped.push(`${routine.name} (concurrency limit, will retry)`);
@@ -370,7 +398,7 @@ export function tick(now = new Date()): TickResult {
     }
     startDetachedRuns(
       routine.name,
-      { trigger: 'chain' },
+      { trigger: 'chain', ...toChainedRunLinks(start.run) },
       { ...toBatch(routine), prompt: appendChainedRun(routine.prompt, start.run) },
     );
     entry.chainedAfter = { routine: startsAfter, endedAt: start.endedAt };
@@ -378,6 +406,17 @@ export function tick(now = new Date()): TickResult {
     runningNames.add(routine.name);
     started.push(routine.name);
   }
+
+  const approved = syncApprovals({
+    routines,
+    requests: approvalRequests,
+    runningNames,
+    freeSlots: config.maxConcurrentRuns - runningCount,
+    now,
+  });
+  started.push(...approved.started);
+  skipped.push(...approved.skipped);
+  runningCount += approved.started.length;
 
   // After the schedules, so a run that waited out a usage limit or a retry never makes one skip.
   for (const run of runningRuns.toReversed()) {

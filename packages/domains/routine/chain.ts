@@ -75,14 +75,23 @@ export function checkMeetsChainCondition(
     .exhaustive();
 }
 
-// The subject is the routine the run belongs to, or "it" where the routine is clear.
-export function getChainConditionLabel(condition: ChainCondition, subject = 'it'): string {
-  return match(condition)
+interface ChainConditionLabelOptions {
+  // The routine the run belongs to, or "it" where the routine is clear.
+  subject?: string;
+  hasApproval?: boolean;
+}
+
+export function getChainConditionLabel(
+  condition: ChainCondition,
+  { subject = 'it', hasApproval = false }: ChainConditionLabelOptions = {},
+): string {
+  const label = match(condition)
     .with('finishes', () => `when ${subject} finishes`)
     .with('succeeds', () => `when ${subject} succeeds`)
     .with('fails', () => `when ${subject} fails`)
     .with('has-findings', () => `when ${subject} has findings`)
     .exhaustive();
+  return hasApproval ? `${label}, once you approve` : label;
 }
 
 interface ChainRunLink {

@@ -6,6 +6,7 @@ import type { RunRecord } from '../run/types';
 import {
   checkMeetsChainCondition,
   formatChainRunsSummary,
+  getChainConditionLabel,
   listChain,
   listChainLoops,
   listNextRoutines,
@@ -108,4 +109,16 @@ test('the next routines of a routine are the ones of its chain that start after 
   ];
   assert.deepEqual(names(listNextRoutines(chain, name('night'))), ['review', 'cleanup']);
   assert.deepEqual(names(listNextRoutines(chain, name('notes'))), []);
+});
+
+test('the condition of a chained start names its routine, and the approval that it waits for', () => {
+  assert.equal(getChainConditionLabel('fails'), 'when it fails');
+  assert.equal(
+    getChainConditionLabel('has-findings', { subject: 'night-tasks' }),
+    'when night-tasks has findings',
+  );
+  assert.equal(
+    getChainConditionLabel('succeeds', { hasApproval: true }),
+    'when it succeeds, once you approve',
+  );
 });

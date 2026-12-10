@@ -21,6 +21,7 @@ export const prReviewSweep: DemoRoutine = {
   model: OPUS,
   effort: 'high',
   startsAfter: routineNameSchema.parse('night-agent-tasks'),
+  chainedOutcome: 'reviewed',
   check: {
     command:
       'n=$(gh pr list --search review-requested:@me --json number --jq length); echo "Waiting for review: $n"; [ "$n" -gt 0 ] || exit 78',
@@ -151,7 +152,7 @@ new file mode 100644
   ],
   pins: [
     { slotsAgo: 4, skip: 'already_running' },
-    { slotsAgo: 2, outcome: 'timed-out' },
+    { slotsAgo: 1, outcome: 'timed-out' },
     { slotsAgo: 27, outcome: 'pull-failed' },
   ],
 };

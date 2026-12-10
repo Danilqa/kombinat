@@ -14,6 +14,7 @@ import type {
 } from './types';
 
 const PREVIEW_LENGTH = 160;
+const ERROR_TEXT_PREFIX = '**Error:** ';
 
 export function toPreview(value: string): string {
   const firstLine = value.split('\n')[0] ?? '';
@@ -126,4 +127,12 @@ export function getRetryNextLabel(item: RetryItem, now: number = Date.now()): st
     )
     .with({ outcome: 'stopped' }, ({ at: endedAt }) => `stopped retrying at ${at(endedAt)}`)
     .exhaustive();
+}
+
+export function toErrorText(error: string): string {
+  return `${ERROR_TEXT_PREFIX}${error}`;
+}
+
+export function parseErrorText(text: string): string | null {
+  return text.startsWith(ERROR_TEXT_PREFIX) ? text.slice(ERROR_TEXT_PREFIX.length) : null;
 }
