@@ -8,19 +8,19 @@ const dockVariants = tv({
   slots: {
     root: 'pointer-events-none fixed inset-x-0 bottom-dock z-floating flex justify-center pr-safe-dock pl-safe',
     row: 'flex min-w-0 gap-2 px-3 *:pointer-events-auto max-sm:flex-1 max-sm:gap-1.5 max-sm:px-2',
-    bar: 'min-w-0 rounded-full bg-raised p-1 shadow-dock supports-backdrop-filter:bg-glass-raised supports-backdrop-filter:backdrop-blur-xl supports-backdrop-filter:backdrop-saturate-150 max-sm:flex-1',
+    bar: 'min-w-0 rounded-full bg-overlay p-1 shadow-dock supports-backdrop-filter:bg-glass-overlay supports-backdrop-filter:backdrop-blur-xl supports-backdrop-filter:backdrop-saturate-150 max-sm:flex-1',
     track: 'relative',
     list: 'flex items-center gap-0.5 max-sm:gap-0',
     slot: 'min-w-0 max-sm:flex-1',
     item: 'relative flex h-12 flex-col items-center justify-center gap-0.5 rounded-full px-3 text-nav-xs font-medium transition-[color,background-color,scale] duration-sm active:scale-[0.97] max-sm:px-0 sm:min-w-16 forced-colors:underline-offset-4',
     label: 'max-w-full truncate',
     action:
-      'flex size-14 shrink-0 items-center justify-center rounded-full bg-raised text-fg-muted shadow-dock transition-[color,background-color,scale] duration-sm hover:text-fg focus-visible:shadow-focus active:scale-[0.97] supports-backdrop-filter:bg-glass-raised supports-backdrop-filter:backdrop-blur-xl supports-backdrop-filter:backdrop-saturate-150',
+      'flex size-14 shrink-0 items-center justify-center rounded-full bg-overlay text-fg-secondary shadow-dock transition-[color,background-color,scale] duration-sm hover:text-fg focus-visible:shadow-focus active:scale-[0.97] supports-backdrop-filter:bg-glass-overlay supports-backdrop-filter:backdrop-blur-xl supports-backdrop-filter:backdrop-saturate-150',
   },
   variants: {
     isActive: {
       true: { item: 'text-fg forced-colors:underline' },
-      false: { item: 'text-fg-muted hover:bg-hover hover:text-fg' },
+      false: { item: 'text-fg-secondary hover:bg-hover hover:text-fg' },
     },
   },
 });
@@ -49,7 +49,7 @@ function DockBar({ children, ...props }: DockBarProps) {
   return (
     <nav data-slot="dock-bar" className={bar()} {...props}>
       <div className={track()}>
-        <SlidingPill activeSelector="[data-active]" />
+        <SlidingPill activeSelector="[data-active]" tone="selected" />
         <ul className={list()}>{children}</ul>
       </div>
     </nav>

@@ -30,11 +30,19 @@ function useIsAfterFirstPaint(): boolean {
   return isAfterFirstPaint;
 }
 
+type SlidingPillTone = 'overlay' | 'selected';
+
+const TONE_CLASS_NAMES: Record<SlidingPillTone, string> = {
+  overlay: 'bg-overlay',
+  selected: 'bg-selected',
+};
+
 interface SlidingPillProps {
   activeSelector: string;
+  tone?: SlidingPillTone;
 }
 
-export function SlidingPill({ activeSelector }: SlidingPillProps) {
+export function SlidingPill({ activeSelector, tone = 'overlay' }: SlidingPillProps) {
   const pillRef = useRef<HTMLSpanElement>(null);
   const [box, setBox] = useState<PillBox>({ x: 0, y: 0, width: 0, height: 0, isVisible: false });
   const isAfterFirstPaint = useIsAfterFirstPaint();
@@ -87,8 +95,10 @@ export function SlidingPill({ activeSelector }: SlidingPillProps) {
   }, [activeSelector]);
 
   const radius = box.height / 2;
+  const toneClassName = TONE_CLASS_NAMES[tone];
   const movingPartClassName = cn(
-    'absolute inset-y-0 left-0 bg-overlay will-change-transform',
+    'absolute inset-y-0 left-0 will-change-transform',
+    toneClassName,
     isAfterFirstPaint && 'transition-transform duration-lg ease-out-quint',
   );
   return (
@@ -107,7 +117,7 @@ export function SlidingPill({ activeSelector }: SlidingPillProps) {
       }}
     >
       <span
-        className="absolute inset-y-0 left-0 rounded-l-full bg-overlay"
+        className={cn('absolute inset-y-0 left-0 rounded-l-full', toneClassName)}
         style={{ width: radius + 1 }}
       />
       <span
