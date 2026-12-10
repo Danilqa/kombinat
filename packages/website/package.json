@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build && cp dist/index.html dist/404.html",
-    "preview": "vite preview",
+    "dev": "vite --configLoader runner",
+    "build": "vite build --configLoader runner && cp dist/index.html dist/404.html",
+    "preview": "vite preview --configLoader runner",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

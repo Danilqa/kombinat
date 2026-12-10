@@ -3,6 +3,9 @@ name: Website
 on:
   push:
     branches: [main]
+  # The changelog page shows the releases that the build saves.
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -17,8 +20,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # A release checks out its tag, which may be older than the site on main.
+          ref: ${{ github.event_name == 'release' && github.event.repository.default_branch || github.ref }}
       - uses: ./.github/actions/setup
       - run: pnpm --filter website build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: pnpm --filter design-system storybook:build
       - run: cp -R packages/design-system/dist packages/website/dist/design-system
       - uses: actions/upload-pages-artifact@v5

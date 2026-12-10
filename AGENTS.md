@@ -177,8 +177,8 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 - It imports the web-app only through its package exports: `web-app/app`, `web-app/paths`, `web-app/hooks` and `web-app/layout`. Every import inside the website is a relative path, through the barrels `layout/index.ts` and `domains/release/components.ts` as in the web-app.
 - `src/demo-api/` answers the dashboard's `/api` requests in the browser, as `cli/src/api/` does: `install.ts` puts it in front of `fetch`, `api.ts` holds the state and the route table, and `history.ts` builds runs and skips from the schedules relative to now. `sample/` holds the sample data: one file per routine in `routines/`, with its run outcomes and transcripts, the types, the values several routines share and the builders of transcript steps.
 - `public/og-image.gif` is the link preview image. `index.html` names it by its full URL in the Open Graph tags, since apps that unfurl links do not resolve relative paths.
-- The changelog page reads the releases from the GitHub API in the browser, so a new release shows there without a deploy, and draws them with the components of `src/domains/release/`. Only the website has it: the dashboard shows newer releases in its update card.
-- `.github/workflows/website.yml` deploys it on every push to `main`, with the Storybook of `design-system` copied into `dist/design-system/`.
+- The changelog page reads the releases from `changelog.json`, which the `save-changelog` plugin of `vite.config.ts` fetches from the GitHub API at build time, and draws them with the components of `src/domains/release/`. A visitor's browser may call GitHub only 60 times an hour, so the page calls GitHub itself only when the file is missing, as in dev. Only the website has it: the dashboard shows newer releases in its update card.
+- `.github/workflows/website.yml` deploys it on every push to `main` and every published release, so a new release reaches the changelog, with the Storybook of `design-system` copied into `dist/design-system/`. The scripts load `vite.config.ts` with `--configLoader runner`, since it imports workspace packages written in TypeScript.
 
 ### promo
 
