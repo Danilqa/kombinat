@@ -2,10 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import type { AgentName } from 'domains/agent/types';
-import { AGENT_KIND_ERROR } from 'domains/routine/constants';
 import type { RoutineName } from 'domains/routine/ids';
-import type { RoutineTemplate } from 'domains/routine/types';
-import { checkCanUseAgent, describeScheduleValue } from 'domains/routine/utils';
+import type { RoutineTemplate } from 'domains/template/types';
 import { getErrorMessage } from 'utils/error';
 
 import { config } from '../../config';
@@ -72,15 +70,8 @@ export function addRoutineFromTemplate(
   choices: TemplateChoices,
   dir = config.routinesDir,
 ): AddedFromTemplate {
-  const schedule = choices.schedule.trim();
-  if (describeScheduleValue(schedule) === null) {
-    return { outcome: 'invalid', error: `${schedule} is not a cron schedule or manual` };
-  }
-  if (!checkCanUseAgent(template, choices.agent)) {
-    return { outcome: 'invalid', error: AGENT_KIND_ERROR };
-  }
   const file = path.join(dir, `${choices.name}.md`);
-  const source = buildTemplateSource(template, { ...choices, schedule });
+  const source = buildTemplateSource(template, choices);
   let cwd: string;
   try {
     cwd = buildRoutine(file, source).cwd;

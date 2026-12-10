@@ -7,7 +7,7 @@ import type { z } from 'zod';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import { webhookCallIdSchema, type WebhookCallId } from 'domains/webhook/ids';
 import { webhookCallSchema } from 'domains/webhook/schemas';
-import type { WebhookCall } from 'domains/webhook/types';
+import type { WebhookCall, WebhookCallSource } from 'domains/webhook/types';
 import { findExpiredWebhookCalls } from 'domains/webhook/utils';
 
 import { config } from '../../config';
@@ -30,6 +30,7 @@ interface WebhookCallEntry {
   receivedAt: Date;
   outcome: WebhookOutcome;
   status: number;
+  source: WebhookCallSource;
   body: Buffer;
 }
 
@@ -117,6 +118,7 @@ export function logWebhookCall(routine: RoutineName, entry: WebhookCallEntry): v
     receivedAt: new Date(lastReceivedAt).toISOString(),
     ...logged,
     status: entry.status,
+    source: entry.source,
   };
   // Before the call, since a call is logged once its JSON file exists.
   fs.writeFileSync(getBodyFile(routine, id), entry.body);

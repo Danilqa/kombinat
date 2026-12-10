@@ -7,7 +7,6 @@
     "./app": "./src/app.tsx",
     "./layout": "./src/layout/index.ts",
     "./paths": "./src/paths.ts",
-    "./hooks": "./src/hooks/index.ts",
     "./index.css": "./src/index.css"
   },
   "scripts": {

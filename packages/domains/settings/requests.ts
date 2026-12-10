@@ -1,12 +1,14 @@
-import type { Api } from 'utils/api';
+import { requestRoute, type Api } from 'utils/api';
 
-import { settingsSchema } from './schemas';
+import { SETTINGS_ROUTES } from './routes';
 import type { Settings } from './types';
 
 export async function getSettings(api: Api): Promise<Settings> {
-  return api.get('/api/settings').json(settingsSchema);
+  const route = SETTINGS_ROUTES.getSettings;
+  return requestRoute(api, route, {}).json(route.response);
 }
 
 export async function updateSettings(api: Api, settings: Settings): Promise<Settings> {
-  return api.put('/api/settings', { json: settings }).json(settingsSchema);
+  const route = SETTINGS_ROUTES.updateSettings;
+  return requestRoute(api, route, {}, { json: settings }).json(route.response);
 }

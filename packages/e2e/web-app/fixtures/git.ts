@@ -5,7 +5,7 @@ import path from 'node:path';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
 import type { RunWorktree } from 'domains/run/types';
-import { getWorktreeBranch } from 'domains/run/utils';
+import { getWorktreeBranch } from 'domains/run/worktree';
 
 export interface WorktreeFile {
   routine: RoutineName;

@@ -3,16 +3,17 @@ import path from 'node:path';
 
 import { isMatching } from 'ts-pattern';
 
+import { findExpiredRuns } from 'domains/run/retention';
 import type { RunRecord } from 'domains/run/types';
-import { findExpiredRuns } from 'domains/run/utils';
 import { getErrorMessage } from 'utils/error';
+import { HOUR_MS } from 'utils/date-time';
 
 import { readSettings } from '../settings/storage';
 import { deleteQueuedMessages } from './messages';
 import { getRunsDir, listAllRuns } from './storage';
 import { removeWorktree } from './worktree';
 
-const CLEANUP_INTERVAL_MS = 3_600_000;
+const CLEANUP_INTERVAL_MS = HOUR_MS;
 
 function deleteRun(run: RunRecord): void {
   const { routine, id, worktree } = run;
@@ -26,10 +27,14 @@ function deleteRun(run: RunRecord): void {
   deleteQueuedMessages(run);
 }
 
-export function deleteExpiredRuns(now = new Date()): RunRecord[] {
+type RunKey = Pick<RunRecord, 'routine' | 'id'>;
+
+export function deleteExpiredRuns(now = new Date(), keptRuns: RunKey[] = []): RunRecord[] {
   const { runRetentionDays } = readSettings();
   if (runRetentionDays === null) return [];
-  const expired = findExpiredRuns(listAllRuns(), runRetentionDays, now);
+  const expired = findExpiredRuns(listAllRuns(), runRetentionDays, now).filter(
+    run => !keptRuns.some(kept => kept.routine === run.routine && kept.id === run.id),
+  );
   expired.forEach(deleteRun);
   return expired;
 }

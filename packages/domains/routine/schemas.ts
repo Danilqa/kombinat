@@ -1,19 +1,20 @@
 import { z } from 'zod';
 
+import { okSchema } from 'utils/response';
+
 import { accountNameSchema } from '../agent/ids';
 import { agentNameSchema } from '../agent/schemas';
 import { MAX_RUNS } from '../run/constants';
 import { runIdSchema } from '../run/ids';
-import {
-  chainConditionSchema,
-  queuedRunSchema,
-  runRecordSchema,
-  tokenUsageSchema,
-} from '../run/schemas';
+import { queuedRunSchema, runRecordSchema, tokenUsageSchema } from '../run/schemas';
 import { oneTimeRunSchema, skipSchema } from '../scheduler/schemas';
+import { routineTemplateIdSchema } from '../template/ids';
 import { queuedWebhookSchema, webhookCallSchema } from '../webhook/schemas';
 import { MEMORY_MAX_LENGTH, ROUTINE_NAME_PATTERN } from './constants';
-import { routineNameSchema, routineTemplateIdSchema } from './ids';
+import { routineNameSchema } from './ids';
+
+// How the run of a routine ended for the routine that starts after it to start.
+export const chainConditionSchema = z.enum(['finishes', 'succeeds', 'fails', 'has-findings']);
 
 export const routineSummarySchema = z.object({
   name: routineNameSchema,
@@ -22,8 +23,12 @@ export const routineSummarySchema = z.object({
   scheduleHuman: z.string(),
   nextRunAt: z.string().nullable(),
   enabled: z.boolean(),
+  group: z.string().nullable().default(null),
   webhook: z.boolean(),
   webhookGate: z.string().nullable(),
+  // The command that fetches requests, and how often. Older daemons do not send them.
+  poll: z.string().nullable().default(null),
+  pollMinutes: z.number().nullable().default(null),
   // Older daemons do not send it, and tui --url may talk to one.
   check: z.string().nullable().default(null),
   queuedWebhooks: z.number(),
@@ -56,9 +61,11 @@ export const routineSummarySchema = z.object({
   tokenUsage: tokenUsageSchema.nullable().default(null),
   // Older daemons do not send it, and tui --url may talk to one.
   memory: z.boolean().default(false),
+  metrics: z.array(z.string()).default([]),
   // The routine whose runs start this one, and how such a run must end. Older daemons do not send them.
   startsAfter: routineNameSchema.nullable().default(null),
   startsWhen: chainConditionSchema.nullable().default(null),
+  approval: z.boolean().default(false),
 });
 
 // A routine of the chain that a routine is part of, with its last run.
@@ -67,10 +74,11 @@ export const chainLinkSchema = z.object({
   scheduleHuman: z.string(),
   startsAfter: routineNameSchema.nullable(),
   startsWhen: chainConditionSchema.nullable(),
+  approval: z.boolean().default(false),
   lastRun: runRecordSchema.nullable(),
 });
 
-export const memoryAuthorSchema = z.enum(['run', 'user']);
+const memoryAuthorSchema = z.enum(['run', 'user']);
 
 export const memoryChangeSchema = z.object({
   at: z.string(),
@@ -103,9 +111,9 @@ export const routineDetailSchema = routineSummarySchema.extend({
   chain: z.array(chainLinkSchema).default([]),
 });
 
-export const startedRunSchema = z.object({ ok: z.literal(true) });
+export const startedRunSchema = okSchema.extend({ runId: runIdSchema.optional() });
 
-export const startedRunWithIdSchema = startedRunSchema.extend({ runId: runIdSchema });
+export const startedRunWithIdSchema = okSchema.extend({ runId: runIdSchema });
 
 const runCountSchema = z.int().min(1).max(MAX_RUNS);
 
@@ -118,13 +126,7 @@ export const startRunRequestSchema = z.object({
 
 export const oneTimeRunRequestSchema = z.object({ at: z.iso.datetime({ offset: true }) });
 
-export const cancelledQueuedRunsSchema = z.object({ ok: z.literal(true) });
-
-export const changedOneTimeRunsSchema = z.object({ ok: z.literal(true) });
-
 export const memoryRequestSchema = z.object({ text: z.string().max(MEMORY_MAX_LENGTH) });
-
-export const savedMemorySchema = z.object({ ok: z.literal(true) });
 
 const singleLineSchema = z
   .string()
@@ -142,8 +144,7 @@ export const addRoutineRequestSchema = z.object({
   prompt: z.string().trim().min(1),
 });
 
-export const addedRoutineSchema = z.object({
-  ok: z.literal(true),
+export const addedRoutineSchema = okSchema.extend({
   name: routineNameSchema,
   file: z.string(),
 });

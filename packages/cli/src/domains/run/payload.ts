@@ -1,10 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { match } from 'ts-pattern';
+
+import type { ApprovalRecord } from 'domains/approval/types';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
-import type { RunRecord } from 'domains/run/types';
-import { getRunStatusLabel } from 'domains/run/utils';
+import { getRunStatusLabel } from 'domains/run/status';
+import type { RunRecord, RunTrigger } from 'domains/run/types';
 
 import { getRunsDir } from './storage';
 
@@ -58,8 +61,11 @@ function fence(text: string): string {
   return `${marks}\n${text.endsWith('\n') ? text : `${text}\n`}${marks}\n`;
 }
 
-export function appendPayload(prompt: string, payload: string): string {
-  return `${prompt}\n\nThis run was started by a webhook. Its request body:\n\n${fence(payload)}`;
+export function appendPayload(prompt: string, payload: string, trigger: RunTrigger): string {
+  const intro = match(trigger)
+    .with('poll', () => 'This run was started by a poll. Its new item:')
+    .otherwise(() => 'This run was started by a webhook. Its request body:');
+  return `${prompt}\n\n${intro}\n\n${fence(payload)}`;
 }
 
 export function appendChainedRun(prompt: string, run: RunRecord): string {
@@ -69,4 +75,16 @@ export function appendChainedRun(prompt: string, run: RunRecord): string {
   return result === null || result.trim() === ''
     ? `${intro} That run left no result.\n`
     : `${intro} Its result:\n\n${fence(result)}`;
+}
+
+export function appendApprovedRun(
+  prompt: string,
+  { reviewedRun, result, note }: Pick<ApprovalRecord, 'reviewedRun' | 'result' | 'note'>,
+): string {
+  const intro = `${prompt}\n\nThis run started after a person approved the result of run ${reviewedRun.id} of ${reviewedRun.routine}.`;
+  const approved =
+    result === null || result.trim() === ''
+      ? `${intro} That run left no result.\n`
+      : `${intro} The result they approved:\n\n${fence(result)}`;
+  return note === null ? approved : `${approved}\nTheir note for you:\n\n${fence(note)}`;
 }

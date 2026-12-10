@@ -5,9 +5,10 @@ import { isMatching } from 'ts-pattern';
 
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import { runIdSchema, type RunId } from 'domains/run/ids';
+import { compareRunsByNewest } from 'domains/run/runs-page';
 import { runRecordSchema } from 'domains/run/schemas';
+import { checkHasRunEnded, checkIsRunActive } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
-import { checkIsRunActive, checkIsRunWaiting, compareRunsByNewest } from 'domains/run/utils';
 
 import { config } from '../../config';
 import { readJsonFile, writeJsonFile } from '../../utils/json';
@@ -62,7 +63,7 @@ function reconcileRecord(record: RunRecord): RunRecord {
     writeRunRecord(reconciled);
     return reconciled;
   }
-  const hasRunner = isMatching({ status: 'running' }, record) || checkIsRunWaiting(record);
+  const hasRunner = !checkHasRunEnded(record);
   if (!hasRunner || checkIsProcessAlive(record.pid)) return record;
   const endedAt = new Date().toISOString();
   const isRetrying = isMatching({ status: 'retrying' }, record);

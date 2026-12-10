@@ -2,26 +2,31 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 
+import { randomUUID } from 'node:crypto';
+
 import { sessionIdSchema } from 'domains/agent/ids';
-import type { AgentName } from 'domains/agent/types';
+import type { AgentName, PlanUsage } from 'domains/agent/types';
+import { approvalsFileSchema } from 'domains/approval/schemas';
+import type { ApprovalRecord } from 'domains/approval/types';
 import { daemonStatusSchema } from 'domains/daemon/schemas';
-import type { PlanUsage } from 'domains/daemon/types';
 import type { InboxState } from 'domains/inbox/types';
 import { routineNameSchema } from 'domains/routine/ids';
 import type { MemoryChange } from 'domains/routine/types';
 import { makeRunRecord } from 'domains/run/mocks';
+import { createRunId } from 'domains/run/run-id';
 import { runRecordSchema } from 'domains/run/schemas';
+import { checkIsRunActive, checkIsRunAtWork } from 'domains/run/status';
 import type { RunRecord, RunWorktree } from 'domains/run/types';
-import { checkIsRunActive, checkIsRunAtWork, createRunId } from 'domains/run/utils';
 import type { SchedulerState, SkipReason } from 'domains/scheduler/types';
 
 import { createWorktree, inspectWorktree } from './git';
 import type { WorktreeFile, WorktreeOnDisk } from './git';
 import { minutesAgo } from './time';
 
-export interface RoutineFile {
+interface RoutineFile {
   name: string;
   description?: string;
+  group?: string;
   schedule?: string;
   agent?: AgentName;
   account?: string;
@@ -33,6 +38,8 @@ export interface RoutineFile {
   enabled?: boolean;
   webhook?: boolean;
   webhookGate?: string;
+  poll?: string;
+  pollMinutes?: number;
   check?: string;
   timeoutMinutes?: number;
   runs?: number;
@@ -41,18 +48,25 @@ export interface RoutineFile {
   maxBudgetUsd?: number;
   maxBudgetTokens?: number | string;
   memory?: boolean;
+  metrics?: string;
   startsAfter?: string;
   startsWhen?: string;
+  approval?: boolean;
   prompt?: string;
 }
 
-export interface RunFile extends Partial<Omit<RunRecord, 'routine' | 'sessionId' | 'logFile'>> {
+interface RunFile extends Partial<Omit<RunRecord, 'routine' | 'sessionId' | 'logFile'>> {
   routine: string;
   sessionId?: string;
   events?: unknown[];
 }
 
-export interface QueuedWebhookFile {
+interface ApprovalFile extends Partial<Omit<ApprovalRecord, 'nextRoutine' | 'reviewedRun'>> {
+  nextRoutine: string;
+  reviewedRun: Pick<RunRecord, 'routine' | 'id'>;
+}
+
+interface QueuedWebhookFile {
   routine: string;
   payload: string;
   minutesAgo: number;
@@ -63,6 +77,7 @@ export interface Kombinat {
   addRun: (run: RunFile) => RunRecord;
   addSkip: (routine: string, reason: SkipReason, checkOutput?: string) => void;
   addQueuedWebhook: (webhook: QueuedWebhookFile) => void;
+  addApproval: (approval: ApprovalFile) => ApprovalRecord;
   addMemory: (routine: string, text: string, change: MemoryChange) => void;
   readMemory: (routine: string) => string | null;
   addWorktree: (worktree: WorktreeFile) => RunWorktree;
@@ -145,6 +160,8 @@ export function createKombinat(root: string, daemonUrl: string): Kombinat {
     fs.writeFileSync(path.join(stateDir, 'scheduler.json'), JSON.stringify(scheduler));
   saveScheduler();
 
+  const approvals: ApprovalRecord[] = [];
+
   return {
     addRoutine: routine => {
       fs.writeFileSync(
@@ -203,6 +220,29 @@ export function createKombinat(root: string, daemonUrl: string): Kombinat {
       );
       const file = `${String(queuedAt.getTime()).padStart(15, '0')}-${id}.payload`;
       fs.writeFileSync(path.join(queueDir, file), payload);
+    },
+    addApproval: ({ nextRoutine, reviewedRun, ...approval }) => {
+      const [record] = approvalsFileSchema.parse({
+        approvals: [
+          {
+            id: randomUUID(),
+            requestedAt: minutesAgo(10),
+            status: 'waiting',
+            feedback: [],
+            note: null,
+            decidedAt: null,
+            result: null,
+            startedRunId: null,
+            ...approval,
+            nextRoutine,
+            reviewedRun: { routine: reviewedRun.routine, id: reviewedRun.id },
+          },
+        ],
+      }).approvals;
+      if (record === undefined) throw new Error('The approval did not parse');
+      approvals.push(record);
+      fs.writeFileSync(path.join(stateDir, 'approvals.json'), JSON.stringify({ approvals }));
+      return record;
     },
     addMemory: (routine, text, change) => {
       const memoryDir = path.join(stateDir, 'memory');

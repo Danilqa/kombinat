@@ -10,6 +10,7 @@ import { deadCodeCleanup } from './routines/dead-code-cleanup';
 import { supportSignals } from './routines/support-signals';
 import { notesBackup } from './routines/notes-backup';
 import { umbrellaCheck } from './routines/umbrella-check';
+import { productDiscovery } from './routines/product-discovery';
 import type { DemoRoutine } from './types';
 
 export const demoRoutines: DemoRoutine[] = [
@@ -25,4 +26,5 @@ export const demoRoutines: DemoRoutine[] = [
   supportSignals,
   notesBackup,
   umbrellaCheck,
+  productDiscovery,
 ];

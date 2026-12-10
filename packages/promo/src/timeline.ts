@@ -11,7 +11,7 @@ export interface SceneSegment {
   seconds: number;
 }
 
-export interface TourSegment {
+interface TourSegment {
   kind: 'tour';
 }
 

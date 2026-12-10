@@ -6,7 +6,8 @@ import type {
   ItemProps,
   TableProps as VirtuosoTableProps,
 } from 'react-virtuoso';
-import { cn } from '../utils';
+import type { VariantProps } from 'tailwind-variants';
+import { cn, tv } from '../utils';
 
 const TABLE_CLASS_NAME = 'w-full caption-bottom text-body tabular-nums';
 const VIRTUAL_TABLE_OVERSCAN_PX = 600;
@@ -69,7 +70,7 @@ function TableFrame({ header, tableClassName, children }: TableFrameProps) {
         <div
           aria-hidden="true"
           inert
-          className="sticky top-below-headers z-10 -mx-px -mt-px h-[calc(var(--table-header-height,36px)+2px)] bg-page"
+          className="sticky top-below-headers z-raised -mx-px -mt-px h-[calc(var(--table-header-height,36px)+2px)] bg-page"
         >
           <div
             ref={copyScrollerRef}
@@ -82,7 +83,7 @@ function TableFrame({ header, tableClassName, children }: TableFrameProps) {
       <div
         ref={scrollerRef}
         className={cn(
-          'relative overflow-x-auto rounded-[calc(var(--radius-xl)-1px)]',
+          'relative overflow-x-auto rounded-xl-inner',
           header && '-mt-[calc(var(--table-header-height,36px)+1px)]',
         )}
       >
@@ -288,41 +289,108 @@ function TableRow({ className, ...props }: TableRowProps) {
   return (
     <tr
       data-slot="table-row"
-      className={cn(
-        'border-b border-line-faint transition-colors hover:bg-hover has-aria-expanded:bg-hover data-[state=selected]:bg-overlay',
-        className,
-      )}
+      className={tableRowVariants({ isClickable: props.onClick !== undefined, className })}
       {...props}
     />
   );
 }
 
-interface TableHeadProps extends React.ComponentProps<'th'> {}
+type TableAlign = 'start' | 'end';
 
-function TableHead({ className, ...props }: TableHeadProps) {
+const tableRowVariants = tv({
+  base: 'border-b border-line-faint transition-colors hover:bg-hover has-aria-expanded:bg-hover data-[state=selected]:bg-overlay',
+  variants: {
+    isClickable: {
+      true: 'cursor-pointer',
+      false: '',
+    },
+  },
+});
+
+const tableHeadVariants = tv({
+  base: 'h-9 px-2 text-left align-middle text-body-sm font-normal whitespace-nowrap text-fg-muted first:pl-4 last:pr-4',
+  variants: {
+    align: {
+      start: '',
+      end: 'text-right',
+    },
+    hasWidth: {
+      true: 'w-(--column-width)',
+      false: '',
+    },
+    hasPhoneWidth: {
+      true: 'max-sm:w-(--column-phone-width)',
+      false: '',
+    },
+  },
+});
+
+type ColumnWidth = `${number}%`;
+
+interface ColumnStyle extends React.CSSProperties {
+  '--column-width'?: ColumnWidth | undefined;
+  '--column-phone-width'?: ColumnWidth | undefined;
+}
+
+interface TableHeadProps extends Omit<React.ComponentProps<'th'>, 'align'> {
+  align?: TableAlign;
+  width?: ColumnWidth;
+  phoneWidth?: ColumnWidth;
+}
+
+function TableHead({
+  className,
+  style,
+  align = 'start',
+  width,
+  phoneWidth,
+  ...props
+}: TableHeadProps) {
+  const columnStyle: ColumnStyle = {
+    ...style,
+    '--column-width': width,
+    '--column-phone-width': phoneWidth,
+  };
   return (
     <th
       data-slot="table-head"
       scope="col"
-      className={cn(
-        'h-9 px-2 text-left align-middle text-body-sm font-normal whitespace-nowrap text-fg-muted first:pl-4 last:pr-4',
+      className={tableHeadVariants({
+        align,
+        hasWidth: width !== undefined,
+        hasPhoneWidth: phoneWidth !== undefined,
         className,
-      )}
+      })}
+      style={columnStyle}
       {...props}
     />
   );
 }
 
-interface TableCellProps extends React.ComponentProps<'td'> {}
+const tableCellVariants = tv({
+  base: 'h-11 p-2 align-middle text-body whitespace-nowrap first:pl-4 last:pr-4',
+  variants: {
+    align: {
+      start: '',
+      end: 'text-right',
+    },
+    tone: {
+      default: 'text-fg',
+      secondary: 'text-fg-secondary',
+      negative: 'text-negative',
+    },
+  },
+  defaultVariants: { align: 'start', tone: 'default' },
+});
 
-function TableCell({ className, ...props }: TableCellProps) {
+interface TableCellProps
+  extends Omit<React.ComponentProps<'td'>, 'align'>, VariantProps<typeof tableCellVariants> {}
+
+function TableCell({ className, align = 'start', tone = 'default', ...props }: TableCellProps) {
   return (
     <td
       data-slot="table-cell"
-      className={cn(
-        'h-11 px-2 py-2 align-middle text-body whitespace-nowrap text-fg first:pl-4 last:pr-4',
-        className,
-      )}
+      className={cn(tableCellVariants({ align, tone }), className)}
       {...props}
     />
   );

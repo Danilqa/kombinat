@@ -1,4 +1,5 @@
 import { cn } from 'design-system';
+import { Text } from 'design-system/primitives';
 import hand from './drawings/hand.svg';
 
 type Facing = 'left' | 'right';
@@ -28,7 +29,7 @@ const POP_CLASS = 'group-data-active/slide:motion-safe:animate-worker-pop';
 
 // A slide comes into view before it is the active one, so its drawings wait out of sight until then.
 const SHOWN_WHILE_ACTIVE_CLASS =
-  'motion-safe:opacity-0 motion-safe:transition-opacity motion-safe:duration-150 group-data-active/slide:motion-safe:opacity-100';
+  'motion-safe:opacity-0 motion-safe:transition-opacity motion-safe:duration-sm group-data-active/slide:motion-safe:opacity-100';
 
 interface PeekingDrawingProps {
   drawing: string;
@@ -53,7 +54,7 @@ function PeekingDrawing({
   className,
 }: PeekingDrawingProps) {
   return (
-    <span className={cn('absolute', className)}>
+    <Text className={cn('absolute', className)}>
       <img
         src={drawing}
         alt=""
@@ -68,7 +69,7 @@ function PeekingDrawing({
           animationDelay: `${delay}ms`,
         }}
       />
-    </span>
+    </Text>
   );
 }
 

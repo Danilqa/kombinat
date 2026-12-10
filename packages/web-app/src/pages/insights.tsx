@@ -1,10 +1,10 @@
-import { ErrorState, LoadingState, Tabs, PageHeader, SectionHeader } from 'design-system';
+import { ErrorState, LoadingState, PageHeader, Tabs } from 'design-system';
+import { Box } from 'design-system/primitives';
 import { insightsPeriodSchema } from 'domains/insights/schemas';
 import type { Insights } from 'domains/insights/types';
 import {
-  getRunBars,
-  getTokenBars,
-  DayChartSection,
+  InsightsDayCharts,
+  InsightsMetricsSection,
   InsightsRoutinesSection,
   InsightsStats,
 } from '@web-app/domains/insights/components';
@@ -14,48 +14,25 @@ import { DocumentTitle } from '@web-app/layout';
 
 const PERIOD_TABS = ['7', '30'] as const;
 
-function FailedLegend() {
-  return (
-    <SectionHeader.Aside>
-      <span className="inline-flex items-center gap-1.5">
-        <span aria-hidden="true" className="size-2 rounded-full bg-negative" />
-        Failed
-      </span>
-    </SectionHeader.Aside>
-  );
-}
-
 interface InsightsViewProps {
   insights: Insights;
 }
 
 function InsightsView({ insights }: InsightsViewProps) {
   return (
-    <div className="space-y-10">
+    <Box className="space-y-10">
       <InsightsStats insights={insights} />
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-6">
-        <DayChartSection
-          key={`tokens-${insights.days}`}
-          title="Tokens per day"
-          aside={<SectionHeader.Aside>Includes cache reads</SectionHeader.Aside>}
-          bars={getTokenBars(insights.daily)}
-        />
-        <DayChartSection
-          key={`runs-${insights.days}`}
-          title="Runs per day"
-          aside={<FailedLegend />}
-          bars={getRunBars(insights.daily)}
-        />
-      </div>
+      <InsightsDayCharts insights={insights} />
       <InsightsRoutinesSection insights={insights} />
-    </div>
+      <InsightsMetricsSection insights={insights} />
+    </Box>
   );
 }
 
 export function InsightsPage() {
   const [tab, setTab] = useTabSearchParam(PERIOD_TABS, 'days');
   const days = insightsPeriodSchema.parse(Number(tab));
-  const { data, error, isPending } = useInsights(days);
+  const { data, error, isPending } = useInsights(days, { isPolling: true });
 
   return (
     <Tabs.Root value={tab} onValueChange={setTab} className="gap-0">

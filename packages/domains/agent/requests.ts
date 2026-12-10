@@ -1,8 +1,9 @@
-import type { Api } from 'utils/api';
+import { requestRoute, type Api } from 'utils/api';
 
-import { agentOptionsSchema } from './schemas';
+import { AGENT_ROUTES } from './routes';
 import type { AgentOption } from './types';
 
 export async function getAgents(api: Api): Promise<AgentOption[]> {
-  return api.get('/api/agents').json(agentOptionsSchema);
+  const route = AGENT_ROUTES.getAgents;
+  return requestRoute(api, route, {}).json(route.response);
 }

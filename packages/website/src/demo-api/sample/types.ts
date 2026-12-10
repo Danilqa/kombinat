@@ -1,23 +1,24 @@
-import type { AgentName } from 'domains/agent/types';
+import type { AgentName, UsageLimitKind } from 'domains/agent/types';
+import type { ApprovalDecision } from 'domains/approval/types';
 import type { RoutineName } from 'domains/routine/ids';
-import type { BlockedAction, ChainCondition, ChangedFile, RunStatus } from 'domains/run/types';
+import type { ChainCondition } from 'domains/routine/types';
+import type { BlockedAction, ChangedFile, RunStatus } from 'domains/run/types';
 import type { SkipReason } from 'domains/scheduler/types';
-import type { UsageLimitKind } from 'domains/transcript/types';
 import type { WebhookCallOutcome } from 'domains/webhook/types';
 
 import type { TranscriptStep } from './steps';
 
-export type FinishedStatus = Exclude<RunStatus, 'running' | 'waiting' | 'retrying'>;
+type FinishedStatus = Exclude<RunStatus, 'running' | 'waiting' | 'retrying'>;
 
 // The agent stops at a usage limit after this many steps and continues once it resets.
-export interface DemoUsageLimit {
+interface DemoUsageLimit {
   limit: UsageLimitKind;
   afterStep: number;
   waitMinutes: number;
 }
 
 // The first attempt stops with this error after this many steps, and the second continues its session.
-export interface DemoRetry {
+interface DemoRetry {
   error: string;
   afterStep: number;
 }
@@ -41,7 +42,15 @@ export interface DemoOutcome {
   checkOutput?: string;
   // The files a worktree run committed. A worktree run without them changed nothing.
   changedFiles?: ChangedFile[];
+  revisedResultText?: string;
+  approvedOutcome?: string;
   steps: TranscriptStep[];
+}
+
+export interface DemoDecision {
+  decision: Exclude<ApprovalDecision, 'ask_changes'>;
+  minutesAfter: number;
+  note: string | null;
 }
 
 export interface DemoPin {
@@ -50,16 +59,17 @@ export interface DemoPin {
   outcome?: string;
   lateMinutes?: number;
   skip?: SkipReason;
+  decision?: DemoDecision;
 }
 
-export interface DemoCheck {
+interface DemoCheck {
   command: string;
   // A scheduled time that would end with this outcome is skipped instead, since the check found nothing to do.
   skipsOutcome: string;
   skipOutput: string;
 }
 
-export interface DemoOneTimeRun {
+interface DemoOneTimeRun {
   minutesAhead: number;
 }
 
@@ -85,7 +95,7 @@ export interface DemoWebhookCall {
 }
 
 // Notes that the routine's last finished run left, with the lines it changed.
-export interface DemoMemory {
+interface DemoMemory {
   text: string;
   added: number;
   removed: number;
@@ -127,4 +137,6 @@ export interface DemoRoutine {
   startsAfter?: RoutineName;
   // Without it, a routine that starts after another one starts when that one succeeds.
   startsWhen?: ChainCondition;
+  approval?: boolean;
+  chainedOutcome?: string;
 }

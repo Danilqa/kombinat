@@ -1,15 +1,25 @@
 import { useRef, type ReactNode } from 'react';
-import { cn, useHeightProperty } from '../utils';
+import { useHeightProperty } from '../hooks/use-height-property';
+import { tv } from '../utils';
+
+const pageHeaderTitleVariants = tv({
+  base: 'min-w-0 text-title-lg wrap-anywhere text-fg',
+  variants: {
+    isMono: {
+      true: 'font-mono',
+      false: '',
+    },
+  },
+});
 
 interface PageHeaderTitleProps {
   children: ReactNode;
+  isMono?: boolean;
   className?: string;
 }
 
-function PageHeaderTitle({ children, className }: PageHeaderTitleProps) {
-  return (
-    <h1 className={cn('min-w-0 text-title-lg wrap-anywhere text-fg', className)}>{children}</h1>
-  );
+function PageHeaderTitle({ children, isMono = false, className }: PageHeaderTitleProps) {
+  return <h1 className={pageHeaderTitleVariants({ isMono, className })}>{children}</h1>;
 }
 
 interface PageHeaderBarProps {
@@ -22,7 +32,7 @@ function PageHeaderBar({ children }: PageHeaderBarProps) {
   return (
     <>
       <div aria-hidden="true" className="scroll-fade top-below-page-header" />
-      <div ref={ref} className="sticky top-[var(--app-header-height,0px)] z-30 mb-3 bg-page pb-3">
+      <div ref={ref} className="sticky top-below-app-header z-header mb-3 bg-page pb-3">
         {children}
       </div>
     </>

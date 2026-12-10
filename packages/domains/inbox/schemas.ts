@@ -26,8 +26,4 @@ export const inboxSchema = z.object({ runs: z.array(runRecordSchema), notify: no
 
 export const markReadRequestSchema = z.object({ runs: z.array(inboxRunKeySchema).min(1) });
 
-export const markedReadSchema = z.object({ ok: z.literal(true) });
-
 export const notifyRequestSchema = z.object({ level: notifyLevelSchema });
-
-export const changedNotifyLevelSchema = z.object({ ok: z.literal(true) });

@@ -1,3 +1,5 @@
+import { API_PATH_PREFIX } from 'domains/api/routes';
+
 import { createDemoApi } from './api';
 
 // The dashboard calls the daemon at /api on its own origin, so the demo answers those calls in the browser.
@@ -7,7 +9,7 @@ export function installDemoApi(): void {
   window.fetch = (input, init) => {
     const request = new Request(input, init);
     const url = new URL(request.url);
-    if (url.origin !== window.location.origin || !url.pathname.startsWith('/api/')) {
+    if (url.origin !== window.location.origin || !url.pathname.startsWith(API_PATH_PREFIX)) {
       return fetchFromNetwork(input, init);
     }
     return request.text().then(text => {

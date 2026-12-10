@@ -6,8 +6,9 @@ import { test } from 'node:test';
 
 import { z } from 'zod';
 
+import { parseJson } from 'utils/json';
+
 import { config, findPackageLink, findProjectRoot, PACKAGE_NAME } from './config';
-import { parseJson } from './utils/json';
 
 const manifestSchema = z.object({ name: z.string() });
 

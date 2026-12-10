@@ -3,10 +3,10 @@ import { z } from 'zod';
 
 import { CLAUDE_OPUS } from 'domains/agent/constants';
 import { sessionIdSchema } from 'domains/agent/ids';
-import type { PlanLimits, UsageLimit } from 'domains/daemon/types';
+import type { PlanLimits, UsageLimit, UsageLimitKind } from 'domains/agent/types';
+import { addTokenCounts } from 'domains/run/tokens';
 import type { TokenCounts } from 'domains/run/types';
-import { addTokenCounts } from 'domains/run/utils';
-import type { ToolResult, TranscriptItem, UsageLimitKind } from 'domains/transcript/types';
+import type { ToolResult, TranscriptItem } from 'domains/transcript/types';
 import { messageSourceSchema } from 'domains/transcript/schemas';
 import { toPreview } from 'domains/transcript/utils';
 

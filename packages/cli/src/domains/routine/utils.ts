@@ -1,17 +1,17 @@
 import os from 'node:os';
 import path from 'node:path';
 
-import { PRIMARY_ACCOUNT } from 'domains/agent/ids';
+import { PRIMARY_ACCOUNT } from 'domains/agent/constants';
 import type { AgentName } from 'domains/agent/types';
 import { checkCanKeepMemory } from 'domains/agent/utils';
-import { ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
+import { ALL_GROUPS, NO_GROUP, ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
-import { listChainLoops } from 'domains/routine/utils';
-import { MAX_RETRIES, MAX_RUNS } from 'domains/run/constants';
-import { chainConditionSchema } from 'domains/run/schemas';
-import type { ChainCondition } from 'domains/run/types';
-import { parseTokenCount } from 'domains/run/utils';
-import { describeCron, nextCronRun, parseCron } from 'utils/cron';
+import { chainConditionSchema } from 'domains/routine/schemas';
+import type { ChainCondition } from 'domains/routine/types';
+import { listChainLoops } from 'domains/routine/chain';
+import { MAX_METRICS, MAX_RETRIES, MAX_RUNS, METRIC_NAME_PATTERN } from 'domains/run/constants';
+import { parseTokenCount } from 'domains/run/tokens';
+import { parseCron } from 'utils/cron';
 import { getErrorMessage } from 'utils/error';
 
 import { getAgent, parseAccountName, parseAgentName } from '../agent/registry';
@@ -36,6 +36,8 @@ export const NO_ROUTINE_DEFAULTS: RoutineDefaults = { after: null };
 const DEFAULT_TIMEOUT_MINUTES = 55;
 
 const DEFAULT_CHAIN_CONDITION: ChainCondition = 'succeeds';
+
+const DEFAULT_POLL_MINUTES = 5;
 
 const MAX_TYPO_DISTANCE = 2;
 
@@ -137,14 +139,18 @@ function readSchedule(data: Frontmatter): string | null {
 interface ChainSettings {
   startsAfter: RoutineName | null;
   startsWhen: ChainCondition | null;
+  approval: boolean;
 }
 
 function readChain(data: Frontmatter): ChainSettings {
   const startsAfter = readString(data, 'startsAfter');
   const startsWhen = readString(data, 'startsWhen');
+  const approval = readBoolean(data, 'approval') ?? false;
   if (startsAfter === null) {
     if (startsWhen !== null) throw new Error('startsWhen needs startsAfter');
-    return { startsAfter: null, startsWhen: null };
+    if (approval)
+      throw new Error('approval needs startsAfter, the routine whose result you approve');
+    return { startsAfter: null, startsWhen: null, approval: false };
   }
   if (!ROUTINE_NAME_PATTERN.test(startsAfter)) {
     throw new Error('startsAfter must be the name of a routine, in lowercase kebab-case');
@@ -153,7 +159,60 @@ function readChain(data: Frontmatter): ChainSettings {
   if (!condition.success) {
     throw new Error(`startsWhen must be one of ${chainConditionSchema.options.join(', ')}`);
   }
-  return { startsAfter: routineNameSchema.parse(startsAfter), startsWhen: condition.data };
+  return {
+    startsAfter: routineNameSchema.parse(startsAfter),
+    startsWhen: condition.data,
+    approval,
+  };
+}
+
+function readMetrics(data: Frontmatter): string[] {
+  const names = (readString(data, 'metrics') ?? '')
+    .split(',')
+    .map(name => name.trim())
+    .filter(name => name !== '');
+  const wrong = names.find(name => !METRIC_NAME_PATTERN.test(name));
+  if (wrong !== undefined) {
+    throw new Error(
+      `metrics must be names of letters, digits and _ that start with a letter, separated by commas, got ${wrong}`,
+    );
+  }
+  const repeated = names.find((name, index) => names.indexOf(name) !== index);
+  if (repeated !== undefined) throw new Error(`metrics names ${repeated} more than once`);
+  if (names.length > MAX_METRICS) throw new Error(`metrics holds at most ${MAX_METRICS} names`);
+  return names;
+}
+
+interface PollSettings {
+  poll: string | null;
+  pollMinutes: number | null;
+}
+
+function readPoll(data: Frontmatter): PollSettings {
+  const poll = readString(data, 'poll');
+  const minutes = readNumber(data, 'pollMinutes');
+  if (poll === null) {
+    if (minutes !== null) throw new Error('pollMinutes needs poll');
+    return { poll: null, pollMinutes: null };
+  }
+  const pollMinutes = minutes ?? DEFAULT_POLL_MINUTES;
+  if (!Number.isInteger(pollMinutes) || pollMinutes < 1) {
+    throw new Error('pollMinutes must be a whole number of minutes, 1 or more');
+  }
+  return { poll, pollMinutes };
+}
+
+function readGroup(data: Frontmatter): string | null {
+  const group = readString(data, 'group');
+  if (group === null) return null;
+  if (!ROUTINE_NAME_PATTERN.test(group)) throw new Error('group must be lowercase kebab-case');
+  if (group === ALL_GROUPS) {
+    throw new Error(`group cannot be ${ALL_GROUPS}, which shows every routine`);
+  }
+  if (group === NO_GROUP) {
+    throw new Error(`group cannot be ${NO_GROUP}, which shows the routines without a group`);
+  }
+  return group;
 }
 
 function withFile<T>(file: string, read: () => T): T {
@@ -228,6 +287,7 @@ export function buildRoutine(
   return {
     name: routineNameSchema.parse(name),
     description: readString(data, 'description') ?? '',
+    group: withFile(file, () => readGroup(data)),
     schedule,
     cwd: cwd.replace(/^~(?=\/|$)/, os.homedir()),
     agent,
@@ -235,12 +295,14 @@ export function buildRoutine(
     enabled: enabled === undefined ? true : Boolean(enabled),
     webhook,
     webhookGate,
+    ...withFile(file, () => readPoll(data)),
     timeoutMinutes:
       withFile(file, () => readNumber(data, 'timeoutMinutes')) ?? DEFAULT_TIMEOUT_MINUTES,
     retries: withFile(file, () => readRetries(data)),
     runs,
     maxParallel,
     memory: memory ?? false,
+    metrics: withFile(file, () => readMetrics(data)),
     worktree: withFile(file, () => readBoolean(data, 'worktree')) ?? false,
     check,
     before: readString(data, 'before'),
@@ -342,13 +404,4 @@ export function listChainProblems(routines: Routine[], names: RoutineName[]): st
     return `${files.join(', ')}: startsAfter makes a loop, ${order}. Remove startsAfter from one of them`;
   });
   return [...missing, ...loops];
-}
-
-export function describeSchedule(routine: Routine): string {
-  return routine.schedule === null ? 'Manual' : describeCron(routine.schedule);
-}
-
-export function getNextRun(routine: Routine, now = new Date()): string | null {
-  if (!routine.schedule || !routine.enabled) return null;
-  return nextCronRun(routine.schedule, now)?.toISOString() ?? null;
 }

@@ -1,23 +1,26 @@
-import { settingsSchema } from 'domains/settings/schemas';
+import type { SETTINGS_ROUTES } from 'domains/settings/routes';
+import { decideUpdateSettings } from 'domains/settings/utils';
+import { checkIsApiError, failWith, ok, type ApiResponse } from 'utils/response';
 
-import { deleteExpiredRuns } from '../domains/run/retention';
+import { deleteExpiredRunsOutsideReview } from '../domains/approval/retention';
 import { readSettings, writeSettings } from '../domains/settings/storage';
 import { deleteExpiredWebhookCalls } from '../domains/webhook/call-log';
-import { parseJson } from '../utils/json';
-import { fail, ok } from './response';
-import type { ApiResponse } from './response';
+import type { ApiHandlers } from './response';
 
-export function getSettings(): ApiResponse {
+function getSettings(): ApiResponse {
   return ok(readSettings());
 }
 
-export function updateSettings(body: Buffer): ApiResponse {
-  const settings = settingsSchema.safeParse(parseJson(body.toString('utf8')));
-  if (!settings.success) {
-    return fail(400, 'runRetentionDays must be a whole number of days or null');
-  }
-  writeSettings(settings.data);
-  deleteExpiredRuns();
+function updateSettings(body: Buffer): ApiResponse {
+  const change = decideUpdateSettings(body.toString('utf8'));
+  if (checkIsApiError(change)) return failWith(change);
+  writeSettings(change.settings);
+  deleteExpiredRunsOutsideReview();
   deleteExpiredWebhookCalls();
-  return ok(settings.data);
+  return ok(change.settings);
 }
+
+export const SETTINGS_HANDLERS: ApiHandlers<typeof SETTINGS_ROUTES> = {
+  getSettings: () => getSettings(),
+  updateSettings: (_, context) => updateSettings(context.request.body),
+};

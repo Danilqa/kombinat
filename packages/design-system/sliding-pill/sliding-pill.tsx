@@ -89,7 +89,7 @@ export function SlidingPill({ activeSelector }: SlidingPillProps) {
   const radius = box.height / 2;
   const movingPartClassName = cn(
     'absolute inset-y-0 left-0 bg-overlay will-change-transform',
-    isAfterFirstPaint && 'transition-transform duration-300 ease-out-quint',
+    isAfterFirstPaint && 'transition-transform duration-lg ease-out-quint',
   );
   return (
     <span
@@ -97,7 +97,7 @@ export function SlidingPill({ activeSelector }: SlidingPillProps) {
       aria-hidden="true"
       className={cn(
         'pointer-events-none absolute top-0 left-0 will-change-transform',
-        isAfterFirstPaint && 'transition-[transform,opacity] duration-300 ease-out-quint',
+        isAfterFirstPaint && 'transition-[transform,opacity] duration-lg ease-out-quint',
         !box.isVisible && 'opacity-0',
       )}
       style={{

@@ -2,36 +2,31 @@ import path from 'node:path';
 
 import { match } from 'ts-pattern';
 
-import { MEMORY_MAX_LENGTH } from 'domains/routine/constants';
 import { routineNameSchema } from 'domains/routine/ids';
-import {
-  addRoutineRequestSchema,
-  memoryRequestSchema,
-  oneTimeRunRequestSchema,
-  startRunRequestSchema,
-} from 'domains/routine/schemas';
-import { findRoutineTemplate } from 'domains/routine/templates';
+import { decideSaveMemory } from 'domains/routine/memory';
+import { decideCancelOneTimeRun, decideScheduleOneTimeRun } from 'domains/routine/one-time-runs';
+import type { ROUTINE_ROUTES } from 'domains/routine/routes';
+import { decideStartRun } from 'domains/routine/start-run';
+import { buildRoutineSummary } from 'domains/routine/summary';
 import type { ChainLink, RoutineDetail, RoutineSummary } from 'domains/routine/types';
-import { listChain } from 'domains/routine/utils';
-import { MAX_RUNS } from 'domains/run/constants';
+import { listChain } from 'domains/routine/chain';
+import { getRoutineExistsError } from 'domains/routine/name';
+import { getScheduleLabel } from 'domains/routine/utils';
+import { TOKEN_USAGE_DAYS } from 'domains/run/constants';
+import { buildTokenUsages } from 'domains/run/tokens';
 import type { RunRecord, TokenUsage } from 'domains/run/types';
-import { buildTokenUsages, checkIsRunActive, getTokenUsageStart } from 'domains/run/utils';
 import type { OneTimeRun } from 'domains/scheduler/types';
-import {
-  addOneTimeRun,
-  checkHasOneTimeRun,
-  getNextRunAt,
-  getOneTimeRunError,
-  listRoutineOneTimeRuns,
-  removeOneTimeRun,
-} from 'domains/scheduler/utils';
+import { listRoutineOneTimeRuns } from 'domains/scheduler/utils';
+import { decideAddRoutine } from 'domains/template/add-routine';
+import { ROUTINE_TEMPLATES } from 'domains/template/templates';
+import { getDayWindowStart } from 'utils/date-time';
+import { checkIsApiError, fail, failWith, ok, type ApiResponse } from 'utils/response';
 
 import { config } from '../config';
 import { readRoutineMemory, writeMemory } from '../domains/routine/memory';
 import { loadRoutines } from '../domains/routine/storage';
 import { addRoutineFromTemplate } from '../domains/routine/templates';
 import type { Routine } from '../domains/routine/types';
-import { describeSchedule, getNextRun } from '../domains/routine/utils';
 import { checkIsRunning, checkIsStarting, startDetachedRuns } from '../domains/run/launcher';
 import {
   cancelQueuedRuns,
@@ -43,9 +38,9 @@ import { getSkips, readOneTimeRuns, writeOneTimeRuns } from '../domains/schedule
 import { startQueuedRuns } from '../domains/scheduler/tick';
 import { listWebhookCalls } from '../domains/webhook/call-log';
 import { countQueuedWebhooks, listQueuedWebhooks } from '../domains/webhook/queue';
-import { parseJson } from '../utils/json';
-import { fail, ok } from './response';
-import type { ApiResponse } from './response';
+import { withRoutine } from './response';
+import type { ApiHandlers } from './response';
+import { handleWebhook } from './webhook';
 
 function toRoutineSummary(
   routine: Routine,
@@ -54,54 +49,32 @@ function toRoutineSummary(
   tokenUsage: TokenUsage | null,
   hasQueuedRuns: boolean,
 ): RoutineSummary {
-  return {
-    name: routine.name,
-    description: routine.description,
-    schedule: routine.schedule,
-    scheduleHuman: describeSchedule(routine),
-    nextRunAt: getNextRunAt(getNextRun(routine), routine.enabled ? oneTimeRuns : []),
-    enabled: routine.enabled,
-    webhook: routine.webhook,
-    webhookGate: routine.webhookGate,
-    check: routine.check,
-    queuedWebhooks: countQueuedWebhooks(routine.name),
-    agent: routine.agent,
-    account: routine.account,
-    model: routine.model,
-    fallbackModel: routine.fallbackModel,
-    effort: routine.effort,
-    permissionMode: routine.permissionMode,
-    command: routine.command,
-    cwd: routine.cwd,
-    timeoutMinutes: routine.timeoutMinutes,
-    retries: routine.retries,
-    runs: routine.runs,
-    maxParallel: routine.maxParallel,
-    worktree: routine.worktree,
-    maxBudgetUsd: routine.maxBudgetUsd,
-    maxBudgetTokens: routine.maxBudgetTokens,
-    file: path.relative(config.projectRoot, routine.file),
-    running: checkIsStarting(routine.name) || hasQueuedRuns || runs.some(checkIsRunActive),
-    lastRun: runs[0] ?? null,
+  return buildRoutineSummary({
+    settings: routine,
+    runs,
+    oneTimeRuns,
     lastSkip: getSkips(routine.name).at(-1) ?? null,
+    queuedWebhooks: countQueuedWebhooks(routine.name),
     tokenUsage,
-    memory: routine.memory,
-    startsAfter: routine.startsAfter,
-    startsWhen: routine.startsWhen,
-  };
+    isStarting: checkIsStarting(routine.name),
+    hasQueuedRuns,
+    file: path.relative(config.projectRoot, routine.file),
+    now: new Date(),
+  });
 }
 
 function getChain(routine: Routine, routines: Routine[]): ChainLink[] {
   return listChain(routines, routine.name).map(link => ({
     name: link.name,
-    scheduleHuman: describeSchedule(link),
+    scheduleHuman: getScheduleLabel(link.schedule),
     startsAfter: link.startsAfter,
     startsWhen: link.startsWhen,
+    approval: link.approval,
     lastRun: listRuns(link.name)[0] ?? null,
   }));
 }
 
-export function getRoutineSummaries(): RoutineSummary[] {
+function getRoutineSummaries(): RoutineSummary[] {
   const oneTimeRuns = readOneTimeRuns();
   const queuedRoutines = new Set(readQueuedRuns().map(queued => queued.routine));
   const routines = loadRoutines();
@@ -118,11 +91,11 @@ export function getRoutineSummaries(): RoutineSummary[] {
   );
 }
 
-export function getRoutineDetail(routine: Routine): ApiResponse {
+function getRoutineDetail(routine: Routine): ApiResponse {
   const oneTimeRuns = listRoutineOneTimeRuns(readOneTimeRuns(), routine.name);
   const runs = listRuns(routine.name);
   const now = new Date();
-  const since = getTokenUsageStart(now);
+  const since = getDayWindowStart(now, TOKEN_USAGE_DAYS);
   const routines = loadRoutines();
   // The share needs the tokens of every other routine too.
   const otherRuns = routines
@@ -144,26 +117,14 @@ export function getRoutineDetail(routine: Routine): ApiResponse {
   return ok(detail);
 }
 
-export function addRoutine(body: Buffer): ApiResponse {
-  const request = addRoutineRequestSchema.safeParse(parseJson(body.toString('utf8')));
-  if (!request.success) {
-    return fail(
-      400,
-      'The body must be JSON with a template, a lowercase kebab-case name, a folder, a schedule, an agent, a model or null and a prompt',
-    );
-  }
-  const { template: id, name, ...choices } = request.data;
-  const template = findRoutineTemplate(id);
-  if (template === null) return fail(404, `Unknown template ${id}`);
-  const added = addRoutineFromTemplate(template, {
-    ...choices,
-    name: routineNameSchema.parse(name),
-  });
+function addRoutine(body: Buffer): ApiResponse {
+  const toAdd = decideAddRoutine(body.toString('utf8'), ROUTINE_TEMPLATES);
+  if (checkIsApiError(toAdd)) return failWith(toAdd);
+  const { template, name, choices } = toAdd;
+  const added = addRoutineFromTemplate(template, { ...choices, name });
   return match(added)
     .with({ outcome: 'invalid' }, ({ error }) => fail(400, error))
-    .with({ outcome: 'exists' }, () =>
-      fail(409, `A routine named ${name} already exists. Choose another name`),
-    )
+    .with({ outcome: 'exists' }, () => failWith(getRoutineExistsError(name)))
     .with({ outcome: 'added' }, ({ file }) => ({
       status: 201,
       body: { ok: true, name, file: path.relative(config.projectRoot, file) },
@@ -171,80 +132,80 @@ export function addRoutine(body: Buffer): ApiResponse {
     .exhaustive();
 }
 
-function parseOneTimeRun(routine: Routine, body: Buffer): OneTimeRun | null {
-  const request = oneTimeRunRequestSchema.safeParse(parseJson(body.toString('utf8')));
-  if (!request.success) return null;
-  return { routine: routine.name, at: new Date(request.data.at).toISOString() };
-}
-
-export function scheduleOneTimeRun(routine: Routine, body: Buffer): ApiResponse {
-  const oneTimeRun = parseOneTimeRun(routine, body);
-  if (oneTimeRun === null) return fail(400, 'The body must be JSON with an ISO time in at');
-  if (!routine.enabled) {
-    return fail(409, `${routine.name} is disabled, set enabled: true in its frontmatter`);
-  }
-  const runs = readOneTimeRuns();
-  const error = getOneTimeRunError(runs, oneTimeRun, new Date());
-  if (error !== null) return fail(400, error);
-  writeOneTimeRuns(addOneTimeRun(runs, oneTimeRun));
+function scheduleOneTimeRun(routine: Routine, body: Buffer): ApiResponse {
+  const change = decideScheduleOneTimeRun(body.toString('utf8'), {
+    routine: routine.name,
+    isEnabled: routine.enabled,
+    oneTimeRuns: readOneTimeRuns(),
+    now: new Date(),
+  });
+  if (checkIsApiError(change)) return failWith(change);
+  writeOneTimeRuns(change.oneTimeRuns);
   return ok({ ok: true });
 }
 
-export function cancelOneTimeRun(routine: Routine, body: Buffer): ApiResponse {
-  const oneTimeRun = parseOneTimeRun(routine, body);
-  if (oneTimeRun === null) return fail(400, 'The body must be JSON with an ISO time in at');
-  const runs = readOneTimeRuns();
-  if (!checkHasOneTimeRun(runs, oneTimeRun)) {
-    return fail(
-      404,
-      `${routine.name} has no run scheduled at that time, it may have started already`,
-    );
-  }
-  writeOneTimeRuns(removeOneTimeRun(runs, oneTimeRun));
+function cancelOneTimeRun(routine: Routine, body: Buffer): ApiResponse {
+  const change = decideCancelOneTimeRun(body.toString('utf8'), {
+    routine: routine.name,
+    oneTimeRuns: readOneTimeRuns(),
+  });
+  if (checkIsApiError(change)) return failWith(change);
+  writeOneTimeRuns(change.oneTimeRuns);
   return ok({ ok: true });
 }
 
-export function saveMemory(routine: Routine, body: Buffer): ApiResponse {
-  if (!routine.memory) {
-    return fail(
-      409,
-      `${routine.name} has no memory. It needs agent claude or codex and memory: true`,
-    );
-  }
-  const request = memoryRequestSchema.safeParse(parseJson(body.toString('utf8')));
-  if (!request.success) {
-    return fail(
-      400,
-      `The body must be JSON with notes of at most ${MEMORY_MAX_LENGTH} characters in text`,
-    );
-  }
-  writeMemory(routine.name, request.data.text, { by: 'user' });
+function saveMemory(routine: Routine, body: Buffer): ApiResponse {
+  const notes = decideSaveMemory(body.toString('utf8'), {
+    routine: routine.name,
+    hasMemory: routine.memory,
+  });
+  if (checkIsApiError(notes)) return failWith(notes);
+  writeMemory(routine.name, notes.text, { by: 'user' });
   return ok({ ok: true });
 }
 
-export function startRun(routine: Routine, body: Buffer): ApiResponse {
-  const request =
-    body.length === 0 ? null : startRunRequestSchema.safeParse(parseJson(body.toString('utf8')));
-  if (request?.success === false) {
-    return fail(
-      400,
-      `The body must be JSON, with a prompt that isn't blank and runs and maxParallel from 1 to ${MAX_RUNS}`,
-    );
-  }
-  const runs = request?.data.runs ?? routine.runs;
-  const maxParallel = request?.data.maxParallel ?? Math.min(routine.maxParallel, runs);
-  if (maxParallel > runs) return fail(400, `maxParallel must be at most runs, which is ${runs}`);
-  if (checkIsRunning(routine.name)) return fail(409, `${routine.name} is already running`);
+function startRun(routine: Routine, body: Buffer): ApiResponse {
+  const start = decideStartRun(body.toString('utf8'), {
+    routine: routine.name,
+    runs: routine.runs,
+    maxParallel: routine.maxParallel,
+    checkIsRunning: () => checkIsRunning(routine.name),
+  });
+  if (checkIsApiError(start)) return failWith(start);
   const runId = startDetachedRuns(
     routine.name,
     { trigger: 'manual' },
-    { count: runs, maxParallel, prompt: request?.data.prompt ?? null },
+    { count: start.runs, maxParallel: start.maxParallel, prompt: start.prompt },
   );
   startQueuedRuns();
   return { status: 202, body: { ok: true, runId } };
 }
 
-export function cancelRoutineQueuedRuns(routine: Routine): ApiResponse {
+function cancelRoutineQueuedRuns(routine: Routine): ApiResponse {
   cancelQueuedRuns(routine.name);
   return ok({ ok: true });
 }
+
+export const ROUTINE_HANDLERS: ApiHandlers<typeof ROUTINE_ROUTES> = {
+  getRoutines: () => ok(getRoutineSummaries()),
+  addRoutine: (_, context) => addRoutine(context.request.body),
+  getRoutine: ({ name }) => withRoutine(routineNameSchema.parse(name), getRoutineDetail),
+  startRoutineRun: ({ name }, context) =>
+    withRoutine(routineNameSchema.parse(name), routine => startRun(routine, context.request.body)),
+  cancelQueuedRuns: ({ name }) =>
+    withRoutine(routineNameSchema.parse(name), cancelRoutineQueuedRuns),
+  scheduleOneTimeRun: ({ name }, context) =>
+    withRoutine(routineNameSchema.parse(name), routine =>
+      scheduleOneTimeRun(routine, context.request.body),
+    ),
+  cancelOneTimeRun: ({ name }, context) =>
+    withRoutine(routineNameSchema.parse(name), routine =>
+      cancelOneTimeRun(routine, context.request.body),
+    ),
+  saveRoutineMemory: ({ name }, context) =>
+    withRoutine(routineNameSchema.parse(name), routine =>
+      saveMemory(routine, context.request.body),
+    ),
+  receiveWebhook: ({ name }, context) =>
+    withRoutine(routineNameSchema.parse(name), routine => handleWebhook(routine, context)),
+};

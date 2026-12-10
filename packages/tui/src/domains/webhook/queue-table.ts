@@ -1,6 +1,7 @@
 import type { QueuedWebhook } from 'domains/webhook/types';
-import { formatPayloadSize, getQueuePositionLabel } from 'domains/webhook/utils';
+import { getQueuePositionLabel } from 'domains/webhook/utils';
 import { formatRelativeCompact } from 'utils/date-time';
+import { formatBytes } from 'utils/number-format';
 
 import { toContent } from '../../page-content';
 import type { ContentLine } from '../../page-content';
@@ -45,7 +46,7 @@ export function buildQueueTable(queue: QueuedWebhook[], width: number, now: numb
       columns([
         { line: [position], width: 6 },
         { line: [text(formatRelativeCompact(webhook.queuedAt, now), S.cyan)], width: 10 },
-        { line: [text(formatPayloadSize(webhook.bytes), S.magenta)], width: 8, align: 'right' },
+        { line: [text(formatBytes(webhook.bytes), S.magenta)], width: 8, align: 'right' },
         { line: first, width: bodyWidth },
       ]),
       ...rest.map(line => [bodyIndent, ...line]),

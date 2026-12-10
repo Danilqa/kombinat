@@ -67,6 +67,15 @@ test('a queued webhook keeps its conversation, and the first one queued for it i
   assert.deepEqual(fs.readdirSync(path.join(tmp, 'state', 'queue', 'chat')), []);
 });
 
+test('a queued item keeps whether a poll found it, and counts as a request when the queue does not say', () => {
+  const polled = routineNameSchema.parse('polled');
+  enqueueWebhook(polled, makeWebhook('delta-1200-08122026', 'New PR', null, 'poll'));
+  enqueueWebhook(polled, makeWebhook('ember-1200-08122026', 'Hook'));
+  assert.equal(takeQueuedWebhook(polled)?.source, 'poll');
+  assert.equal(takeQueuedWebhook(polled)?.source, 'request');
+  assert.deepEqual(fs.readdirSync(path.join(tmp, 'state', 'queue', 'polled')), []);
+});
+
 test('a new run id is never the id of a queued webhook', () => {
   const now = new Date(2026, 11, 3, 12, 15);
   const queued = RUN_ID_WORDS.slice(0, 100).map(word => `${word}-1215-03122026`);

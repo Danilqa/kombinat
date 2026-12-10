@@ -7,12 +7,12 @@
 ## ✨ Features
 
 - **Routines in git.** One markdown file each, live within 5 minutes of the merge. Start from a template on the dashboard.
-- **Schedule or webhook.** Cron, once at a time you pick, or a request from Linear, GitHub or any other app.
+- **Schedule, polling or webhook.** Cron, once at a time you pick, or a request from Linear, GitHub or any other app.
 - **Any agent.** Claude Code, Codex or any other CLI.
 - **Your setup.** Your logins, skills, MCP servers, browser and `CLAUDE.md`.
 - **No API bill.** Runs on your subscription.
 - **Several subscriptions.** Run routines on more than one Claude or Codex login at once, such as work and personal.
-- **Insights.** Monitor your token spending.
+- **Insights.** Monitor your token spending, and the numbers your routines report, such as pull requests opened.
 - **Waits out limits.** A run that hits a Claude usage limit continues after the reset.
 - **Retries errors.** A run that stops with an error can try again a few minutes later, right where it stopped.
 - **Skips idle runs.** A check command skips a scheduled run when there is nothing to do, so you spend no tokens.
@@ -148,9 +148,13 @@ To update them, see [packages/skills](packages/skills/README.md#install).
 - `before` is an optional shell command that runs first. If it fails or takes more than 3 minutes, the run fails.
 - `after` is an optional shell command that runs last, whatever the outcome, for example to post failures to Slack. It gets the finished run on stdin and cannot change it, see [docs/hooks.md](docs/hooks.md). `routines/defaults.yaml` can give every routine the same one, and `after: false` turns that off, see [Default after hook](docs/hooks.md#default-after-hook).
 - `startsAfter` is another routine whose runs start this one, with their result, see [Chains](#chains).
+- `approval: true` makes a routine with `startsAfter` wait until you approve the result of the run before it, see [Approval](#approval).
 - `enabled: false` keeps the file but stops the schedule.
+- `group` is a name, such as `on-call`, that routines of one job share. The Routines page gets a Group filter that shows the routines of one group at a time, or the routines without a group under No group.
 - `webhook: true` lets other apps start the routine with a request, see [docs/webhook.md](docs/webhook.md).
+- `poll` is an optional shell command that lists items, such as the open pull requests, every `pollMinutes`, and each new item starts a run, for apps that cannot reach your machine with a request, see [docs/webhook.md](docs/webhook.md#polling).
 - `memory: true` keeps notes that carry over between runs, see below. Off by default.
+- `metrics` names the numbers each run reports, such as `pullRequests, issuesFiled`, which Insights adds up, see [Metrics](#metrics).
 
 `kombinat validate` checks every routine file and `routines/defaults.yaml`. It reports settings it does not know, such as `scheduel`, settings set twice, the first wrong value in each file, and a `startsAfter` that names a missing routine or makes a loop. The daemon doesn't warn about unknown or repeated settings. Run `validate` after you edit a routine.
 
@@ -190,6 +194,29 @@ startsWhen: succeeds
 - Routines that start after each other in a loop, such as A after B and B after A, never start this way. `kombinat validate` reports the loop.
 - The routine's page shows Starts after, Then runs and a Chain card with every routine of the chain in order and its last run.
 
+#### Approval
+
+To read a result before the next routine works with it, add `approval: true`:
+
+```markdown
+---
+name: release-notes
+cwd: ~/projects/app
+startsAfter: pr-review-sweep
+approval: true
+---
+```
+
+When a run of `pr-review-sweep` ends as `startsWhen` asks, `release-notes` does not start. The run waits for you on the dashboard's Flows page and in the Inbox, with its result and three choices:
+
+- Approve starts `release-notes` with the result you approved and your note, if you write one, below its prompt. It waits while `release-notes` runs or all slots are taken.
+- Ask for changes sends your note to the run of `pr-review-sweep`, which continues its session. It shows Revising while it works, and its newest answer is then the result you review. A `command` run has no session, so it cannot be asked.
+- Decline starts nothing. The note is optional.
+
+You can approve once the run is done, and only while `release-notes` is enabled. A run that waits for your decision is kept, whatever the run retention says. If you remove `approval` or change `startsAfter` while a result waits, that result is dropped and starts nothing.
+
+Approval keeps a routine from starting by itself. It does not lock the routine: Run now, its schedule and its webhook still start it, and a program on the same machine can send the decision to the dashboard, see [Security](docs/security.md).
+
 ### Accounts
 
 With a work and a personal Claude or Codex login, give each routine the one it should use, so home routines don't use up the work plan:
@@ -208,6 +235,22 @@ Each account has its own plan. The dashboard's header shows how much of each is 
 With `memory: true`, a `claude` or `codex` routine keeps notes for its next runs, such as the issues it filed, how to sign in to the app and where to start next time. Kombinat adds the notes to the prompt of each run, and the agent ends its last message with the updated notes, which Kombinat saves. Replies to a run get the notes as they are now and can update them too.
 
 The routine's Memory tab in the dashboard shows the notes and the run that changed them last. Edit them to tell the next run something, or Clear them to start fresh. If you save notes while a run is at work, your notes win over the ones that run ends with. The notes stay on this machine in `~/.kombinat/memory/<routine>.md`, not in git, and can be up to 20,000 characters.
+
+### Metrics
+
+A run's status says whether the agent finished, not what it got done. With `metrics`, each run also reports numbers that you name:
+
+```yaml
+metrics: pullRequests, issuesFiled
+```
+
+Kombinat asks the agent to end its last message with those numbers, saves them with the run and takes them out of the message. Say in the prompt what each one counts when its name does not.
+
+- The run's page lists them, and the Insights page and the routine's page chart them per day and add them up over the last 7 or 30 days, next to the days before.
+- The `after` hook and `kombinat run` get them as `metrics` in the run's JSON, and `GET /api/insights` the sums.
+- A name holds letters, digits and `_` and starts with a letter. A routine has at most 12.
+- A number that the agent left out, or a value that is not a number, is not saved. A run that failed before its last message has none.
+- Replies to a run do not change its numbers.
 
 ### Agents
 
@@ -244,7 +287,7 @@ A setting the agent does not support fails validation.
 
 ## 🪝 Webhooks
 
-A routine with `webhook: true` also runs when another app, such as Linear or GitHub, sends it a request. The request body goes into the prompt, an optional `webhookGate` command checks and filters requests, and requests that arrive while the routine runs wait in a queue. The gate can also tie requests to a conversation, so that follow-ups, such as messages to a Linear agent, continue the run that the first request started. See [docs/webhook.md](docs/webhook.md).
+A routine with `webhook: true` also runs when another app, such as Linear or GitHub, sends it a request. The request body goes into the prompt, an optional `webhookGate` command checks and filters requests, and requests that arrive while the routine runs wait in a queue. The gate can also tie requests to a conversation, so that follow-ups, such as messages to a Linear agent, continue the run that the first request started. When the app cannot reach your machine, a `poll` command takes the webhook's place: it lists the app's items, and each new one starts a run. See [docs/webhook.md](docs/webhook.md).
 
 ## 🎉 Updating
 

@@ -2,12 +2,11 @@ import fs from 'node:fs';
 
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
-import { createRunId } from 'domains/run/utils';
+import { createRunId } from 'domains/run/run-id';
+import { MINUTE_MS } from 'utils/date-time';
 
 import { listRoutineQueuedRuns } from './queued-runs';
 import { getQueuedWebhookRunId, getRunsDir, getWebhookQueueDir } from './storage';
-
-const MINUTE_MS = 60_000;
 
 let issuedMinute: number | null = null;
 const issuedIds = new Set<RunId>();

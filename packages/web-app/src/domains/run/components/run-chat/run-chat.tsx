@@ -1,0 +1,77 @@
+import { useRef } from 'react';
+import {
+  FindBar,
+  Spinner,
+  useDebouncedValue,
+  useStickToBottom,
+  useTextSearch,
+} from 'design-system';
+import { Box, HStack, Text } from 'design-system/primitives';
+import { getAgentLabel } from 'domains/agent/utils';
+import { checkCanMessageRun } from 'domains/run/messages';
+import { checkIsRunActive } from 'domains/run/status';
+import type { RunWithTranscript } from 'domains/run/types';
+import { TranscriptList } from '@web-app/domains/transcript/components';
+import { RunMessageForm } from './run-message-form';
+
+const SEARCH_DELAY_MS = 150;
+
+interface RunChatProps extends RunWithTranscript {
+  searchValue: string | null;
+  onSearchValueChange: (value: string) => void;
+  onSearchClose: () => void;
+}
+
+export function RunChat({
+  run,
+  transcript,
+  searchValue,
+  onSearchValueChange,
+  onSearchClose,
+}: RunChatProps) {
+  const stickToBottom = useStickToBottom(transcript.eventCount);
+  const transcriptRef = useRef<HTMLDivElement>(null);
+  const debouncedSearch = useDebouncedValue(searchValue?.trim() ?? '', SEARCH_DELAY_MS);
+  const search = searchValue === null ? '' : debouncedSearch;
+  const textSearch = useTextSearch(transcriptRef, search);
+
+  return (
+    <Box className="space-y-6">
+      {searchValue !== null && (
+        <HStack surface="page" justify="end" className="sticky top-below-headers z-sticky py-2">
+          <FindBar
+            label="Search the transcript"
+            value={searchValue}
+            matchCount={search === searchValue.trim() ? textSearch.count : null}
+            current={textSearch.current}
+            onValueChange={onSearchValueChange}
+            onMove={textSearch.move}
+            onClose={onSearchClose}
+          />
+        </HStack>
+      )}
+      <Box ref={transcriptRef}>
+        <TranscriptList
+          items={transcript.items}
+          isRunning={checkIsRunActive(run)}
+          search={search}
+        />
+      </Box>
+      {run.replyPid !== null && (
+        <HStack role="status" variant="body-sm" tone="muted" align="center" gap="2">
+          <Spinner />
+          {getAgentLabel(run.agent)} is replying
+        </HStack>
+      )}
+      <Box surface="fade-up" className="sticky bottom-0 z-raised pt-6 pb-safe-4">
+        {checkCanMessageRun(run) ? (
+          <RunMessageForm run={run} onSent={stickToBottom} />
+        ) : (
+          <Text as="p" variant="body-sm" tone="muted">
+            This run has no agent session to continue.
+          </Text>
+        )}
+      </Box>
+    </Box>
+  );
+}

@@ -1,17 +1,14 @@
 import { isMatching, match } from 'ts-pattern';
+import { getUsageLimitLabel } from 'domains/agent/plan-usage';
 
-import type { BlockedAction, RunRecord, RunRetry, RunWorktree } from 'domains/run/types';
-import {
-  checkIsWaitingForSlot,
-  formatTokens,
-  getBlockedLabel,
-  getRunDurationMs,
-  getTokenTotal,
-  getTriggerLabel,
-  getWorktreeBaseStep,
-  getWorktreeChangesLabel,
-} from 'domains/run/utils';
-import { getUsageLimitLabel, toPreview } from 'domains/transcript/utils';
+import { getBlockedLabel } from 'domains/run/blocked-actions';
+import { getMetricsLabel } from 'domains/run/metrics';
+import { checkIsWaitingForSlot, getRunDurationMs, getTriggerLabel } from 'domains/run/status';
+import { formatTokens, getTokenTotal } from 'domains/run/tokens';
+import type { BlockedAction, RunRecord, RunWorktree } from 'domains/run/types';
+import { getWorktreeBaseStep, getWorktreeChangesLabel } from 'domains/run/worktree';
+import type { RunRetry } from 'domains/transcript/types';
+import { toPreview } from 'domains/transcript/utils';
 import { formatDuration } from 'utils/date-time';
 
 import { toContent } from '../../page-content';
@@ -166,6 +163,9 @@ export function runHeaderLines(
       label: 'tokens',
       value: [text(run.tokens === null ? '-' : formatTokens(getTokenTotal(run.tokens)))],
     },
+    ...(run.metrics === null
+      ? []
+      : [{ label: 'metrics', value: [text(getMetricsLabel(run.metrics))], isWide: true }]),
     { label: 'agent', value: [text(run.agent, S.cyan)] },
     { label: 'model', value: [text(run.model ?? '-', S.blue)] },
     { label: 'exit code', value: [text(String(run.exitCode ?? '-'))] },

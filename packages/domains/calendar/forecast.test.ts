@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { accountNameSchema, type AccountName } from '../agent/ids';
-import type { AgentName } from '../agent/types';
-import type { PlanUsage } from '../daemon/types';
+import type { AgentName, PlanUsage } from '../agent/types';
 import { routineNameSchema } from '../routine/ids';
 import { runIdSchema } from '../run/ids';
 import { makeRunRecord } from '../run/mocks';

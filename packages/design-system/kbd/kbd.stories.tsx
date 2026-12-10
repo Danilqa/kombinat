@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Kbd } from './kbd';
+import { Grid, Text } from '../primitives';
 
 const meta = {
   title: 'Components/Kbd',
@@ -15,23 +16,31 @@ export const Default: Story = {};
 
 export const Shortcuts: Story = {
   render: () => (
-    <dl className="grid w-fit grid-cols-[auto_auto] items-center gap-x-6 gap-y-2 text-body text-fg-secondary">
-      <dt>Search</dt>
-      <dd>
+    <Grid
+      as="dl"
+      variant="body"
+      tone="secondary"
+      align="center"
+      gapX="6"
+      gapY="2"
+      className="w-fit grid-cols-[auto_auto]"
+    >
+      <Text as="dt">Search</Text>
+      <Text as="dd">
         <Kbd>⌘K</Kbd>
-      </dd>
-      <dt>Next day</dt>
-      <dd>
+      </Text>
+      <Text as="dt">Next day</Text>
+      <Text as="dd">
         <Kbd>J</Kbd>
-      </dd>
-      <dt>Previous day</dt>
-      <dd>
+      </Text>
+      <Text as="dt">Previous day</Text>
+      <Text as="dd">
         <Kbd>K</Kbd>
-      </dd>
-      <dt>Today</dt>
-      <dd>
+      </Text>
+      <Text as="dt">Today</Text>
+      <Text as="dd">
         <Kbd>T</Kbd>
-      </dd>
-    </dl>
+      </Text>
+    </Grid>
   ),
 };

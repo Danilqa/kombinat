@@ -46,7 +46,7 @@ function CollapsibleContent({ className, children, ...props }: CollapsibleConten
       className={cn('group/collapsible-content', className)}
       {...props}
     >
-      <div className="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-200 ease-out-quint group-data-[state=closed]/collapsible-content:invisible group-data-[state=closed]/collapsible-content:grid-rows-[0fr]">
+      <div className="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-md ease-out-quint group-data-[state=closed]/collapsible-content:invisible group-data-[state=closed]/collapsible-content:grid-rows-[0fr]">
         <div className="min-h-0 overflow-hidden">{hasOpened && children}</div>
       </div>
     </CollapsiblePrimitive.Content>

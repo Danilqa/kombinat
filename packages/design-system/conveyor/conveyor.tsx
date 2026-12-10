@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { Icon } from '../icon';
 import { cn } from '../utils';
 
 interface ConveyorItem {
@@ -16,8 +17,7 @@ interface ConveyorProps {
 const SPEED_PX_PER_S = 36;
 const ROLLERS = Array.from({ length: 40 }, (_, index) => index);
 const COPIES = [0, 1];
-const PAUSABLE_ANIMATION_CLASS =
-  'group-hover:[animation-play-state:paused] motion-reduce:animate-none';
+const PAUSABLE_ANIMATION_CLASS = 'group-hover:paused motion-reduce:animate-none';
 
 function Roller() {
   return (
@@ -27,7 +27,7 @@ function Roller() {
       stroke="currentColor"
       strokeWidth="1"
       className={cn(
-        'size-3.5 shrink-0 animate-conveyor-roller text-line-strong',
+        'icon-sm shrink-0 animate-conveyor-roller text-line-strong',
         PAUSABLE_ANIMATION_CLASS,
       )}
     >
@@ -68,12 +68,12 @@ export function Conveyor({ label, items, className }: ConveyorProps) {
             className="flex shrink-0 flex-col"
           >
             <ul aria-label={copy === 0 ? label : undefined} className="flex gap-2 pr-2">
-              {items.map(({ icon: Icon, label: itemLabel }) => (
+              {items.map(({ icon, label: itemLabel }) => (
                 <li
                   key={itemLabel}
                   className="flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 text-body-sm whitespace-nowrap text-fg-muted"
                 >
-                  <Icon aria-hidden="true" className="size-3.5 text-fg-faint" />
+                  <Icon icon={icon} size="sm" tone="faint" />
                   {itemLabel}
                 </li>
               ))}

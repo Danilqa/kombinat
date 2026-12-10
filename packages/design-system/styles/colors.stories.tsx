@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Box, Text, Grid } from '../primitives';
 
 interface Swatch {
   name: string;
@@ -20,6 +21,10 @@ const GROUPS: SwatchGroup[] = [
       { name: 'overlay', className: 'bg-overlay' },
       { name: 'hover', className: 'bg-hover' },
       { name: 'pressed', className: 'bg-pressed' },
+      { name: 'scrim', className: 'bg-scrim' },
+      { name: 'glass', className: 'bg-glass' },
+      { name: 'glass-light', className: 'bg-glass-light' },
+      { name: 'shade', className: 'bg-shade' },
     ],
   },
   {
@@ -52,6 +57,7 @@ const GROUPS: SwatchGroup[] = [
       { name: 'warning-soft', className: 'bg-warning-soft' },
       { name: 'info-soft', className: 'bg-info-soft' },
       { name: 'neutral-soft', className: 'bg-neutral-soft' },
+      { name: 'info-line', className: 'bg-info-line' },
     ],
   },
   {
@@ -60,27 +66,32 @@ const GROUPS: SwatchGroup[] = [
       { name: 'brand-violet', className: 'bg-brand-violet' },
       { name: 'brand-pink', className: 'bg-brand-pink' },
       { name: 'brand-peach', className: 'bg-brand-peach' },
+      { name: 'brand-flow', className: 'bg-brand-flow' },
     ],
   },
 ];
 
 function Palette() {
   return (
-    <div className="space-y-8">
+    <Box className="space-y-8">
       {GROUPS.map(group => (
-        <section key={group.title}>
-          <h2 className="mb-3 text-title-sm text-fg">{group.title}</h2>
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4">
+        <Box as="section" key={group.title}>
+          <Text as="h2" variant="title-sm" tone="fg" className="mb-3">
+            {group.title}
+          </Text>
+          <Grid as="ul" gap="4" className="grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]">
             {group.swatches.map(swatch => (
-              <li key={swatch.name} className="space-y-1.5">
-                <div className={`h-14 rounded-lg border border-line-strong ${swatch.className}`} />
-                <code className="font-mono text-body-sm text-fg-secondary">{swatch.name}</code>
-              </li>
+              <Box key={swatch.name} as="li" className="space-y-1.5">
+                <Box className={`h-14 rounded-lg border border-line-strong ${swatch.className}`} />
+                <Text as="code" font="mono" variant="body-sm" tone="secondary">
+                  {swatch.name}
+                </Text>
+              </Box>
             ))}
-          </ul>
-        </section>
+          </Grid>
+        </Box>
       ))}
-    </div>
+    </Box>
   );
 }
 

@@ -9,6 +9,7 @@ import { routineNameSchema } from 'domains/routine/ids';
 import { runIdSchema, type RunId } from 'domains/run/ids';
 import { runTriggerSchema } from 'domains/run/schemas';
 import type { RunTrigger } from 'domains/run/types';
+import { getRoutineNextRunAt } from 'domains/scheduler/utils';
 import { runTui } from 'tui';
 import { describeCron } from 'utils/cron';
 
@@ -17,7 +18,6 @@ import { ROUTINE_DEFAULTS_FILE } from './domains/routine/constants';
 import { getRoutine, listRoutineFiles, loadRoutines } from './domains/routine/storage';
 import {
   buildRoutine,
-  getNextRun,
   listChainProblems,
   listRoutineDefaultsProblems,
   listRoutineProblems,
@@ -156,7 +156,7 @@ function listRoutines(): void {
         `${routine.enabled ? '●' : '○'} ${routine.name.padEnd(28)}`,
         routine.agent.padEnd(8),
         when.padEnd(32),
-        `next ${formatTime(getNextRun(routine)).padEnd(22)}`,
+        `next ${formatTime(getRoutineNextRunAt(routine, [], new Date())).padEnd(22)}`,
         `last ${last ? `${last.status} ${formatTime(last.startedAt)}` : '-'}`,
       ].join(' '),
     );

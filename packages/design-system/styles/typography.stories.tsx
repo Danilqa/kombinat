@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Grid, Box, Text } from '../primitives';
 
 interface TextStyle {
   name: string;
@@ -6,6 +7,7 @@ interface TextStyle {
 }
 
 const TEXT_STYLES: TextStyle[] = [
+  { name: 'display', className: 'text-display' },
   { name: 'title-lg', className: 'text-title-lg' },
   { name: 'title-md', className: 'text-title-md' },
   { name: 'title-sm', className: 'text-title-sm' },
@@ -19,18 +21,26 @@ const TEXT_STYLES: TextStyle[] = [
 
 function TypeScale() {
   return (
-    <dl className="grid grid-cols-[8rem_1fr] items-baseline gap-x-6 gap-y-4">
+    <Grid as="dl" align="baseline" gapX="6" gapY="4" className="grid-cols-[8rem_1fr]">
       {TEXT_STYLES.map(style => (
-        <div key={style.name} className="contents">
-          <dt className="font-mono text-body-sm text-fg-muted">{style.name}</dt>
-          <dd className={`text-fg ${style.className}`}>Run agents on a schedule or webhook</dd>
-        </div>
+        <Box key={style.name} className="contents">
+          <Text as="dt" font="mono" variant="body-sm" tone="muted">
+            {style.name}
+          </Text>
+          <Text as="dd" className={`text-fg ${style.className}`}>
+            Run agents on a schedule or webhook
+          </Text>
+        </Box>
       ))}
-      <div className="contents">
-        <dt className="font-mono text-body-sm text-fg-muted">font-mono</dt>
-        <dd className="font-mono text-body text-fg">0 9 * * 1 · routines/weekly-report.md</dd>
-      </div>
-    </dl>
+      <Box className="contents">
+        <Text as="dt" font="mono" variant="body-sm" tone="muted">
+          font-mono
+        </Text>
+        <Text as="dd" font="mono" variant="body" tone="fg">
+          0 9 * * 1 · routines/weekly-report.md
+        </Text>
+      </Box>
+    </Grid>
   );
 }
 

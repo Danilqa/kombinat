@@ -2,8 +2,9 @@ import { spawn } from 'node:child_process';
 
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
+import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
-import { checkIsRunActive } from 'domains/run/utils';
+import { MINUTE_MS } from 'utils/date-time';
 
 import { config, getCliArgs } from '../../config';
 import type { ChatMessage } from './event-log';
@@ -15,7 +16,7 @@ import type { RunOptions } from './runner';
 import { listRuns, readRunRecord, writeRunRecord } from './storage';
 import { createUniqueRunId } from './unique-run-id';
 
-const PENDING_START_MS = HOOK_TIMEOUT_MS + 60_000;
+const PENDING_START_MS = HOOK_TIMEOUT_MS + MINUTE_MS;
 
 interface PendingStart {
   routine: RoutineName;

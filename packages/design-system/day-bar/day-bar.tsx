@@ -1,19 +1,41 @@
 import { useState } from 'react';
 import { Tooltip } from '../tooltip';
-import { cn } from '../utils';
+import { tv } from '../utils';
+
+export type DayBarTone = 'strong' | 'faint' | 'negative';
+
+type DayBarSize = 'small' | 'medium' | 'large';
 
 export interface DayBarSegment {
   value: number;
-  className: string;
+  tone: DayBarTone;
 }
+
+const dayBarVariants = tv({
+  slots: {
+    bar: 'flex w-full cursor-default flex-col-reverse gap-px rounded-sm',
+    segment: 'w-full rounded-sm',
+  },
+  variants: {
+    size: {
+      small: { bar: 'h-16' },
+      medium: { bar: 'h-20' },
+      large: { bar: 'h-32' },
+    },
+    tone: {
+      strong: { segment: 'bg-fg' },
+      faint: { segment: 'bg-fg-faint' },
+      negative: { segment: 'bg-negative' },
+    },
+  },
+});
 
 interface DayBarProps {
   label: string;
-  // Bottom first, each with a className of its own.
   segments: DayBarSegment[];
   maxTotal: number;
   caption: string | null;
-  className?: string;
+  size?: DayBarSize;
   tabIndex?: number;
 }
 
@@ -22,7 +44,7 @@ export function DayBar({
   segments,
   maxTotal,
   caption,
-  className,
+  size = 'small',
   tabIndex = 0,
 }: DayBarProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -42,10 +64,7 @@ export function DayBar({
             role="img"
             aria-label={label}
             tabIndex={tabIndex}
-            className={cn(
-              'flex h-16 w-full cursor-default flex-col-reverse gap-px rounded-sm',
-              className,
-            )}
+            className={dayBarVariants({ size }).bar()}
           >
             {total === 0 ? (
               <div className="h-0.5 w-full rounded-sm bg-line-strong" />
@@ -54,8 +73,8 @@ export function DayBar({
                 .filter(segment => segment.value > 0)
                 .map(segment => (
                   <div
-                    key={segment.className}
-                    className={cn('w-full rounded-sm', segment.className)}
+                    key={segment.tone}
+                    className={dayBarVariants({ tone: segment.tone }).segment()}
                     style={{ height: `max(${(segment.value / maxTotal) * 100}%, 2px)` }}
                   />
                 ))

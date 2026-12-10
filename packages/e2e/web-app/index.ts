@@ -43,3 +43,5 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 });
 
 export { expect } from '@playwright/test';
+export type { Kombinat } from './fixtures/kombinat';
+export type { Page } from '@playwright/test';

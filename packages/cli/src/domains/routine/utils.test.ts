@@ -6,8 +6,6 @@ import { routineNameSchema } from 'domains/routine/ids';
 
 import {
   buildRoutine,
-  describeSchedule,
-  getNextRun,
   listChainProblems,
   listRoutineDefaultsProblems,
   listRoutineProblems,
@@ -169,6 +167,28 @@ test('a webhook gate needs the webhook', () => {
   );
 });
 
+test('a poll needs no webhook, and its minutes need the poll', () => {
+  const polled = buildRoutine('/tmp/demo.md', routineFile('poll: node scripts/list.mjs'));
+  assert.equal(polled.poll, 'node scripts/list.mjs');
+  assert.equal(polled.pollMinutes, 5);
+  assert.equal(polled.webhook, false);
+  const paced = routineFile('poll: list.mjs\npollMinutes: 1');
+  assert.equal(buildRoutine('/tmp/demo.md', paced).pollMinutes, 1);
+  const unpolled = buildRoutine('/tmp/demo.md', routineFile('webhook: true'));
+  assert.equal(unpolled.poll, null);
+  assert.equal(unpolled.pollMinutes, null);
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('pollMinutes: 5')),
+    /pollMinutes needs poll/,
+  );
+  for (const minutes of ['0', '1.5', '-2', 'often']) {
+    assert.throws(
+      () => buildRoutine('/tmp/demo.md', routineFile(`poll: list.mjs\npollMinutes: ${minutes}`)),
+      /\/tmp\/demo\.md: pollMinutes must be a (whole )?number/,
+    );
+  }
+});
+
 test('a check needs a schedule', () => {
   const checked = buildRoutine(
     '/tmp/demo.md',
@@ -178,6 +198,44 @@ test('a check needs a schedule', () => {
   assert.throws(
     () => buildRoutine('/tmp/demo.md', routineFile('schedule: manual\ncheck: exit 78')),
     /check runs only at scheduled times, add a schedule or remove check/,
+  );
+});
+
+test('metrics are the names of the numbers a run reports, separated by commas', () => {
+  assert.deepEqual(buildRoutine('/tmp/demo.md', routineFile('schedule: manual')).metrics, []);
+  assert.deepEqual(
+    buildRoutine('/tmp/demo.md', routineFile('metrics: pullRequests, issues_filed,tests2')).metrics,
+    ['pullRequests', 'issues_filed', 'tests2'],
+  );
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('metrics: pullRequests, issues filed')),
+    /\/tmp\/demo\.md: metrics must be names of letters, digits and _ that start with a letter, separated by commas, got issues filed/,
+  );
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('metrics: fixed, fixed')),
+    /metrics names fixed more than once/,
+  );
+  const many = Array.from({ length: 13 }, (_, index) => `metric${index}`).join(', ');
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile(`metrics: ${many}`)),
+    /metrics holds at most 12 names/,
+  );
+});
+
+test('a group is a lowercase kebab-case name, and not one that the dashboard shows on its own', () => {
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile('schedule: manual')).group, null);
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile('group: skill-loop')).group, 'skill-loop');
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('group: Skill loop')),
+    /\/tmp\/demo\.md: group must be lowercase kebab-case/,
+  );
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('group: all')),
+    /group cannot be all, which shows every routine/,
+  );
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('group: none')),
+    /group cannot be none, which shows the routines without a group/,
   );
 });
 
@@ -227,21 +285,6 @@ test('manual routines have no schedule', () => {
     '---\nname: demo\nschedule: manual\ncwd: /tmp\n---\nHello',
   );
   assert.equal(r.schedule, null);
-});
-
-test('the schedule gives the routine its label and its next run', () => {
-  const now = new Date('2026-09-30T10:00:00');
-  const weekdays = buildRoutine('/tmp/demo.md', routineFile('schedule: 0 8 * * 1-5'));
-  assert.equal(describeSchedule(weekdays), 'Weekdays at 08:00');
-  assert.equal(getNextRun(weekdays, now), new Date('2026-10-01T08:00:00').toISOString());
-  const manual = buildRoutine('/tmp/demo.md', routineFile('schedule: manual'));
-  assert.equal(describeSchedule(manual), 'Manual');
-  assert.equal(getNextRun(manual, now), null);
-  const disabled = buildRoutine(
-    '/tmp/demo.md',
-    routineFile('schedule: 0 8 * * 1-5\nenabled: false'),
-  );
-  assert.equal(getNextRun(disabled, now), null);
 });
 
 test('rejects mismatching names and bad cron', () => {
@@ -424,6 +467,31 @@ test('startsWhen needs startsAfter, and both need values a routine file can have
   assert.throws(
     () => buildRoutine('/tmp/demo.md', routineFile('startsAfter: Night Tasks')),
     /startsAfter must be the name of a routine/,
+  );
+});
+
+test('a chained routine waits for approval only when the frontmatter turns it on', () => {
+  const chained = buildRoutine('/tmp/demo.md', routineFile('startsAfter: night-tasks'));
+  assert.equal(chained.approval, false);
+  const gated = buildRoutine(
+    '/tmp/demo.md',
+    routineFile('startsAfter: night-tasks\nstartsWhen: has-findings\napproval: true'),
+  );
+  assert.deepEqual(
+    [gated.startsAfter, gated.startsWhen, gated.approval],
+    ['night-tasks', 'has-findings', true],
+  );
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile('approval: false')).approval, false);
+});
+
+test('approval needs startsAfter and is true or false', () => {
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('approval: true')),
+    /approval needs startsAfter/,
+  );
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('startsAfter: night-tasks\napproval: yes')),
+    /approval must be true or false/,
   );
 });
 

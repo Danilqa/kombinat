@@ -6,9 +6,9 @@ import { releaseVersionSchema } from 'domains/release/ids';
 import { routineNameSchema } from 'domains/routine/ids';
 import type { RoutineDetail, RoutineSummary } from 'domains/routine/types';
 import { runIdSchema } from 'domains/run/ids';
+import { compareRunsByNewest, decodeRunsCursor, paginateRuns } from 'domains/run/runs-page';
 import type { RunRecord } from 'domains/run/types';
 import type { Settings } from 'domains/settings/types';
-import { compareRunsByNewest, decodeRunsCursor, paginateRuns } from 'domains/run/utils';
 import type { Transcript } from 'domains/transcript/types';
 import { webhookCallIdSchema } from 'domains/webhook/ids';
 
@@ -50,6 +50,7 @@ function makeRun(routine: string, id: string, overrides: Partial<RunRecord> = {}
     blockedActions: [],
     memorySentAt: null,
     worktree: null,
+    metrics: null,
     ...overrides,
   };
 }
@@ -62,8 +63,11 @@ function makeRoutine(name: string, overrides: Partial<RoutineSummary> = {}): Rou
     scheduleHuman: 'Hourly at :10, 07:00-22:59',
     nextRunAt: '2026-10-06T12:10:00Z',
     enabled: true,
+    group: null,
     webhook: false,
     webhookGate: null,
+    poll: null,
+    pollMinutes: null,
     check: null,
     queuedWebhooks: 0,
     agent: 'claude',
@@ -86,8 +90,10 @@ function makeRoutine(name: string, overrides: Partial<RoutineSummary> = {}): Rou
     lastSkip: null,
     tokenUsage: null,
     memory: false,
+    metrics: [],
     startsAfter: null,
     startsWhen: null,
+    approval: false,
     ...overrides,
   };
 }
@@ -767,6 +773,7 @@ test('the routine page names the routine it starts after and the ones it then ru
     scheduleHuman: 'Manual',
     startsAfter,
     startsWhen: startsAfter === null ? null : ('has-findings' as const),
+    approval: false,
     lastRun: null,
   });
   const { app, press } = await makeApp({
@@ -774,8 +781,37 @@ test('the routine page names the routine it starts after and the ones it then ru
     chain: [link(smokeTest, null), link(onCall, smokeTest), link(notes, onCall)],
   });
   const routineScreen = await press('enter');
-  assert.match(routineScreen, /after\s+smoke-test, when it fails/);
-  assert.match(routineScreen, /then\s+release-notes, when it has findings/);
+  assert.match(routineScreen, /after\s+smoke-test, when it fails\s/);
+  assert.match(routineScreen, /then\s+release-notes, when it has findings\s/);
+  for (const line of app.render(60, 16)) assert.equal(lineWidth(line), 60);
+});
+
+test('the routine page says which routines of the chain wait for approval', async () => {
+  const overview = makeOverview();
+  const smokeTest = routineNameSchema.parse('smoke-test');
+  const onCall = routineNameSchema.parse('on-call-monitoring');
+  const notes = routineNameSchema.parse('release-notes');
+  overview.routines = overview.routines.map(routine => ({
+    ...routine,
+    startsAfter: routine.name === onCall ? smokeTest : null,
+    startsWhen: routine.name === onCall ? 'fails' : null,
+    approval: routine.name === onCall,
+  }));
+  const link = (name: typeof onCall, startsAfter: typeof onCall | null) => ({
+    name,
+    scheduleHuman: 'Manual',
+    startsAfter,
+    startsWhen: startsAfter === null ? null : ('succeeds' as const),
+    approval: startsAfter !== null,
+    lastRun: null,
+  });
+  const { app, press } = await makeApp({
+    overview,
+    chain: [link(smokeTest, null), link(onCall, smokeTest), link(notes, onCall)],
+  });
+  const routineScreen = await press('enter');
+  assert.match(routineScreen, /after\s+smoke-test, when it fails, once you approve/);
+  assert.match(routineScreen, /then\s+release-notes, when it succeeds, once you approve/);
   for (const line of app.render(60, 16)) assert.equal(lineWidth(line), 60);
 });
 
@@ -789,6 +825,7 @@ test('the webhooks tab lists the calls of a routine with what each did', async (
     receivedAt: '2026-10-06T11:55:00Z',
     outcome: 'started' as const,
     status: 200,
+    source: 'request' as const,
     runId: runIdSchema.parse('20261006T115500Z-wh01'),
     reason: null,
     bytes: 23,
@@ -809,16 +846,25 @@ test('the webhooks tab lists the calls of a routine with what each did', async (
         preview: '',
       },
       call,
+      {
+        ...call,
+        id: webhookCallIdSchema.parse('001791280000001'),
+        receivedAt: '2026-10-06T11:50:00Z',
+        source: 'poll',
+        bytes: 8,
+        preview: '{"pr":7}',
+      },
     ],
   });
   await press('j', 'enter');
   const tab = await press('[');
-  assert.match(tab, /Webhooks 2/);
+  assert.match(tab, /Webhooks 3/);
   assert.match(
     tab,
     /2m ago\s+401\s+Rejected by the gate\s+0 B\s+▌\s+exited with 1: bad signature\s+▌\s+empty body/,
   );
   assert.match(tab, /5m ago\s+200\s+Started a run\s+23 B\s+▌\s+\{"alert":"api is slow"\}/);
+  assert.match(tab, /10m ago\s+Polled\s+Started a run\s+8 B\s+▌\s+\{"pr":7\}/);
 });
 
 test('the memory tab shows the notes of a routine and the run that changed them', async () => {

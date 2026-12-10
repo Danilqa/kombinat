@@ -4,13 +4,16 @@ import path from 'node:path';
 import { pipeline } from 'node:stream';
 import zlib from 'node:zlib';
 
+import { API_STREAM_ROUTES } from 'domains/api/routes';
 import { getErrorMessage } from 'utils/error';
+import { fail, type ApiResponse } from 'utils/response';
+import { getRoutePath, toPathSegments } from 'utils/route';
 
-import { fail } from './api/response';
-import type { ApiContext, ApiResponse } from './api/response';
+import type { ApiContext } from './api/response';
 import { routeApi } from './api/routes';
 import { config } from './config';
-import { deleteExpiredRuns, startCleanup } from './domains/run/retention';
+import { deleteExpiredRunsOutsideReview } from './domains/approval/retention';
+import { startCleanup } from './domains/run/retention';
 import { deleteExpiredWebhookCalls } from './domains/webhook/call-log';
 import { startLiveUpdates } from './features/live-updates/live-updates';
 import { startCpuSampling } from './features/machine-usage/machine-usage';
@@ -30,6 +33,8 @@ const MIME: Record<string, string> = {
 const GZIPPED_EXTENSIONS = new Set(['.html', '.js', '.css', '.svg', '.json', '.webmanifest']);
 
 const MAX_BODY_KB = 256;
+
+const EVENTS_ROUTE = API_STREAM_ROUTES.watchDaemonChanges;
 
 function sendJson(res: http.ServerResponse, { status, body }: ApiResponse): void {
   res.writeHead(status, {
@@ -89,6 +94,10 @@ function readBody(req: http.IncomingMessage): Promise<Buffer | null> {
   });
 }
 
+function checkIsEventsRequest(req: http.IncomingMessage, url: URL): boolean {
+  return req.method === EVENTS_ROUTE.method && url.pathname === getRoutePath(EVENTS_ROUTE, {});
+}
+
 async function handleApi(
   req: http.IncomingMessage,
   segments: string[],
@@ -97,17 +106,17 @@ async function handleApi(
   const method = req.method ?? 'GET';
   const { headers } = req;
   if (method === 'GET') {
-    return routeApi([method, segments], {
-      ...context,
-      request: { body: Buffer.alloc(0), headers },
-    });
+    return routeApi(
+      { method, segments },
+      { ...context, request: { body: Buffer.alloc(0), headers } },
+    );
   }
   if (checkIsCrossSite(headers)) {
     return fail(403, 'Requests from other sites cannot change anything');
   }
   const body = await readBody(req);
   if (body === null) return fail(413, `The request body is larger than ${MAX_BODY_KB} KB`);
-  return routeApi([method, segments], { ...context, request: { body, headers } });
+  return routeApi({ method, segments }, { ...context, request: { body, headers } });
 }
 
 export function startServer(log: (line: string) => void): http.Server {
@@ -115,10 +124,11 @@ export function startServer(log: (line: string) => void): http.Server {
   const liveUpdates = startLiveUpdates();
   const server = http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', `http://localhost:${config.port}`);
-    const [root, ...segments] = url.pathname.split('/').filter(Boolean);
+    const segments = toPathSegments(url.pathname);
+    const [root] = segments;
     const respond = async (): Promise<void> => {
       if (root !== 'api') serveStatic(req, res, url);
-      else if (req.method === 'GET' && url.pathname === '/api/events') liveUpdates.follow(req, res);
+      else if (checkIsEventsRequest(req, url)) liveUpdates.follow(req, res);
       else sendJson(res, await handleApi(req, segments, { url, startedAt, log }));
     };
     respond().catch((error: unknown) => {
@@ -131,7 +141,7 @@ export function startServer(log: (line: string) => void): http.Server {
   server.on(
     'close',
     startCleanup(log, [
-      { items: 'runs', deleteExpired: deleteExpiredRuns },
+      { items: 'runs', deleteExpired: deleteExpiredRunsOutsideReview },
       { items: 'webhook calls', deleteExpired: deleteExpiredWebhookCalls },
     ]),
   );

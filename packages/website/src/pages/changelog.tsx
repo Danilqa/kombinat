@@ -1,10 +1,18 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { EmptyState, ErrorState, LoadingState, PageHeader } from 'design-system';
+import {
+  EmptyState,
+  ErrorState,
+  Icon,
+  LoadingState,
+  PageHeader,
+  useScrollSpy,
+} from 'design-system';
+import { Box, Text } from 'design-system/primitives';
 import { DocumentTitle } from 'web-app/layout';
 import { RELEASES_URL } from '../constants';
 import { useChangelog } from '../domains/release/queries';
-import { ReleaseEntry } from '../domains/release/components';
+import { RELEASE_NOTES_SELECTOR, ReleaseEntry, ReleaseRail } from '../domains/release/components';
 
 // Each release renders its markdown, so a long history opens a page at a time to stay quick on phones.
 const PAGE_SIZE = 10;
@@ -13,6 +21,9 @@ export function ChangelogPage() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const lastReleaseRef = useRef<HTMLLIElement>(null);
   const { data, isError, isPending } = useChangelog();
+  const { currentIndex, scrollToSection, containerRef, anchorRef } = useScrollSpy({
+    sectionSelector: RELEASE_NOTES_SELECTOR,
+  });
   const hasOlderReleases = data !== undefined && data.length > visibleCount;
 
   // A new observer reports at once, so a page shorter than the screen keeps filling it.
@@ -31,24 +42,34 @@ export function ChangelogPage() {
     return () => observer.disconnect();
   }, [hasOlderReleases, visibleCount]);
 
+  const showRelease = (index: number) => {
+    setVisibleCount(count => Math.max(count, Math.ceil((index + 1) / PAGE_SIZE) * PAGE_SIZE));
+    scrollToSection(index);
+  };
+
   return (
-    <div>
+    <Box>
       <DocumentTitle title="Changelog" />
       <PageHeader.Root
         title="Changelog"
         aside={
-          <a
+          <Text
             href={RELEASES_URL}
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex items-center gap-0.5 text-body-sm text-fg-muted transition-colors hover:text-fg"
+            as="a"
+            variant="body-sm"
+            tone="muted"
+            hoverTone="fg"
+            className="group inline-flex items-center gap-0.5 transition-colors"
           >
             Release notes on GitHub
-            <ArrowUpRight
-              aria-hidden="true"
-              className="size-3 transition-transform duration-200 ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            <Icon
+              icon={ArrowUpRight}
+              size="xs"
+              className="transition-transform duration-md ease-out-quint group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
-          </a>
+          </Text>
         }
       />
       {isError && (
@@ -59,17 +80,28 @@ export function ChangelogPage() {
         (data.length === 0 ? (
           <EmptyState>No releases yet.</EmptyState>
         ) : (
-          <ol className="divide-y divide-line-faint">
-            {data.slice(0, visibleCount).map((release, index) => (
-              <li
-                key={release.version}
-                ref={index === visibleCount - 1 ? lastReleaseRef : undefined}
-              >
-                <ReleaseEntry release={release} isLatest={index === 0} />
-              </li>
-            ))}
-          </ol>
+          <Box className="lg:grid lg:grid-cols-rail-main lg:gap-x-10">
+            <Box className="sticky top-below-page-header hidden h-reading-rail self-start lg:block">
+              <ReleaseRail
+                releases={data}
+                current={currentIndex}
+                anchorRef={anchorRef}
+                onSelect={showRelease}
+              />
+            </Box>
+            <Box as="ol" ref={containerRef} divider="faint">
+              {data.slice(0, visibleCount).map((release, index) => (
+                <Box
+                  as="li"
+                  key={release.version}
+                  ref={index === visibleCount - 1 ? lastReleaseRef : undefined}
+                >
+                  <ReleaseEntry release={release} isLatest={index === 0} />
+                </Box>
+              ))}
+            </Box>
+          </Box>
         ))}
-    </div>
+    </Box>
   );
 }

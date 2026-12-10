@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Stat } from './stat';
+import { Grid } from '../primitives';
 
 const meta = {
   title: 'Components/Stat',
@@ -7,9 +8,9 @@ const meta = {
   args: { label: 'Used', value: '1.2M', note: 'tokens this week' },
   decorators: [
     Story => (
-      <dl className="grid w-fit grid-cols-3 gap-6">
+      <Grid as="dl" gap="6" className="w-fit grid-cols-3">
         <Story />
-      </dl>
+      </Grid>
     ),
   ],
 } satisfies Meta<typeof Stat>;

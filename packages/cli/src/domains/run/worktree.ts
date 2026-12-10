@@ -7,15 +7,17 @@ import { isMatching, P } from 'ts-pattern';
 
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
+import { checkIsRunActive } from 'domains/run/status';
 import type { ChangedFile, RunRecord, RunWorktree, WorktreeChanges } from 'domains/run/types';
-import { checkIsRunActive, getWorktreeBranch } from 'domains/run/utils';
+import { getWorktreeBranch } from 'domains/run/worktree';
 import { getErrorMessage } from 'utils/error';
+import { MINUTE_MS } from 'utils/date-time';
 
 import { config } from '../../config';
 
 const execFileAsync = promisify(execFile);
 
-const GIT_TIMEOUT_MS = 60_000;
+const GIT_TIMEOUT_MS = MINUTE_MS;
 // Like Claude Code's worktrees, a slow or offline remote falls back to the last fetched branch.
 const FETCH_TIMEOUT_MS = 10_000;
 const LISTED_FILES = 50;

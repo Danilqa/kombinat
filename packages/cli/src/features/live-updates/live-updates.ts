@@ -3,6 +3,7 @@ import type http from 'node:http';
 import path from 'node:path';
 
 import { config } from '../../config';
+import { APPROVALS_FILE } from '../../domains/approval/storage';
 import { NOTIFICATIONS_FILE } from '../../domains/inbox/storage';
 import { QUEUED_RUNS_FILE } from '../../domains/run/queued-runs';
 import { ONE_TIME_RUNS_FILE, readSchedulerState } from '../../domains/scheduler/storage';
@@ -15,6 +16,7 @@ const STATE_ENTRIES = [
   'webhooks',
   'memory',
   'inbox.json',
+  APPROVALS_FILE,
   NOTIFICATIONS_FILE,
   ONE_TIME_RUNS_FILE,
   QUEUED_RUNS_FILE,

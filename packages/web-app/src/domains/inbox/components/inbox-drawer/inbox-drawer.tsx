@@ -1,0 +1,97 @@
+import { CheckCheck, Inbox } from 'lucide-react';
+import { useState } from 'react';
+import { useLocation } from 'react-router';
+import {
+  Badge,
+  Button,
+  Drawer,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  useIsPhone,
+} from 'design-system';
+import { Box, HStack, Text, VStack } from 'design-system/primitives';
+import { checkNeedsDecision } from 'domains/approval/labels';
+import { groupInboxRuns } from 'domains/inbox/groups';
+import { toInboxRunKey } from 'domains/inbox/unread-runs';
+import { useApprovals } from '@web-app/domains/approval/queries';
+import { INBOX_PATH } from '@web-app/paths';
+import { useInbox, useMarkRunsRead } from '../../queries';
+import { ApprovalSection } from './approval-section';
+import { InboxSection } from './inbox-section';
+import { UnreadBadge } from './unread-badge';
+
+export function InboxDrawer() {
+  const { pathname } = useLocation();
+  const { data, error, isPending } = useInbox({ isPolling: true });
+  const markRead = useMarkRunsRead();
+  const isPhone = useIsPhone();
+  const [isOpen, setIsOpen] = useState(false);
+  const approvals = useApprovals({ isPolling: true });
+  const runs = data?.runs ?? [];
+  const waitingApprovals = (approvals.data ?? []).filter(checkNeedsDecision);
+  const count = runs.length + waitingApprovals.length;
+  if (pathname === INBOX_PATH && !isOpen) setIsOpen(true);
+
+  function closeOnPhone() {
+    if (isPhone) setIsOpen(false);
+  }
+
+  return (
+    <Drawer.Root variant="push" open={isOpen} onOpenChange={setIsOpen} modal={isPhone}>
+      <Drawer.Trigger asChild>
+        <Button variant="tertiary" size="icon-medium" isActive={isOpen} className="relative mr-2">
+          <Inbox aria-hidden="true" />
+          <Text className="sr-only">Inbox</Text>
+          {count > 0 && <UnreadBadge count={count} className="absolute -top-1 left-4" />}
+        </Button>
+      </Drawer.Trigger>
+      <Drawer.Content>
+        <Drawer.Header>
+          <HStack align="center" gap="2" className="mr-auto min-w-0">
+            <Drawer.Title>Inbox</Drawer.Title>
+            {count > 0 && (
+              <Badge size="small">
+                {count}
+                <Text className="sr-only"> unread</Text>
+              </Badge>
+            )}
+          </HStack>
+          {runs.length > 0 && (
+            <Button
+              variant="secondary"
+              size="small"
+              tapArea="around"
+              disabled={markRead.isPending}
+              onClick={() => markRead.mutate(runs.map(toInboxRunKey))}
+            >
+              <CheckCheck aria-hidden="true" />
+              Mark all as read
+            </Button>
+          )}
+          <Drawer.Close />
+        </Drawer.Header>
+        <Drawer.Body>
+          <Box className="px-4 pt-4 empty:hidden">
+            {error && <ErrorState message={error.message} />}
+            {markRead.error && <ErrorState message={markRead.error.message} />}
+          </Box>
+          <VStack justify="center" className="min-h-full px-8 empty:hidden">
+            {isPending && <LoadingState />}
+            {data && count === 0 && !approvals.isPending && (
+              <EmptyState>
+                You are all caught up. New runs show up here when they finish.
+              </EmptyState>
+            )}
+          </VStack>
+          {waitingApprovals.length > 0 && (
+            <ApprovalSection approvals={waitingApprovals} onApprovalClick={closeOnPhone} />
+          )}
+          {groupInboxRuns(runs).map(section => (
+            <InboxSection key={section.group} section={section} onRunClick={closeOnPhone} />
+          ))}
+        </Drawer.Body>
+      </Drawer.Content>
+    </Drawer.Root>
+  );
+}

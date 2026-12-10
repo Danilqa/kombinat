@@ -12,8 +12,8 @@ function CommandContent() {
   return (
     <>
       <Command.Input placeholder="Search routines and runs" />
+      <Command.Empty>Nothing found</Command.Empty>
       <Command.List>
-        <Command.Empty>Nothing found</Command.Empty>
         <Command.Group heading="Routines">
           {ROUTINES.map(routine => (
             <Command.Item key={routine}>
@@ -74,9 +74,8 @@ export const Loading: Story = {
       className="max-w-xl overflow-hidden rounded-xl border border-line bg-surface"
     >
       <Command.Input placeholder="Search routines and runs" value="report" />
-      <Command.List>
-        <Command.Loading>Searching the runs…</Command.Loading>
-      </Command.List>
+      <Command.Loading>Searching the runs…</Command.Loading>
+      <Command.List />
     </Command.Root>
   ),
 };
@@ -99,4 +98,30 @@ function CommandDialogDemo() {
 
 export const Dialog: Story = {
   render: () => <CommandDialogDemo />,
+};
+
+export const NoResults: Story = {
+  render: args => (
+    <Command.Root
+      {...args}
+      shouldFilter={false}
+      className="max-w-xl overflow-hidden rounded-xl border border-line bg-surface"
+    >
+      <Command.Input placeholder="Search routines and runs" value="zebra" />
+      <Command.Empty>No results for “zebra”</Command.Empty>
+      <Command.List />
+    </Command.Root>
+  ),
+};
+
+export const Small: Story = {
+  render: args => (
+    <Command.Root
+      {...args}
+      size="small"
+      className="max-w-xs overflow-hidden rounded-lg border border-line bg-raised"
+    >
+      <CommandContent />
+    </Command.Root>
+  ),
 };

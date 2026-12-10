@@ -41,6 +41,71 @@ test('lists each routine with its schedule, agent and last run', async ({
   await expect(page.getByRole('button', { name: /daemon status/ })).toHaveText(/0 of 3 running/);
 });
 
+test('shows the routines of a group alone, picked from the group filter', async ({
+  page,
+  kombinat,
+}) => {
+  kombinat.addRoutine({ name: 'skill-audit', group: 'skill-loop' });
+  kombinat.addRoutine({ name: 'review-retro', group: 'skill-loop' });
+  kombinat.addRoutine({ name: 'on-call-triage', group: 'on-call' });
+  kombinat.addRoutine({ name: 'say-hello' });
+  await page.goto('/');
+
+  await expect(page.getByRole('row')).toHaveCount(5);
+  await page.getByRole('button', { name: 'Group', exact: true }).click();
+  const skillLoop = page.getByRole('menuitemradio', { name: /Skill loop/ });
+  await expect(skillLoop).toHaveText(/Skill loop\s*2/);
+  await skillLoop.click();
+  await expect(page).toHaveURL(/\?group=skill-loop$/);
+  await expect(page.getByRole('row')).toHaveCount(3);
+  await expect(page.getByRole('row', { name: /skill-audit/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /review-retro/ })).toBeVisible();
+
+  await page
+    .getByRole('row', { name: /skill-audit/ })
+    .getByRole('link', { name: 'skill-audit' })
+    .click();
+  await page.getByRole('definition').getByRole('link', { name: 'skill-loop' }).click();
+  await expect(page.getByRole('button', { name: 'Group: Skill loop' })).toBeVisible();
+  await expect(page.getByRole('row')).toHaveCount(3);
+});
+
+test('lists the routines without a group under No group', async ({ page, kombinat }) => {
+  kombinat.addRoutine({ name: 'skill-audit', group: 'skill-loop' });
+  kombinat.addRoutine({ name: 'say-hello' });
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Group', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: /No group/ }).click();
+  await expect(page).toHaveURL(/\?group=none$/);
+  await expect(page.getByRole('button', { name: 'Group: None' })).toBeVisible();
+  await expect(page.getByRole('row')).toHaveCount(2);
+  await expect(page.getByRole('row', { name: /say-hello/ })).toBeVisible();
+});
+
+test('searches the groups once the filter has more than ten', async ({ page, kombinat }) => {
+  const groups = ['alerts', 'billing', 'docs', 'growth', 'inbox', 'infra', 'legal', 'ops', 'sales'];
+  for (const group of groups) kombinat.addRoutine({ name: `${group}-check`, group });
+  kombinat.addRoutine({ name: 'skill-audit', group: 'skill-loop' });
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Group', exact: true }).click();
+  await expect(page.getByRole('searchbox', { name: 'Search groups' })).toBeFocused();
+  await page.keyboard.type('skill');
+  await expect(page.getByRole('menuitemradio')).toHaveCount(1);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\?group=skill-loop$/);
+  await expect(page.getByRole('row')).toHaveCount(2);
+});
+
+test('routines without groups show no group filter', async ({ page, kombinat }) => {
+  kombinat.addRoutine({ name: 'say-hello' });
+  await page.goto('/');
+  await expect(page.getByRole('row', { name: /say-hello/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Group/ })).toHaveCount(0);
+});
+
 test('names the account of each routine once routines run on more than one', async ({
   page,
   kombinat,

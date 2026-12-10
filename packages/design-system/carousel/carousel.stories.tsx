@@ -3,28 +3,29 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '../button';
 import { Card } from '../card';
 import * as Carousel from './carousel';
+import { HStack, Text } from '../primitives';
 
 const SLIDES = ['Schedule', 'Webhooks', 'Transcripts', 'Budgets'];
 
 function Controls() {
   const { selectedIndex, scrollPrev, scrollNext } = Carousel.useCarousel();
   return (
-    <div className="mt-3 flex items-center justify-end gap-1">
+    <HStack align="center" justify="end" gap="1" className="mt-3">
       <Button variant="tertiary" size="icon-small" aria-label="Previous slide" onClick={scrollPrev}>
         <ChevronLeft aria-hidden="true" />
       </Button>
-      <span className="min-w-9 text-center text-body-sm text-fg-muted tabular-nums">
+      <Text variant="body-sm" tone="muted" isNumeric className="min-w-9 text-center">
         {selectedIndex + 1} / {SLIDES.length}
-      </span>
+      </Text>
       <Button variant="tertiary" size="icon-small" aria-label="Next slide" onClick={scrollNext}>
         <ChevronRight aria-hidden="true" />
       </Button>
-    </div>
+    </HStack>
   );
 }
 
 const meta = {
-  title: 'Components/Carousel',
+  title: 'Website/Carousel',
   component: Carousel.Root,
   subcomponents: {
     'Carousel.Content': Carousel.Content,
@@ -48,8 +49,17 @@ export const Default: Story = {
             aria-label={`${index + 1} of ${SLIDES.length}: ${title}`}
             className="px-2"
           >
-            <Card.Root className="flex h-40 items-center justify-center text-title-sm text-fg">
-              {title}
+            <Card.Root className="h-40">
+              <HStack
+                as="p"
+                variant="title-sm"
+                tone="fg"
+                align="center"
+                justify="center"
+                className="h-full"
+              >
+                {title}
+              </HStack>
             </Card.Root>
           </Carousel.Item>
         ))}

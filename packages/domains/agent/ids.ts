@@ -12,6 +12,3 @@ export const accountNameSchema = z
   .brand<'AccountName'>();
 
 export type AccountName = z.infer<typeof accountNameSchema>;
-
-// The machine's own login, which a routine without an account runs on. It is null in records.
-export const PRIMARY_ACCOUNT = 'primary';

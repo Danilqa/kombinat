@@ -38,15 +38,15 @@ It does not run when the run is `aborted`, which means the runner itself stopped
 
 It runs in the routine's `cwd`, or in the folder with `routines/` when `cwd` does not exist, with these variables:
 
-| Variable              | Value                                                  |
-| --------------------- | ------------------------------------------------------ |
-| `KOMBINAT_ROUTINE`    | The routine's name                                     |
-| `KOMBINAT_RUN_ID`     | The run's id, such as `hammer-1215-03122026`           |
-| `KOMBINAT_TRIGGER`    | `schedule`, `catch_up`, `manual`, `webhook` or `chain` |
-| `KOMBINAT_RUN_STATUS` | `succeeded`, `failed` or `timed_out`                   |
-| `KOMBINAT_REPO`       | The folder with `routines/`                            |
+| Variable              | Value                                                          |
+| --------------------- | -------------------------------------------------------------- |
+| `KOMBINAT_ROUTINE`    | The routine's name                                             |
+| `KOMBINAT_RUN_ID`     | The run's id, such as `hammer-1215-03122026`                   |
+| `KOMBINAT_TRIGGER`    | `schedule`, `catch_up`, `manual`, `webhook`, `poll` or `chain` |
+| `KOMBINAT_RUN_STATUS` | `succeeded`, `failed` or `timed_out`                           |
+| `KOMBINAT_REPO`       | The folder with `routines/`                                    |
 
-On stdin it gets the finished run as one line of JSON, the same object that `kombinat run` prints: `status`, `error`, `resultText`, `exitCode`, `costUsd`, `tokens`, `durationMs`, `startedAt`, `endedAt` and the rest.
+On stdin it gets the finished run as one line of JSON, the same object that `kombinat run` prints: `status`, `error`, `resultText`, `exitCode`, `costUsd`, `tokens`, `durationMs`, `startedAt`, `endedAt`, the [`metrics`](../README.md#metrics) it reported and the rest.
 
 The run counts as running until the hook ends, so the routine does not start again in the meantime. A hook that takes more than 3 minutes is killed. Its exit code and output never change the run's status. They show as the last item of the run's transcript, "After hook", in the dashboard and in the terminal.
 

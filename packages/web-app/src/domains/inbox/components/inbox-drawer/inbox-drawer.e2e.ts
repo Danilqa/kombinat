@@ -1,0 +1,139 @@
+import { expect, test } from 'e2e/web-app';
+
+test('groups the runs that ended since the last look and clears them as they are read', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  kombinat.addRoutine({ name: 'fix-e2e-tests' });
+  kombinat.addRoutine({ name: 'watch-incidents' });
+  kombinat.lookAtInbox(time.minutesAgo(120));
+  kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(300) });
+  kombinat.addRun({
+    routine: 'triage-sentry',
+    status: 'timed_out',
+    error: 'Killed after 55 minutes',
+    startedAt: time.minutesAgo(60),
+  });
+  const fixed = kombinat.addRun({
+    routine: 'fix-e2e-tests',
+    resultText: 'Fixed the login spec and opened a pull request.',
+    startedAt: time.minutesAgo(40),
+  });
+  kombinat.addRun({
+    routine: 'watch-incidents',
+    resultText: 'No open incidents.',
+    startedAt: time.minutesAgo(20),
+  });
+  await page.goto('/runs');
+  const inbox = page.getByRole('banner').getByRole('button', { name: /Inbox/ });
+  await expect(inbox).toHaveAccessibleName('Inbox 3 unread');
+
+  await inbox.click();
+
+  const drawer = page.getByRole('dialog', { name: 'Inbox' });
+  await expect(drawer.getByText('3 unread')).toBeAttached();
+  await expect(drawer).toMatchAriaSnapshot(`
+    - region "Needs a look":
+      - heading "Needs a look"
+      - list:
+        - listitem:
+          - link /^triage-sentry Timed out .+ ago .* Killed after 55 minutes$/
+    - region "Has findings":
+      - heading "Has findings"
+      - list:
+        - listitem:
+          - link /^fix-e2e-tests .+ ago .* Fixed the login spec and opened a pull request\\.$/
+    - region "Nothing to report":
+      - heading "Nothing to report"
+      - list:
+        - listitem:
+          - link /^watch-incidents .+ ago .* No open incidents\\.$/
+  `);
+  await expect(page.getByRole('heading', { name: 'Runs', level: 1 })).toBeVisible();
+
+  await drawer.getByRole('link', { name: /^fix-e2e-tests/ }).click();
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(fixed.id);
+  await expect(drawer.getByRole('region', { name: 'Has findings' })).toHaveCount(0);
+  await expect(inbox).toHaveAccessibleName('Inbox 2 unread');
+
+  await drawer.getByRole('button', { name: 'Mark all as read' }).click();
+
+  await expect(
+    drawer.getByText('You are all caught up. New runs show up here when they finish.'),
+  ).toBeVisible();
+  await expect(inbox).toHaveAccessibleName('Inbox');
+
+  await drawer.getByRole('button', { name: 'Close' }).click();
+  await expect(drawer).toBeHidden();
+});
+
+test('a succeeded run that was blocked from an action needs a look', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'fix-e2e-tests' });
+  kombinat.lookAtInbox(time.minutesAgo(120));
+  kombinat.addRun({
+    routine: 'fix-e2e-tests',
+    resultText: 'Fixed the login spec on a branch.',
+    startedAt: time.minutesAgo(40),
+    blockedActions: [{ tool: 'Bash', preview: 'git push', rules: ['Bash(git push *)'] }],
+  });
+
+  await page.goto('/inbox');
+
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { name: 'Routines', level: 1 })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Inbox' }).getByRole('region'))
+    .toMatchAriaSnapshot(`
+    - heading "Needs a look"
+    - list:
+      - listitem:
+        - link /^fix-e2e-tests Succeeded .+ ago .* 1 blocked Fixed the login spec on a branch\\.$/
+  `);
+});
+
+test('closes on Escape', async ({ page, kombinat }) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  await page.goto('/');
+  await page.getByRole('banner').getByRole('button', { name: 'Inbox' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Inbox' });
+  await expect(drawer).toBeVisible();
+
+  await page.keyboard.press('Escape');
+
+  await expect(drawer).toBeHidden();
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('opens the Inbox from beside the search and closes it for the run that is opened', async ({
+    page,
+    kombinat,
+    time,
+  }) => {
+    kombinat.addRoutine({ name: 'triage-sentry' });
+    kombinat.lookAtInbox(time.minutesAgo(120));
+    kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(60) });
+    const latest = kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(30) });
+    await page.goto('/');
+    const inbox = page.getByRole('banner').getByRole('button', { name: /Inbox/ });
+    await expect(inbox).toHaveAccessibleName('Inbox 2 unread');
+
+    await inbox.tap();
+    const drawer = page.getByRole('dialog', { name: 'Inbox' });
+    await drawer
+      .getByRole('link', { name: /^triage-sentry/ })
+      .first()
+      .tap();
+
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(latest.id);
+    await expect(inbox).toHaveAccessibleName('Inbox 1 unread');
+  });
+});

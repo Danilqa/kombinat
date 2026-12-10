@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Card } from '../card';
 import { DayBar } from './day-bar';
+import { HStack } from '../primitives';
 
 const WEEK = [
   { day: 'Mon', succeeded: 8, failed: 1 },
@@ -20,16 +21,16 @@ const meta = {
   args: {
     label: 'Fri: 14 succeeded, 2 failed',
     segments: [
-      { value: 14, className: 'bg-positive' },
-      { value: 2, className: 'bg-negative' },
+      { value: 14, tone: 'faint' },
+      { value: 2, tone: 'negative' },
     ],
     maxTotal: 16,
     caption: 'Fri',
   },
   render: args => (
-    <ol className="flex w-16">
+    <HStack as="ol" className="w-16">
       <DayBar {...args} />
-    </ol>
+    </HStack>
   ),
 } satisfies Meta<typeof DayBar>;
 
@@ -46,26 +47,46 @@ export const Empty: Story = {
 export const Week: Story = {
   decorators: [
     Story => (
-      <Card.Root className="max-w-md p-4">
+      <Card.Root padding="small" className="max-w-md">
         <Story />
       </Card.Root>
     ),
   ],
   render: () => (
-    <ol aria-label="Runs per day" className="flex gap-2">
+    <HStack aria-label="Runs per day" as="ol" gap="2">
       {WEEK.map(({ day, succeeded, failed }) => (
         <DayBar
           key={day}
           label={`${day}: ${succeeded} succeeded, ${failed} failed`}
           segments={[
-            { value: succeeded, className: 'bg-positive' },
-            { value: failed, className: 'bg-negative' },
+            { value: succeeded, tone: 'faint' },
+            { value: failed, tone: 'negative' },
           ]}
           maxTotal={MAX_TOTAL}
           caption={day}
-          className="h-32"
+          size="large"
         />
       ))}
-    </ol>
+    </HStack>
+  ),
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <HStack aria-label="Day bar sizes" as="ol" align="end" gap="4" className="w-60">
+      {(['small', 'medium', 'large'] as const).map(size => (
+        <DayBar
+          key={size}
+          label={`${size}: 12 runs, 2 failed`}
+          segments={[
+            { value: 2, tone: 'negative' },
+            { value: 10, tone: 'strong' },
+          ]}
+          maxTotal={12}
+          caption={size}
+          size={size}
+        />
+      ))}
+    </HStack>
   ),
 };

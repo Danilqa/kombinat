@@ -27,12 +27,12 @@ interface Backdrop {
   pieces: BackdropPiece[];
 }
 
-export interface RenderedImage {
+interface RenderedImage {
   file: string;
   base64: string;
 }
 
-export interface RenderedPiece {
+interface RenderedPiece {
   file: string;
   screens: Screens;
   anchorX: number;
@@ -45,22 +45,22 @@ export interface RenderedPiece {
   cardWidthUnits: number;
 }
 
-export interface RenderedGrain {
+interface RenderedGrain {
   file: string;
   size: number;
 }
 
-export interface WelcomeBackdropsManifest {
+interface WelcomeBackdropsManifest {
   grain: RenderedGrain;
   pieces: Record<string, RenderedPiece[]>;
 }
 
-export interface RenderedWelcomeBackdrops {
+interface RenderedWelcomeBackdrops {
   images: RenderedImage[];
   manifest: WelcomeBackdropsManifest;
 }
 
-export interface WelcomeBackdropsApi {
+interface WelcomeBackdropsApi {
   render: () => Promise<RenderedWelcomeBackdrops>;
 }
 

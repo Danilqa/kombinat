@@ -1,20 +1,22 @@
 import { Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
-import { isMatching, P } from 'ts-pattern';
-import { Button, Card, ErrorState, LoadingState, Separator, Tabs, PageHeader } from 'design-system';
+import { isMatching } from 'ts-pattern';
+import { Button, Card, ErrorState, LoadingState, PageHeader, Separator, Tabs } from 'design-system';
+import { Text, HStack, Box } from 'design-system/primitives';
 import { routineNameSchema } from 'domains/routine/ids';
 import { runIdSchema } from 'domains/run/ids';
 import type { RunWithTranscript } from 'domains/run/types';
-import { checkIsRunActive, getCheckoutCwd } from 'domains/run/utils';
-import type { Transcript } from 'domains/transcript/types';
-import { useMarkRunsRead } from '@web-app/domains/inbox/queries';
+import { getCheckoutCwd } from 'domains/run/worktree';
+import { getAgentCwd } from 'domains/transcript/utils';
+import { useMarkRunRead } from '@web-app/domains/inbox/hooks';
 import {
   BlockedActionsCard,
   BlockedBadge,
   RetryCard,
   RunChat,
   RunDetailList,
+  RunMetricsSection,
   RunOutput,
   RunShareMenu,
   RunSharePanel,
@@ -28,11 +30,6 @@ import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { RUNS_PATH, getRoutinePath } from '@web-app/paths';
 
 const TABS = ['information', 'transcript'] as const;
-
-function getAgentCwd(transcript: Transcript): string | null {
-  const init = transcript.items.find(item => isMatching({ kind: 'init' }, item));
-  return isMatching({ kind: 'init', cwd: P.string }, init) ? init.cwd : null;
-}
 
 interface RunViewProps extends RunWithTranscript {}
 
@@ -56,12 +53,14 @@ function RunView({ run, transcript }: RunViewProps) {
 
   return (
     <Tabs.Root value={tab} onValueChange={handleTabChange} className="gap-4">
-      <div className="flex items-center justify-between gap-2">
+      <HStack align="center" justify="between" gap="2">
         <Tabs.List>
           <Tabs.Trigger value="information">Information</Tabs.Trigger>
           <Tabs.Trigger value="transcript">
             Transcript & chat
-            <span className="text-fg-secondary tabular-nums">{transcript.eventCount}</span>
+            <Text tone="secondary" isNumeric>
+              {transcript.eventCount}
+            </Text>
           </Tabs.Trigger>
         </Tabs.List>
         {canSearch && (
@@ -69,17 +68,18 @@ function RunView({ run, transcript }: RunViewProps) {
             ref={searchButtonRef}
             variant="tertiary"
             size="icon-small"
-            className="max-sm:-my-0.5 max-sm:size-9"
+            phoneSize="large"
+            className="max-sm:-my-0.5"
             isActive={isSearchOpen}
             aria-expanded={isSearchOpen}
             onClick={() => (isSearchOpen ? handleSearchClose() : setSearchValue(''))}
           >
             <Search aria-hidden="true" />
-            <span className="sr-only">Search the transcript</span>
+            <Text className="sr-only">Search the transcript</Text>
           </Button>
         )}
-      </div>
-      <Tabs.Content value="information">
+      </HStack>
+      <Tabs.Content value="information" className="space-y-10">
         <Card.Root>
           <RunDetailList run={run} />
           {hasOutput && (
@@ -89,6 +89,7 @@ function RunView({ run, transcript }: RunViewProps) {
             </>
           )}
         </Card.Root>
+        {run.metrics !== null && <RunMetricsSection metrics={run.metrics} />}
       </Tabs.Content>
       {/* A long transcript freezes the page while it fades in, so it shows at once. */}
       <Tabs.Content value="transcript" className="data-[state=active]:animate-none">
@@ -110,15 +111,11 @@ export function RunPage() {
   const id = runIdSchema.parse(params.id ?? '');
   const isStarting = isMatching({ isStarting: true }, useLocation().state);
   const [, setTab] = useTabSearchParam(TABS);
-  const { data, error, isPending } = useRun(routine, id, { isStarting });
-  const { mutate: markRunsRead } = useMarkRunsRead();
-  const isFinished = data !== undefined && !checkIsRunActive(data.run);
+  const { data, error, isPending } = useRun(routine, id, { isStarting, isPolling: true });
+  useMarkRunRead(data?.run);
   const [isSharing, setIsSharing] = useState(false);
   const shareButtonRef = useRef<HTMLButtonElement>(null);
   const sharePanelRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (isFinished) markRunsRead([{ routine, id }]);
-  }, [isFinished, routine, id, markRunsRead]);
   useEffect(() => {
     if (isSharing) sharePanelRef.current?.focus();
   }, [isSharing]);
@@ -134,7 +131,7 @@ export function RunPage() {
   }
 
   return (
-    <div>
+    <Box>
       <DocumentTitle title={`${routine} run ${id}`} />
       <Breadcrumbs
         crumbs={[
@@ -146,13 +143,15 @@ export function RunPage() {
         }
       />
       {/* The title comes from the route, so the page has its heading while loading and on errors too. */}
-      <header className="mb-6 flex max-w-full flex-wrap items-center gap-3">
-        <PageHeader.Title className="max-w-full font-mono">{id}</PageHeader.Title>
+      <HStack as="header" isWrapping align="center" gap="3" className="mb-6 max-w-full">
+        <PageHeader.Title isMono className="max-w-full">
+          {id}
+        </PageHeader.Title>
         {data && <RunStatusBadge run={data.run} />}
         {data && data.run.blockedActions.length > 0 && (
           <BlockedBadge count={data.run.blockedActions.length} />
         )}
-      </header>
+      </HStack>
       {data && isSharing && (
         <RunSharePanel
           ref={sharePanelRef}
@@ -188,6 +187,6 @@ export function RunPage() {
         <WorktreeCard run={data.run} worktree={data.run.worktree} />
       )}
       {data && <RunView run={data.run} transcript={data.transcript} />}
-    </div>
+    </Box>
   );
 }

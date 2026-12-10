@@ -1,5 +1,7 @@
 import { useEffect, useEffectEvent } from 'react';
-import { isApplePlatform } from '@web-app/hooks';
+import { checkIsApplePlatform } from 'design-system';
+
+const isApplePlatform = checkIsApplePlatform();
 
 export const SEARCH_SHORTCUT_LABEL = isApplePlatform ? '⌘K' : 'Ctrl K';
 export const SEARCH_SHORTCUT_ARIA = isApplePlatform ? 'Meta+K' : 'Control+K';

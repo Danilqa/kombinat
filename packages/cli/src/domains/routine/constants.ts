@@ -1,6 +1,7 @@
 export const ROUTINE_SETTINGS = [
   'name',
   'description',
+  'group',
   'schedule',
   'cwd',
   'agent',
@@ -17,17 +18,21 @@ export const ROUTINE_SETTINGS = [
   'enabled',
   'webhook',
   'webhookGate',
+  'poll',
+  'pollMinutes',
   'timeoutMinutes',
   'retries',
   'runs',
   'maxParallel',
   'memory',
+  'metrics',
   'worktree',
   'check',
   'before',
   'after',
   'startsAfter',
   'startsWhen',
+  'approval',
 ] as const;
 
 export const ROUTINE_DEFAULTS_FILE = 'defaults.yaml';

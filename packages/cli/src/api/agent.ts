@@ -1,10 +1,13 @@
+import type { AGENT_ROUTES } from 'domains/agent/routes';
 import type { AgentOption } from 'domains/agent/types';
+import { ok } from 'utils/response';
 
 import { listAgentOptions } from '../domains/agent/options';
 import { loadRoutines } from '../domains/routine/storage';
+import type { ApiHandlers } from './response';
 
 // With the models this machine's routines already run, which Claude Code keeps no list of.
-export function getAgentOptions(): AgentOption[] {
+function getAgentOptions(): AgentOption[] {
   const routines = loadRoutines();
   return listAgentOptions().map(option => {
     const used = routines.flatMap(routine =>
@@ -13,3 +16,7 @@ export function getAgentOptions(): AgentOption[] {
     return { ...option, models: [...new Set([...option.models, ...used])] };
   });
 }
+
+export const AGENT_HANDLERS: ApiHandlers<typeof AGENT_ROUTES> = {
+  getAgents: () => ok(getAgentOptions()),
+};
