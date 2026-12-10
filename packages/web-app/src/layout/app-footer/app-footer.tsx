@@ -57,10 +57,10 @@ function Copyright({ owner }: CopyrightProps) {
 
 interface AppFooterProps {
   owner?: string;
-  extraLinks?: FooterLinkItem[];
+  links?: FooterLinkItem[];
 }
 
-export function AppFooter({ owner = 'Kombinat', extraLinks = [] }: AppFooterProps) {
+export function AppFooter({ owner = 'Kombinat', links = LINKS }: AppFooterProps) {
   return (
     <VStack
       as="footer"
@@ -74,7 +74,7 @@ export function AppFooter({ owner = 'Kombinat', extraLinks = [] }: AppFooterProp
           <Copyright owner={owner} />
         </Text>
         <Text as="p" variant="caption" weight="normal" tone="muted">
-          {[...LINKS, ...extraLinks].map(({ label, href }, index) => (
+          {links.map(({ label, href }, index) => (
             <Fragment key={href}>
               {index > 0 && ' · '}
               <FooterLink href={href}>{label}</FooterLink>
