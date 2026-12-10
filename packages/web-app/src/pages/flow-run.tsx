@@ -71,7 +71,7 @@ function FlowRunView({ flow, approvals, id }: FlowRunViewProps) {
             </EmptyState>
           )}
         </Box>
-        <Box className="min-w-0 lg:col-span-5">
+        <Box className="relative min-w-0 lg:sticky lg:top-below-page-header-gap lg:col-span-5 lg:max-h-below-page-header lg:overflow-y-auto">
           <FlowRuns
             flow={flow}
             flowRuns={flowRuns}

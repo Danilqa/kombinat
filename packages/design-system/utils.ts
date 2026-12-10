@@ -70,14 +70,18 @@ const twMergeConfig = {
     // The @utility classes of the stylesheet and of tw-animate-css.
     classGroups: {
       animate: [{ animate: ['in', 'out'] }],
-      top: [{ top: ['below-app-header', 'below-page-header', 'below-headers'] }],
+      top: [
+        {
+          top: ['below-app-header', 'below-page-header', 'below-page-header-gap', 'below-headers'],
+        },
+      ],
       bottom: [{ bottom: [checkIsSafeSpacing] }],
       pt: [{ pt: ['safe'] }],
       pr: [{ pr: ['safe', 'safe-drawer'] }],
       pl: [{ pl: ['safe'] }],
       pb: [{ pb: [checkIsSafeSpacing] }],
       'max-w': [{ 'max-w': ['screen-inset', 'bubble'] }],
-      'max-h': [{ 'max-h': ['floating'] }],
+      'max-h': [{ 'max-h': ['floating', 'below-page-header'] }],
       'min-h': [{ 'min-h': ['editor'] }],
       'grid-cols': [{ 'grid-cols': ['fit-fill', 'fill-fit', 'main-aside', 'rail-main'] }],
       h: [{ h: ['reading-rail'] }],

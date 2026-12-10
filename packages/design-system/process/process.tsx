@@ -15,6 +15,7 @@ const processVariants = tv({
     row: 'grid grid-cols-[--spacing(5)_minmax(0,1fr)] gap-x-3 px-4 py-3',
     marker:
       'flex h-lh items-center justify-center text-body font-medium text-fg-muted tabular-nums',
+    number: 'translate-y-[0.09em]',
     content: 'grid min-w-0 grid-cols-fill-fit gap-x-3',
     title: 'col-start-1 row-start-1 h-lh truncate text-body font-medium text-fg',
     aside:
@@ -202,7 +203,13 @@ function ProcessStepRow({
       {...props}
     >
       <ProcessRowContent
-        marker={number === undefined ? null : <span aria-hidden="true">{number}</span>}
+        marker={
+          number === undefined ? null : (
+            <span aria-hidden="true" className={slots.number()}>
+              {number}
+            </span>
+          )
+        }
         title={title}
         description={description}
         aside={aside}
