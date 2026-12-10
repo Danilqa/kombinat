@@ -1,41 +1,53 @@
 import { Loader } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { isMatching } from 'ts-pattern';
-import { Button, Icon, InlineError, Textarea } from 'design-system';
+import { Button, Icon, Textarea, cn } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import type { Approval, ApprovalDecision } from 'domains/approval/types';
 import { checkCanContinueRun } from 'domains/run/messages';
-import { useDecideApproval } from '../../queries';
 
 interface ApprovalDecisionFormProps {
   approval: Approval;
+  title: string;
   isNextRoutineEnabled: boolean;
+  note: string;
+  pendingDecision: ApprovalDecision | null;
+  onNoteChange: (note: string) => void;
+  onDecide: (decision: ApprovalDecision) => void;
 }
 
 export function ApprovalDecisionForm({
   approval,
+  title,
   isNextRoutineEnabled,
+  note,
+  pendingDecision,
+  onNoteChange,
+  onDecide,
 }: ApprovalDecisionFormProps) {
   const id = useId();
   const askHintId = useId();
   const offNoteId = useId();
-  const [note, setNote] = useState('');
-  const { mutate, isPending, error, variables } = useDecideApproval(() => setNote(''));
+  const noteRef = useRef<HTMLTextAreaElement>(null);
+  const [isAskHintShown, setIsAskHintShown] = useState(false);
   const hasNote = note.trim() !== '';
+  const isPending = pendingDecision !== null;
   const canAskChanges = approval.run !== null && checkCanContinueRun(approval.run);
-  const pendingDecision = isPending ? variables.decision : null;
+  const isAskHintVisible = isAskHintShown && !hasNote;
 
-  function decide(decision: ApprovalDecision) {
-    if (isPending) return;
-    if (isMatching('ask_changes', decision) && !hasNote) return;
-    if (isMatching('approve', decision) && !isNextRoutineEnabled) return;
-    mutate({ id: approval.id, decision, note });
+  function askChanges() {
+    if (hasNote) {
+      onDecide('ask_changes');
+      return;
+    }
+    setIsAskHintShown(true);
+    noteRef.current?.focus();
   }
 
   function approve(event: SyntheticEvent) {
     event.preventDefault();
-    decide('approve');
+    if (isNextRoutineEnabled) onDecide('approve');
   }
 
   return (
@@ -49,17 +61,30 @@ export function ApprovalDecisionForm({
         className="transition-colors"
       >
         <Text as="label" htmlFor={id} className="sr-only">
-          Note for {approval.nextRoutine}
+          Note for {approval.nextRoutine} about “{title}”
         </Text>
         <Textarea
+          ref={noteRef}
           id={id}
           rows={2}
           value={note}
           placeholder={`Add a note for ${approval.nextRoutine}, or say what to change`}
-          onChange={event => setNote(event.target.value)}
-          className="block w-full resize-none px-3 py-2"
+          aria-describedby={isAskHintVisible ? askHintId : undefined}
+          onChange={event => onNoteChange(event.target.value)}
+          className="block field-sizing-content max-h-48 min-h-16 w-full resize-none px-3 py-2"
         />
       </Box>
+      {canAskChanges && !hasNote && (
+        <Text
+          id={askHintId}
+          as="p"
+          variant="body-sm"
+          tone="warning"
+          className={cn(!isAskHintVisible && 'sr-only')}
+        >
+          Write what to change first
+        </Text>
+      )}
       <HStack isWrapping align="center" gapX="1.5" gapY="2">
         <Button
           type="submit"
@@ -71,7 +96,7 @@ export function ApprovalDecisionForm({
           {isMatching('approve', pendingDecision) && (
             <Icon icon={Loader} size="sm" spin="regular" />
           )}
-          Approve
+          Approve<Text className="sr-only"> “{title}”</Text>
         </Button>
         {canAskChanges && (
           <Button
@@ -81,18 +106,13 @@ export function ApprovalDecisionForm({
             phoneSize="large"
             aria-disabled={isPending || !hasNote || undefined}
             aria-describedby={hasNote ? undefined : askHintId}
-            onClick={() => decide('ask_changes')}
+            onClick={askChanges}
           >
             {isMatching('ask_changes', pendingDecision) && (
               <Icon icon={Loader} size="sm" spin="regular" />
             )}
-            Ask for changes
+            Ask for changes<Text className="sr-only"> to “{title}”</Text>
           </Button>
-        )}
-        {canAskChanges && !hasNote && (
-          <Text id={askHintId} className="sr-only">
-            Write a note first to ask for changes
-          </Text>
         )}
         <Button
           type="button"
@@ -100,18 +120,13 @@ export function ApprovalDecisionForm({
           size="small"
           phoneSize="large"
           aria-disabled={isPending || undefined}
-          onClick={() => decide('decline')}
+          onClick={() => onDecide('decline')}
         >
           {isMatching('decline', pendingDecision) && (
             <Icon icon={Loader} size="sm" spin="regular" />
           )}
-          Decline
+          Decline<Text className="sr-only"> “{title}”</Text>
         </Button>
-        {error && (
-          <Box className="min-w-0 pl-1">
-            <InlineError message={error.message} />
-          </Box>
-        )}
       </HStack>
       {!isNextRoutineEnabled && (
         <Text id={offNoteId} as="p" variant="body-sm" tone="muted">

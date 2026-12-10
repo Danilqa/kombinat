@@ -2,21 +2,19 @@ import { z } from 'zod';
 
 import { routineNameSchema } from '../routine/ids';
 import { runIdSchema } from '../run/ids';
-import { runRecordSchema } from '../run/schemas';
+import { runKeySchema, runRecordSchema } from '../run/schemas';
 import { approvalIdSchema } from './ids';
 
 const approvalStatusSchema = z.enum(['waiting', 'approved', 'declined']);
 
 export const approvalDecisionSchema = z.enum(['approve', 'ask_changes', 'decline']);
 
-export const reviewedRunKeySchema = z.object({ routine: routineNameSchema, id: runIdSchema });
-
 const approvalFeedbackSchema = z.object({ text: z.string(), at: z.string() });
 
 export const approvalRecordSchema = z.object({
   id: approvalIdSchema,
   nextRoutine: routineNameSchema,
-  reviewedRun: reviewedRunKeySchema,
+  reviewedRun: runKeySchema,
   requestedAt: z.string(),
   status: approvalStatusSchema,
   feedback: z.array(approvalFeedbackSchema),
@@ -28,7 +26,10 @@ export const approvalRecordSchema = z.object({
 
 export const approvalsFileSchema = z.object({ approvals: z.array(approvalRecordSchema) });
 
-export const approvalSchema = approvalRecordSchema.extend({ run: runRecordSchema.nullable() });
+export const approvalSchema = approvalRecordSchema.extend({
+  run: runRecordSchema.nullable(),
+  replyError: z.string().nullable().default(null),
+});
 
 export const approvalsSchema = z.object({ approvals: z.array(approvalSchema) });
 

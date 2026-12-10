@@ -8,15 +8,9 @@ import type { Approval } from '../approval/types';
 import { runIdSchema } from '../run/ids';
 import { makeRunRecord } from '../run/mocks';
 import type { RunRecord } from '../run/types';
-import {
-  findFlow,
-  findFlowOfRoutine,
-  findFlowRun,
-  findFlowRunOfRun,
-  listFlowRunStages,
-} from './flow-run-stages';
-import { listFlowRuns } from './flow-runs';
-import { listFlows } from './flows';
+import { listFlowRunStages } from './flow-run-stages';
+import { findFlowRun, listFlowRuns } from './flow-runs';
+import { findFlow, listFlows } from './flows';
 import { routineNameSchema, type RoutineName } from './ids';
 import type { Flow, FlowRoutine, FlowRun, FlowRunStage } from './types';
 
@@ -65,7 +59,7 @@ const toRun = (
     ...overrides,
   });
 
-const after = (run: RunRecord, before: RunRecord): RunRecord => ({
+const withLinks = (run: RunRecord, before: RunRecord): RunRecord => ({
   ...run,
   startedAfter: { routine: before.routine, id: before.id },
   flowRun: { routine: before.routine, id: before.id },
@@ -73,10 +67,10 @@ const after = (run: RunRecord, before: RunRecord): RunRecord => ({
 
 const FIRST_BUILD = toRun('build', 'b1', '01:00', { trigger: 'schedule' });
 const SECOND_BUILD = toRun('build', 'b2', '02:00', { trigger: 'schedule' });
-const REVIEW = after(toRun('review', 'r1', '01:10'), FIRST_BUILD);
-const NOTES = after(toRun('notes', 'n1', '01:01'), FIRST_BUILD);
+const REVIEW = withLinks(toRun('review', 'r1', '01:10'), FIRST_BUILD);
+const NOTES = withLinks(toRun('notes', 'n1', '01:01'), FIRST_BUILD);
 
-const reviewOf = (id: string, run: RunRecord, overrides: Partial<Approval> = {}): Approval =>
+const toReviewOf = (id: string, run: RunRecord, overrides: Partial<Approval> = {}): Approval =>
   makeApproval({
     id: approvalIdSchema.parse(id),
     nextRoutine: name('review'),
@@ -86,8 +80,8 @@ const reviewOf = (id: string, run: RunRecord, overrides: Partial<Approval> = {})
   });
 
 const APPROVALS = [
-  reviewOf('a1', FIRST_BUILD, { status: 'approved', startedRunId: REVIEW.id }),
-  reviewOf('a2', SECOND_BUILD),
+  toReviewOf('a1', FIRST_BUILD, { status: 'approved', startedRunId: REVIEW.id }),
+  toReviewOf('a2', SECOND_BUILD),
 ];
 
 const FLOW_RUNS = listFlowRuns(
@@ -116,25 +110,6 @@ const toStageSummary = (stage: FlowRunStage<FlowRoutine>) =>
       approvals.map(({ id }) => id),
     ])
     .exhaustive();
-
-test('a flow is found by its first routine, or by any routine in it', () => {
-  assert.equal(findFlow(FLOWS, name('night'))?.start, 'night');
-  assert.equal(findFlow(FLOWS, name('tidy')), undefined);
-  assert.equal(findFlowOfRoutine(FLOWS, name('ship'))?.start, 'build');
-  assert.equal(findFlowOfRoutine(FLOWS, name('tidy'))?.start, 'night');
-  assert.equal(findFlowOfRoutine(FLOWS, name('alone')), undefined);
-});
-
-test('a flow run is found by its id, or by any run in it', () => {
-  assert.equal(toFlowRun('b1').start, FIRST_BUILD);
-  assert.equal(findFlowRun(FLOW_RUNS, { routine: name('review'), id: REVIEW.id }), undefined);
-  assert.equal(findFlowRunOfRun(FLOW_RUNS, REVIEW)?.id.id, 'b1');
-  assert.equal(findFlowRunOfRun(FLOW_RUNS, SECOND_BUILD)?.id.id, 'b2');
-  assert.equal(
-    findFlowRunOfRun(FLOW_RUNS, { routine: name('ship'), id: runIdSchema.parse('s9') }),
-    undefined,
-  );
-});
 
 test('each stage of a flow run lists the runs of its routines, empty for a routine without one', () => {
   assert.deepEqual(listFlowRunStages(toFlow('build'), toFlowRun('b1')).map(toStageSummary), [

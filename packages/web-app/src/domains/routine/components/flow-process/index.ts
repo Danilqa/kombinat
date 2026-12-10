@@ -1,2 +1,2 @@
 export * from './flow-process';
-export { getApprovalNote } from './flow-labels';
+export { getTriggerIcon } from './trigger-icon';

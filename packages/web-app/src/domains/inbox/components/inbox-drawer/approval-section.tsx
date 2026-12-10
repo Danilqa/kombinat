@@ -2,12 +2,12 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { Icon, RelativeTime, StatusDot } from 'design-system';
 import { Box, Grid, HStack, Text } from 'design-system/primitives';
+import { toApprovalFlowRunKey } from 'domains/approval/records';
 import type { Approval } from 'domains/approval/types';
 import { getRunSummary } from 'domains/run/outcome';
-import { findFlowOfRoutine } from 'domains/routine/flow-run-stages';
-import { listFlows } from 'domains/routine/flows';
+import { findFlowOfRoutine, listFlows } from 'domains/routine/flows';
 import type { Flow, FlowRoutine } from 'domains/routine/types';
-import { FLOWS_PATH, getFlowPath } from '@web-app/paths';
+import { FLOWS_PATH, getFlowRunPath } from '@web-app/paths';
 import { useInboxRoutines } from '../../queries';
 import { InboxSectionHeader } from './inbox-section-header';
 
@@ -33,15 +33,18 @@ function ApprovalRow({ approval, flows, onClick }: ApprovalRowProps) {
         align="center"
         className="grid-cols-fit-fill px-4 py-3 transition-colors"
       >
-        <Link to={flow ? getFlowPath(flow.start) : FLOWS_PATH} onClick={onClick}>
+        <Link
+          to={flow ? getFlowRunPath(flow.start, toApprovalFlowRunKey(approval)) : FLOWS_PATH}
+          onClick={onClick}
+        >
           <StatusDot aria-hidden="true" tone="warning" isLowercaseAligned />
           <HStack as="span" align="center" gap="1.5" className="min-w-0">
-            <Text variant="body" weight="medium" tone="fg" className="max-w-3/5 shrink-0 truncate">
+            <Text variant="body" weight="medium" tone="fg" className="min-w-0 truncate">
               {approval.reviewedRun.routine}
             </Text>
             <Icon icon={ArrowRight} size="xs" tone="faint" className="shrink-0" />
             <Text className="sr-only">before</Text>
-            <Text variant="body-sm" tone="muted" className="min-w-0 truncate">
+            <Text variant="body-sm" tone="muted" className="max-w-1/3 shrink-0 truncate">
               {approval.nextRoutine}
             </Text>
             <Text variant="body-sm" tone="muted" className="ml-auto shrink-0 pl-2">

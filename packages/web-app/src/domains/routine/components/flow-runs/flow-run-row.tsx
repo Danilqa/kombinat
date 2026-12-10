@@ -3,10 +3,12 @@ import { match } from 'ts-pattern';
 import { RelativeTime, StageTrack } from 'design-system';
 import type { StageTrackTone } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
+import { getFlowRunTitle } from 'domains/routine/flow-run-state';
 import type { RoutineName } from 'domains/routine/ids';
 import type { FlowRun, FlowRunState } from 'domains/routine/types';
+import { formatRunKey } from 'domains/run/run-key';
 import { getFlowRunPath } from '@web-app/paths';
-import { FlowRunStateBadge, getFlowRunTitle } from '../flow-run-state-badge';
+import { FlowRunStateBadge } from '../flow-run-state-badge';
 
 function getCurrentTone(state: FlowRunState): StageTrackTone {
   return match(state)
@@ -28,7 +30,7 @@ export function FlowRunRow({ flow, flowRun, stageCount, isCurrent }: FlowRunRowP
   const { run } = flowRun;
   const title = getFlowRunTitle(flowRun);
   return (
-    <Box as="li">
+    <Box as="li" data-flow-run={formatRunKey(flowRun.id)}>
       <VStack
         asChild
         surface={isCurrent ? 'neutral-tint' : undefined}
@@ -44,7 +46,7 @@ export function FlowRunRow({ flow, flowRun, stageCount, isCurrent }: FlowRunRowP
               {title}
             </Text>
             <Text variant="body-sm" tone="muted" className="ml-auto shrink-0">
-              <RelativeTime iso={run.endedAt ?? run.startedAt} />
+              <RelativeTime iso={flowRun.start.startedAt} />
             </Text>
           </HStack>
           <HStack as="span" align="center" gap="2" className="min-w-0">

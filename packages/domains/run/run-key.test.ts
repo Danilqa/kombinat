@@ -4,7 +4,15 @@ import { test } from 'node:test';
 import { routineNameSchema } from '../routine/ids';
 import { runIdSchema } from './ids';
 import { makeRunRecord } from './mocks';
-import { checkIsSameRun, formatRunKey, parseRunKey, toFlowRunKey, toRunKey } from './run-key';
+import {
+  checkIsFirstRun,
+  checkIsSameRun,
+  findFlowRunKeyOfRun,
+  formatRunKey,
+  parseRunKey,
+  toFlowRunKey,
+  toRunKey,
+} from './run-key';
 
 const NIGHT = { routine: routineNameSchema.parse('night-tasks'), id: runIdSchema.parse('n1') };
 
@@ -39,4 +47,20 @@ test('a run belongs to its own flow run unless it names another', () => {
   const review = { routine: routineNameSchema.parse('review'), id: runIdSchema.parse('r1') };
   assert.deepEqual(toFlowRunKey(run), NIGHT);
   assert.deepEqual(toFlowRunKey({ ...review, flowRun: NIGHT }), NIGHT);
+});
+
+test('a first run is one that no chain started', () => {
+  assert.equal(checkIsFirstRun(makeRunRecord({ trigger: 'schedule' })), true);
+  assert.equal(checkIsFirstRun(makeRunRecord({ trigger: 'chain' })), false);
+  assert.equal(checkIsFirstRun(makeRunRecord({ trigger: 'manual', startedAfter: NIGHT })), false);
+});
+
+test('a run is in the flow run it names, its own when it is a first run, or none', () => {
+  const review = { routine: routineNameSchema.parse('review'), id: runIdSchema.parse('r1') };
+  assert.deepEqual(
+    findFlowRunKeyOfRun(makeRunRecord({ ...review, trigger: 'chain', flowRun: NIGHT })),
+    NIGHT,
+  );
+  assert.deepEqual(findFlowRunKeyOfRun(makeRunRecord({ ...NIGHT, trigger: 'webhook' })), NIGHT);
+  assert.equal(findFlowRunKeyOfRun(makeRunRecord({ ...review, trigger: 'chain' })), null);
 });

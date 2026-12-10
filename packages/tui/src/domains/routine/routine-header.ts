@@ -35,7 +35,7 @@ function tokenUsageValue(usage: TokenUsage): Line {
 function chainValue(name: RoutineName, condition: ChainCondition, hasApproval: boolean): Line {
   return [
     text(name, S.cyan),
-    text(`, ${getChainConditionLabel(condition, 'it', hasApproval)}`, S.dim),
+    text(`, ${getChainConditionLabel(condition, { hasApproval })}`, S.dim),
   ];
 }
 

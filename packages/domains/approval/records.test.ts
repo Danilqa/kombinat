@@ -3,9 +3,10 @@ import { test } from 'node:test';
 
 import { routineNameSchema, type RoutineName } from '../routine/ids';
 import { runIdSchema } from '../run/ids';
+import { makeRunRecord } from '../run/mocks';
 import { MAX_DECIDED_APPROVALS } from './constants';
 import { approvalIdSchema, type ApprovalId } from './ids';
-import { makeApprovalRecord } from './mocks';
+import { makeApproval, makeApprovalRecord } from './mocks';
 import {
   addApprovalRequest,
   applyApprovalDecision,
@@ -13,12 +14,14 @@ import {
   checkIsWaitingToStart,
   keepLiveApprovals,
   markApprovalStarted,
+  toApprovalFlowRunKey,
 } from './records';
-import type { ApprovalGate, ApprovalRecord, ReviewedRunKey } from './types';
+import type { RunKey } from '../run/types';
+import type { ApprovalGate, ApprovalRecord } from './types';
 
 const name = (value: string): RoutineName => routineNameSchema.parse(value);
 const approvalId = (value: string): ApprovalId => approvalIdSchema.parse(value);
-const reviewed = (id: string): ReviewedRunKey => ({
+const reviewed = (id: string): RunKey => ({
   routine: name('review'),
   id: runIdSchema.parse(id),
 });
@@ -140,7 +143,7 @@ test('a waiting approval is dropped once its routine is gone, loses approval or 
 
 test('a waiting approval is dropped once its run is gone', () => {
   const waiting = makeApprovalRecord();
-  const checked: ReviewedRunKey[] = [];
+  const checked: RunKey[] = [];
   const kept = keepLiveApprovals([waiting], [SHIP_GATE], run => {
     checked.push(run);
     return false;
@@ -179,5 +182,19 @@ test('settled approvals stay without their routine or run, the newest of them up
   assert.deepEqual(
     live.slice(0, 2).map(record => record.id),
     ['waiting', 'settled-2'],
+  );
+});
+
+test('an approval belongs to the flow run of its run, or to the run itself once that is gone', () => {
+  const flowRun = { routine: name('build'), id: runIdSchema.parse('b1') };
+  const approval = makeApproval();
+  assert.deepEqual(toApprovalFlowRunKey(approval), reviewed('run-1'));
+  assert.deepEqual(
+    toApprovalFlowRunKey({ ...approval, run: makeRunRecord({ ...reviewed('run-1'), flowRun }) }),
+    flowRun,
+  );
+  assert.deepEqual(
+    toApprovalFlowRunKey({ ...approval, run: makeRunRecord(reviewed('run-1')) }),
+    reviewed('run-1'),
   );
 });

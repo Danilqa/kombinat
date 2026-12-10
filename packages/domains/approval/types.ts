@@ -6,11 +6,9 @@ import type {
   approvalDecisionSchema,
   approvalRecordSchema,
   approvalSchema,
-  reviewedRunKeySchema,
 } from './schemas';
 
 export type ApprovalDecision = z.infer<typeof approvalDecisionSchema>;
-export type ReviewedRunKey = z.infer<typeof reviewedRunKeySchema>;
 export type ApprovalRecord = z.infer<typeof approvalRecordSchema>;
 export type Approval = z.infer<typeof approvalSchema>;
 export type ApprovalDecisionRequest = z.input<typeof approvalDecisionRequestSchema>;

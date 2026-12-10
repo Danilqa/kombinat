@@ -4,7 +4,9 @@ import type { RoutineName } from '../routine/ids';
 import type { MessageTiming, Transcript } from '../transcript/types';
 import type { RunId } from './ids';
 import { RUN_ROUTES } from './routes';
+import { formatRunKey } from './run-key';
 import type {
+  RunKey,
   RunRecord,
   RunsCursor,
   RunsPage,
@@ -24,6 +26,17 @@ export async function getRunsPage(
     {},
     { searchParams: { routine: routine ?? undefined, cursor: cursor ?? undefined } },
   ).json(route.response);
+}
+
+export async function getFlowRunRuns(api: Api, flowRun: RunKey): Promise<RunRecord[]> {
+  const route = RUN_ROUTES.getRunsPage;
+  const { runs } = await requestRoute(
+    api,
+    route,
+    {},
+    { searchParams: { flowRun: formatRunKey(flowRun) } },
+  ).json(route.response);
+  return runs;
 }
 
 export async function searchRuns(api: Api, search: string): Promise<RunsPage> {

@@ -7,9 +7,10 @@ import {
   keepLiveApprovals,
   markApprovalStarted,
 } from 'domains/approval/records';
-import type { ApprovalRecord, ReviewedRunKey } from 'domains/approval/types';
+import type { ApprovalRecord } from 'domains/approval/types';
 import type { RoutineName } from 'domains/routine/ids';
 import { toChainedRunLinks } from 'domains/run/run-key';
+import type { RunKey } from 'domains/run/types';
 
 import { readApprovals, writeApprovals } from '../approval/storage';
 import type { Routine } from '../routine/types';
@@ -19,7 +20,7 @@ import { readRunRecord } from '../run/storage';
 
 export interface RequestedApproval {
   nextRoutine: RoutineName;
-  reviewedRun: ReviewedRunKey;
+  reviewedRun: RunKey;
 }
 
 interface ApprovalSync {

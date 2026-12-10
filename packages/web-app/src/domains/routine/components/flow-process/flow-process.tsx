@@ -40,6 +40,7 @@ export function FlowProcess({ flow, approvals }: FlowProcessProps) {
             .with({ kind: 'approval' }, ({ routines }) => (
               <ApprovalStep
                 key={`approval-${index}`}
+                flow={flow.start}
                 number={index + 1}
                 routines={routines}
                 approvals={listOpenStageApprovals(stage, flowApprovals)}

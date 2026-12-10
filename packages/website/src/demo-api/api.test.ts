@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { isMatching } from 'ts-pattern';
 
 import { API_ROUTES, API_STREAM_ROUTES } from 'domains/api/routes';
-import { approvalIdSchema } from 'domains/approval/ids';
+import { approvalIdSchema, type ApprovalId } from 'domains/approval/ids';
 import { getApprovalState } from 'domains/approval/labels';
 import { checkIsWaiting } from 'domains/approval/records';
 import type { Approval, ApprovalDecisionRequest } from 'domains/approval/types';
@@ -14,7 +14,8 @@ import type { RoutineDetail, RoutineSummary } from 'domains/routine/types';
 import { checkCanContinueRun } from 'domains/run/messages';
 import { checkHasFindings } from 'domains/run/outcome';
 import { checkIsRunActive, checkIsRunWaiting } from 'domains/run/status';
-import type { RunRecord } from 'domains/run/types';
+import { formatRunKey, toRunKey } from 'domains/run/run-key';
+import type { RunKey, RunRecord } from 'domains/run/types';
 import type { OneTimeRun } from 'domains/scheduler/types';
 import { DAY_MS, MINUTE_MS } from 'utils/date-time';
 import type { ApiResponse } from 'utils/response';
@@ -69,7 +70,7 @@ function listApprovals(api: DemoApi, now = NOW): Approval[] {
   return route.response.parse(answer.body).approvals;
 }
 
-function findApproval(api: DemoApi, id: Approval['id'], now = NOW): Approval {
+function findApproval(api: DemoApi, id: ApprovalId, now = NOW): Approval {
   const approval = listApprovals(api, now).find(candidate => candidate.id === id);
   assert.ok(approval !== undefined);
   return approval;
@@ -91,9 +92,9 @@ function sendDecision(
   return sendTo(api, route, { path: getRoutePath(route, { id: approval.id }), body }, now);
 }
 
-function getRun(api: DemoApi, routine: string, id: string, now = NOW): RunRecord {
+function getRun(api: DemoApi, run: RunKey, now = NOW): RunRecord {
   const route = API_ROUTES.getRun;
-  const answer = sendTo(api, route, { path: getRoutePath(route, { routine, id }) }, now);
+  const answer = sendTo(api, route, { path: getRoutePath(route, toRunKey(run)) }, now);
   return route.response.parse(answer.body);
 }
 
@@ -172,10 +173,6 @@ const NEW_ROUTINE = {
   prompt: 'Review the open pull requests.',
 };
 
-function toRunParams(run: RunRecord) {
-  return { routine: run.routine, id: run.id };
-}
-
 const REQUESTS: Record<RouteKey, (samples: Samples) => ContractRequest> = {
   getAgents: () => ({ path: getRoutePath(API_ROUTES.getAgents, {}) }),
   getDaemonStatus: () => ({ path: getRoutePath(API_ROUTES.getDaemonStatus, {}) }),
@@ -187,25 +184,25 @@ const REQUESTS: Record<RouteKey, (samples: Samples) => ContractRequest> = {
   getReleaseUpdate: () => ({ path: getRoutePath(API_ROUTES.getReleaseUpdate, {}) }),
   skipRelease: () => ({ path: getRoutePath(API_ROUTES.skipRelease, { version: '0.9.0' }) }),
   getRunsPage: () => ({ path: getRoutePath(API_ROUTES.getRunsPage, {}) }),
-  getRun: ({ run }) => ({ path: getRoutePath(API_ROUTES.getRun, toRunParams(run)) }),
+  getRun: ({ run }) => ({ path: getRoutePath(API_ROUTES.getRun, toRunKey(run)) }),
   getRunTranscript: ({ run }) => ({
-    path: getRoutePath(API_ROUTES.getRunTranscript, toRunParams(run)),
+    path: getRoutePath(API_ROUTES.getRunTranscript, toRunKey(run)),
   }),
   sendRunMessage: ({ messageRun }) => ({
-    path: getRoutePath(API_ROUTES.sendRunMessage, toRunParams(messageRun)),
+    path: getRoutePath(API_ROUTES.sendRunMessage, toRunKey(messageRun)),
     body: { text: 'Look at the flaky test too.' },
   }),
   allowBlockedActions: ({ blockedRun }) => ({
-    path: getRoutePath(API_ROUTES.allowBlockedActions, toRunParams(blockedRun)),
+    path: getRoutePath(API_ROUTES.allowBlockedActions, toRunKey(blockedRun)),
   }),
   sendWaitAction: ({ waitingRun }) => ({
     path: getRoutePath(API_ROUTES.sendWaitAction, {
-      ...toRunParams(waitingRun),
+      ...toRunKey(waitingRun),
       action: 'continue',
     }),
   }),
   removeRunWorktree: ({ worktreeRun }) => ({
-    path: getRoutePath(API_ROUTES.removeRunWorktree, toRunParams(worktreeRun)),
+    path: getRoutePath(API_ROUTES.removeRunWorktree, toRunKey(worktreeRun)),
   }),
   getRoutines: () => ({ path: getRoutePath(API_ROUTES.getRoutines, {}) }),
   addRoutine: () => ({ path: getRoutePath(API_ROUTES.addRoutine, {}), body: NEW_ROUTINE }),
@@ -242,7 +239,7 @@ const REQUESTS: Record<RouteKey, (samples: Samples) => ContractRequest> = {
   getInbox: () => ({ path: getRoutePath(API_ROUTES.getInbox, {}) }),
   markRunsRead: ({ run }) => ({
     path: getRoutePath(API_ROUTES.markRunsRead, {}),
-    body: { runs: [toRunParams(run)] },
+    body: { runs: [toRunKey(run)] },
   }),
   setNotifyLevel: ({ routine }) => ({
     path: getRoutePath(API_ROUTES.setNotifyLevel, { name: routine.name }),
@@ -319,11 +316,11 @@ test('the demo seeds a waiting, an approved and a declined approval before night
     run => run.routine === 'product-discovery' && checkHasFindings(run),
   );
   assert.ok(latestIdea !== undefined);
-  assert.deepEqual(waiting.reviewedRun, { routine: latestIdea.routine, id: latestIdea.id });
+  assert.deepEqual(waiting.reviewedRun, toRunKey(latestIdea));
   assert.equal(waiting.nextRoutine, 'night-agent-tasks');
   assert.equal(waiting.result, latestIdea.resultText);
   assert.ok(approved.startedRunId !== null && approved.decidedAt !== null);
-  const started = getRun(api, approved.nextRoutine, approved.startedRunId);
+  const started = getRun(api, { routine: approved.nextRoutine, id: approved.startedRunId });
   assert.equal(started.trigger, 'chain');
   assert.equal(started.status, 'succeeded');
   assert.ok(started.startedAt >= approved.decidedAt);
@@ -361,14 +358,28 @@ test('the pass of the approved idea goes through every routine of its flow', () 
   assert.equal(start.routine, 'product-discovery');
   assert.equal(start.startedAfter, null);
   assert.equal(start.flowRun, null);
-  const startKey = { routine: start.routine, id: start.id };
+  const startKey = toRunKey(start);
   assert.deepEqual(flowRun.id, startKey);
   after.forEach((run, index) => {
     const before = flowRun.runs[index];
     assert.ok(before !== undefined);
     assert.deepEqual(run.flowRun, startKey);
-    assert.deepEqual(run.startedAfter, { routine: before.routine, id: before.id });
+    assert.deepEqual(run.startedAfter, toRunKey(before));
   });
+
+  const runsRoute = API_ROUTES.getRunsPage;
+  const flowRunSearch = `?flowRun=${encodeURIComponent(formatRunKey(startKey))}`;
+  const flowRunPage = runsRoute.response.parse(
+    sendTo(api, runsRoute, { path: getRoutePath(runsRoute, {}), search: flowRunSearch }).body,
+  );
+  assert.deepEqual(
+    flowRunPage.runs.map(run => run.id),
+    flowRun.runs.toReversed().map(run => run.id),
+  );
+  assert.deepEqual(
+    sendTo(api, runsRoute, { path: getRoutePath(runsRoute, {}), search: '?flowRun=nope' }),
+    { status: 400, body: { error: 'flowRun must be <routine>/<run id>' } },
+  );
 });
 
 test('approving starts night-agent-tasks at once, and the started run finishes', () => {
@@ -383,13 +394,13 @@ test('approving starts night-agent-tasks at once, and the started run finishes',
   assert.equal(approved.note, 'Ship it.');
   assert.equal(approved.result, waiting.result);
   assert.ok(approved.startedRunId !== null);
-  const run = getRun(api, approved.nextRoutine, approved.startedRunId);
+  const run = getRun(api, { routine: approved.nextRoutine, id: approved.startedRunId });
   assert.equal(run.trigger, 'chain');
   assert.equal(run.status, 'running');
   assert.equal(run.startedAt, NOW.toISOString());
   assert.deepEqual(run.startedAfter, waiting.reviewedRun);
   assert.deepEqual(run.flowRun, waiting.reviewedRun);
-  const done = getRun(api, run.routine, run.id, new Date(NOW.getTime() + MINUTE_MS));
+  const done = getRun(api, run, new Date(NOW.getTime() + MINUTE_MS));
   assert.equal(done.status, 'succeeded');
   assert.equal(done.resultText?.startsWith('Built the approved idea'), true);
 });
@@ -408,12 +419,14 @@ test('asking for changes makes the reviewed run reply, and the approval waits wi
   });
   const revising = findApproval(api, waiting.id);
   assert.equal(getApprovalState(revising), 'revising');
+  assert.equal(revising.replyError, null);
   assert.deepEqual(revising.feedback, [{ text: note, at: NOW.toISOString() }]);
   assert.equal(revising.result, waiting.result);
   const revised = findApproval(api, waiting.id, new Date(NOW.getTime() + MINUTE_MS));
   assert.equal(getApprovalState(revised), 'waiting');
   assert.ok(revised.result !== null && revised.result !== waiting.result);
   assert.match(revised.result, /^## Remind every overdue client at once/);
+  assert.equal(revised.replyError, null);
 });
 
 test('declining records the note, and the demo answers as the daemon does a decided or unknown approval', () => {

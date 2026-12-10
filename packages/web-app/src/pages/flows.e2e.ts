@@ -26,7 +26,7 @@ function addProductFlow(kombinat: Kombinat) {
   kombinat.addRoutine({ name: 'tech-lead', startsAfter: 'product-engineer' });
 }
 
-test('lists the flows with their steps and opens one as its trigger and steps', async ({
+test('lists the flows and opens one as its template, whose waiting approval opens its flow run', async ({
   page,
   kombinat,
 }) => {
@@ -55,33 +55,31 @@ test('lists the flows with their steps and opens one as its trigger and steps', 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('product-discovery');
   const flow = page.getByRole('main');
   await expect(flow).toContainText('Weekdays at 09:00Starts product-discovery');
-  await expect(flow.getByRole('list', { name: 'Steps of product-discovery' })).toMatchAriaSnapshot(`
+  const steps = flow.getByRole('list', { name: 'Steps of product-discovery' });
+  await expect(steps).toMatchAriaSnapshot(`
     - listitem:
-      - link /^product-discovery Proposes the next feature to build Succeeded/
+      - link "product-discovery Proposes the next feature to build"
     - listitem:
-      - text: /Your approval You approve what product-discovery found before product-engineer starts 1 waiting/
-      - list:
-        - listitem:
-          - link "product-discovery"
-          - heading "Export the calendar as iCal"
-          - paragraph: Three teams asked for a feed of their routines.
-          - textbox "Note for product-engineer"
-          - button "Approve"
-          - button "Ask for changes" [disabled]
-          - button "Decline"
+      - text: Your approval You approve what product-discovery found before product-engineer starts 1 waiting
+      - link /^Export the calendar as iCal .+ ago/
     - listitem:
-      - link /^product-engineer Builds the approved feature No runs yet$/
+      - link "product-engineer Builds the approved feature"
     - listitem:
-      - link /^tech-lead Starts when product-engineer succeeds No runs yet$/
+      - link "tech-lead Starts when product-engineer succeeds"
   `);
-  await flow.getByRole('textbox', { name: 'Note for product-engineer' }).fill('Drop the auth part');
-  await expect(flow.getByRole('button', { name: 'Ask for changes' })).toBeEnabled();
+  await steps.getByRole('link', { name: /^Export the calendar as iCal/ }).click();
+  await expect(page).toHaveURL(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
+  await expect(page.getByRole('textbox', { name: 'Note for product-engineer' })).toBeVisible();
+
+  await page.goto('/flows');
   const inbox = page.getByRole('banner').getByRole('button', { name: /Inbox/ });
-  await expect(inbox).toHaveAccessibleName('Inbox 1 unread');
+  await expect(inbox).toHaveAccessibleName('Inbox 1 waiting for you');
   await inbox.click();
-  await expect(
-    page.getByRole('dialog', { name: 'Inbox' }).getByRole('link', { name: /^product-discovery/ }),
-  ).toHaveAttribute('href', '/flows/product-discovery');
+  await page
+    .getByRole('dialog', { name: 'Inbox' })
+    .getByRole('link', { name: /^product-discovery/ })
+    .click();
+  await expect(page).toHaveURL(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
 });
 
 test('a flow run shows each step of one execution and switches to another', async ({
@@ -167,14 +165,14 @@ test('approving with a note starts the routine that waited with the result and t
   addProductFlow(kombinat);
   const reviewed = kombinat.addRun({ routine: 'product-discovery', resultText: RESULT });
   kombinat.addApproval({ nextRoutine: 'product-engineer', reviewedRun: reviewed });
-  await page.goto('/flows/product-discovery');
+  await page.goto(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
 
   const flow = page.getByRole('main');
   await flow.getByRole('textbox', { name: 'Note for product-engineer' }).fill('Keep it read-only');
   await flow.getByRole('button', { name: 'Approve' }).click();
 
   await expect(flow.getByRole('textbox', { name: 'Note for product-engineer' })).toBeHidden();
-  await expect(flow.getByText('1 waiting')).toBeHidden();
+  await expect(flow.getByText('Waiting for you')).toHaveCount(0);
   await expect
     .poll(async () => (await readRuns(page, 'product-engineer')).map(run => run.status), {
       timeout: 20_000,
@@ -191,18 +189,22 @@ test('declining drops the approval and starts nothing', async ({ page, kombinat 
   addProductFlow(kombinat);
   const reviewed = kombinat.addRun({ routine: 'product-discovery', resultText: RESULT });
   kombinat.addApproval({ nextRoutine: 'product-engineer', reviewedRun: reviewed });
-  await page.goto('/flows/product-discovery');
+  await page.goto(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
 
   const flow = page.getByRole('main');
   await flow.getByRole('button', { name: 'Decline' }).click();
 
   await expect(flow.getByRole('button', { name: 'Approve' })).toBeHidden();
-  await expect(flow.getByText('1 waiting')).toBeHidden();
+  await expect(flow.getByText('Waiting for you')).toHaveCount(0);
   for (let check = 0; check < 4; check += 1) {
     await page.waitForTimeout(500);
     expect(await readRuns(page, 'product-engineer')).toEqual([]);
   }
-  await expect(flow.getByRole('link', { name: /^product-engineer .*No runs yet$/ })).toBeVisible();
+  await expect(
+    flow
+      .getByRole('list', { name: 'Steps of this flow run' })
+      .getByText('Declined', { exact: true }),
+  ).toBeVisible();
 });
 
 test('asking for changes sends the note to the reviewed run and puts its answer under review', async ({
@@ -220,7 +222,7 @@ test('asking for changes sends the note to the reviewed run and puts its answer 
     events: [claude.init(), claude.text(RESULT), claude.result()],
   });
   kombinat.addApproval({ nextRoutine: 'product-engineer', reviewedRun: reviewed });
-  await page.goto('/flows/product-discovery');
+  await page.goto(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
 
   const flow = page.getByRole('main');
   await flow
@@ -233,7 +235,7 @@ test('asking for changes sends the note to the reviewed run and puts its answer 
   await expect(flow.getByRole('textbox', { name: 'Note for product-engineer' })).toBeVisible({
     timeout: claude.replyTimeoutMs,
   });
-  const steps = flow.getByRole('list', { name: 'Steps of product-discovery' });
+  const steps = flow.getByRole('list', { name: 'Steps of this flow run' });
   await expect(steps.getByRole('paragraph').filter({ hasText: /^Done$/ })).toBeVisible();
   await expect(steps.getByText('Three teams asked for a feed of their routines.')).toBeHidden();
 });
@@ -248,7 +250,7 @@ test('does not approve while the routine that waits is off', async ({ page, komb
   });
   const reviewed = kombinat.addRun({ routine: 'product-discovery', resultText: RESULT });
   kombinat.addApproval({ nextRoutine: 'product-engineer', reviewedRun: reviewed });
-  await page.goto('/flows/product-discovery');
+  await page.goto(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
 
   const flow = page.getByRole('main');
   await expect(flow.getByRole('button', { name: 'Approve' })).toBeDisabled();
@@ -269,7 +271,7 @@ test('does not offer to ask for changes when the reviewed run cannot take a repl
     resultText: 'The disk is 91% full.',
   });
   kombinat.addApproval({ nextRoutine: 'disk-cleanup', reviewedRun: reviewed });
-  await page.goto('/flows/disk-report');
+  await page.goto(`/flows/disk-report/runs/disk-report/${reviewed.id}`);
 
   const flow = page.getByRole('main');
   await expect(flow.getByRole('button', { name: 'Approve' })).toBeVisible();
@@ -282,11 +284,87 @@ test('Run now on the trigger starts the first routine of the flow', async ({ pag
   await page.goto('/flows/collect');
 
   const flow = page.getByRole('main');
-  await expect(flow).toContainText('Run by handStarts collect');
+  await expect(flow).toContainText('ManualStarts collect');
   await flow.getByRole('button', { name: 'Run now collect' }).click();
 
   await expect.poll(async () => (await readRuns(page, 'collect')).length).toBe(1);
-  await expect(
-    flow.getByRole('list', { name: 'Steps of collect' }).getByRole('link', { name: /^collect/ }),
-  ).toContainText('Succeeded', { timeout: 20_000 });
+  await expect(flow.getByRole('list', { name: 'Flow runs' })).toContainText('collected', {
+    timeout: 20_000,
+  });
+});
+
+test('a waiting approval older than the newest runs still opens its flow run', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'hourly-scan' });
+  kombinat.addRoutine({ name: 'act-on-scan', startsAfter: 'hourly-scan', approval: true });
+  const oldest = kombinat.addRun({
+    routine: 'hourly-scan',
+    resultText: 'The oldest finding',
+    startedAt: time.minutesAgo(60 * 60),
+  });
+  kombinat.addApproval({ nextRoutine: 'act-on-scan', reviewedRun: oldest });
+  for (let hour = 55; hour >= 1; hour -= 1) {
+    kombinat.addRun({
+      routine: 'hourly-scan',
+      resultText: `No findings in scan ${hour}`,
+      startedAt: time.minutesAgo(hour * 60),
+    });
+  }
+  await page.goto('/flows/hourly-scan');
+
+  await page
+    .getByRole('list', { name: 'Steps of hourly-scan' })
+    .getByRole('link', { name: /^The oldest finding/ })
+    .click();
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The oldest finding');
+  await expect(page.getByRole('button', { name: /^Approve/ })).toBeVisible();
+});
+
+test('says when the reviewed run could not revise its result', async ({
+  page,
+  kombinat,
+  claude,
+}) => {
+  addProductFlow(kombinat);
+  const reviewed = kombinat.addRun({
+    routine: 'product-discovery',
+    resultText: RESULT,
+    sessionId: 'b5c1e2d4',
+    resumeCommand: 'claude --resume b5c1e2d4',
+    events: [
+      claude.init(),
+      claude.text(RESULT),
+      claude.result(),
+      { type: 'message', text: 'Add the user counts', timing: 'after_run' },
+      { type: 'reply_error', error: 'Claude exited with code 1' },
+    ],
+  });
+  kombinat.addApproval({ nextRoutine: 'product-engineer', reviewedRun: reviewed });
+  await page.goto(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
+
+  await expect(page.getByRole('main').getByRole('alert')).toContainText(
+    'product-discovery could not revise the result: Claude exited with code 1',
+  );
+});
+
+test('shows the error of a decision the daemon refuses', async ({ page, kombinat }) => {
+  addProductFlow(kombinat);
+  const reviewed = kombinat.addRun({ routine: 'product-discovery', resultText: RESULT });
+  const approval = kombinat.addApproval({ nextRoutine: 'product-engineer', reviewedRun: reviewed });
+  await page.goto(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
+  const approve = page.getByRole('button', { name: /^Approve/ });
+  await expect(approve).toBeVisible();
+
+  await page.request.post(`/api/approvals/${approval.id}/decision`, {
+    data: { decision: 'decline' },
+  });
+  await approve.click();
+
+  await expect(page.getByRole('alert')).toHaveText('This approval is already decided');
+  const steps = page.getByRole('list', { name: 'Steps of this flow run' });
+  await expect(steps.getByText('Declined', { exact: true })).toBeVisible();
 });

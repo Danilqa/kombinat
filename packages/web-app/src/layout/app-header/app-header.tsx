@@ -14,7 +14,7 @@ import {
 import { Box, HStack, Text } from 'design-system/primitives';
 import { DaemonStatusIndicator, PlanUsageIndicator } from '@web-app/domains/daemon/components';
 import { InboxDrawer } from '@web-app/domains/inbox/components';
-import { FLOWS_PATH, INSIGHTS_PATH, ROUTINES_PATH } from '@web-app/paths';
+import { ROUTINES_PATH } from '@web-app/paths';
 import { navItems, type NavItem } from '../nav-items';
 import {
   SEARCH_SHORTCUT_ARIA,
@@ -24,8 +24,6 @@ import {
 } from '../search-dialog';
 
 type NavCurrent = 'page' | 'true';
-
-const PHONE_ICON_PATHS = new Set([FLOWS_PATH, INSIGHTS_PATH]);
 
 // On a detail page the section link is "current" but not the current page: the breadcrumb is.
 function getNavCurrent(item: NavItem, pathname: string): NavCurrent | undefined {
@@ -48,7 +46,7 @@ function NavLinkItem({ item, pathname }: NavLinkItemProps) {
         data-active={isActive || undefined}
       >
         <Icon icon={item.icon} size="sm" className="shrink-0" />
-        <Text className={cn(PHONE_ICON_PATHS.has(item.to) && 'max-sm:sr-only')}>{item.label}</Text>
+        <Text className={cn(item.isIconOnPhone && 'max-sm:sr-only')}>{item.label}</Text>
       </Link>
     </NavPill>
   );

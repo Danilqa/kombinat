@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
-import { Icon, PageHeader } from 'design-system';
+import { Icon, PageHeader, cn } from 'design-system';
 import { Text, HStack, Box } from 'design-system/primitives';
 
 interface Crumb {
@@ -50,16 +50,23 @@ function CrumbLabel({ crumb, hasBackArrow }: CrumbLabelProps) {
 interface BreadcrumbsProps {
   crumbs: Crumb[];
   aside?: ReactNode;
+  title?: string;
 }
 
-export function Breadcrumbs({ crumbs, aside }: BreadcrumbsProps) {
+export function Breadcrumbs({ crumbs, aside, title }: BreadcrumbsProps) {
   return (
     <PageHeader.Bar>
       <HStack isWrapping align="center" justify="between" gapX="6" gapY="2" className="min-h-8">
         <Box aria-label="Breadcrumb" as="nav" className="min-w-0">
           <HStack as="ol" align="center" gap="2" className="min-w-0">
             {crumbs.map((crumb, index) => (
-              <HStack key={crumb.label} as="li" align="center" gap="2" className="min-w-0">
+              <HStack
+                key={crumb.label}
+                as="li"
+                align="center"
+                gap="2"
+                className={cn('min-w-0', index === 0 && 'shrink-0')}
+              >
                 {index > 0 && (
                   <Icon icon={ChevronRight} size="sm" tone="faint" className="shrink-0" />
                 )}
@@ -74,6 +81,9 @@ export function Breadcrumbs({ crumbs, aside }: BreadcrumbsProps) {
           </HStack>
         )}
       </HStack>
+      {title !== undefined && (
+        <PageHeader.Title className="mt-1 truncate">{title}</PageHeader.Title>
+      )}
     </PageHeader.Bar>
   );
 }

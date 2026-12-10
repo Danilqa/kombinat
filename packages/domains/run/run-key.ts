@@ -1,3 +1,5 @@
+import { isMatching } from 'ts-pattern';
+
 import { runKeySchema } from './schemas';
 import type { RunKey, RunRecord } from './types';
 
@@ -11,6 +13,17 @@ export function checkIsSameRun(a: RunKey, b: RunKey): boolean {
 
 export function toFlowRunKey(run: Pick<RunRecord, 'routine' | 'id' | 'flowRun'>): RunKey {
   return run.flowRun ?? toRunKey(run);
+}
+
+export function checkIsFirstRun(run: Pick<RunRecord, 'trigger' | 'startedAfter'>): boolean {
+  return run.startedAfter === null && !isMatching({ trigger: 'chain' }, run);
+}
+
+export function findFlowRunKeyOfRun(
+  run: Pick<RunRecord, 'routine' | 'id' | 'trigger' | 'startedAfter' | 'flowRun'>,
+): RunKey | null {
+  if (run.flowRun !== null) return run.flowRun;
+  return checkIsFirstRun(run) ? toRunKey(run) : null;
 }
 
 export function formatRunKey({ routine, id }: RunKey): string {

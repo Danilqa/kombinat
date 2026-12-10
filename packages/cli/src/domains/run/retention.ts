@@ -4,7 +4,8 @@ import path from 'node:path';
 import { isMatching } from 'ts-pattern';
 
 import { findExpiredRuns } from 'domains/run/retention';
-import type { RunRecord } from 'domains/run/types';
+import { checkIsSameRun } from 'domains/run/run-key';
+import type { RunKey, RunRecord } from 'domains/run/types';
 import { getErrorMessage } from 'utils/error';
 import { HOUR_MS } from 'utils/date-time';
 
@@ -27,13 +28,11 @@ function deleteRun(run: RunRecord): void {
   deleteQueuedMessages(run);
 }
 
-type RunKey = Pick<RunRecord, 'routine' | 'id'>;
-
 export function deleteExpiredRuns(now = new Date(), keptRuns: RunKey[] = []): RunRecord[] {
   const { runRetentionDays } = readSettings();
   if (runRetentionDays === null) return [];
   const expired = findExpiredRuns(listAllRuns(), runRetentionDays, now).filter(
-    run => !keptRuns.some(kept => kept.routine === run.routine && kept.id === run.id),
+    run => !keptRuns.some(kept => checkIsSameRun(kept, run)),
   );
   expired.forEach(deleteRun);
   return expired;

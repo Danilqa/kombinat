@@ -6,7 +6,7 @@ import type { Approval } from '../approval/types';
 import { runIdSchema } from '../run/ids';
 import { makeRunRecord } from '../run/mocks';
 import type { RunRecord } from '../run/types';
-import { getFlowRunStateLabel, listFlowRuns } from './flow-runs';
+import { findFlowRun, listAllFlowRuns, listFlowRuns, orderFlowRunsByDecision } from './flow-runs';
 import { listFlows } from './flows';
 import { routineNameSchema, type RoutineName } from './ids';
 import type { Flow, FlowRun, FlowRoutine } from './types';
@@ -159,7 +159,7 @@ const GATED_FLOW = toFlow([
 
 const BUILD_RUN = toRun('build', 'b1', '01:00', { trigger: 'schedule' });
 
-const reviewOf = (run: RunRecord, overrides: Partial<Approval> = {}): Approval =>
+const toReviewOf = (run: RunRecord, overrides: Partial<Approval> = {}): Approval =>
   makeApproval({
     nextRoutine: name('review'),
     reviewedRun: { routine: run.routine, id: run.id },
@@ -168,7 +168,7 @@ const reviewOf = (run: RunRecord, overrides: Partial<Approval> = {}): Approval =
   });
 
 test('a waiting approval puts the flow run in front of the user at the approval stage, with the run it reviews', () => {
-  const approval = reviewOf(BUILD_RUN);
+  const approval = toReviewOf(BUILD_RUN);
 
   assert.deepEqual(listFlowRuns(GATED_FLOW, [BUILD_RUN], [approval]).map(toSummary), [
     {
@@ -184,7 +184,7 @@ test('a waiting approval puts the flow run in front of the user at the approval 
 });
 
 test('an approval that has not started its run yet keeps the flow run working at the approval stage', () => {
-  const approval = reviewOf(BUILD_RUN, { status: 'approved' });
+  const approval = toReviewOf(BUILD_RUN, { status: 'approved' });
 
   assert.deepEqual(listFlowRuns(GATED_FLOW, [BUILD_RUN], [approval]).map(toSummary), [
     {
@@ -200,7 +200,7 @@ test('an approval that has not started its run yet keeps the flow run working at
 });
 
 test('a declined approval ends the flow run as declined at the approval stage', () => {
-  const approval = reviewOf(BUILD_RUN, { status: 'declined' });
+  const approval = toReviewOf(BUILD_RUN, { status: 'declined' });
 
   assert.deepEqual(listFlowRuns(GATED_FLOW, [BUILD_RUN], [approval]).map(toSummary), [
     {
@@ -219,11 +219,11 @@ test('a failed run that was reviewed and declined no longer needs the user', () 
   const failed = toRun('build', 'b1', '01:00', { trigger: 'schedule', status: 'failed' });
 
   assert.deepEqual(
-    listFlowRuns(GATED_FLOW, [failed], [reviewOf(failed)]).map(flowRun => flowRun.state),
+    listFlowRuns(GATED_FLOW, [failed], [toReviewOf(failed)]).map(flowRun => flowRun.state),
     ['needs_you'],
   );
   assert.deepEqual(
-    listFlowRuns(GATED_FLOW, [failed], [reviewOf(failed, { status: 'declined' })]).map(
+    listFlowRuns(GATED_FLOW, [failed], [toReviewOf(failed, { status: 'declined' })]).map(
       flowRun => flowRun.state,
     ),
     ['declined'],
@@ -237,7 +237,7 @@ test('a failed run that was reviewed and declined no longer needs the user', () 
 test('an approved run follows the run it reviewed by the run it started, not by time', () => {
   const laterBuild = toRun('build', 'b2', '01:30', { trigger: 'schedule' });
   const approved = toRun('review', 'r1', '02:00');
-  const approval = reviewOf(BUILD_RUN, {
+  const approval = toReviewOf(BUILD_RUN, {
     status: 'approved',
     startedRunId: approved.id,
   });
@@ -274,14 +274,7 @@ test('a run of a routine that waits for approval joins no flow run without an ap
   );
 });
 
-test('each flow run state has a label', () => {
-  assert.deepEqual(
-    (['needs_you', 'working', 'declined', 'done'] as const).map(getFlowRunStateLabel),
-    ['Needs you', 'Working', 'Declined', 'Done'],
-  );
-});
-
-const linked = (run: RunRecord, before: RunRecord, first: RunRecord = before): RunRecord => ({
+const withLinks = (run: RunRecord, before: RunRecord, first: RunRecord = before): RunRecord => ({
   ...run,
   startedAfter: { routine: before.routine, id: before.id },
   flowRun: { routine: first.routine, id: first.id },
@@ -301,9 +294,9 @@ test('runs linked by startedAfter join their flow run, every run of a batch incl
   const flow = toFlow([routine('build'), routine('review', 'build'), routine('ship', 'review')]);
   const build = toRun('build', 'b1', '01:00', { trigger: 'schedule' });
   const laterBuild = toRun('build', 'b2', '01:02', { trigger: 'schedule' });
-  const firstReview = linked(toRun('review', 'r1', '01:01'), build);
-  const secondReview = linked(toRun('review', 'r2', '01:05'), build);
-  const ship = linked(toRun('ship', 's1', '01:06'), secondReview, build);
+  const firstReview = withLinks(toRun('review', 'r1', '01:01'), build);
+  const secondReview = withLinks(toRun('review', 'r2', '01:05'), build);
+  const ship = withLinks(toRun('ship', 's1', '01:06'), secondReview, build);
   const runs = [build, laterBuild, firstReview, secondReview, ship];
 
   assert.deepEqual(
@@ -319,8 +312,8 @@ test('a run whose earlier runs were deleted keeps its flow run, under the id of 
   const flow = toFlow([routine('build'), routine('review', 'build'), routine('ship', 'review')]);
   const gone = toRun('build', 'gone', '00:30', { trigger: 'schedule' });
   const build = toRun('build', 'b2', '01:00', { trigger: 'schedule' });
-  const review = linked(toRun('review', 'r1', '01:01'), gone);
-  const ship = linked(toRun('ship', 's1', '01:03'), review, gone);
+  const review = withLinks(toRun('review', 'r1', '01:01'), gone);
+  const ship = withLinks(toRun('ship', 's1', '01:03'), review, gone);
 
   assert.deepEqual(
     listFlowRuns(flow, [build, review, ship], []).map(flowRun => [
@@ -338,8 +331,8 @@ test('a run whose earlier runs were deleted keeps its flow run, under the id of 
 test('a run whose run before it was deleted stays in the flow run of its first run', () => {
   const flow = toFlow([routine('build'), routine('review', 'build'), routine('ship', 'review')]);
   const build = toRun('build', 'b1', '01:00', { trigger: 'schedule' });
-  const goneReview = linked(toRun('review', 'gone', '01:01'), build);
-  const ship = linked(toRun('ship', 's1', '01:03'), goneReview, build);
+  const goneReview = withLinks(toRun('review', 'gone', '01:01'), build);
+  const ship = withLinks(toRun('ship', 's1', '01:03'), goneReview, build);
 
   assert.deepEqual(
     listFlowRuns(flow, [build, ship], []).map(flowRun => [
@@ -355,7 +348,7 @@ test('old runs without startedAfter still link by time next to runs that have it
   const oldBuild = toRun('build', 'b0', '01:00', { trigger: 'schedule' });
   const oldReview = toRun('review', 'r0', '01:01');
   const build = toRun('build', 'b1', '01:02', { trigger: 'schedule' });
-  const review = linked(toRun('review', 'r1', '01:03'), build);
+  const review = withLinks(toRun('review', 'r1', '01:03'), build);
 
   assert.deepEqual(
     listFlowRuns(flow, [oldBuild, oldReview, build, review], []).map(flowRun =>
@@ -369,8 +362,8 @@ test('old runs without startedAfter still link by time next to runs that have it
 });
 
 test('a run of a routine that waits for approval joins the run it started after, with or without the approval', () => {
-  const review = linked(toRun('review', 'r1', '02:00'), BUILD_RUN);
-  const approval = reviewOf(BUILD_RUN, { status: 'approved', startedRunId: review.id });
+  const review = withLinks(toRun('review', 'r1', '02:00'), BUILD_RUN);
+  const approval = toReviewOf(BUILD_RUN, { status: 'approved', startedRunId: review.id });
 
   for (const approvals of [[approval], []]) {
     assert.deepEqual(
@@ -380,4 +373,92 @@ test('a run of a routine that waits for approval joins the run it started after,
       [['b1', 'r1']],
     );
   }
+});
+
+test('a flow run is found by its id, the key of its first run', () => {
+  const laterBuild = toRun('build', 'b2', '01:30', { trigger: 'schedule' });
+  const flowRuns = listFlowRuns(GATED_FLOW, [BUILD_RUN, laterBuild], []);
+
+  assert.equal(
+    findFlowRun(flowRuns, { routine: name('build'), id: laterBuild.id })?.start,
+    laterBuild,
+  );
+  assert.equal(findFlowRun(flowRuns, { routine: name('review'), id: BUILD_RUN.id }), undefined);
+});
+
+test('the flow runs that wait for a decision come first, the rest keep their order', () => {
+  const builds = ['b1', 'b2', 'b3'].map((id, index) =>
+    toRun('build', id, `0${index + 1}:00`, { trigger: 'schedule' }),
+  );
+  const [first, second, third] = builds;
+  assert.ok(first && second && third);
+  const flowRuns = listFlowRuns(GATED_FLOW, builds, [
+    toReviewOf(first),
+    toReviewOf(third, { status: 'declined' }),
+  ]);
+
+  assert.deepEqual(
+    flowRuns.map(flowRun => flowRun.id.id),
+    ['b3', 'b2', 'b1'],
+  );
+  assert.deepEqual(
+    orderFlowRunsByDecision(flowRuns).map(flowRun => flowRun.id.id),
+    ['b1', 'b3', 'b2'],
+  );
+});
+
+test('a decided approval stays with its flow run after the first run it reviewed was deleted', () => {
+  const review = withLinks(toRun('review', 'r1', '02:00'), BUILD_RUN);
+  const ship = withLinks(toRun('ship', 's1', '02:01'), review, BUILD_RUN);
+  const approval = toReviewOf(BUILD_RUN, {
+    status: 'approved',
+    startedRunId: review.id,
+    run: null,
+  });
+  const unrelated = toReviewOf(toRun('build', 'b9', '03:00'), { status: 'declined', run: null });
+
+  const [flowRun, ...others] = listFlowRuns(GATED_FLOW, [review, ship], [approval, unrelated]);
+  assert.deepEqual(others, []);
+  assert.ok(flowRun);
+  assert.deepEqual(flowRun.id, { routine: name('build'), id: BUILD_RUN.id });
+  assert.deepEqual(
+    flowRun.approvals.map(({ id }) => id),
+    [approval.id],
+  );
+});
+
+test('an old approval joins the flow run of the run it started, even when it names no run in it', () => {
+  const review = toRun('review', 'r1', '02:00');
+  const approval = toReviewOf(toRun('build', 'gone', '01:00'), {
+    status: 'approved',
+    startedRunId: review.id,
+    run: null,
+  });
+  const flowRuns = listAllFlowRuns(
+    GATED_FLOW,
+    [BUILD_RUN, withLinks(review, BUILD_RUN)],
+    [approval],
+  );
+
+  assert.deepEqual(
+    flowRuns.map(flowRun => flowRun.approvals.map(({ id }) => id)),
+    [[approval.id]],
+  );
+});
+
+test('every flow run is in the full list, and one of a later step that ended done alone only there', () => {
+  const flow = toFlow([routine('build'), routine('review', 'build'), routine('ship', 'review')]);
+  const runs = [
+    toRun('build', 'b1', '01:00', { trigger: 'schedule' }),
+    toRun('review', 'quiet', '02:00', { trigger: 'schedule' }),
+  ];
+
+  assert.deepEqual(
+    listAllFlowRuns(flow, runs, []).map(flowRun => flowRun.id.id),
+    ['quiet', 'b1'],
+  );
+  assert.deepEqual(
+    listFlowRuns(flow, runs, []).map(flowRun => flowRun.id.id),
+    ['b1'],
+  );
 });

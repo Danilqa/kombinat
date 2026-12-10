@@ -19,6 +19,7 @@ import { INBOX_PATH } from '@web-app/paths';
 import { useInbox, useMarkRunsRead } from '../../queries';
 import { ApprovalSection } from './approval-section';
 import { InboxSection } from './inbox-section';
+import { formatInboxCount } from './inbox-count';
 import { UnreadBadge } from './unread-badge';
 
 export function InboxDrawer() {
@@ -31,6 +32,7 @@ export function InboxDrawer() {
   const runs = data?.runs ?? [];
   const waitingApprovals = (approvals.data ?? []).filter(checkNeedsDecision);
   const count = runs.length + waitingApprovals.length;
+  const countLabel = formatInboxCount(runs.length, waitingApprovals.length);
   if (pathname === INBOX_PATH && !isOpen) setIsOpen(true);
 
   function closeOnPhone() {
@@ -43,7 +45,9 @@ export function InboxDrawer() {
         <Button variant="tertiary" size="icon-medium" isActive={isOpen} className="relative mr-2">
           <Inbox aria-hidden="true" />
           <Text className="sr-only">Inbox</Text>
-          {count > 0 && <UnreadBadge count={count} className="absolute -top-1 left-4" />}
+          {count > 0 && (
+            <UnreadBadge count={count} label={countLabel} className="absolute -top-1 left-4" />
+          )}
         </Button>
       </Drawer.Trigger>
       <Drawer.Content>
@@ -52,8 +56,8 @@ export function InboxDrawer() {
             <Drawer.Title>Inbox</Drawer.Title>
             {count > 0 && (
               <Badge size="small">
-                {count}
-                <Text className="sr-only"> unread</Text>
+                <Text aria-hidden="true">{count}</Text>
+                <Text className="sr-only">{countLabel}</Text>
               </Badge>
             )}
           </HStack>

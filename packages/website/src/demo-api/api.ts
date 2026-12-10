@@ -15,12 +15,7 @@ import {
   keepLiveApprovals,
   markApprovalStarted,
 } from 'domains/approval/records';
-import type {
-  Approval,
-  ApprovalDecisionPlan,
-  ApprovalRecord,
-  ReviewedRunKey,
-} from 'domains/approval/types';
+import type { Approval, ApprovalRecord } from 'domains/approval/types';
 import type { AgentOption, PlanUsage } from 'domains/agent/types';
 import { checkHasAccount } from 'domains/agent/utils';
 import { CALENDAR_RANGE_ERROR } from 'domains/calendar/constants';
@@ -52,15 +47,16 @@ import type {
 import { checkMeetsChainCondition, listChain } from 'domains/routine/chain';
 import { getUnknownRoutineError } from 'domains/routine/utils';
 import { decideAllowBlockedActions } from 'domains/run/blocked-actions';
-import { RUN_NOT_FOUND_ERROR, RUNS_CURSOR_ERROR } from 'domains/run/constants';
+import { RUN_NOT_FOUND_ERROR } from 'domains/run/constants';
 import { runIdSchema, type RunId } from 'domains/run/ids';
 import { decideRunMessage } from 'domains/run/messages';
 import { findExpiredRuns } from 'domains/run/retention';
 import { createRunId } from 'domains/run/run-id';
+import { checkIsSameRun, toRunKey } from 'domains/run/run-key';
 import { filterRuns, paginateRuns, parseRunsPageQuery } from 'domains/run/runs-page';
 import { checkIsRunActive, checkIsRunAtWork } from 'domains/run/status';
 import { buildTokenUsages } from 'domains/run/tokens';
-import type { QueuedRun, RunRecord, TokenUsage } from 'domains/run/types';
+import type { QueuedRun, RunKey, RunRecord, TokenUsage } from 'domains/run/types';
 import { decideWaitAction } from 'domains/run/wait-action';
 import { decideRemoveWorktree } from 'domains/run/worktree';
 import { DEFAULT_SETTINGS } from 'domains/settings/constants';
@@ -80,9 +76,9 @@ import { dispatchRoute, toPathSegments } from 'utils/route';
 import type { RouteHandlers, RouteTable } from 'utils/route';
 
 import { HOME, STATE_DIR } from './constants';
-import { createDemoHistory, type DemoDecidedApproval } from './history';
+import { createDemoHistory, type DemoRunDecision } from './history';
 import { demoRoutines } from './sample';
-import type { DemoDecision, DemoQueuedWebhook, DemoRoutine, DemoWebhookCall } from './sample/types';
+import type { DemoQueuedWebhook, DemoRoutine, DemoWebhookCall } from './sample/types';
 import { toTemplateRoutine } from './templates';
 
 interface DemoRequest {
@@ -199,15 +195,8 @@ function toRoutineSettings(routine: DemoRoutine): RoutineSettings {
   };
 }
 
-function toApprovalId(nextRoutine: RoutineName, reviewedRun: ReviewedRunKey): ApprovalId {
+function toApprovalId(nextRoutine: RoutineName, reviewedRun: RunKey): ApprovalId {
   return approvalIdSchema.parse(`${nextRoutine}-${reviewedRun.id}`);
-}
-
-function toDecisionPlan({ decision, note }: DemoDecision): ApprovalDecisionPlan {
-  return match(decision)
-    .with('approve', (): ApprovalDecisionPlan => ({ decision: 'approve', note }))
-    .with('decline', (): ApprovalDecisionPlan => ({ decision: 'decline', note }))
-    .exhaustive();
 }
 
 // Stands in for memory: true, which only the routines with sample notes have.
@@ -269,10 +258,9 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
       return [routine.name, queue];
     }),
   );
-  let approvals = history
-    .listDecidedApprovals(loadedAt)
-    .toSorted((a, b) => a.requestedAt.getTime() - b.requestedAt.getTime())
-    .reduce(addDecidedApproval, []);
+  let approvals: ApprovalRecord[] = [];
+  requestApprovals(runsAtLoad);
+  approvals = history.listDecisions(loadedAt).reduce(withDecision, approvals);
 
   function listRuns(now: Date): RunRecord[] {
     const runs = history.listRuns(now);
@@ -329,27 +317,25 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     return findLatestAnswer(run, history.getTranscript(run.routine, run.id, now)?.items ?? []);
   }
 
-  function addDecidedApproval(
+  function withDecision(
     records: ApprovalRecord[],
-    decided: DemoDecidedApproval,
+    { run: reviewedRun, decision, decidedAt }: DemoRunDecision,
   ): ApprovalRecord[] {
-    const { nextRoutine, reviewedRun, requestedAt, decidedAt, decision, startedRunId } = decided;
-    const id = toApprovalId(nextRoutine, reviewedRun);
-    const run = findRun(reviewedRun.routine, reviewedRun.id, loadedAt);
+    const record = records.find(candidate => checkIsSameRun(candidate.reviewedRun, reviewedRun));
+    if (record === undefined) return records;
+    const run = runsAtLoad.find(candidate => checkIsSameRun(candidate, reviewedRun)) ?? null;
     const result = run === null ? null : readLatestAnswer(run, loadedAt);
-    const decidedRecords = addApprovalRequest(records, {
-      id,
-      nextRoutine,
-      reviewedRun,
-      requestedAt: requestedAt.toISOString(),
-    }).map(record =>
-      record.id === id
-        ? applyApprovalDecision(record, toDecisionPlan(decision), result, decidedAt)
-        : record,
+    const decided = applyApprovalDecision(record, decision, result, decidedAt);
+    const decidedRecords = records.map(candidate => (candidate === record ? decided : candidate));
+    const started = runsAtLoad.find(
+      candidate =>
+        candidate.routine === record.nextRoutine &&
+        candidate.startedAfter !== null &&
+        checkIsSameRun(candidate.startedAfter, reviewedRun),
     );
-    return startedRunId === null
+    return started === undefined
       ? decidedRecords
-      : markApprovalStarted(decidedRecords, id, startedRunId);
+      : markApprovalStarted(decidedRecords, record.id, started.id);
   }
 
   function listApprovalRequests(routine: DemoRoutine, runs: RunRecord[]): ApprovalRequest[] {
@@ -365,21 +351,20 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
             {
               id: toApprovalId(routine.name, run),
               nextRoutine: routine.name,
-              reviewedRun: { routine: run.routine, id: run.id },
+              reviewedRun: toRunKey(run),
               requestedAt: run.endedAt,
             },
           ],
     );
   }
 
-  function requestApprovals(now: Date): void {
-    const runs = listRuns(now);
+  function requestApprovals(runs: RunRecord[]): void {
     const oldestFirst = runs.toReversed();
     const requests = routines.flatMap(routine => listApprovalRequests(routine, oldestFirst));
     approvals = keepLiveApprovals(
       requests.reduce(addApprovalRequest, approvals),
       routines.map(toRoutineSettings),
-      ({ routine, id }) => runs.some(run => run.routine === routine && run.id === id),
+      reviewedRun => runs.some(run => checkIsSameRun(run, reviewedRun)),
     );
   }
 
@@ -397,33 +382,32 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
   }
 
   function toApproval(record: ApprovalRecord, runs: RunRecord[], now: Date): Approval {
-    const { routine, id } = record.reviewedRun;
-    const run =
-      runs.find(candidate => candidate.routine === routine && candidate.id === id) ?? null;
+    const run = runs.find(candidate => checkIsSameRun(candidate, record.reviewedRun)) ?? null;
     const result =
       checkIsWaiting(record) && run !== null ? readLatestAnswer(run, now) : record.result;
-    return { ...record, result, run };
+    return { ...record, result, run, replyError: null };
   }
 
   function getApprovals(now: Date): ApiResponse {
-    requestApprovals(now);
     const runs = listRuns(now);
+    requestApprovals(runs);
     return ok({ approvals: approvals.map(record => toApproval(record, runs, now)) });
   }
 
   function decide(id: ApprovalId, body: string, now: Date): ApiResponse {
-    requestApprovals(now);
+    const runs = listRuns(now);
+    requestApprovals(runs);
     const record = approvals.find(candidate => candidate.id === id);
     if (record === undefined) return failWith(APPROVAL_NOT_FOUND_ERROR);
     const { reviewedRun } = record;
-    const run = findRun(reviewedRun.routine, reviewedRun.id, now);
+    const run = runs.find(candidate => checkIsSameRun(candidate, reviewedRun)) ?? null;
     const nextRoutine = routines.find(routine => routine.name === record.nextRoutine);
     const plan = decideApproval(body, {
       approval: record,
       run,
       isNextRoutineEnabled: nextRoutine?.enabled ?? false,
       checkIsReviewedRoutineRunning: () =>
-        listRuns(now).some(
+        runs.some(
           candidate => candidate.routine === reviewedRun.routine && checkIsRunActive(candidate),
         ),
     });
@@ -703,9 +687,8 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
 
   function getRunsPage(url: URL, now: Date): ApiResponse {
     const query = parseRunsPageQuery(url.searchParams);
-    if (query === null) return failWith(RUNS_CURSOR_ERROR);
-    const toPage = (runs: RunRecord[]) =>
-      ok(paginateRuns(filterRuns(runs, query.search), query.cursor));
+    if (checkIsApiError(query)) return failWith(query);
+    const toPage = (runs: RunRecord[]) => ok(paginateRuns(filterRuns(runs, query), query.cursor));
     if (query.routine === null) return toPage(listRuns(now));
     return withRoutine(query.routine, routine => toPage(listRoutineRuns(routine, now)));
   }

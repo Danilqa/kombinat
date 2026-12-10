@@ -18,7 +18,9 @@ export const playReadmeTour: TourSteps = async (page, markCaption) => {
   await pause(1600);
 
   await caption('The week at a glance');
-  await pointer.click(nav.getByRole('link', { name: 'Calendar' }), { ms: 700 });
+  await pointer.click(page.getByRole('main').getByRole('link', { name: 'Calendar', exact: true }), {
+    ms: 700,
+  });
   await page.getByRole('heading', { name: 'Calendar', level: 1 }).waitFor();
   await pause(2200);
 

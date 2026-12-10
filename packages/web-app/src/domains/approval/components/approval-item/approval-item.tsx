@@ -1,68 +1,77 @@
-import { Link } from 'react-router';
+import { useRef, useState } from 'react';
 import { match } from 'ts-pattern';
-import { RelativeTime } from 'design-system';
-import { HStack, Text, VStack } from 'design-system/primitives';
-import { getApprovalState } from 'domains/approval/labels';
-import type { Approval } from 'domains/approval/types';
-import { getRunPath } from '@web-app/paths';
-import { ApprovalDecisionForm } from './approval-decision-form';
-import { ApprovalResult } from './approval-result';
-import { ApprovalRevising } from './approval-revising';
+import { Text, VStack } from 'design-system/primitives';
+import { checkIsOpenApproval } from 'domains/approval/labels';
+import type { Approval, ApprovalDecision } from 'domains/approval/types';
+import { useDecideApproval } from '../../queries';
+import { ApprovalOpen } from './approval-open';
+import { ApprovalOutcome } from './approval-outcome';
+import { getApprovalTitle } from './approval-title';
+
+function getDecisionAnnouncement(decision: ApprovalDecision, approval: Approval): string {
+  return match(decision)
+    .with('approve', () => 'Approved.')
+    .with('decline', () => 'Declined.')
+    .with('ask_changes', () => `Sent your note to ${approval.reviewedRun.routine}.`)
+    .exhaustive();
+}
 
 interface ApprovalItemProps {
   approval: Approval;
   isNextRoutineEnabled: boolean;
+  hasSiblings: boolean;
 }
 
-interface ApprovalStateProps {
-  approval: Approval;
-  isNextRoutineEnabled: boolean;
-}
+export function ApprovalItem({ approval, isNextRoutineEnabled, hasSiblings }: ApprovalItemProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isSendingRef = useRef(false);
+  const [note, setNote] = useState('');
+  const [announcement, setAnnouncement] = useState('');
+  const { mutate, isPending, error, variables } = useDecideApproval();
+  const title = getApprovalTitle(approval);
 
-function ApprovalState({ approval, isNextRoutineEnabled }: ApprovalStateProps) {
-  return match(getApprovalState(approval))
-    .with('waiting', () => (
-      <ApprovalDecisionForm approval={approval} isNextRoutineEnabled={isNextRoutineEnabled} />
-    ))
-    .with('revising', () => <ApprovalRevising approval={approval} />)
-    .with('starting', () => (
-      <Text as="p" variant="body-sm" tone="muted">
-        Approved. {approval.nextRoutine}{' '}
-        {isNextRoutineEnabled ? 'starts when it is free.' : 'starts once it is turned on.'}
-      </Text>
-    ))
-    .with('approved', 'declined', () => null)
-    .exhaustive();
-}
+  function decide(decision: ApprovalDecision) {
+    if (isSendingRef.current) return;
+    isSendingRef.current = true;
+    mutate(
+      { id: approval.id, decision, note },
+      {
+        onSuccess: () => {
+          setNote('');
+          setAnnouncement(getDecisionAnnouncement(decision, approval));
+          ref.current?.focus();
+        },
+        onSettled: () => {
+          isSendingRef.current = false;
+        },
+      },
+    );
+  }
 
-export function ApprovalItem({ approval, isNextRoutineEnabled }: ApprovalItemProps) {
-  const { routine, id } = approval.reviewedRun;
-  const lastFeedback = approval.feedback.at(-1);
   return (
-    <VStack gap="2.5" className="min-w-0">
-      <HStack align="baseline" justify="between" gap="3" className="min-w-0">
-        {approval.run === null ? (
-          <Text variant="body" weight="medium" tone="fg" className="truncate">
-            {routine}
-          </Text>
-        ) : (
-          <Text asChild variant="body" weight="medium" tone="fg" hasHoverUnderline>
-            <Link to={getRunPath(routine, id)} className="truncate">
-              {routine}
-            </Link>
-          </Text>
-        )}
-        <Text variant="body-sm" tone="muted" className="shrink-0">
-          <RelativeTime iso={approval.run?.endedAt ?? approval.requestedAt} />
-        </Text>
-      </HStack>
-      <ApprovalResult result={approval.result} />
-      {lastFeedback !== undefined && (
-        <Text as="p" variant="body-sm" tone="muted" className="line-clamp-2 wrap-break-word">
-          You asked: {lastFeedback.text}
+    <VStack ref={ref} tabIndex={-1} focusRing="hidden" gap="2.5" className="min-w-0">
+      {error && (
+        <Text role="alert" as="p" variant="body-sm" tone="negative">
+          {error.message}
         </Text>
       )}
-      <ApprovalState approval={approval} isNextRoutineEnabled={isNextRoutineEnabled} />
+      {checkIsOpenApproval(approval) ? (
+        <ApprovalOpen
+          approval={approval}
+          title={title}
+          hasSiblings={hasSiblings}
+          isNextRoutineEnabled={isNextRoutineEnabled}
+          note={note}
+          pendingDecision={isPending ? variables.decision : null}
+          onNoteChange={setNote}
+          onDecide={decide}
+        />
+      ) : (
+        <ApprovalOutcome approval={approval} reviewedTitle={hasSiblings ? title : null} />
+      )}
+      <Text role="status" className="sr-only">
+        {approval.replyError === null ? announcement : ''}
+      </Text>
     </VStack>
   );
 }

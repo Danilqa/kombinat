@@ -1,5 +1,4 @@
 import { Link } from 'react-router';
-import { match } from 'ts-pattern';
 import {
   Badge,
   Card,
@@ -12,7 +11,8 @@ import {
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import { checkNeedsDecision } from 'domains/approval/labels';
 import type { Approval } from 'domains/approval/types';
-import { listFlowApprovals, listFlowStages, listFlows } from 'domains/routine/flows';
+import { formatFlowSteps } from 'domains/routine/flow-labels';
+import { listFlowApprovals, listFlows } from 'domains/routine/flows';
 import type { Flow, RoutineSummary } from 'domains/routine/types';
 import { formatCount } from 'utils/number-format';
 import { useApprovals } from '@web-app/domains/approval/queries';
@@ -22,24 +22,15 @@ import { useRoutines } from '@web-app/domains/routine/queries';
 import { DocumentTitle } from '@web-app/layout';
 import { getFlowPath } from '@web-app/paths';
 
-function formatFlowSteps(flow: Flow<RoutineSummary>): string {
-  return listFlowStages(flow)
-    .map(stage =>
-      match(stage)
-        .with({ kind: 'approval' }, () => 'Your approval')
-        .with({ kind: 'routines' }, ({ routines }) => routines.map(({ name }) => name).join(' + '))
-        .exhaustive(),
-    )
-    .join(' → ');
-}
-
 interface FlowRowAsideProps {
   flow: Flow<RoutineSummary>;
   approvals: Approval[];
 }
 
 function FlowRowAside({ flow, approvals }: FlowRowAsideProps) {
-  const { flowRuns, isPending } = useFlowRuns(flow, approvals, { isPolling: true });
+  const { flowRuns, hasLoadedRuns, error, isPending } = useFlowRuns(flow, approvals, {
+    isPolling: true,
+  });
   const waitingCount = listFlowApprovals(flow, approvals).filter(checkNeedsDecision).length;
   const [newest] = flowRuns;
   if (waitingCount > 0) {
@@ -50,6 +41,13 @@ function FlowRowAside({ flow, approvals }: FlowRowAsideProps) {
     );
   }
   if (isPending) return null;
+  if (error !== null && !hasLoadedRuns) {
+    return (
+      <Text variant="body-sm" tone="muted">
+        Runs could not be loaded
+      </Text>
+    );
+  }
   if (newest === undefined) {
     return (
       <Text variant="body-sm" tone="muted">
@@ -126,17 +124,12 @@ export function FlowsPage() {
       <PageHeader.Root
         title="Flows"
         aside={
-          flows !== null &&
-          flows.length > 0 && (
-            <PageHeader.Aside>{formatCount(flows.length, 'flow')}</PageHeader.Aside>
-          )
+          flows !== null && <PageHeader.Aside>{formatCount(flows.length, 'flow')}</PageHeader.Aside>
         }
       />
       {error && <ErrorState message={error.message} />}
-      {!error && isPending && <LoadingState />}
-      {!error && flows !== null && approvals.data && (
-        <FlowList flows={flows} approvals={approvals.data} />
-      )}
+      {isPending && <LoadingState />}
+      {flows !== null && approvals.data && <FlowList flows={flows} approvals={approvals.data} />}
     </Box>
   );
 }

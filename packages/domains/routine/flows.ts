@@ -21,6 +21,20 @@ export function listFlows<T extends ChainedRoutine>(routines: T[]): Flow<T>[] {
   });
 }
 
+export function findFlow<T extends ChainedRoutine>(
+  flows: Flow<T>[],
+  start: RoutineName,
+): Flow<T> | undefined {
+  return flows.find(flow => flow.start === start);
+}
+
+export function findFlowOfRoutine<T extends ChainedRoutine>(
+  flows: Flow<T>[],
+  routine: RoutineName,
+): Flow<T> | undefined {
+  return flows.find(flow => flow.steps.flat().some(({ name }) => name === routine));
+}
+
 export function listFlowStages<T extends FlowRoutine>(flow: Flow<T>): FlowStage<T>[] {
   return flow.steps.flatMap((routines, index): FlowStage<T>[] => {
     const gated = index === 0 ? [] : routines.filter(routine => routine.approval);

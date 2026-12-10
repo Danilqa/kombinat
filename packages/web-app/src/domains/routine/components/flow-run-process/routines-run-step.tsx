@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
-import { Process } from 'design-system';
+import { Badge, Process } from 'design-system';
 import { Text } from 'design-system/primitives';
+import type { RoutineName } from 'domains/routine/ids';
 import type { FlowRunRoutine, RoutineSummary } from 'domains/routine/types';
 import { getRunSummary } from 'domains/run/outcome';
 import { checkIsRunActive } from 'domains/run/status';
@@ -26,12 +27,28 @@ function getRunNote(run: RunRecord): string {
   return getRunSummary(run) || 'No result';
 }
 
+function getMissingRunNote(
+  routine: RoutineName,
+  startRoutine: RoutineName,
+  isBeforeStart: boolean,
+): string {
+  if (routine === startRoutine) return 'Its run was deleted';
+  return isBeforeStart ? 'Not part of this flow run' : 'Not reached';
+}
+
 interface RoutinesRunStepProps {
   number: number;
+  startRoutine: RoutineName;
+  isBeforeStart: boolean;
   routines: FlowRunRoutine<RoutineSummary>[];
 }
 
-export function RoutinesRunStep({ number, routines }: RoutinesRunStepProps) {
+export function RoutinesRunStep({
+  number,
+  startRoutine,
+  isBeforeStart,
+  routines,
+}: RoutinesRunStepProps) {
   return (
     <Process.Step>
       {listStepRunRows(routines).map(({ routine, run }, index) =>
@@ -41,7 +58,8 @@ export function RoutinesRunStep({ number, routines }: RoutinesRunStepProps) {
             isDimmed
             number={index === 0 ? number : undefined}
             title={routine.name}
-            description="Not reached"
+            description={getMissingRunNote(routine.name, startRoutine, isBeforeStart)}
+            aside={!routine.enabled && <Badge variant="ghost">Off</Badge>}
           />
         ) : (
           <Process.StepRow

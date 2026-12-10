@@ -24,12 +24,19 @@ export function FlowRunProcess({ flow, flowRun }: FlowRunProcessProps) {
               <ApprovalRunStep
                 key={`approval-${index}`}
                 number={index + 1}
+                isBeforeStart={index < flowRun.startStage}
                 routines={routines}
                 approvals={approvals}
               />
             ))
             .with({ kind: 'routines' }, ({ routines }) => (
-              <RoutinesRunStep key={`routines-${index}`} number={index + 1} routines={routines} />
+              <RoutinesRunStep
+                key={`routines-${index}`}
+                number={index + 1}
+                startRoutine={flowRun.id.routine}
+                isBeforeStart={index < flowRun.startStage}
+                routines={routines}
+              />
             ))
             .exhaustive(),
         )}

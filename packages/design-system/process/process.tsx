@@ -64,10 +64,10 @@ function Process({ className, ...props }: ProcessProps) {
   return <div data-slot="process" className={slots.root({ className })} {...props} />;
 }
 
-interface ProcessLabelProps extends ComponentProps<'h3'> {}
+interface ProcessLabelProps extends ComponentProps<'h2'> {}
 
 function ProcessLabel({ className, ...props }: ProcessLabelProps) {
-  return <h3 data-slot="process-label" className={slots.label({ className })} {...props} />;
+  return <h2 data-slot="process-label" className={slots.label({ className })} {...props} />;
 }
 
 type ProcessConnectorVariant = 'solid' | 'dotted';
@@ -95,8 +95,8 @@ function ProcessConnector({ variant = 'solid', label, className }: ProcessConnec
 interface ProcessRowContentProps {
   marker: ReactNode;
   title: ReactNode;
-  description: ReactNode;
-  aside: ReactNode;
+  description?: ReactNode;
+  aside?: ReactNode;
   action?: ReactNode;
   isDimmed?: boolean;
 }
@@ -150,7 +150,6 @@ function ProcessTrigger({
           marker={<Icon icon={icon} size="md" tone="secondary" />}
           title={title}
           description={description}
-          aside={undefined}
           action={action}
         />
       </div>

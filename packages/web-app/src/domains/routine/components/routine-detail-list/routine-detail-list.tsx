@@ -27,7 +27,7 @@ function ChainedRoutine({ name, condition, hasApproval }: ChainedRoutineProps) {
       <Text asChild hasHoverUnderline>
         <Link to={getRoutinePath(name)}>{name}</Link>
       </Text>
-      , {getChainConditionLabel(condition, 'it', hasApproval)}
+      , {getChainConditionLabel(condition, { hasApproval })}
     </>
   );
 }

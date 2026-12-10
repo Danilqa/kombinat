@@ -35,6 +35,7 @@ function toLinkEntry({ label, text, to }: RunDetailLink): DetailEntry {
       </Text>
     ),
     isMono: true,
+    span: 'wide',
   };
 }
 

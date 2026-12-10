@@ -1,23 +1,17 @@
 import { Loader } from 'lucide-react';
-import { Button, Icon, InlineError } from 'design-system';
-import { Box, HStack, Text, VStack } from 'design-system/primitives';
-import type { Approval } from 'domains/approval/types';
+import { Button, Icon } from 'design-system';
+import { HStack, Text, VStack } from 'design-system/primitives';
+import type { Approval, ApprovalDecision } from 'domains/approval/types';
 import { RunStatusBadge } from '@web-app/domains/run/components';
-import { useDecideApproval } from '../../queries';
 
 interface ApprovalRevisingProps {
   approval: Approval;
+  title: string;
+  isPending: boolean;
+  onDecide: (decision: ApprovalDecision) => void;
 }
 
-function doNothing() {}
-
-export function ApprovalRevising({ approval }: ApprovalRevisingProps) {
-  const { mutate, isPending, error } = useDecideApproval(doNothing);
-
-  function decline() {
-    if (!isPending) mutate({ id: approval.id, decision: 'decline', note: '' });
-  }
-
+export function ApprovalRevising({ approval, title, isPending, onDecide }: ApprovalRevisingProps) {
   return (
     <VStack gap="1.5" className="min-w-0">
       <HStack align="center" gap="2" className="min-w-0">
@@ -26,25 +20,18 @@ export function ApprovalRevising({ approval }: ApprovalRevisingProps) {
           {approval.reviewedRun.routine} is working on your feedback
         </Text>
       </HStack>
-      <HStack isWrapping align="center" gapX="2" gapY="1" className="min-w-0">
-        <Button
-          type="button"
-          variant="tertiary"
-          size="small"
-          phoneSize="large"
-          aria-disabled={isPending || undefined}
-          className="-ml-3"
-          onClick={decline}
-        >
-          {isPending && <Icon icon={Loader} size="sm" spin="regular" />}
-          Decline
-        </Button>
-        {error && (
-          <Box className="min-w-0">
-            <InlineError message={error.message} />
-          </Box>
-        )}
-      </HStack>
+      <Button
+        type="button"
+        variant="tertiary"
+        size="small"
+        phoneSize="large"
+        aria-disabled={isPending || undefined}
+        className="-ml-3 self-start"
+        onClick={() => onDecide('decline')}
+      >
+        {isPending && <Icon icon={Loader} size="sm" spin="regular" />}
+        Decline<Text className="sr-only"> “{title}”</Text>
+      </Button>
     </VStack>
   );
 }

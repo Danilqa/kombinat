@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { ApprovalId } from 'domains/approval/ids';
-import { getApprovalState } from 'domains/approval/labels';
+import { checkIsOpenApproval, checkNeedsDecision } from 'domains/approval/labels';
 import { getApprovals, sendApprovalDecision } from 'domains/approval/requests';
 import type { Approval, ApprovalDecision } from 'domains/approval/types';
 import { api } from '@web-app/api';
@@ -12,11 +12,8 @@ import {
   invalidateQueryKeys,
 } from '@web-app/query-keys';
 
-function checkHasMovingApproval(approvals: Approval[] | undefined): boolean {
-  return (
-    approvals?.some(approval => ['revising', 'starting'].includes(getApprovalState(approval))) ===
-    true
-  );
+function checkIsMoving(approval: Approval): boolean {
+  return checkIsOpenApproval(approval) && !checkNeedsDecision(approval);
 }
 
 export function useApprovals({ isPolling = false }: PollingOptions = {}) {
@@ -24,7 +21,7 @@ export function useApprovals({ isPolling = false }: PollingOptions = {}) {
     queryKey: APPROVALS_QUERY_KEY,
     queryFn: () => getApprovals(api),
     refetchInterval: isPolling
-      ? query => getPollInterval(checkHasMovingApproval(query.state.data))
+      ? query => getPollInterval(query.state.data?.some(checkIsMoving) === true)
       : false,
   });
 }
@@ -35,14 +32,11 @@ interface ApprovalDecisionVariables {
   note: string;
 }
 
-export function useDecideApproval(onDecided: () => void) {
+export function useDecideApproval() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, decision, note }: ApprovalDecisionVariables) =>
       sendApprovalDecision(api, id, { decision, note }),
-    onSuccess: async () => {
-      onDecided();
-      await invalidateQueryKeys(queryClient, QUERY_KEYS_OF_APPROVALS);
-    },
+    onSettled: () => invalidateQueryKeys(queryClient, QUERY_KEYS_OF_APPROVALS),
   });
 }

@@ -9,19 +9,25 @@ function formatTimes(count: number): string {
 
 interface ApprovalOutcomeProps {
   approval: Approval;
+  reviewedTitle: string | null;
 }
 
-export function ApprovalOutcome({ approval }: ApprovalOutcomeProps) {
+export function ApprovalOutcome({ approval, reviewedTitle }: ApprovalOutcomeProps) {
   const isApproved = isMatching('approved', approval.status);
   return (
     <VStack gap="2" className="min-w-0">
-      <HStack align="baseline" gap="2" className="min-w-0">
+      <HStack isWrapping align="baseline" gapX="2" gapY="0.5" className="min-w-0">
         <Text variant="body" weight="medium" tone={isApproved ? 'positive' : 'secondary'}>
           {isApproved ? 'Approved' : 'Declined'}
         </Text>
         {approval.decidedAt !== null && (
           <Text variant="body-sm" tone="muted">
             <RelativeTime iso={approval.decidedAt} />
+          </Text>
+        )}
+        {reviewedTitle !== null && (
+          <Text variant="body-sm" tone="secondary" className="min-w-0 truncate">
+            {reviewedTitle}
           </Text>
         )}
       </HStack>

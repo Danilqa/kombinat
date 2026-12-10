@@ -2,15 +2,16 @@ import { isMatching, match } from 'ts-pattern';
 
 import type { RoutineName } from '../routine/ids';
 import type { RunId } from '../run/ids';
-import { checkIsSameRun } from '../run/run-key';
+import { checkIsSameRun, toFlowRunKey, toRunKey } from '../run/run-key';
+import type { RunKey } from '../run/types';
 import { MAX_DECIDED_APPROVALS } from './constants';
 import type { ApprovalId } from './ids';
-import type { ApprovalDecisionPlan, ApprovalGate, ApprovalRecord, ReviewedRunKey } from './types';
+import type { Approval, ApprovalDecisionPlan, ApprovalGate, ApprovalRecord } from './types';
 
 export interface ApprovalRequest {
   id: ApprovalId;
   nextRoutine: RoutineName;
-  reviewedRun: ReviewedRunKey;
+  reviewedRun: RunKey;
   requestedAt: string;
 }
 
@@ -37,7 +38,7 @@ export function addApprovalRequest(
     {
       id,
       nextRoutine,
-      reviewedRun: { routine: reviewedRun.routine, id: reviewedRun.id },
+      reviewedRun: toRunKey(reviewedRun),
       requestedAt,
       status: 'waiting',
       feedback: [],
@@ -93,7 +94,7 @@ function checkIsSettled(record: ApprovalRecord): boolean {
 export function keepLiveApprovals(
   records: ApprovalRecord[],
   gates: ApprovalGate[],
-  checkHasRun: (run: ReviewedRunKey) => boolean,
+  checkHasRun: (run: RunKey) => boolean,
 ): ApprovalRecord[] {
   const live = records.filter(record => {
     if (checkIsSettled(record)) return true;
@@ -109,4 +110,8 @@ export function keepLiveApprovals(
   const settled = live.filter(checkIsSettled);
   const dropped = new Set(settled.slice(0, Math.max(0, settled.length - MAX_DECIDED_APPROVALS)));
   return live.filter(record => !dropped.has(record));
+}
+
+export function toApprovalFlowRunKey(approval: Pick<Approval, 'run' | 'reviewedRun'>): RunKey {
+  return approval.run === null ? approval.reviewedRun : toFlowRunKey(approval.run);
 }

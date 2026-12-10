@@ -1,37 +1,28 @@
-import { CalendarClock, Hand, Webhook } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import { match } from 'ts-pattern';
-
 import { Process } from 'design-system';
+import { getFlowTrigger } from 'domains/routine/flow-labels';
 import type { RoutineSummary } from 'domains/routine/types';
+import { getWebhookOrPollLabel } from 'domains/routine/utils';
+import type { RunTrigger } from 'domains/run/types';
 import { RunNowButton } from '../run-now-button';
-import { getFlowTriggerKind } from './flow-labels';
+import { getTriggerIcon } from './trigger-icon';
+
+function getTriggerTitle(routine: RoutineSummary, trigger: RunTrigger): string {
+  return match(trigger)
+    .with('schedule', 'manual', () => routine.scheduleHuman)
+    .otherwise(() => getWebhookOrPollLabel(routine));
+}
 
 interface FlowTriggerProps {
   routine: RoutineSummary;
 }
 
-function getTriggerIcon(routine: RoutineSummary): LucideIcon {
-  return match(getFlowTriggerKind(routine))
-    .with('schedule', () => CalendarClock)
-    .with('webhook', () => Webhook)
-    .with('manual', () => Hand)
-    .exhaustive();
-}
-
-function getTriggerTitle(routine: RoutineSummary): string {
-  return match(getFlowTriggerKind(routine))
-    .with('schedule', () => routine.scheduleHuman)
-    .with('webhook', () => 'Webhook')
-    .with('manual', () => 'Run by hand')
-    .exhaustive();
-}
-
 export function FlowTrigger({ routine }: FlowTriggerProps) {
+  const trigger = getFlowTrigger(routine);
   return (
     <Process.Trigger
-      icon={getTriggerIcon(routine)}
-      title={getTriggerTitle(routine)}
+      icon={getTriggerIcon(trigger)}
+      title={getTriggerTitle(routine, trigger)}
       description={`Starts ${routine.name}`}
       action={
         <RunNowButton

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { Link } from 'react-router';
 import { ArrowDown, ArrowRight, ChevronDown } from 'lucide-react';
 import { Card, Icon, SectionHeader, cn, useStoredBoolean } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
@@ -9,6 +10,7 @@ import {
   getChainConditionLabel,
   listChainLoops,
 } from 'domains/routine/chain';
+import { getFlowPath } from '@web-app/paths';
 import { ChainNode } from './chain-node';
 import { ChainRunRow } from './chain-run-row';
 
@@ -37,7 +39,7 @@ function ChainStep({ link, previous }: ChainStepProps) {
     >
       <Icon icon={ArrowDown} size="sm" className="sm:hidden" />
       <Icon icon={ArrowRight} size="sm" className="max-sm:hidden" />
-      {getChainConditionLabel(link.startsWhen, subject, link.approval)}
+      {getChainConditionLabel(link.startsWhen, { subject, hasApproval: link.approval })}
     </HStack>
   );
 }
@@ -55,9 +57,18 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
   return (
     <Box as="section">
       <SectionHeader.Root
-        aside={<SectionHeader.Aside>{chain.length} routines</SectionHeader.Aside>}
+        aside={
+          <HStack align="baseline" gap="3" className="shrink-0">
+            <SectionHeader.Aside>{chain.length} routines</SectionHeader.Aside>
+            {!loop && chain[0] !== undefined && (
+              <Text asChild variant="body-sm" tone="secondary" hasHoverUnderline>
+                <Link to={getFlowPath(chain[0].name)}>Open flow</Link>
+              </Text>
+            )}
+          </HStack>
+        }
       >
-        Chain
+        Flow
       </SectionHeader.Root>
       <Card.Root>
         <VStack

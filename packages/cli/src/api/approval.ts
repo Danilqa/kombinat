@@ -6,11 +6,11 @@ import { approvalIdSchema } from 'domains/approval/ids';
 import type { ApprovalId } from 'domains/approval/ids';
 import { applyApprovalDecision, checkIsWaiting, keepLiveApprovals } from 'domains/approval/records';
 import type { APPROVAL_ROUTES } from 'domains/approval/routes';
-import type { Approval, ApprovalRecord, ReviewedRunKey } from 'domains/approval/types';
-import type { RunRecord } from 'domains/run/types';
+import type { Approval, ApprovalRecord } from 'domains/approval/types';
+import type { RunKey, RunRecord } from 'domains/run/types';
 import { checkIsApiError, failWith, ok, type ApiResponse } from 'utils/response';
 
-import { readLatestAnswer } from '../domains/approval/answer';
+import { readReviewedAnswer } from '../domains/approval/answer';
 import { readApprovals, writeApprovals } from '../domains/approval/storage';
 import { loadRoutines } from '../domains/routine/storage';
 import type { Routine } from '../domains/routine/types';
@@ -19,7 +19,7 @@ import { readRunRecord } from '../domains/run/storage';
 import { startApprovedRuns } from '../domains/scheduler/tick';
 import type { ApiHandlers } from './response';
 
-function readReviewedRun({ routine, id }: ReviewedRunKey): RunRecord | null {
+function readReviewedRun({ routine, id }: RunKey): RunRecord | null {
   return readRunRecord(routine, id);
 }
 
@@ -29,8 +29,9 @@ function listLiveApprovals(routines: Routine[]): ApprovalRecord[] {
 
 function toApproval(record: ApprovalRecord): Approval {
   const run = readReviewedRun(record.reviewedRun);
-  const result = checkIsWaiting(record) && run !== null ? readLatestAnswer(run) : record.result;
-  return { ...record, result, run };
+  if (!checkIsWaiting(record) || run === null) return { ...record, run, replyError: null };
+  const { answer, replyError } = readReviewedAnswer(run);
+  return { ...record, result: answer, run, replyError };
 }
 
 function getApprovals(): ApiResponse {
@@ -51,7 +52,7 @@ function decide(id: ApprovalId, body: Buffer): ApiResponse {
     checkIsReviewedRoutineRunning: () => checkIsRunning(record.reviewedRun.routine),
   });
   if (checkIsApiError(plan)) return failWith(plan);
-  const result = run === null ? null : readLatestAnswer(run);
+  const result = run === null ? null : readReviewedAnswer(run).answer;
   const decided = applyApprovalDecision(record, plan, result, new Date());
   writeApprovals(records.map(candidate => (candidate.id === id ? decided : candidate)));
   match(plan)

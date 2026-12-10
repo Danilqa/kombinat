@@ -4,14 +4,20 @@ import { getApprovalState } from '../approval/labels';
 import type { ApprovalState } from '../approval/labels';
 import { checkIsWaiting } from '../approval/records';
 import type { Approval } from '../approval/types';
+import { getRunSummary } from '../run/outcome';
 import { checkIsSameRun } from '../run/run-key';
 import { checkIsRunActive } from '../run/status';
 import type { RunRecord } from '../run/types';
-import type { FlowRunState } from './types';
+import type { FlowRun, FlowRunState } from './types';
 
 export interface FlowRunLinks {
   runs: RunRecord[];
   approvals: Approval[];
+}
+
+interface FlowRunFocus {
+  approval: Approval | null;
+  run: RunRecord | undefined;
 }
 
 function checkNeedsUser(run: RunRecord): boolean {
@@ -23,7 +29,7 @@ function findApprovalInState(approvals: Approval[], state: ApprovalState): Appro
   return approvals.find(approval => getApprovalState(approval) === state);
 }
 
-export function findRunNeedingUser({ runs, approvals }: FlowRunLinks): RunRecord | undefined {
+function findRunNeedingUser({ runs, approvals }: FlowRunLinks): RunRecord | undefined {
   return runs.find(
     run =>
       checkNeedsUser(run) &&
@@ -47,17 +53,49 @@ export function getFlowRunState(links: FlowRunLinks): FlowRunState {
   return findApprovalInState(approvals, 'declined') === undefined ? 'done' : 'declined';
 }
 
-export function findStateApproval(state: FlowRunState, links: FlowRunLinks): Approval | null {
+function toFocus(
+  approval: Approval | undefined,
+  runs: RunRecord[],
+  run: RunRecord | undefined,
+): FlowRunFocus {
+  return approval === undefined
+    ? { approval: null, run }
+    : { approval, run: runs.find(candidate => checkIsSameRun(approval.reviewedRun, candidate)) };
+}
+
+export function findFlowRunFocus(
+  state: FlowRunState,
+  links: FlowRunLinks,
+  furthest: RunRecord | undefined,
+): FlowRunFocus {
+  const { runs, approvals } = links;
+  return match(state)
+    .with('needs_you', () =>
+      toFocus(findApprovalInState(approvals, 'waiting'), runs, findRunNeedingUser(links)),
+    )
+    .with('working', () => {
+      const activeRun = runs.find(checkIsRunActive);
+      const starting =
+        activeRun === undefined ? findApprovalInState(approvals, 'starting') : undefined;
+      return toFocus(starting, runs, activeRun);
+    })
+    .with('declined', () => toFocus(findApprovalInState(approvals, 'declined'), runs, furthest))
+    .with('done', () => toFocus(undefined, runs, furthest))
+    .exhaustive();
+}
+
+export function getFlowRunStateLabel(state: FlowRunState): string {
+  return match(state)
+    .with('needs_you', () => 'Needs you')
+    .with('working', () => 'Working')
+    .with('declined', () => 'Declined')
+    .with('done', () => 'Done')
+    .exhaustive();
+}
+
+export function getFlowRunTitle({ start }: Pick<FlowRun, 'start'>): string {
   return (
-    match(state)
-      .with('needs_you', () => findApprovalInState(links.approvals, 'waiting'))
-      .with('working', () =>
-        links.runs.some(checkIsRunActive)
-          ? undefined
-          : findApprovalInState(links.approvals, 'starting'),
-      )
-      .with('declined', () => findApprovalInState(links.approvals, 'declined'))
-      .with('done', () => undefined)
-      .exhaustive() ?? null
+    getRunSummary(start) ||
+    `${start.routine} ${checkIsRunActive(start) ? 'is running' : 'has not reported yet'}`
   );
 }

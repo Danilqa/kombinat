@@ -7,7 +7,9 @@ import { test } from 'node:test';
 import { makeRunRecord } from 'domains/run/mocks';
 import type { RunRecord } from 'domains/run/types';
 
-import { readLatestAnswer } from './answer';
+import { readReviewedAnswer } from './answer';
+
+const readAnswer = (run: RunRecord) => readReviewedAnswer(run).answer;
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kombinat-test-'));
 
@@ -34,17 +36,12 @@ function writeRun(name: string, events: object[], overrides: Partial<RunRecord> 
 
 test('without a reply the answer is the result of the run, or its error', () => {
   const events = [INIT, toResult('Opened #491 and #492.')];
-  assert.equal(readLatestAnswer(writeRun('no-reply', events)), 'Opened #491 and #492.');
+  assert.equal(readAnswer(writeRun('no-reply', events)), 'Opened #491 and #492.');
   assert.equal(
-    readLatestAnswer(
-      writeRun('failed', [INIT], { status: 'failed', resultText: null, error: 'Exit 1' }),
-    ),
+    readAnswer(writeRun('failed', [INIT], { status: 'failed', resultText: null, error: 'Exit 1' })),
     'Exit 1',
   );
-  assert.equal(
-    readLatestAnswer(writeRun('empty-log', [], { resultText: null, error: null })),
-    null,
-  );
+  assert.equal(readAnswer(writeRun('empty-log', [], { resultText: null, error: null })), null);
 });
 
 test('after replies the answer is the result of the last one', () => {
@@ -58,23 +55,23 @@ test('after replies the answer is the result of the last one', () => {
     INIT,
     toResult('Opened #491, Fix the date parser.'),
   ];
-  assert.equal(readLatestAnswer(writeRun('replied', events)), 'Opened #491, Fix the date parser.');
+  assert.equal(readAnswer(writeRun('replied', events)), 'Opened #491, Fix the date parser.');
 });
 
 test('a reply that failed or answered with an error leaves the answer before it', () => {
   const failed = [INIT, toResult('Opened #491 and #492.'), toMessage('Drop #492')];
   assert.equal(
-    readLatestAnswer(
+    readAnswer(
       writeRun('reply-error', [...failed, { type: 'reply_error', error: 'claude not found' }]),
     ),
     'Opened #491 and #492.',
   );
   assert.equal(
-    readLatestAnswer(writeRun('reply-is-error', [...failed, INIT, toResult('API Error', true)])),
+    readAnswer(writeRun('reply-is-error', [...failed, INIT, toResult('API Error', true)])),
     'Opened #491 and #492.',
   );
   assert.equal(
-    readLatestAnswer(
+    readAnswer(
       writeRun('second-reply-error', [
         ...failed,
         INIT,
@@ -99,19 +96,45 @@ test('a codex reply answers in its last message, since its result carries no tex
     ...toCodexTurn('Opened #491 only.'),
   ];
   assert.equal(
-    readLatestAnswer(writeRun('codex-replied', events, { agent: 'codex' })),
+    readAnswer(writeRun('codex-replied', events, { agent: 'codex' })),
     'Opened #491 only.',
   );
 });
 
 test('the answer follows the log as a reply adds to it', () => {
   const run = writeRun('growing', [INIT, toResult('Opened #491 and #492.')]);
-  assert.equal(readLatestAnswer(run), 'Opened #491 and #492.');
+  assert.equal(readAnswer(run), 'Opened #491 and #492.');
   fs.appendFileSync(
     run.logFile,
     [toMessage('Drop #492'), INIT, toResult('Opened #491.')]
       .map(event => `${JSON.stringify(event)}\n`)
       .join(''),
   );
-  assert.equal(readLatestAnswer(run), 'Opened #491.');
+  assert.equal(readAnswer(run), 'Opened #491.');
+});
+
+test('a waiting review shows the error of the last reply until a later reply answers', () => {
+  const asked = [INIT, toResult('Opened #491 and #492.'), toMessage('Drop #492')];
+  const readError = (name: string, events: object[]) =>
+    readReviewedAnswer(writeRun(name, events)).replyError;
+
+  assert.equal(readError('error-none', [INIT, toResult('Opened #491 and #492.')]), null);
+  assert.equal(
+    readError('error-reply', [...asked, { type: 'reply_error', error: 'claude not found' }]),
+    'claude not found',
+  );
+  assert.equal(
+    readError('error-result', [...asked, INIT, toResult('API Error', true)]),
+    'API Error',
+  );
+  assert.equal(
+    readError('error-then-answer', [
+      ...asked,
+      { type: 'reply_error', error: 'claude not found' },
+      toMessage('Drop #492'),
+      INIT,
+      toResult('Opened #491.'),
+    ]),
+    null,
+  );
 });

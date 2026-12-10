@@ -2,7 +2,7 @@ import { match } from 'ts-pattern';
 import { Badge } from 'design-system';
 import type { BadgeVariant } from 'design-system';
 import { checkNeedsDecision, getApprovalStateLabel } from 'domains/approval/labels';
-import { getFlowRunStateLabel } from 'domains/routine/flow-runs';
+import { getFlowRunStateLabel } from 'domains/routine/flow-run-state';
 import type { FlowRun, FlowRunState } from 'domains/routine/types';
 
 type FlowRunStateBadgeSize = 'small' | 'medium';

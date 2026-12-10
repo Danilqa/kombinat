@@ -199,7 +199,7 @@ function listBusyRoutines(routines: Routine[], runningRuns: RunRecord[]): Set<Ro
   ]);
 }
 
-export function startApprovedRuns(now = new Date()): RoutineName[] {
+export function startApprovedRuns(): RoutineName[] {
   const routines = loadRoutines();
   const runningRuns = getRunningRuns();
   const { started } = syncApprovals({
@@ -207,9 +207,9 @@ export function startApprovedRuns(now = new Date()): RoutineName[] {
     requests: [],
     runningNames: listBusyRoutines(routines, runningRuns),
     freeSlots: config.maxConcurrentRuns - countRunsAtWork(routines, runningRuns),
-    now,
+    now: new Date(),
   });
-  return started;
+  return started.length === 0 ? [] : [...started, ...startQueuedRuns()];
 }
 
 interface TickResult {

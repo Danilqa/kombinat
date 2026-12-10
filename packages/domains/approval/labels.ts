@@ -1,7 +1,6 @@
 import { isMatching, match, P } from 'ts-pattern';
 
 import { checkIsRunActive } from '../run/status';
-import { checkIsWaiting, checkIsWaitingToStart } from './records';
 import type { Approval } from './types';
 
 export type ApprovalState = 'waiting' | 'revising' | 'starting' | 'approved' | 'declined';
@@ -9,14 +8,13 @@ export type ApprovalState = 'waiting' | 'revising' | 'starting' | 'approved' | '
 export function getApprovalState(
   approval: Pick<Approval, 'status' | 'startedRunId' | 'run'>,
 ): ApprovalState {
-  if (checkIsWaiting(approval)) {
-    return approval.run !== null && checkIsRunActive(approval.run) ? 'revising' : 'waiting';
-  }
-  if (checkIsWaitingToStart(approval)) return 'starting';
-  return match(approval.status)
-    .with('approved', (): ApprovalState => 'approved')
-    .with('declined', (): ApprovalState => 'declined')
-    .with('waiting', (): ApprovalState => 'waiting')
+  return match(approval)
+    .with({ status: 'waiting' }, ({ run }): ApprovalState =>
+      run !== null && checkIsRunActive(run) ? 'revising' : 'waiting',
+    )
+    .with({ status: 'approved', startedRunId: null }, (): ApprovalState => 'starting')
+    .with({ status: 'approved' }, (): ApprovalState => 'approved')
+    .with({ status: 'declined' }, (): ApprovalState => 'declined')
     .exhaustive();
 }
 

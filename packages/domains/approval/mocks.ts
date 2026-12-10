@@ -20,5 +20,5 @@ export function makeApprovalRecord(overrides: Partial<ApprovalRecord> = {}): App
 }
 
 export function makeApproval(overrides: Partial<Approval> = {}): Approval {
-  return { ...makeApprovalRecord(), run: null, ...overrides };
+  return { ...makeApprovalRecord(), run: null, replyError: null, ...overrides };
 }

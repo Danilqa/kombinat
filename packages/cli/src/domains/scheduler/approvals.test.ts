@@ -13,7 +13,7 @@ const routinesDir = path.join(tmp, 'routines');
 const stateDir = path.join(tmp, 'state');
 process.env['KOMBINAT_ROUTINES_DIR'] = routinesDir;
 process.env['KOMBINAT_STATE_DIR'] = stateDir;
-process.env['KOMBINAT_MAX_CONCURRENT'] = '1';
+process.env['KOMBINAT_MAX_CONCURRENT'] = '2';
 process.env['CLAUDE_BIN'] = path.join(tmp, 'missing-claude');
 process.env['CODEX_BIN'] = path.join(tmp, 'missing-codex');
 fs.mkdirSync(routinesDir);
@@ -27,6 +27,7 @@ const { readSchedulerState, writeSchedulerState } = await import('./storage');
 const { readApprovals, writeApprovals } = await import('../approval/storage');
 const { checkIsRunning } = await import('../run/launcher');
 const { listRuns, writeRunRecord } = await import('../run/storage');
+const { readQueuedRuns } = await import('../run/queued-runs');
 const { makeRunRecord } = await import('domains/run/mocks');
 
 function writeRoutine(name: string, frontmatter: string): void {
@@ -138,16 +139,16 @@ test('an approved approval waits while its routine runs and while no slot is fre
   assert.deepEqual(whileRunning.skipped, []);
   writeRunRecord({ ...working, status: 'succeeded', pid: null });
 
-  const other = writeWorkingRun(busy, 'busy-working');
+  const others = [writeWorkingRun(busy, 'busy-1'), writeWorkingRun(busy, 'busy-2')];
   const whileFull = tick(new Date('2026-10-04T02:06:30'));
   assert.deepEqual(whileFull.started, []);
   assert.deepEqual(whileFull.skipped, ['review (concurrency limit, will retry)']);
-  assert.deepEqual(startApprovedRuns(new Date('2026-10-04T02:06:40')), []);
+  assert.deepEqual(startApprovedRuns(), []);
   assert.deepEqual(
     readApprovals().map(record => record.startedRunId),
     [null],
   );
-  writeRunRecord({ ...other, status: 'succeeded', pid: null });
+  for (const other of others) writeRunRecord({ ...other, status: 'succeeded', pid: null });
 });
 
 test('an approved approval starts its routine once, with the approved result and the note', async () => {
@@ -186,14 +187,14 @@ test('an approved approval does not start a disabled routine, and starts it once
   writeRoutine('review', 'startsAfter: build\napproval: true\ncommand: cat\nenabled: false');
 
   assert.deepEqual(tick(new Date('2026-10-04T03:01:00')).started, []);
-  assert.deepEqual(startApprovedRuns(new Date('2026-10-04T03:01:10')), []);
+  assert.deepEqual(startApprovedRuns(), []);
   const waiting = readApprovals().find(record => record.reviewedRun.id === 'b2');
   assert.ok(waiting);
   assert.equal(waiting.status, 'approved');
   assert.equal(waiting.startedRunId, null);
 
   writeRoutine('review', 'startsAfter: build\napproval: true\ncommand: cat');
-  assert.deepEqual(startApprovedRuns(new Date('2026-10-04T03:01:20')), [review]);
+  assert.deepEqual(startApprovedRuns(), [review]);
   await waitUntilIdle();
   assert.notEqual(
     readApprovals().find(record => record.reviewedRun.id === 'b2')?.startedRunId,
@@ -215,7 +216,7 @@ test('an approved start belongs to the flow run of the run it reviewed, or to th
     ),
   );
   fs.rmSync(path.join(stateDir, 'runs', 'build', 'b4.json'));
-  const startedRun = async (reviewed: string) => {
+  const readStartedLinks = async (reviewed: string) => {
     const id = readApprovals().find(record => record.reviewedRun.id === reviewed)?.startedRunId;
     await waitUntilIdle();
     const run = listRuns(review).find(candidate => candidate.id === id);
@@ -223,11 +224,33 @@ test('an approved start belongs to the flow run of the run it reviewed, or to th
     return [run.startedAfter, run.flowRun];
   };
 
-  assert.deepEqual(startApprovedRuns(new Date('2026-10-04T04:01:00')), [review]);
-  assert.deepEqual(await startedRun('b3'), [{ routine: build, id: 'b3' }, night]);
-  assert.deepEqual(startApprovedRuns(new Date('2026-10-04T04:01:30')), [review]);
-  assert.deepEqual(await startedRun('b4'), [
+  assert.deepEqual(startApprovedRuns(), [review]);
+  assert.deepEqual(await readStartedLinks('b3'), [{ routine: build, id: 'b3' }, night]);
+  assert.deepEqual(startApprovedRuns(), [review]);
+  assert.deepEqual(await readStartedLinks('b4'), [
     { routine: build, id: 'b4' },
     { routine: build, id: 'b4' },
   ]);
+});
+
+test('approving a batch starts every run it allows at once, without waiting for a tick', async () => {
+  writeRoutine(
+    'review',
+    'startsAfter: build\napproval: true\ncommand: cat\nruns: 2\nmaxParallel: 2',
+  );
+  await waitUntilIdle();
+  writeBuildRun('b5', '2026-10-04T05:00:00');
+  tick(new Date('2026-10-04T05:00:30'));
+  writeApprovals(
+    readApprovals().map(record =>
+      record.reviewedRun.id === 'b5'
+        ? { ...record, status: 'approved', note: null, result: 'Built b5.' }
+        : record,
+    ),
+  );
+
+  assert.deepEqual(startApprovedRuns(), [review, review]);
+  assert.deepEqual(readQueuedRuns(), []);
+  await waitUntilIdle();
+  assert.equal(listRuns(review).filter(run => run.startedAfter?.id === 'b5').length, 2);
 });

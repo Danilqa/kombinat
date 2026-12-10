@@ -48,6 +48,7 @@ export interface RunsPageQuery {
   routine: RoutineName | null;
   cursor: RunsCursorKey | null;
   search: string | null;
+  flowRun: RunKey | null;
 }
 
 export interface WorktreeBaseStep {

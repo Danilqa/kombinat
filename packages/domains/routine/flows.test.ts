@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { makeApproval } from '../approval/mocks';
 import { runIdSchema } from '../run/ids';
-import { listFlowApprovals, listFlows, listFlowStages } from './flows';
+import { findFlow, findFlowOfRoutine, listFlowApprovals, listFlows, listFlowStages } from './flows';
 import { routineNameSchema, type RoutineName } from './ids';
 import type { FlowRoutine, FlowStage } from './types';
 
@@ -97,4 +97,18 @@ test('the approvals of a flow are those of its routines that wait for approval o
   assert.deepEqual(listFlowApprovals(flow, [ofShip, ofReview, ofOtherFlow, ofAnotherBefore]), [
     ofReview,
   ]);
+});
+
+test('a flow is found by its first routine, or by any routine in it', () => {
+  const flows = listFlows([
+    routine('build'),
+    routine('ship', 'build'),
+    routine('night'),
+    routine('tidy', 'night'),
+  ]);
+  assert.equal(findFlow(flows, name('night'))?.start, 'night');
+  assert.equal(findFlow(flows, name('tidy')), undefined);
+  assert.equal(findFlowOfRoutine(flows, name('ship'))?.start, 'build');
+  assert.equal(findFlowOfRoutine(flows, name('tidy'))?.start, 'night');
+  assert.equal(findFlowOfRoutine(flows, name('alone')), undefined);
 });

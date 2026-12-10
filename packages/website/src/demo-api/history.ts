@@ -2,11 +2,11 @@ import { isMatching, match, P } from 'ts-pattern';
 
 import { sessionIdSchema, type SessionId } from 'domains/agent/ids';
 import type { AgentName, UsageLimitKind } from 'domains/agent/types';
-import type { ReviewedRunKey } from 'domains/approval/types';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
 import { checkMeetsChainCondition } from 'domains/routine/chain';
 import { createRunId } from 'domains/run/run-id';
+import { toChainedRunLinks } from 'domains/run/run-key';
 import { compareRunsByNewest } from 'domains/run/runs-page';
 import type {
   RunKey,
@@ -116,13 +116,10 @@ interface ScheduledEvents {
   skips: Skip[];
 }
 
-export interface DemoDecidedApproval {
-  nextRoutine: RoutineName;
-  reviewedRun: ReviewedRunKey;
-  requestedAt: Date;
-  decidedAt: Date;
+export interface DemoRunDecision {
+  run: RunKey;
   decision: DemoDecision;
-  startedRunId: RunId | null;
+  decidedAt: Date;
 }
 
 export interface DemoHistory {
@@ -131,8 +128,8 @@ export interface DemoHistory {
   getTranscript(routine: RoutineName, id: RunId, now: Date): Transcript | null;
   // A one-time run passes the time it was scheduled for.
   startRun(routine: DemoRoutine, now: Date, scheduledFor?: Date): RunId;
-  startApprovedRun(routine: DemoRoutine, reviewedRun: ReviewedRunKey, now: Date): RunId;
-  listDecidedApprovals(now: Date): DemoDecidedApproval[];
+  startApprovedRun(routine: DemoRoutine, reviewedRun: RunKey, now: Date): RunId;
+  listDecisions(now: Date): DemoRunDecision[];
   sendMessage(
     routine: RoutineName,
     id: RunId,
@@ -205,16 +202,14 @@ function createRun(
 
 function withRunLinks(runs: DemoRun[], unique: DemoRun[]): DemoRun[] {
   const uniqueRuns = new Map(runs.map((run, index) => [run, unique[index] ?? run]));
-  const toKey = (run: DemoRun): RunKey => {
-    const { routine, id } = uniqueRuns.get(run) ?? run;
-    return { routine: routine.name, id };
-  };
-  const findFlowRun = (run: DemoRun): RunKey | null =>
-    run.after === null ? null : (findFlowRun(run.after) ?? toKey(run.after));
+  const toLinkedRun = (run: DemoRun): Pick<RunRecord, 'routine' | 'id' | 'flowRun'> => ({
+    routine: run.routine.name,
+    id: (uniqueRuns.get(run) ?? run).id,
+    flowRun: run.after === null ? null : toChainedRunLinks(toLinkedRun(run.after)).flowRun,
+  });
   return unique.map((run, index) => {
     const { after } = runs[index] ?? run;
-    if (after === null) return run;
-    return { ...run, startedAfter: toKey(after), flowRun: findFlowRun(after) ?? toKey(after) };
+    return after === null ? run : { ...run, ...toChainedRunLinks(toLinkedRun(after)) };
   });
 }
 
@@ -862,14 +857,6 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
     };
   }
 
-  function checkStartsAfter(routine: DemoRoutine, before: DemoRun): boolean {
-    const { status, resultText = null, blockedActions = [] } = before.outcome;
-    return checkMeetsChainCondition(
-      { status, resultText, blockedActions },
-      routine.startsWhen ?? 'succeeds',
-    );
-  }
-
   function getDecidedAt(before: DemoRun, decision: DemoDecision): number {
     return getEndTime(before, findPause(before)) + decision.minutesAfter * MINUTE_MS;
   }
@@ -877,15 +864,19 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
   function getChainReadyAt(routine: DemoRoutine, before: DemoRun): number | null {
     if (routine.approval !== true) return getEndTime(before, findPause(before));
     const { decision } = before;
-    if (decision === undefined || !isMatching({ decision: 'approve' }, decision)) return null;
-    return getDecidedAt(before, decision);
+    return decision !== undefined && isMatching({ decision: 'approve' }, decision)
+      ? getDecidedAt(before, decision)
+      : null;
   }
 
   function startAfter(routine: DemoRoutine, before: DemoRun, now: Date): DemoRun[] {
     const readyAt = getChainReadyAt(routine, before);
-    if (readyAt === null || readyAt > now.getTime() || !checkStartsAfter(routine, before)) {
-      return [];
-    }
+    const { status, resultText = null, blockedActions = [] } = before.outcome;
+    const isMet = checkMeetsChainCondition(
+      { status, resultText, blockedActions },
+      routine.startsWhen ?? 'succeeds',
+    );
+    if (readyAt === null || readyAt > now.getTime() || !isMet) return [];
     const random = createRandom(`${routine.name}:chain:${before.routine.name}:${before.id}`);
     const delaySeconds = randomInt(random, CHAIN_DELAY_SECONDS.min, CHAIN_DELAY_SECONDS.max);
     const startedAt = new Date(readyAt + delaySeconds * 1000);
@@ -923,43 +914,14 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
     return listDemoRuns(now).find(run => run.routine.name === routine && run.id === id);
   }
 
-  function findApprovedRunId(
-    runs: DemoRun[],
-    routine: DemoRoutine,
-    decidedAt: number,
-  ): RunId | null {
-    const latestStart = decidedAt + CHAIN_DELAY_SECONDS.max * 1000;
-    const run = runs.find(
-      candidate =>
-        candidate.routine.name === routine.name &&
-        isMatching({ trigger: 'chain' }, candidate) &&
-        candidate.startedAt.getTime() >= decidedAt &&
-        candidate.startedAt.getTime() <= latestStart,
-    );
-    return run?.id ?? null;
-  }
-
-  function toDecidedApprovals(before: DemoRun, runs: DemoRun[], now: Date): DemoDecidedApproval[] {
-    const { decision } = before;
+  function toDecisions(run: DemoRun, now: Date): DemoRunDecision[] {
+    const { decision } = run;
     if (decision === undefined) return [];
-    const decidedAt = getDecidedAt(before, decision);
+    const decidedAt = getDecidedAt(run, decision);
     if (decidedAt > now.getTime()) return [];
-    const isApproved = isMatching({ decision: 'approve' }, decision);
-    return routines
-      .filter(
-        routine =>
-          routine.approval === true &&
-          routine.startsAfter === before.routine.name &&
-          checkStartsAfter(routine, before),
-      )
-      .map(routine => ({
-        nextRoutine: routine.name,
-        reviewedRun: { routine: before.routine.name, id: before.id },
-        requestedAt: new Date(getEndTime(before, findPause(before))),
-        decidedAt: new Date(decidedAt),
-        decision,
-        startedRunId: isApproved ? findApprovedRunId(runs, routine, decidedAt) : null,
-      }));
+    return [
+      { run: { routine: run.routine.name, id: run.id }, decision, decidedAt: new Date(decidedAt) },
+    ];
   }
 
   function addStartedRun(
@@ -967,14 +929,17 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
     now: Date,
     trigger: RunTrigger,
     scheduledFor: Date | null,
-    pick: (random: Random) => DemoOutcome,
-    after: DemoRun | null = null,
+    after: DemoRun | null,
   ): RunId {
     // Runs of one start that begin together still get ids of their own.
     const random = createRandom(
       `${routine.name}:run-now:${now.toISOString()}:${startedRuns.length}`,
     );
-    const outcome = { ...pick(random), minutes: RUN_NOW_MINUTES };
+    const picked =
+      after === null
+        ? pickOutcome(routine, random)
+        : pickChainedOutcome(routine, after.outcome, random);
+    const outcome = { ...picked, minutes: RUN_NOW_MINUTES };
     const taken = new Set(
       listDemoRuns(now)
         .filter(started => started.routine.name === routine.name)
@@ -1016,28 +981,13 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
     },
     startRun(routine, now, scheduledFor) {
       const trigger = scheduledFor === undefined ? 'manual' : 'schedule';
-      return addStartedRun(routine, now, trigger, scheduledFor ?? null, random =>
-        pickOutcome(routine, random),
-      );
+      return addStartedRun(routine, now, trigger, scheduledFor ?? null, null);
     },
     startApprovedRun(routine, reviewedRun, now) {
-      const before = findDemoRun(reviewedRun.routine, reviewedRun.id, now);
-      return addStartedRun(
-        routine,
-        now,
-        'chain',
-        null,
-        random =>
-          before === undefined
-            ? pickOutcome(routine, random)
-            : pickChainedOutcome(routine, before.outcome, random),
-        before ?? null,
-      );
+      const before = findDemoRun(reviewedRun.routine, reviewedRun.id, now) ?? null;
+      return addStartedRun(routine, now, 'chain', null, before);
     },
-    listDecidedApprovals(now) {
-      const runs = listDemoRuns(now);
-      return runs.flatMap(run => toDecidedApprovals(run, runs, now));
-    },
+    listDecisions: now => listDemoRuns(now).flatMap(run => toDecisions(run, now)),
     sendMessage(routine, id, text, timing, now) {
       addMessage(routine, id, { text, sentAt: now, timing, isAllowing: false, answer: REPLY_TEXT });
     },

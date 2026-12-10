@@ -9,6 +9,7 @@ import type {
   TranscriptItem,
   UsageLimitItem,
 } from 'domains/transcript/types';
+import { toErrorText } from 'domains/transcript/utils';
 
 import { checkIsRecord } from '../../utils/json';
 import { getAgent } from '../agent/registry';
@@ -70,7 +71,7 @@ function toReplyItems(agent: AgentName, reply: Reply, index: number): Transcript
           {
             kind: 'text',
             key: `${key}-error`,
-            text: `**Error:** ${reply.error}`,
+            text: toErrorText(reply.error),
             isSubagent: false,
           },
         ];
