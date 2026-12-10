@@ -21,6 +21,8 @@ const processVariants = tv({
       'col-start-2 row-start-1 flex h-lh items-center justify-end gap-2 text-body max-sm:col-span-2 max-sm:col-start-1 max-sm:row-start-3 max-sm:mt-1.5 max-sm:justify-start',
     description:
       'col-span-2 row-start-2 mt-0.5 line-clamp-2 text-body-sm wrap-break-word text-fg-muted',
+    action:
+      'col-start-2 row-span-2 row-start-1 flex items-center self-center max-sm:col-span-2 max-sm:col-start-1 max-sm:row-span-1 max-sm:row-start-3 max-sm:mt-2',
     body: 'px-4 py-3 sm:pl-12',
   },
   variants: {
@@ -37,8 +39,12 @@ const processVariants = tv({
       },
       false: {},
     },
+    hasAction: {
+      true: { description: 'sm:col-span-1' },
+      false: {},
+    },
   },
-  defaultVariants: { variant: 'solid', isLink: false },
+  defaultVariants: { variant: 'solid', isLink: false, hasAction: false },
 });
 
 const slots = processVariants();
@@ -86,16 +92,20 @@ interface ProcessRowContentProps {
   title: ReactNode;
   description: ReactNode;
   aside: ReactNode;
+  action?: ReactNode;
 }
 
-function ProcessRowContent({ marker, title, description, aside }: ProcessRowContentProps) {
+function ProcessRowContent({ marker, title, description, aside, action }: ProcessRowContentProps) {
+  const hasAction = checkHasNode(action);
+  const { description: descriptionSlot } = processVariants({ hasAction });
   return (
     <>
       <span className={slots.marker()}>{marker}</span>
       <span className={slots.content()}>
         <span className={slots.title()}>{title}</span>
-        {checkHasNode(description) && <span className={slots.description()}>{description}</span>}
+        {checkHasNode(description) && <span className={descriptionSlot()}>{description}</span>}
         {checkHasNode(aside) && <span className={slots.aside()}>{aside}</span>}
+        {hasAction && <span className={slots.action()}>{action}</span>}
       </span>
     </>
   );
@@ -105,9 +115,17 @@ interface ProcessTriggerProps extends Omit<ComponentProps<'div'>, 'title' | 'chi
   icon: LucideIcon;
   title: ReactNode;
   description?: ReactNode;
+  action?: ReactNode;
 }
 
-function ProcessTrigger({ icon, title, description, className, ...props }: ProcessTriggerProps) {
+function ProcessTrigger({
+  icon,
+  title,
+  description,
+  action,
+  className,
+  ...props
+}: ProcessTriggerProps) {
   return (
     <div data-slot="process-trigger" className={slots.card({ className })} {...props}>
       <div className={slots.row()}>
@@ -116,6 +134,7 @@ function ProcessTrigger({ icon, title, description, className, ...props }: Proce
           title={title}
           description={description}
           aside={undefined}
+          action={action}
         />
       </div>
     </div>

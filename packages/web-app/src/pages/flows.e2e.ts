@@ -183,3 +183,18 @@ test('does not offer to ask for changes when the reviewed run cannot take a repl
   await expect(flow.getByRole('button', { name: 'Approve' })).toBeVisible();
   await expect(flow.getByRole('button', { name: 'Ask for changes' })).toHaveCount(0);
 });
+
+test('Run now on the trigger starts the first routine of the flow', async ({ page, kombinat }) => {
+  kombinat.addRoutine({ name: 'collect', agent: 'command', command: 'echo collected' });
+  kombinat.addRoutine({ name: 'report', startsAfter: 'collect' });
+  await page.goto('/flows');
+
+  const flow = page.getByRole('region', { name: 'collect' });
+  await expect(flow).toContainText('Run by handStarts collect');
+  await flow.getByRole('button', { name: 'Run now collect' }).click();
+
+  await expect.poll(async () => (await readRuns(page, 'collect')).length).toBe(1);
+  await expect(
+    flow.getByRole('list', { name: 'Steps of collect' }).getByRole('link', { name: /^collect/ }),
+  ).toContainText('Succeeded', { timeout: 20_000 });
+});

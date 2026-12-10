@@ -64,7 +64,16 @@ export const WithAside: Story = {
   render: () => (
     <Process.Root className="max-w-2xl">
       <Process.Label>Trigger</Process.Label>
-      <Process.Trigger icon={Webhook} title="Webhook" description="Starts triage-issues" />
+      <Process.Trigger
+        icon={Webhook}
+        title="Webhook"
+        description="Starts triage-issues"
+        action={
+          <Button variant="secondary" size="small">
+            Run now
+          </Button>
+        }
+      />
       <Process.Connector variant="dotted" label={<Process.Label>Steps</Process.Label>} />
       <Process.Steps aria-label="Steps">
         <Process.Step>
