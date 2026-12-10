@@ -1,11 +1,13 @@
 import * as React from 'react';
-import { X } from 'lucide-react';
+import { PanelRightClose, X } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { isMatching } from 'ts-pattern';
 import { Button } from '../button';
-import { cn } from '../utils';
+import { cn, tv } from '../utils';
 
 type DrawerVariant = 'overlay' | 'push';
+
+const DrawerVariantContext = React.createContext<DrawerVariant>('overlay');
 
 interface DrawerProps extends React.ComponentProps<typeof DialogPrimitive.Root> {
   variant?: DrawerVariant;
@@ -31,15 +33,17 @@ function Drawer({
   }, [isPushing]);
 
   return (
-    <DialogPrimitive.Root
-      {...props}
-      modal={modal}
-      open={isOpen}
-      onOpenChange={isNextOpen => {
-        setIsUncontrolledOpen(isNextOpen);
-        props.onOpenChange?.(isNextOpen);
-      }}
-    />
+    <DrawerVariantContext value={variant}>
+      <DialogPrimitive.Root
+        {...props}
+        modal={modal}
+        open={isOpen}
+        onOpenChange={isNextOpen => {
+          setIsUncontrolledOpen(isNextOpen);
+          props.onOpenChange?.(isNextOpen);
+        }}
+      />
+    </DrawerVariantContext>
   );
 }
 
@@ -49,6 +53,16 @@ function DrawerTrigger({ ...props }: DrawerTriggerProps) {
   return <DialogPrimitive.Trigger data-slot="drawer-trigger" {...props} />;
 }
 
+const drawerContentVariants = tv({
+  base: 'fixed top-[calc(--spacing(4)+env(safe-area-inset-top))] right-[calc(--spacing(4)+env(safe-area-inset-right))] bottom-safe-4 z-overlay flex w-(--drawer-width) flex-col overflow-hidden rounded-xl border border-line bg-surface text-fg shadow-popover ease-out-quint focus-visible:shadow-popover data-[state=closed]:animate-out data-[state=closed]:duration-md data-[state=closed]:slide-out-to-right-[calc(100%+(--spacing(6)))] data-[state=open]:animate-in data-[state=open]:duration-lg data-[state=open]:slide-in-from-right-[calc(100%+(--spacing(6)))] motion-reduce:data-[state=closed]:fade-out-0 motion-reduce:data-[state=open]:fade-in-0 max-sm:top-[calc(--spacing(2)+env(safe-area-inset-top))] max-sm:right-[calc(--spacing(2)+env(safe-area-inset-right))] max-sm:bottom-safe-2 max-sm:left-[calc(--spacing(2)+env(safe-area-inset-left))] max-sm:w-auto',
+  variants: {
+    variant: {
+      overlay: '',
+      push: 'drawer-pushed:top-[calc(--spacing(6)+env(safe-area-inset-top))] drawer-pushed:right-[calc(--spacing(6)+env(safe-area-inset-right))] drawer-pushed:bottom-safe-6 drawer-pushed:shadow-none drawer-pushed:focus-visible:shadow-none',
+    },
+  },
+});
+
 interface DrawerContentProps extends React.ComponentProps<typeof DialogPrimitive.Content> {}
 
 function DrawerContent({
@@ -57,6 +71,7 @@ function DrawerContent({
   onOpenAutoFocus,
   ...props
 }: DrawerContentProps) {
+  const variant = React.use(DrawerVariantContext);
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Content
@@ -72,10 +87,7 @@ function DrawerContent({
           event.preventDefault();
           if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
         }}
-        className={cn(
-          'fixed top-[calc(--spacing(4)+env(safe-area-inset-top))] right-[calc(--spacing(4)+env(safe-area-inset-right))] bottom-safe-4 z-overlay flex w-(--drawer-width) flex-col overflow-hidden rounded-xl border border-line bg-surface text-fg shadow-popover ease-out-quint focus-visible:shadow-popover data-[state=closed]:animate-out data-[state=closed]:duration-md data-[state=closed]:slide-out-to-right-[calc(100%+1rem)] data-[state=open]:animate-in data-[state=open]:duration-lg data-[state=open]:slide-in-from-right-[calc(100%+1rem)] motion-reduce:data-[state=closed]:fade-out-0 motion-reduce:data-[state=open]:fade-in-0 max-sm:top-[calc(--spacing(2)+env(safe-area-inset-top))] max-sm:right-[calc(--spacing(2)+env(safe-area-inset-right))] max-sm:bottom-safe-2 max-sm:left-[calc(--spacing(2)+env(safe-area-inset-left))] max-sm:w-auto',
-          className,
-        )}
+        className={drawerContentVariants({ variant, className })}
         {...props}
       />
     </DialogPrimitive.Portal>
@@ -114,10 +126,18 @@ interface DrawerCloseProps {
 }
 
 function DrawerClose({ label = 'Close' }: DrawerCloseProps) {
+  const isPush = isMatching('push', React.use(DrawerVariantContext));
   return (
     <DialogPrimitive.Close asChild>
       <Button variant="tertiary" size="icon-small" tapArea="around" aria-label={label}>
-        <X aria-hidden="true" />
+        <span className={cn('contents', isPush && 'drawer-pushed:hidden')}>
+          <X aria-hidden="true" />
+        </span>
+        {isPush && (
+          <span className="hidden drawer-pushed:contents">
+            <PanelRightClose aria-hidden="true" />
+          </span>
+        )}
       </Button>
     </DialogPrimitive.Close>
   );

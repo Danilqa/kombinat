@@ -14,6 +14,13 @@
 @custom-variant dark (&:is(.dark *));
 /* Matches controls that can be used: neither disabled nor aria-disabled (which stays focusable). */
 @custom-variant interactive (&:not(:disabled):not([aria-disabled='true']));
+@custom-variant drawer-pushed {
+  @media (width >= 90rem) {
+    :root[data-drawer-push] & {
+      @slot;
+    }
+  }
+}
 
 :root {
   color-scheme: dark;
@@ -418,7 +425,7 @@
 
   @media (width >= 90rem) {
     :root[data-drawer-push] & {
-      padding-right: calc(env(safe-area-inset-right) + var(--drawer-width) + --spacing(4));
+      padding-right: calc(env(safe-area-inset-right) + var(--drawer-width) + --spacing(6));
       transition-duration: var(--duration-lg);
     }
   }
