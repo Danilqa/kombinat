@@ -57,7 +57,7 @@ function ReleaseRows({ releases, onSelect }: ReleaseRowsProps) {
 }
 
 const meta = {
-  title: 'Components/WheelNav',
+  title: 'Website/WheelNav',
   component: WheelNav.Root,
   subcomponents: { 'WheelNav.List': WheelNav.List, 'WheelNav.Item': WheelNav.Item },
   args: { current: 4, 'aria-label': 'Releases' },

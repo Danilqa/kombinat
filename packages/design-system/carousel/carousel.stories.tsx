@@ -25,7 +25,7 @@ function Controls() {
 }
 
 const meta = {
-  title: 'Components/Carousel',
+  title: 'Website/Carousel',
   component: Carousel.Root,
   subcomponents: {
     'Carousel.Content': Carousel.Content,

@@ -3,7 +3,7 @@ import { CalendarClock, GitMerge, Hourglass, Inbox, Link, RotateCcw, Webhook } f
 import { Conveyor } from './conveyor';
 
 const meta = {
-  title: 'Components/Conveyor',
+  title: 'Website/Conveyor',
   component: Conveyor,
   args: {
     label: 'Features',

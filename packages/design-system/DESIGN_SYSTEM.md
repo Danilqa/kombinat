@@ -118,7 +118,7 @@ The website's welcome banner and star bar are the exception. They are drawings, 
 1. When the look needs a new token, add it to `styles/index.css` first. Add it to the `twMergeConfig` in `utils.ts` too when its name can conflict with a Tailwind class.
 2. Add the variant to the component's `tv`. Write each class name in full: Tailwind finds only whole names. A look that spans several elements of one component takes `slots`.
 3. Give it a story, built from the primitives. A component with more than one kind of variant has an `AllVariants` story. Storybook shows each story's code as the JSX it renders, with namespace parts as `Callout.Title` and icons by name.
-4. A new component gets its own folder with an `index.ts` and its stories, and goes into the root `index.ts`.
+4. A new component gets its own folder with an `index.ts` and its stories, and goes into the root `index.ts`. Its stories go under `Components` in Storybook, or under `Website` when only the website uses it.
 5. Run `pnpm validate` and `pnpm --filter design-system test:stories`.
 
 ## For agents
