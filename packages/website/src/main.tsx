@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from 'web-app/app';
 import { AppFooter } from 'web-app/layout';
-import { CHANGELOG_PATH } from './constants';
+import { CHANGELOG_PATH, DESIGN_SYSTEM_URL } from './constants';
 import { installDemoApi } from './demo-api/install';
 import { StarBar, WelcomeBanner } from './layout';
 import { ChangelogPage } from './pages/changelog';
@@ -18,7 +18,12 @@ createRoot(rootElement).render(
     <App
       customization={{
         announcement: <StarBar />,
-        footer: <AppFooter owner="Daniil Sitdikov" />,
+        footer: (
+          <AppFooter
+            owner="Daniil Sitdikov"
+            extraLinks={[{ label: 'Design system', href: DESIGN_SYSTEM_URL }]}
+          />
+        ),
         routes: [{ path: CHANGELOG_PATH, element: <ChangelogPage /> }],
         pages: { routines: { title: 'Demo routines', banner: <WelcomeBanner /> } },
       }}
