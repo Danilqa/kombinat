@@ -52,6 +52,8 @@
   --info-tint: color-mix(in srgb, var(--info) 14%, var(--surface));
   --neutral-tint: color-mix(in srgb, #fff 6%, var(--surface));
 
+  --drawer-width: 384px;
+
   --font-size-title-lg: 22px;
   --line-height-title-lg: 28px;
   --font-size-title-md: 16px;
@@ -408,6 +410,18 @@
 
 @utility pr-safe {
   padding-right: env(safe-area-inset-right);
+}
+
+@utility pr-safe-drawer {
+  padding-right: env(safe-area-inset-right);
+  transition: padding-right var(--duration-md) var(--ease-out-quint);
+
+  @media (width >= 90rem) {
+    :root[data-drawer-push] & {
+      padding-right: calc(env(safe-area-inset-right) + var(--drawer-width) + --spacing(4));
+      transition-duration: var(--duration-lg);
+    }
+  }
 }
 
 @utility pl-safe {

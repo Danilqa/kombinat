@@ -32,7 +32,7 @@ export function InboxDrawer() {
   }
 
   return (
-    <Drawer.Root open={isOpen} onOpenChange={setIsOpen} modal={isPhone}>
+    <Drawer.Root variant="push" open={isOpen} onOpenChange={setIsOpen} modal={isPhone}>
       <Drawer.Trigger asChild>
         <Button variant="tertiary" size="icon-medium" isActive={isOpen} className="relative mr-2">
           <Inbox aria-hidden="true" />

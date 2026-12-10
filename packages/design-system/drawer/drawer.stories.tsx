@@ -62,3 +62,34 @@ export const Default: Story = {
     </Drawer.Root>
   ),
 };
+
+export const Push: Story = {
+  args: { variant: 'push' },
+  parameters: { layout: 'fullscreen' },
+  render: args => (
+    <VStack gap="3" align="start" className="p-6 pr-safe-drawer">
+      <Text as="p" variant="body" tone="secondary">
+        On a screen of 1440px or wider, this page makes room for the drawer and stays in use beside
+        it.
+      </Text>
+      <Drawer.Root {...args}>
+        <Drawer.Trigger asChild>
+          <Button variant="secondary" size="small">
+            Notes
+          </Button>
+        </Drawer.Trigger>
+        <Drawer.Content>
+          <Drawer.Header>
+            <Drawer.Title>Notes</Drawer.Title>
+            <Drawer.Close />
+          </Drawer.Header>
+          <Drawer.Body>
+            <Text as="p" variant="body" tone="secondary" className="p-4">
+              {NOTES[0]?.text}
+            </Text>
+          </Drawer.Body>
+        </Drawer.Content>
+      </Drawer.Root>
+    </VStack>
+  ),
+};

@@ -21,7 +21,7 @@ function AppLayout() {
   useRunNotifications();
   const { pathname } = useLocation();
   return (
-    <VStack className="min-h-dvh pr-safe pl-safe">
+    <VStack className="min-h-dvh pr-safe-drawer pl-safe">
       <Box className="flex-1 pb-20">
         <a href={`#${MAIN_ID}`} className="skip-link">
           Skip to content
