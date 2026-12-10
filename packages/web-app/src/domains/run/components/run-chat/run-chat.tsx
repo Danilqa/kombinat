@@ -63,7 +63,7 @@ export function RunChat({
           {getAgentLabel(run.agent)} is replying
         </HStack>
       )}
-      <Box surface="fade-up" className="sticky bottom-0 z-raised pt-6 pb-safe-4">
+      <Box surface="fade-up" className="sticky bottom-0 z-raised pb-above-dock pt-6">
         {checkCanMessageRun(run) ? (
           <RunMessageForm run={run} onSent={stickToBottom} />
         ) : (

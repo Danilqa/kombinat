@@ -113,7 +113,7 @@ test('leaves out the change when the runs before the period are deleted', async 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  test('opens Insights from the icon in the nav', async ({ page }) => {
+  test('opens Insights from the nav', async ({ page }) => {
     await page.goto('/');
 
     await page

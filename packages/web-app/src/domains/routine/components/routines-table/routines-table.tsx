@@ -19,7 +19,7 @@ function NoRoutinesState() {
   return (
     <EmptyState>
       No routines yet. Add a markdown file to{' '}
-      <Text as="code" font="mono">
+      <Text as="code" font="mono" className="wrap-anywhere">
         {data?.routinesDir ?? 'routines/'}
       </Text>{' '}
       to create one.

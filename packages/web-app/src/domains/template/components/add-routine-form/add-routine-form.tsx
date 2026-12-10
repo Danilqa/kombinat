@@ -161,7 +161,7 @@ export function AddRoutineForm({
         </Box>
       </Grid>
       {/* Below the two columns, the form is longer than the screen, so the button stays in reach. */}
-      <Box surface="fade-up" className="sticky bottom-0 z-raised pt-6 pb-safe-4 lg:hidden">
+      <Box surface="fade-up" className="sticky bottom-0 z-raised pb-above-dock pt-6 lg:hidden">
         <Submit isPending={isPending} error={error} className="sm:ml-auto sm:w-60" />
       </Box>
     </Box>

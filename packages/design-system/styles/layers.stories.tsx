@@ -10,7 +10,11 @@ interface Layer {
 const LAYERS: Layer[] = [
   { name: 'z-skip-link', value: 100, use: 'The skip link, above everything' },
   { name: 'z-overlay', value: 50, use: 'The app header, popovers, menus, tooltips and dialogs' },
-  { name: 'z-floating', value: 40, use: 'The update card and the sticky days of the calendar' },
+  {
+    name: 'z-floating',
+    value: 40,
+    use: 'The dock, the update card and the sticky days of the calendar',
+  },
   { name: 'z-header', value: 30, use: 'The page header' },
   { name: 'z-sticky', value: 20, use: 'Section headers and the bar of the run chat' },
   {

@@ -4,7 +4,7 @@ import { Icon } from '../icon';
 import { Grid, Box, HStack, Text } from '../primitives';
 
 interface IconStep {
-  size: '2xs' | 'xs' | 'sm' | 'md';
+  size: '2xs' | 'xs' | 'sm' | 'md' | 'lg';
   px: number;
   use: string;
 }
@@ -14,6 +14,7 @@ const SIZES: IconStep[] = [
   { size: 'xs', px: 12, use: 'Badges and links that leave the app' },
   { size: 'sm', px: 14, use: 'Buttons, tabs, menu items and the nav' },
   { size: 'md', px: 16, use: 'Callouts, command items and disclosure chevrons' },
+  { size: 'lg', px: 18, use: 'The dock, above a label, with a thinner line' },
 ];
 
 function IconScale() {

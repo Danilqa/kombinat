@@ -8,7 +8,7 @@ import { useInbox } from '@web-app/domains/inbox/queries';
 import { useRunNotifications } from '@web-app/domains/inbox/hooks';
 import { UpdateCard } from '@web-app/domains/release/components';
 import { useAppBadge, useFocusMainOnNavigate } from '@web-app/hooks';
-import { AppFooter, AppHeader } from '@web-app/layout';
+import { AppDock, AppFooter, AppHeader } from '@web-app/layout';
 import { ROUTINES_PATH } from '@web-app/paths';
 
 const MAIN_ID = 'main';
@@ -21,13 +21,14 @@ function AppLayout() {
   useRunNotifications();
   const { pathname } = useLocation();
   return (
-    <VStack className="min-h-dvh pr-safe-drawer pl-safe">
+    <VStack className="min-h-dvh pr-safe-drawer pb-dock pl-safe">
       <Box className="flex-1 pb-20">
         <a href={`#${MAIN_ID}`} className="skip-link">
           Skip to content
         </a>
         {announcement}
         <AppHeader />
+        <AppDock />
         {pathname === ROUTINES_PATH && pages?.routines?.banner}
         <Box
           id={MAIN_ID}

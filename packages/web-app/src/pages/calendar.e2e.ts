@@ -11,10 +11,12 @@ test("shows this week's runs and opens one", async ({ page, kombinat, time }) =>
   });
 
   await page.goto('/');
-  await page.getByRole('main').getByRole('link', { name: 'Calendar', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Calendar', exact: true })
+    .click();
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Calendar');
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveText('Routines');
   await page.getByRole('link', { name: /^morning-digest, .*, 06:00–06:20, succeeded$/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(run.id);
 });

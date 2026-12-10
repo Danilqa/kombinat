@@ -16,6 +16,7 @@ const TEXT_STYLES: TextStyle[] = [
   { name: 'caption', className: 'text-caption' },
   { name: 'nav', className: 'text-nav' },
   { name: 'nav-sm', className: 'text-nav-sm' },
+  { name: 'nav-xs', className: 'text-nav-xs' },
   { name: 'eyebrow', className: 'eyebrow' },
 ];
 
