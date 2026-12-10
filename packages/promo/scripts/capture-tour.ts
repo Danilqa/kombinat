@@ -115,6 +115,7 @@ async function playTour(page: Page, markCaption: (caption: string) => void) {
     await showCaption(page, text);
   }
   const pause = (ms: number) => page.waitForTimeout(ms);
+  const nav = page.getByRole('navigation', { name: 'Main' });
 
   await pointer.place({ x: 760, y: 140 });
   await caption('Every routine, its schedule and last run');
@@ -126,9 +127,7 @@ async function playTour(page: Page, markCaption: (caption: string) => void) {
   await pause(800);
 
   await caption('The week at a glance');
-  await pointer.click(page.getByRole('main').getByRole('link', { name: 'Calendar', exact: true }), {
-    ms: 700,
-  });
+  await pointer.click(nav.getByRole('link', { name: 'Calendar', exact: true }), { ms: 700 });
   await page.getByRole('heading', { name: 'Calendar', level: 1 }).waitFor();
   await pause(2000);
 

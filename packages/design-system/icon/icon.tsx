@@ -1,7 +1,7 @@
 import { Loader, type LucideIcon } from 'lucide-react';
 import { tv } from '../utils';
 
-type IconSize = '2xs' | 'xs' | 'sm' | 'md';
+type IconSize = '2xs' | 'xs' | 'sm' | 'md' | 'lg';
 
 export type IconTone =
   'current' | 'fg' | 'secondary' | 'muted' | 'faint' | 'positive' | 'negative' | 'warning' | 'info';
@@ -21,6 +21,7 @@ const iconVariants = tv({
       xs: 'icon-xs',
       sm: 'icon-sm',
       md: 'icon-md',
+      lg: 'icon-lg',
     },
     tone: {
       current: '',
@@ -67,6 +68,7 @@ const STROKE_WIDTHS: Record<IconSize, Record<IconWeight, number>> = {
   xs: { regular: 2, bold: 2.5 },
   sm: { regular: 2, bold: 2.5 },
   md: { regular: 2, bold: 2.5 },
+  lg: { regular: 1.75, bold: 2.25 },
 };
 
 interface IconProps {

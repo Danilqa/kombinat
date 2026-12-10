@@ -60,6 +60,7 @@
   --neutral-tint: color-mix(in srgb, #fff 6%, var(--surface));
 
   --drawer-width: 384px;
+  --dock-clearance: calc(var(--dock-height, 0px) + max(--spacing(4), env(safe-area-inset-bottom)));
 
   --font-size-title-lg: 22px;
   --line-height-title-lg: 28px;
@@ -132,6 +133,8 @@
   --text-nav--line-height: 20px;
   --text-nav-sm: 12px;
   --text-nav-sm--line-height: 16px;
+  --text-nav-xs: 11px;
+  --text-nav-xs--line-height: 14px;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -145,6 +148,7 @@
   --icon-size-xs: 12px;
   --icon-size-sm: 14px;
   --icon-size-md: 16px;
+  --icon-size-lg: 18px;
 
   --layer-behind: -10;
   --layer-fade: 1;
@@ -266,12 +270,16 @@
   --color-scrim: rgb(0 0 0 / 0.4);
   --color-glass: color-mix(in oklab, var(--page) 70%, transparent);
   --color-glass-light: color-mix(in oklab, var(--page) 60%, transparent);
+  --color-glass-raised: color-mix(in oklab, var(--raised) 78%, transparent);
   --color-shade: color-mix(in oklab, var(--page) 10%, transparent);
   --color-info-line: color-mix(in oklab, var(--info) 60%, transparent);
 
   --radius-xl-inner: calc(var(--radius-xl) - 1px);
 
   --shadow-popover: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line);
+  --shadow-dock:
+    0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --shadow-focus: 0 0 0 1px var(--page), 0 0 0 3px rgba(255, 255, 255, 0.5);
   --shadow-stripe-positive: inset 2px 0 0 var(--positive);
   --shadow-stripe-negative: inset 2px 0 0 var(--negative);
@@ -322,6 +330,7 @@
     scroll-padding-top: calc(
       var(--app-header-height, 0px) + var(--page-header-height, 0px) + --spacing(6)
     );
+    scroll-padding-bottom: calc(var(--dock-clearance) + --spacing(4));
     background-color: var(--page);
   }
   body {
@@ -417,7 +426,8 @@
 
 @utility max-h-below-page-header {
   max-height: calc(
-    100dvh - var(--app-header-height, 0px) - var(--page-header-height, 0px) - --spacing(12)
+    100dvh - var(--app-header-height, 0px) - var(--page-header-height, 0px) -
+      var(--dock-clearance) - --spacing(12)
   );
 }
 
@@ -446,6 +456,24 @@
   }
 }
 
+@utility pr-safe-dock {
+  padding-right: env(safe-area-inset-right);
+  transition: padding-right var(--duration-md) var(--ease-out-quint);
+
+  @media (width >= 64rem) {
+    :root[data-drawer-push] & {
+      padding-right: calc(env(safe-area-inset-right) + var(--drawer-width) + --spacing(4));
+      transition-duration: var(--duration-lg);
+    }
+  }
+
+  @media (width >= 90rem) {
+    :root[data-drawer-push] & {
+      padding-right: calc(env(safe-area-inset-right) + var(--drawer-width) + --spacing(6));
+    }
+  }
+}
+
 @utility pl-safe {
   padding-left: env(safe-area-inset-left);
 }
@@ -456,6 +484,23 @@
 
 @utility bottom-safe-* {
   bottom: calc(var(--spacing) * --value(number) + env(safe-area-inset-bottom));
+}
+
+@utility bottom-dock {
+  bottom: max(--spacing(4), env(safe-area-inset-bottom));
+}
+
+@utility bottom-above-dock {
+  bottom: calc(var(--dock-clearance) + --spacing(4));
+}
+
+@utility pb-dock {
+  padding-bottom: var(--dock-clearance);
+}
+
+@utility pb-above-dock {
+  padding-bottom: calc(var(--dock-clearance) + --spacing(4));
+  margin-bottom: calc(var(--dock-clearance) * -1);
 }
 
 @utility max-w-screen-inset {

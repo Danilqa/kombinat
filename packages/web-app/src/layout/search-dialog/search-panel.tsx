@@ -9,7 +9,7 @@ import { RoutineCommandItem, RunNowCommandItem } from '@web-app/domains/routine/
 import { useRoutines } from '@web-app/domains/routine/queries';
 import { useRunsSearch } from '@web-app/domains/run/queries';
 import { getRoutinePath, getRunPath } from '@web-app/paths';
-import { searchPages } from '../nav-items';
+import { navItems } from '../nav-items';
 import { toPageValue, toRoutineValue, toRunNowValue, toRunValue } from './command-values';
 import { RunsGroup } from './runs-group';
 
@@ -48,7 +48,7 @@ export function SearchPanel({ onClose }: SearchPanelProps) {
     : [];
   const foundRuns =
     runs.data?.runs.slice(0, isSearching ? FOUND_RUNS_COUNT : RECENT_RUNS_COUNT) ?? [];
-  const pages = searchPages.filter(item => checkMatchesSearch(trimmedSearch, [item.label]));
+  const pages = navItems.filter(item => checkMatchesSearch(trimmedSearch, [item.label]));
   const error = routines.error ?? runs.error ?? startError;
   const routineAndRunValues = isSearching
     ? [...foundRoutines.map(toRoutineValue), ...foundRuns.map(toRunValue)]

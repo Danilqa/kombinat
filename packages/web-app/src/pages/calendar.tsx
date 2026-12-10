@@ -1,8 +1,7 @@
-import { useStoredBoolean } from 'design-system';
+import { PageHeader, useStoredBoolean } from 'design-system';
 import { Box } from 'design-system/primitives';
 import { PlanForecast, WeekCalendar } from '@web-app/domains/calendar/components';
-import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
-import { ROUTINES_PATH } from '@web-app/paths';
+import { DocumentTitle } from '@web-app/layout';
 
 const FORECAST_OPEN_KEY = 'kombinat:calendar:plan-forecast-open';
 
@@ -11,8 +10,7 @@ export function CalendarPage() {
   return (
     <Box>
       <DocumentTitle title="Calendar" />
-      <Breadcrumbs
-        crumbs={[{ label: 'Routines', to: ROUTINES_PATH }]}
+      <PageHeader.Root
         title="Calendar"
         aside={<PlanForecast.Toggle isOpen={isForecastOpen} onOpenChange={setIsForecastOpen} />}
       />

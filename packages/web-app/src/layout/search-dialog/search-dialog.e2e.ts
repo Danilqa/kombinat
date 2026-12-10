@@ -29,7 +29,7 @@ test('finds a run by what it said and opens it', async ({ page, kombinat, time }
   await expect(search).toBeHidden();
 });
 
-test('opens from the header and finds routines and pages', async ({ page, kombinat }) => {
+test('opens from the Search button and finds routines and pages', async ({ page, kombinat }) => {
   kombinat.addRoutine({ name: 'triage-sentry', description: 'Sorts new Sentry issues' });
   kombinat.addRoutine({ name: 'daily-digest' });
   await page.goto('/runs');

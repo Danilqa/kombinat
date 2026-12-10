@@ -79,7 +79,7 @@ packages/
     query-keys.ts                 The root query keys, and the keys that change with each kind of data.
     polling.ts                    Every poll interval.
     paths.ts  customization.ts    The paths of the routes and the slots of an embedding app. With api.ts, query-keys.ts and polling.ts, the app-wide layer: every other layer may import it, and it imports none of them.
-    layout/                       The shell around the pages: app-header/, app-footer/, search-dialog/, breadcrumbs/, document-title/, nav-items.ts.
+    layout/                       The shell around the pages: app-header/, app-dock/, app-footer/, search-dialog/, breadcrumbs/, document-title/, nav-items.ts.
     hooks/                        Hooks that need react-router or the installed app.
     domains/<domain>/
       queries.ts                  The React Query hooks around the domain's requests.

@@ -9,6 +9,7 @@ interface Shadow {
 
 const SHADOWS: Shadow[] = [
   { name: 'shadow-popover', use: 'Popovers, menus and dialogs', className: 'shadow-popover' },
+  { name: 'shadow-dock', use: 'The dock, with a lit top edge', className: 'shadow-dock' },
   { name: 'shadow-focus', use: 'The focus ring of the base layer', className: 'shadow-focus' },
   { name: 'shadow-highlight', use: 'The top edge of a raised card', className: 'shadow-highlight' },
   {

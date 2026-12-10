@@ -66,7 +66,7 @@ export function AppFooter({ owner = 'Kombinat', links = LINKS }: AppFooterProps)
       as="footer"
       align="center"
       gap="5"
-      className="mx-auto w-full max-w-page px-4 pb-10 sm:px-6"
+      className="relative z-raised mx-auto w-full max-w-page px-4 pb-10 sm:px-6"
     >
       <Box aria-hidden="true" as="span" surface="line-fade" className="h-px w-full max-w-md" />
       <VStack align="center" gap="1">

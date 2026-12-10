@@ -24,6 +24,7 @@ const GROUPS: SwatchGroup[] = [
       { name: 'scrim', className: 'bg-scrim' },
       { name: 'glass', className: 'bg-glass' },
       { name: 'glass-light', className: 'bg-glass-light' },
+      { name: 'glass-raised', className: 'bg-glass-raised' },
       { name: 'shade', className: 'bg-shade' },
     ],
   },
