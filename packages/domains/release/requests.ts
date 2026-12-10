@@ -25,7 +25,6 @@ export async function getChangelog(github: Api): Promise<ChangelogRelease[]> {
   return parseChangelog(await getGithubReleases(github));
 }
 
-// Takes an api of the website, whose build saves the releases from GitHub.
 export async function getSavedChangelog(site: Api): Promise<ChangelogRelease[]> {
   return parseChangelog(await site.get(CHANGELOG_FILE_PATH).json(githubReleasesSchema));
 }

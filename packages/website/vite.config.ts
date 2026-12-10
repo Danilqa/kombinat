@@ -10,7 +10,6 @@ import tailwindcss from '@tailwindcss/vite';
 
 const websiteRoot = import.meta.dirname;
 
-// A visitor's browser may call GitHub 60 times an hour, so the build saves the releases with the token of CI.
 function saveChangelog(): Plugin {
   const token = process.env['GITHUB_TOKEN'];
   const github = createApi({
