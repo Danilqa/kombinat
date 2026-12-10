@@ -43,7 +43,9 @@ const preview: Preview = {
         transform: (code: string) => code.replace(SERIALIZED_COMPONENT, '$1'),
       },
     },
-    options: { storySort: { order: ['Guidelines', 'Foundations', 'Primitives', 'Components'] } },
+    options: {
+      storySort: { order: ['Guidelines', 'Foundations', 'Primitives', 'Components', 'Website'] },
+    },
   },
   tags: ['autodocs'],
   decorators: [
