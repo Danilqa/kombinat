@@ -1,10 +1,10 @@
-import { CalendarDays, ChartColumn, History, Inbox, Workflow } from 'lucide-react';
+import { CalendarDays, ChartColumn, History, Workflow } from 'lucide-react';
 
 import {
   CALENDAR_PATH,
-  INBOX_PATH,
   INSIGHTS_PATH,
   ROUTINES_PATH,
+  ROUTINE_PATH_PREFIX,
   RUNS_PATH,
   TEMPLATES_PATH,
 } from '@web-app/paths';
@@ -23,7 +23,7 @@ export const navItems: NavItem[] = [
     icon: Workflow,
     checkIsActive: pathname =>
       pathname === ROUTINES_PATH ||
-      pathname.startsWith('/routines/') ||
+      pathname.startsWith(ROUTINE_PATH_PREFIX) ||
       pathname.startsWith(TEMPLATES_PATH),
   },
   {
@@ -43,11 +43,5 @@ export const navItems: NavItem[] = [
     to: INSIGHTS_PATH,
     icon: ChartColumn,
     checkIsActive: pathname => pathname.startsWith(INSIGHTS_PATH),
-  },
-  {
-    label: 'Inbox',
-    to: INBOX_PATH,
-    icon: Inbox,
-    checkIsActive: pathname => pathname.startsWith(INBOX_PATH),
   },
 ];

@@ -1,5 +1,4 @@
-import useEmblaCarousel, { type UseEmblaCarouselType } from 'embla-carousel-react';
-import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
+import Splide from '@splidejs/splide';
 import {
   createContext,
   use,
@@ -9,20 +8,32 @@ import {
   type ComponentProps,
   type KeyboardEvent,
 } from 'react';
-import { checkPrefersReducedMotion, cn } from '../utils';
+import { cn, tv } from '../utils';
 
-type CarouselApi = NonNullable<UseEmblaCarouselType[1]>;
+interface CarouselOptions {
+  startIndex?: number;
+  rewind?: boolean;
+}
 
-type CarouselOptions = NonNullable<Parameters<typeof useEmblaCarousel>[0]>;
+interface DragSample {
+  position: number;
+  time: number;
+}
 
 interface CarouselContextValue {
-  viewportRef: UseEmblaCarouselType[0];
   selectedIndex: number;
   activeIndex: number;
   scrollTo: (index: number) => void;
   scrollPrev: () => void;
   scrollNext: () => void;
 }
+
+const WHEEL_THRESHOLD_PX = 30;
+const WHEEL_GESTURE_GAP_MS = 250;
+const WHEEL_NEW_GESTURE_MIN_PX = 15;
+const FLICK_SAMPLE_MS = 100;
+const FLICK_MIN_SPEED_PX_PER_MS = 0.2;
+const FLICK_MIN_SHARE = 0.25;
 
 const CarouselContext = createContext<CarouselContextValue | null>(null);
 
@@ -32,12 +43,25 @@ function useCarousel(): CarouselContextValue {
   return context;
 }
 
-function getSlideInView(api: CarouselApi): number {
-  const viewportLeft = api.rootNode().getBoundingClientRect().left;
-  const distances = api
-    .slideNodes()
-    .map(slide => Math.abs(slide.getBoundingClientRect().left - viewportLeft));
+function getSlideInView(splide: Splide): number {
+  const { track, slides } = splide.Components.Elements;
+  const trackLeft = track.getBoundingClientRect().left;
+  const distances = slides.map(slide => Math.abs(slide.getBoundingClientRect().left - trackLeft));
   return distances.indexOf(Math.min(...distances));
+}
+
+// Splide measures a flick from a point it saves every 200 ms, so one ending on a save snaps back.
+function getFlickDirection(samples: DragSample[], width: number, now: number): number {
+  const first = samples[0];
+  const last = samples.at(-1);
+  if (first === undefined || last === undefined) return 0;
+  const recent = samples.find(sample => last.time - sample.time <= FLICK_SAMPLE_MS) ?? last;
+  const elapsed = last.time - recent.time;
+  const isStill = now - last.time > FLICK_SAMPLE_MS || elapsed === 0;
+  const speed = isStill ? 0 : (last.position - recent.position) / elapsed;
+  if (Math.abs(speed) >= FLICK_MIN_SPEED_PX_PER_MS) return -Math.sign(speed);
+  const distance = last.position - first.position;
+  return Math.abs(distance) >= width * FLICK_MIN_SHARE ? -Math.sign(distance) : 0;
 }
 
 interface CarouselProps extends Omit<ComponentProps<'section'>, 'ref'> {
@@ -45,60 +69,163 @@ interface CarouselProps extends Omit<ComponentProps<'section'>, 'ref'> {
 }
 
 // The slide that covers most of the viewport is the active one, and changes halfway through a
-// drag or a scroll. The selected one is where the carousel settles, known as soon as it starts.
-function Carousel({ options, className, children, onKeyDown, ...props }: CarouselProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [viewportRef, api] = useEmblaCarousel(options, [WheelGesturesPlugin()]);
-  const [selectedIndex, setSelectedIndex] = useState(options?.startIndex ?? 0);
-  const [activeIndex, setActiveIndex] = useState(options?.startIndex ?? 0);
+// drag or a slide. The selected one is where the carousel settles, known as soon as it starts.
+function Carousel({
+  options,
+  className,
+  children,
+  onKeyDown,
+  'aria-label': label,
+  ...props
+}: CarouselProps) {
+  const rootRef = useRef<HTMLElement>(null);
+  const splideRef = useRef<Splide | null>(null);
+  const startIndex = options?.startIndex ?? 0;
+  const isRewinding = options?.rewind ?? true;
+  const [selectedIndex, setSelectedIndex] = useState(startIndex);
+  const [activeIndex, setActiveIndex] = useState(startIndex);
   const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
-    if (api === undefined) return;
-    let isPointerDown = false;
-    const handlePointerDown = () => {
-      isPointerDown = true;
+    const root = rootRef.current;
+    if (root === null) return;
+    const splide = new Splide(root, {
+      start: startIndex,
+      rewind: isRewinding,
+      rewindByDrag: isRewinding,
+      speed: 400,
+      rewindSpeed: 600,
+      easing: 'var(--ease-out-quint)',
+      dragMinThreshold: { mouse: 4, touch: 10 },
+      arrows: false,
+      pagination: false,
+      keyboard: false,
+      live: false,
+      focusableNodes: '',
+      label: label ?? '',
+      labelledby: '',
+    });
+    let isPointerDragging = false;
+    let isMoving = false;
+    let frame = 0;
+    let wheelDelta = 0;
+    let previousWheelDelta = 0;
+    let isWheelLocked = false;
+    let wheelTimer = 0;
+    let dragSamples: DragSample[] = [];
+    let dragStartIndex = startIndex;
+    let flickDirection = 0;
+
+    const recordDragSample = () => {
+      dragSamples.push({ position: splide.Components.Move.getPosition(), time: performance.now() });
     };
-    const handlePointerUp = () => {
-      isPointerDown = false;
-      setIsDragging(false);
-    };
+
     const update = () => {
-      if (isPointerDown) {
-        window.getSelection()?.removeAllRanges();
-        setIsDragging(true);
-      }
-      const slideInView = getSlideInView(api);
-      const slides = api.slideNodes();
-      const hasFocusInHiddenSlide = slides.some(
+      const slideInView = getSlideInView(splide);
+      const hasFocusInHiddenSlide = splide.Components.Elements.slides.some(
         (slide, index) => index !== slideInView && slide.contains(document.activeElement),
       );
       // The hidden slides are inert, so the focus would drop to the body and leave the carousel.
-      if (hasFocusInHiddenSlide) sectionRef.current?.focus({ preventScroll: true });
+      if (hasFocusInHiddenSlide) root.focus({ preventScroll: true });
       setActiveIndex(slideInView);
-      setSelectedIndex(api.selectedScrollSnap());
     };
-    update();
-    api.on('pointerDown', handlePointerDown).on('pointerUp', handlePointerUp);
-    api.on('scroll', update).on('select', update).on('settle', update).on('reInit', update);
+
+    const follow = () => {
+      update();
+      frame = isPointerDragging || isMoving ? requestAnimationFrame(follow) : 0;
+    };
+
+    const startFollowing = () => {
+      if (frame === 0) frame = requestAnimationFrame(follow);
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      window.clearTimeout(wheelTimer);
+      wheelTimer = window.setTimeout(() => {
+        isWheelLocked = false;
+        wheelDelta = 0;
+      }, WHEEL_GESTURE_GAP_MS);
+      const isNewGesture =
+        Math.abs(event.deltaX) > WHEEL_NEW_GESTURE_MIN_PX &&
+        Math.abs(event.deltaX) > Math.abs(previousWheelDelta) * 2;
+      if (isWheelLocked && isNewGesture) {
+        isWheelLocked = false;
+        wheelDelta = 0;
+      }
+      previousWheelDelta = event.deltaX;
+      if (isWheelLocked) return;
+      wheelDelta += event.deltaX;
+      if (Math.abs(wheelDelta) < WHEEL_THRESHOLD_PX) return;
+      isWheelLocked = true;
+      splide.go(wheelDelta > 0 ? '>' : '<');
+    };
+
+    splide.on('drag', () => {
+      dragSamples = [];
+      dragStartIndex = splide.index;
+      recordDragSample();
+    });
+    splide.on('dragging', () => {
+      recordDragSample();
+      if (isPointerDragging) return;
+      isPointerDragging = true;
+      window.getSelection()?.removeAllRanges();
+      setIsDragging(true);
+      startFollowing();
+    });
+    splide.on('dragged', () => {
+      if (isPointerDragging) {
+        const width = splide.Components.Elements.track.clientWidth;
+        flickDirection = getFlickDirection(dragSamples, width, performance.now());
+        queueMicrotask(() => {
+          flickDirection = 0;
+        });
+      }
+      isPointerDragging = false;
+      setIsDragging(false);
+    });
+    splide.on('move', index => {
+      const direction = flickDirection;
+      flickDirection = 0;
+      if (direction !== 0 && index === dragStartIndex) {
+        queueMicrotask(() => splide.go(direction > 0 ? '>' : '<'));
+      }
+      isMoving = true;
+      setSelectedIndex(index);
+      startFollowing();
+    });
+    splide.on('moved', () => {
+      isMoving = false;
+      update();
+    });
+    root.addEventListener('wheel', handleWheel, { passive: false });
+    splide.mount();
+    splideRef.current = splide;
     return () => {
-      api.off('pointerDown', handlePointerDown).off('pointerUp', handlePointerUp);
-      api.off('scroll', update).off('select', update).off('settle', update).off('reInit', update);
+      cancelAnimationFrame(frame);
+      window.clearTimeout(wheelTimer);
+      root.removeEventListener('wheel', handleWheel);
+      splideRef.current = null;
+      splide.destroy(false);
+      // A partial destroy keeps the reduced-motion listener, which would mount this instance again.
+      splide.Components.Media.destroy?.(true);
     };
-  }, [api]);
+  }, [startIndex, isRewinding, label]);
 
   function scrollTo(index: number) {
-    if (api === undefined) return;
-    const count = api.scrollSnapList().length;
-    api.scrollTo((index + count) % count, checkPrefersReducedMotion());
+    const splide = splideRef.current;
+    if (splide === null) return;
+    splide.go((index + splide.length) % splide.length);
   }
 
   function scrollPrev() {
-    if (api !== undefined) scrollTo(api.selectedScrollSnap() - 1);
+    splideRef.current?.go('<');
   }
 
   function scrollNext() {
-    if (api !== undefined) scrollTo(api.selectedScrollSnap() + 1);
+    splideRef.current?.go('>');
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -116,7 +243,6 @@ function Carousel({ options, className, children, onKeyDown, ...props }: Carouse
   return (
     <CarouselContext
       value={{
-        viewportRef,
         selectedIndex,
         activeIndex,
         scrollTo,
@@ -125,13 +251,14 @@ function Carousel({ options, className, children, onKeyDown, ...props }: Carouse
       }}
     >
       <section
-        ref={sectionRef}
+        ref={rootRef}
         tabIndex={-1}
+        aria-label={label}
         aria-roledescription="carousel"
         data-slot="carousel"
         data-dragging={isDragging || undefined}
         onKeyDown={handleKeyDown}
-        className={cn('outline-none data-dragging:select-none', className)}
+        className={cn('splide outline-none data-dragging:select-none', className)}
         {...props}
       >
         {children}
@@ -143,19 +270,29 @@ function Carousel({ options, className, children, onKeyDown, ...props }: Carouse
 interface CarouselContentProps extends ComponentProps<'div'> {}
 
 function CarouselContent({ className, ...props }: CarouselContentProps) {
-  const { viewportRef } = useCarousel();
   return (
-    <div ref={viewportRef} data-slot="carousel-content" className="overflow-hidden">
-      <div className={cn('flex touch-pan-y touch-pinch-zoom', className)} {...props} />
+    <div data-slot="carousel-content" className="splide__track overflow-hidden">
+      <div className={cn('splide__list flex touch-pan-y touch-pinch-zoom', className)} {...props} />
     </div>
   );
 }
 
+const carouselItemVariants = tv({
+  base: 'splide__slide min-w-0 shrink-0 grow-0 basis-full',
+  variants: {
+    hasPageGutter: {
+      true: 'px-4 sm:px-6',
+      false: '',
+    },
+  },
+});
+
 interface CarouselItemProps extends ComponentProps<'div'> {
   index: number;
+  hasPageGutter?: boolean;
 }
 
-function CarouselItem({ index, className, ...props }: CarouselItemProps) {
+function CarouselItem({ index, hasPageGutter = false, className, ...props }: CarouselItemProps) {
   const { activeIndex } = useCarousel();
   const isActive = index === activeIndex;
   return (
@@ -165,7 +302,7 @@ function CarouselItem({ index, className, ...props }: CarouselItemProps) {
       data-slot="carousel-item"
       inert={!isActive}
       data-active={isActive || undefined}
-      className={cn('min-w-0 shrink-0 grow-0 basis-full', className)}
+      className={carouselItemVariants({ hasPageGutter, className })}
       {...props}
     />
   );

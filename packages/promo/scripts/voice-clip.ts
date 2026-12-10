@@ -3,7 +3,7 @@ import path from 'node:path';
 import { listSilenceSeconds, probeSeconds, runFfmpeg } from './ffmpeg';
 
 // Sarah's median pace across the lines, in letters of the script per second of speech.
-export const TARGET_LETTERS_PER_SECOND = 13.7;
+const TARGET_LETTERS_PER_SECOND = 13.7;
 // More than this and the stretch starts to sound processed.
 const MAX_TEMPO_CHANGE = 0.15;
 const EDGE_SILENCE = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03';

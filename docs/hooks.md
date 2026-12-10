@@ -38,17 +38,34 @@ It does not run when the run is `aborted`, which means the runner itself stopped
 
 It runs in the routine's `cwd`, or in the folder with `routines/` when `cwd` does not exist, with these variables:
 
-| Variable              | Value                                                  |
-| --------------------- | ------------------------------------------------------ |
-| `KOMBINAT_ROUTINE`    | The routine's name                                     |
-| `KOMBINAT_RUN_ID`     | The run's id                                           |
-| `KOMBINAT_TRIGGER`    | `schedule`, `catch_up`, `manual`, `webhook` or `chain` |
-| `KOMBINAT_RUN_STATUS` | `succeeded`, `failed` or `timed_out`                   |
-| `KOMBINAT_REPO`       | The folder with `routines/`                            |
+| Variable              | Value                                                          |
+| --------------------- | -------------------------------------------------------------- |
+| `KOMBINAT_ROUTINE`    | The routine's name                                             |
+| `KOMBINAT_RUN_ID`     | The run's id, such as `hammer-1215-03122026`                   |
+| `KOMBINAT_TRIGGER`    | `schedule`, `catch_up`, `manual`, `webhook`, `poll` or `chain` |
+| `KOMBINAT_RUN_STATUS` | `succeeded`, `failed` or `timed_out`                           |
+| `KOMBINAT_REPO`       | The folder with `routines/`                                    |
 
-On stdin it gets the finished run as one line of JSON, the same object that `kombinat run` prints: `status`, `error`, `resultText`, `exitCode`, `costUsd`, `tokens`, `durationMs`, `startedAt`, `endedAt` and the rest.
+On stdin it gets the finished run as one line of JSON, the same object that `kombinat run` prints: `status`, `error`, `resultText`, `exitCode`, `costUsd`, `tokens`, `durationMs`, `startedAt`, `endedAt`, the [`metrics`](../README.md#metrics) it reported and the rest.
 
 The run counts as running until the hook ends, so the routine does not start again in the meantime. A hook that takes more than 3 minutes is killed. Its exit code and output never change the run's status. They show as the last item of the run's transcript, "After hook", in the dashboard and in the terminal.
+
+## Default after hook
+
+To give every routine the same `after`, such as a script that reports failures, put it in `routines/defaults.yaml`, next to the routine files:
+
+```yaml
+# Every routine without its own after posts its failures to Slack.
+after: notify-slack.mjs
+```
+
+The file holds `key: value` lines and `#` comments, like a routine's frontmatter without the `---` lines. `after` is the only setting it can hold.
+
+- A routine without `after` runs the default, exactly as if its file said so: same folder, variables, input and limit.
+- A routine with its own `after` runs that one instead of the default.
+- A routine with `after: false` runs no after hook at all.
+
+The daemon reads the file with the routines, so a change applies from the next run, without a restart. A line that is not `key: value` stops the routines from loading, as a broken routine file does. `kombinat validate` also reports settings it does not know and settings that cannot have a default.
 
 ## Post failures to Slack
 
@@ -77,12 +94,12 @@ console.log(`Slack answered ${response.status}`);
 if (!response.ok) process.exit(1);
 ````
 
-Then call it from each routine that should report its failures:
+Then make it the [default after hook](#default-after-hook), so every routine reports its failures, in `routines/defaults.yaml`:
 
 ```yaml
 after: notify-slack.mjs
 ```
 
-It stays quiet when the run succeeded, and otherwise posts the routine, the status, the run id and the error.
+It stays quiet when the run succeeded, and otherwise posts the routine, the status, the run id and the error. To report the failures of a few routines only, put the same line in each of their files instead.
 
 Keep the webhook URL in a `KOMBINAT_` variable, such as `KOMBINAT_SLACK_WEBHOOK_URL`: they are the only ones that `install` saves for the daemon.

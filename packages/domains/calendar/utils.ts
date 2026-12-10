@@ -1,27 +1,28 @@
 import { isMatching, match } from 'ts-pattern';
 
-import { cronRunsBetween } from 'utils/cron';
-import { formatClock, formatDayMonth, formatWeekday } from 'utils/date-time';
+import { DAY_MS, MINUTE_MS, formatClock, formatDayMonth, formatWeekday } from 'utils/date-time';
 
 import type { RoutineName } from '../routine/ids';
+import { getRunStatusLabel } from '../run/status';
 import type { RunRecord } from '../run/types';
 import type { OneTimeRun } from '../scheduler/types';
-import { getRunStatusLabel } from '../run/utils';
+import { listPlannedStarts } from '../scheduler/utils';
 import { ESTIMATE_RUNS, MAX_CALENDAR_DAYS } from './constants';
 import { calendarEntryIdSchema, type CalendarEntryId } from './ids';
 import type {
   CalendarEntry,
   CalendarRange,
+  CalendarRoutine,
   PlannedCalendarEntry,
   PlannedLength,
-  PlannedStarts,
   RunCalendarEntry,
-  ScheduledRoutine,
 } from './types';
+
+type EntryWithStatus =
+  Pick<RunCalendarEntry, 'kind' | 'status'> | Pick<PlannedCalendarEntry, 'kind'>;
 
 const DEFAULT_PLANNED_MINUTES = 20;
 const MIN_BLOCK_MINUTES = 10;
-const DAY_MS = 86_400_000;
 
 export function parseCalendarRange(params: URLSearchParams): CalendarRange | null {
   const from = new Date(params.get('from') ?? '');
@@ -35,7 +36,7 @@ export function parseCalendarRange(params: URLSearchParams): CalendarRange | nul
 }
 
 function getDurationMinutes(entry: CalendarEntry): number {
-  return Math.round((new Date(entry.end).getTime() - new Date(entry.start).getTime()) / 60_000);
+  return Math.round((new Date(entry.end).getTime() - new Date(entry.start).getTime()) / MINUTE_MS);
 }
 
 function getStateLabel(entry: CalendarEntry): string {
@@ -58,6 +59,13 @@ export function getCalendarEntryOverlapLabel(
 ): string | null {
   const names = [...new Set(entry.overlaps.map(id => routinesById.get(id) ?? id))];
   return names.length > 0 ? `Overlaps with ${names.join(', ')}` : null;
+}
+
+export function getCalendarEntryStatusLabel(entry: EntryWithStatus): string {
+  return match(entry)
+    .with({ kind: 'run' }, run => getRunStatusLabel(run.status))
+    .with({ kind: 'planned' }, () => 'Planned')
+    .exhaustive();
 }
 
 export function getCalendarEntryTitle(entry: CalendarEntry, overlapLabel: string | null): string {
@@ -83,18 +91,15 @@ function median(values: number[]): number | null {
   return (lower + upper) / 2;
 }
 
-function checkIsFinishedRun(run: RunRecord, routine: RoutineName): boolean {
+function checkCanEstimateFromRun(run: RunRecord, routine: RoutineName): boolean {
   return run.routine === routine && run.endedAt !== null && !isMatching({ status: 'aborted' }, run);
 }
 
-export function estimatePlannedMinutes(
-  routine: ScheduledRoutine,
-  runs: RunRecord[],
-): PlannedLength {
+export function estimatePlannedMinutes(routine: CalendarRoutine, runs: RunRecord[]): PlannedLength {
   const finished = runs
     .flatMap(run =>
-      checkIsFinishedRun(run, routine.name) && run.endedAt !== null
-        ? [(new Date(run.endedAt).getTime() - new Date(run.startedAt).getTime()) / 60_000]
+      checkCanEstimateFromRun(run, routine.name) && run.endedAt !== null
+        ? [(new Date(run.endedAt).getTime() - new Date(run.startedAt).getTime()) / MINUTE_MS]
         : [],
     )
     .slice(0, ESTIMATE_RUNS);
@@ -110,7 +115,9 @@ export function estimatePlannedMinutes(
 // The typical cost of a run, from the last runs that reported one, newest first as runs come.
 export function estimateRunCost(routine: RoutineName, runs: RunRecord[]): number | null {
   const costs = runs
-    .flatMap(run => (checkIsFinishedRun(run, routine) && run.costUsd !== null ? [run.costUsd] : []))
+    .flatMap(run =>
+      checkCanEstimateFromRun(run, routine) && run.costUsd !== null ? [run.costUsd] : [],
+    )
     .slice(0, ESTIMATE_RUNS);
   return median(costs);
 }
@@ -118,7 +125,7 @@ export function estimateRunCost(routine: RoutineName, runs: RunRecord[]): number
 function toRunEntry(run: RunRecord, now: Date): RunCalendarEntry {
   const start = new Date(run.startedAt);
   const rawEnd = run.endedAt ? new Date(run.endedAt) : now;
-  const end = new Date(Math.max(rawEnd.getTime(), start.getTime() + MIN_BLOCK_MINUTES * 60_000));
+  const end = new Date(Math.max(rawEnd.getTime(), start.getTime() + MIN_BLOCK_MINUTES * MINUTE_MS));
   return {
     id: calendarEntryIdSchema.parse(`run:${run.routine}:${run.id}`),
     routine: run.routine,
@@ -148,7 +155,7 @@ function markOverlaps(entries: CalendarEntry[]): CalendarEntry[] {
 
 function toPlannedEntry(
   idPrefix: string,
-  routine: ScheduledRoutine,
+  routine: CalendarRoutine,
   start: Date,
   { minutes, estimated }: PlannedLength,
 ): PlannedCalendarEntry {
@@ -156,7 +163,7 @@ function toPlannedEntry(
     id: calendarEntryIdSchema.parse(`${idPrefix}:${routine.name}:${start.toISOString()}`),
     routine: routine.name,
     start: start.toISOString(),
-    end: new Date(start.getTime() + minutes * 60_000).toISOString(),
+    end: new Date(start.getTime() + minutes * MINUTE_MS).toISOString(),
     kind: 'planned',
     status: null,
     runId: null,
@@ -166,23 +173,8 @@ function toPlannedEntry(
   };
 }
 
-export function listPlannedStarts(
-  routine: ScheduledRoutine,
-  oneTimeRuns: OneTimeRun[],
-  from: Date,
-  to: Date,
-): PlannedStarts {
-  if (!routine.enabled || from >= to) return { scheduled: [], once: [] };
-  const scheduled = routine.schedule === null ? [] : cronRunsBetween(routine.schedule, from, to);
-  const once = oneTimeRuns.flatMap(({ routine: name, at }) => {
-    const start = new Date(at);
-    return name === routine.name && start >= from && start < to ? [start] : [];
-  });
-  return { scheduled, once };
-}
-
 export function buildCalendar(
-  routines: ScheduledRoutine[],
+  routines: CalendarRoutine[],
   runs: RunRecord[],
   oneTimeRuns: OneTimeRun[],
   from: Date,

@@ -2,17 +2,18 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '../button';
 import { SlidingPill } from './sliding-pill';
 import { useState } from 'react';
+import { Box, HStack } from '../primitives';
 
 const ITEMS = ['Routines', 'Runs', 'Calendar', 'Insights'];
 
 function NavDemo() {
   const [active, setActive] = useState(ITEMS[0]);
   return (
-    <nav aria-label="Main" className="relative w-fit">
+    <Box aria-label="Main" as="nav" className="relative w-fit">
       <SlidingPill activeSelector="[data-active]" />
-      <ul className="flex items-center gap-1">
+      <HStack as="ul" align="center" gap="1">
         {ITEMS.map(item => (
-          <li key={item}>
+          <Box as="li" key={item}>
             <Button
               variant="tertiary"
               size="small"
@@ -23,10 +24,10 @@ function NavDemo() {
             >
               {item}
             </Button>
-          </li>
+          </Box>
         ))}
-      </ul>
-    </nav>
+      </HStack>
+    </Box>
   );
 }
 

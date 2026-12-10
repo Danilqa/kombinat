@@ -1,46 +1,44 @@
 import { isMatching, match, P } from 'ts-pattern';
 
 import { sessionIdSchema, type SessionId } from 'domains/agent/ids';
-import type { AgentName } from 'domains/agent/types';
+import type { AgentName, UsageLimitKind } from 'domains/agent/types';
 import type { RoutineName } from 'domains/routine/ids';
-import { runIdSchema, type RunId } from 'domains/run/ids';
+import type { RunId } from 'domains/run/ids';
+import { checkMeetsChainCondition } from 'domains/routine/chain';
+import { createRunId } from 'domains/run/run-id';
+import { compareRunsByNewest } from 'domains/run/runs-page';
 import type {
   RunRecord,
-  RunRetry,
   RunStatus,
   RunTrigger,
   RunWorktree,
   TokenCounts,
-  UsageLimitWait,
   UsageLimitWaitAction,
 } from 'domains/run/types';
 import { RETRY_DELAY_MINUTES } from 'domains/run/constants';
-import {
-  checkMeetsChainCondition,
-  compareRunsByNewest,
-  getWorktreeBranch,
-} from 'domains/run/utils';
+import { getWorktreeBranch } from 'domains/run/worktree';
 import { transcriptItemSchema } from 'domains/transcript/schemas';
 import type { Skip, SkipReason } from 'domains/scheduler/types';
 import type {
   MessageTiming,
   RetryItem,
+  RunRetry,
   Transcript,
   TranscriptItem,
   UsageLimitItem,
-  UsageLimitKind,
   UsageLimitOutcome,
+  UsageLimitWait,
 } from 'domains/transcript/types';
 import { cronRunsBetween } from 'utils/cron';
+import { DAY_MS, MINUTE_MS } from 'utils/date-time';
 
 import { STATE_DIR } from './constants';
-import { createRandom, randomId, randomInt, randomUuid, type Random } from './random';
+import { createRandom, randomInt, randomUuid, type Random } from './random';
 import { check } from './sample/steps';
 import type { DemoOutcome, DemoPin, DemoRoutine, DemoStartedRun } from './sample/types';
 
 // Twice the longest period of the Insights page, so it has the days before to compare with.
 const HISTORY_DAYS = 60;
-const DAY_MS = 86_400_000;
 const MAX_SKIPS = 50;
 // Short enough to watch a run started with Run now finish.
 const RUN_NOW_MINUTES = 0.5;
@@ -129,14 +127,6 @@ function fail(message: string): never {
   throw new Error(message);
 }
 
-function toRunId(startedAt: Date, random: Random): RunId {
-  const stamp = startedAt
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace(/\.\d+Z$/, 'Z');
-  return runIdSchema.parse(`${stamp}-${randomId(random, 4)}`);
-}
-
 function pickOutcome(routine: DemoRoutine, random: Random): DemoOutcome {
   const total = routine.outcomes.reduce((sum, outcome) => sum + outcome.weight, 0);
   let left = random() * total;
@@ -161,11 +151,12 @@ function createRun(
   scheduledFor: Date | null,
   startedAt: Date,
   random: Random,
+  checkIsTaken: (id: RunId) => boolean = () => false,
 ): DemoRun {
   return {
     routine,
     outcome,
-    id: toRunId(startedAt, random),
+    id: createRunId(startedAt, checkIsTaken, random),
     trigger,
     scheduledFor,
     startedAt,
@@ -174,8 +165,24 @@ function createRun(
   };
 }
 
+function withUniqueIds(runs: DemoRun[]): DemoRun[] {
+  const taken = new Set<string>();
+  const unique = new Map<DemoRun, DemoRun>();
+  const oldestFirst = [...runs].sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime());
+  for (const run of oldestFirst) {
+    const toKey = (id: RunId) => `${run.routine.name}/${id}`;
+    const checkIsTaken = (id: RunId) => taken.has(toKey(id));
+    const id = checkIsTaken(run.id)
+      ? createRunId(run.startedAt, checkIsTaken, createRandom(toKey(run.id)))
+      : run.id;
+    taken.add(toKey(id));
+    unique.set(run, id === run.id ? run : { ...run, id });
+  }
+  return runs.map(run => unique.get(run) ?? run);
+}
+
 function getDurationMs(run: DemoRun): number {
-  return Math.round(run.outcome.minutes * 60_000);
+  return Math.round(run.outcome.minutes * MINUTE_MS);
 }
 
 function getPause(run: DemoRun, waitAction: DemoWaitAction | undefined): DemoPause | null {
@@ -197,7 +204,7 @@ function getPause(run: DemoRun, waitAction: DemoWaitAction | undefined): DemoPau
   if (planned === null) return null;
   const workMs = (getDurationMs(run) * planned.afterStep) / steps.length;
   const stoppedAt = new Date(run.startedAt.getTime() + workMs);
-  const continuesAt = new Date(stoppedAt.getTime() + planned.waitMinutes * 60_000);
+  const continuesAt = new Date(stoppedAt.getTime() + planned.waitMinutes * MINUTE_MS);
   const isEarly =
     waitAction !== undefined && waitAction.at >= stoppedAt && waitAction.at < continuesAt;
   return {
@@ -426,6 +433,7 @@ function toRunRecord(
         : [],
     memorySentAt: null,
     worktree: routine.worktree === true ? getWorktree(run, !isRunning, isWorktreeRemoved) : null,
+    metrics: null,
   };
 }
 
@@ -728,14 +736,16 @@ function buildScheduledEvents(
         continue;
       }
       const delayMs =
-        pin?.lateMinutes === undefined ? randomInt(random, 2, 20) * 1000 : pin.lateMinutes * 60_000;
+        pin?.lateMinutes === undefined
+          ? randomInt(random, 2, 20) * 1000
+          : pin.lateMinutes * MINUTE_MS;
       const trigger = pin?.lateMinutes === undefined ? 'schedule' : 'catch_up';
       const startedAt = new Date(slot.getTime() + delayMs);
       runs.push(createRun(routine, withCheck(routine, outcome), trigger, slot, startedAt, random));
     } else {
       skips.push(toSkip(slot, pin.skip, random));
       if (isMatching({ skip: 'already_running' }, pin)) {
-        const startedAt = new Date(slot.getTime() - 5 * 60_000);
+        const startedAt = new Date(slot.getTime() - 5 * MINUTE_MS);
         runs.push(
           createRun(routine, pickOutcome(routine, random), 'manual', null, startedAt, random),
         );
@@ -755,7 +765,7 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
     started: DemoStartedRun[] = [],
   ): DemoRun[] =>
     started.map(({ minutesAgo, outcome }) => {
-      const startedAt = new Date(loadedAt.getTime() - minutesAgo * 60_000);
+      const startedAt = new Date(loadedAt.getTime() - minutesAgo * MINUTE_MS);
       const random = createRandom(`${routine.name}:${trigger}:${startedAt.toISOString()}`);
       return createRun(routine, findOutcome(routine, outcome), trigger, null, startedAt, random);
     });
@@ -831,7 +841,7 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
       ...routines.flatMap(routine => getScheduledEvents(routine, now).runs),
       ...startedRuns.filter(run => run.startedAt <= now),
     ];
-    return [...runs, ...listChainedRuns(runs, now)];
+    return withUniqueIds([...runs, ...listChainedRuns(runs, now)]);
   }
 
   function findDemoRun(routine: RoutineName, id: RunId, now: Date): DemoRun | undefined {
@@ -865,7 +875,14 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
       );
       const outcome = { ...pickOutcome(routine, random), minutes: RUN_NOW_MINUTES };
       const trigger = scheduledFor === undefined ? 'manual' : 'schedule';
-      const run = createRun(routine, outcome, trigger, scheduledFor ?? null, now, random);
+      const taken = new Set(
+        listDemoRuns(now)
+          .filter(started => started.routine.name === routine.name)
+          .map(started => started.id),
+      );
+      const run = createRun(routine, outcome, trigger, scheduledFor ?? null, now, random, id =>
+        taken.has(id),
+      );
       startedRuns.push(run);
       return run.id;
     },

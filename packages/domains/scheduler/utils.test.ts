@@ -4,7 +4,17 @@ import { test } from 'node:test';
 import { routineNameSchema } from '../routine/ids';
 import { ONE_TIME_RUNS_LIMIT } from './constants';
 import type { OneTimeRun } from './types';
-import { addOneTimeRun, getNextRunAt, getOneTimeRunError, getRunLaterPresets } from './utils';
+import {
+  addOneTimeRun,
+  checkHasOneTimeRun,
+  getNextRunAt,
+  getOneTimeRunError,
+  getRoutineNextRunAt,
+  getRunLaterPresets,
+  listPlannedStarts,
+  listRoutineOneTimeRuns,
+  removeOneTimeRun,
+} from './utils';
 
 const triage = routineNameSchema.parse('triage');
 const oneTimeRun = (local: string, routine = triage): OneTimeRun => ({
@@ -76,4 +86,53 @@ test('the next run is the earliest of the schedule and the one-time runs', () =>
   assert.equal(getNextRunAt(cron, []), cron);
   assert.equal(getNextRunAt(null, [oneTimeRun('2026-11-20T09:00:00'), night]), night.at);
   assert.equal(getNextRunAt(null, []), null);
+});
+
+test('a routine runs next at its cron time or a one-time run, and never while disabled', () => {
+  const now = new Date('2026-11-18T10:00:00');
+  const weekdays = { schedule: '0 8 * * 1-5', enabled: true };
+  const cron = new Date('2026-11-19T08:00:00').toISOString();
+  const night = oneTimeRun('2026-11-19T02:00:00');
+  assert.equal(getRoutineNextRunAt(weekdays, [], now), cron);
+  assert.equal(getRoutineNextRunAt(weekdays, [night], now), night.at);
+  assert.equal(getRoutineNextRunAt({ schedule: null, enabled: true }, [], now), null);
+  assert.equal(getRoutineNextRunAt({ schedule: null, enabled: true }, [night], now), night.at);
+  assert.equal(getRoutineNextRunAt({ ...weekdays, enabled: false }, [night], now), null);
+  assert.equal(getRoutineNextRunAt({ schedule: null, enabled: false }, [night], now), null);
+});
+
+test('a routine lists its own one-time runs, and cancelling one removes only that time', () => {
+  const deploy = routineNameSchema.parse('deploy');
+  const night = oneTimeRun('2026-11-19T02:00:00');
+  const morning = oneTimeRun('2026-11-19T09:00:00');
+  const other = oneTimeRun('2026-11-19T02:00:00', deploy);
+  const runs = [night, other, morning];
+  assert.deepEqual(listRoutineOneTimeRuns(runs, triage), [night, morning]);
+  assert.equal(checkHasOneTimeRun(runs, { ...night }), true);
+  assert.equal(checkHasOneTimeRun(runs, oneTimeRun('2026-11-19T03:00:00')), false);
+  assert.deepEqual(removeOneTimeRun(runs, night), [other, morning]);
+});
+
+test('the planned starts of a range are its cron times and the one-time runs of the routine in it', () => {
+  const routine = { name: triage, schedule: '0 8 * * *', enabled: true };
+  const from = new Date('2026-11-18T00:00:00');
+  const to = new Date('2026-11-20T00:00:00');
+  const night = oneTimeRun('2026-11-19T02:00:00');
+  const oneTimeRuns = [
+    night,
+    oneTimeRun('2026-11-19T03:00:00', routineNameSchema.parse('deploy')),
+    oneTimeRun('2026-11-21T02:00:00'),
+  ];
+  assert.deepEqual(listPlannedStarts(routine, oneTimeRuns, from, to), {
+    scheduled: [new Date('2026-11-18T08:00:00'), new Date('2026-11-19T08:00:00')],
+    once: [new Date(night.at)],
+  });
+  assert.deepEqual(listPlannedStarts({ ...routine, enabled: false }, oneTimeRuns, from, to), {
+    scheduled: [],
+    once: [],
+  });
+  assert.deepEqual(listPlannedStarts({ ...routine, schedule: null }, oneTimeRuns, from, to), {
+    scheduled: [],
+    once: [new Date(night.at)],
+  });
 });

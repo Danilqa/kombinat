@@ -420,6 +420,16 @@ test('says when the message came from a webhook', () => {
   assert.match(args[args.indexOf('--append-system-prompt') + 1] ?? '', /message from a webhook/);
 });
 
+test('says when the message is a new item of the poll', () => {
+  const { args } =
+    claudeAgent.buildReplyInvocation(
+      { routine: makeAgentTask(), runId: runIdSchema.parse('r1'), trigger: 'poll' },
+      sessionIdSchema.parse('s1'),
+      { text: 'A new comment', source: 'poll' },
+    ) ?? assert.fail('claude continues sessions');
+  assert.match(args[args.indexOf('--append-system-prompt') + 1] ?? '', /new item from its poll/);
+});
+
 test('a model fallback switches the model of the run and shows in the transcript', () => {
   const fallback = {
     type: 'system',

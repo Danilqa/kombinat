@@ -34,3 +34,16 @@ export const Open: Story = {
   ...Default,
   args: { defaultOpen: true },
 };
+
+export const Negative: Story = {
+  render: args => (
+    <Tooltip.Root {...args} defaultOpen>
+      <Tooltip.Trigger asChild>
+        <Button variant="secondary" size="small">
+          Notify
+        </Button>
+      </Tooltip.Trigger>
+      <Tooltip.Content tone="negative">Notifications are blocked in this browser</Tooltip.Content>
+    </Tooltip.Root>
+  ),
+};

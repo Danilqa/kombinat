@@ -1,7 +1,8 @@
-import ky, { isHTTPError, type KyInstance } from 'ky';
-import { z } from 'zod';
+import ky, { isHTTPError, type KyInstance, type Options, type ResponsePromise } from 'ky';
 
-const errorBodySchema = z.object({ error: z.string() });
+import { errorBodySchema } from './response';
+import { getRoutePath } from './route';
+import type { RouteParams, RouteTarget } from './route';
 
 export type Api = KyInstance;
 
@@ -45,4 +46,13 @@ export function createApi({
       ],
     },
   });
+}
+
+export function requestRoute<Path extends string>(
+  api: Api,
+  route: RouteTarget<Path>,
+  params: RouteParams<Path>,
+  options: Options = {},
+): ResponsePromise {
+  return api(getRoutePath(route, params), { ...options, method: route.method });
 }

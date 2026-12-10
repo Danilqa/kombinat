@@ -2,7 +2,7 @@ import type { z } from 'zod';
 
 import type { AccountName } from '../agent/ids';
 import type { AgentName } from '../agent/types';
-import type { RoutineName } from '../routine/ids';
+import type { ScheduledRoutine } from '../scheduler/types';
 import type {
   calendarEntrySchema,
   forecastWaitingRunSchema,
@@ -21,10 +21,7 @@ export type RoutineForecast = z.infer<typeof routineForecastSchema>;
 export type PlanEstimate = z.infer<typeof planEstimateSchema>;
 export type PlanForecast = z.infer<typeof planForecastSchema>;
 
-export interface ScheduledRoutine {
-  name: RoutineName;
-  schedule: string | null;
-  enabled: boolean;
+export interface CalendarRoutine extends ScheduledRoutine {
   timeoutMinutes: number;
 }
 
@@ -38,12 +35,7 @@ export interface PlannedLength {
   estimated: boolean;
 }
 
-export interface ForecastRoutine extends ScheduledRoutine {
+export interface ForecastRoutine extends CalendarRoutine {
   agent: AgentName;
   account: AccountName | null;
-}
-
-export interface PlannedStarts {
-  scheduled: Date[];
-  once: Date[];
 }

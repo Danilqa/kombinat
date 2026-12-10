@@ -1,5 +1,5 @@
+import { getRunDurationMs } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
-import { getRunDurationMs } from 'domains/run/utils';
 import { formatDuration, formatRelativeCompact } from 'utils/date-time';
 
 import { columns } from '../../terminal/columns';

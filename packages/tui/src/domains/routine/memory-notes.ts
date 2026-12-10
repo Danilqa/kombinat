@@ -1,5 +1,5 @@
 import type { RoutineMemory } from 'domains/routine/types';
-import { getMemoryAuthorLabel, getMemoryChangeVerb } from 'domains/routine/utils';
+import { getMemoryAuthorLabel, getMemoryChangeVerb } from 'domains/routine/memory';
 import type { RunId } from 'domains/run/ids';
 import { formatRelativeCompact } from 'utils/date-time';
 

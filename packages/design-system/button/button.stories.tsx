@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button } from './button';
-import { MoreHorizontal, Play } from 'lucide-react';
+import { Button, ButtonGroup } from './button';
+import { ChevronDown, MoreHorizontal, Play } from 'lucide-react';
+import { HStack, Text } from '../primitives';
 
 const meta = {
   title: 'Components/Button',
@@ -15,7 +16,13 @@ const meta = {
   },
   argTypes: {
     variant: { control: 'inline-radio', options: ['primary', 'secondary', 'tertiary'] },
-    size: { control: 'inline-radio', options: ['small', 'medium', 'icon-small'] },
+    size: {
+      control: 'inline-radio',
+      options: ['small', 'medium', 'nav', 'icon-small', 'icon-medium'],
+    },
+    phoneSize: { control: 'inline-radio', options: ['same', 'small', 'medium', 'large', 'field'] },
+    tapArea: { control: 'inline-radio', options: ['none', 'around', 'vertical'] },
+    isIconOnPhone: { control: 'boolean' },
     isActive: { control: 'boolean' },
     isGlass: { control: 'boolean' },
   },
@@ -29,7 +36,7 @@ export const Playground: Story = {};
 
 export const Variants: Story = {
   render: args => (
-    <div className="flex flex-wrap items-center gap-2">
+    <HStack isWrapping align="center" gap="2">
       <Button {...args} variant="primary">
         Primary
       </Button>
@@ -39,7 +46,7 @@ export const Variants: Story = {
       <Button {...args} variant="tertiary">
         Tertiary
       </Button>
-    </div>
+    </HStack>
   ),
 };
 
@@ -84,4 +91,111 @@ export const Disabled: Story = {
 export const AriaDisabled: Story = {
   ...Variants,
   args: { 'aria-disabled': true },
+};
+
+export const Segments: Story = {
+  render: () => (
+    <HStack isWrapping align="center" gap="3">
+      <ButtonGroup>
+        <Button size="small" segment="first">
+          <Play aria-hidden="true" />
+          Run now
+        </Button>
+        <Button size="small" segment="last" aria-label="More ways to run">
+          <ChevronDown aria-hidden="true" />
+        </Button>
+      </ButtonGroup>
+      <ButtonGroup>
+        <Button variant="secondary" size="small" segment="first">
+          <Play aria-hidden="true" />
+          Run now
+        </Button>
+        <Button variant="secondary" size="small" segment="last" aria-label="More ways to run">
+          <ChevronDown aria-hidden="true" />
+        </Button>
+      </ButtonGroup>
+    </HStack>
+  ),
+};
+
+export const PhoneSizes: Story = {
+  render: () => (
+    <HStack isWrapping align="center" gap="2">
+      <Button size="small" phoneSize="large">
+        Large on a phone
+      </Button>
+      <Button size="small" phoneSize="field">
+        Field height on a phone
+      </Button>
+      <Button variant="tertiary" size="icon-small" phoneSize="large" aria-label="More actions">
+        <MoreHorizontal aria-hidden="true" />
+      </Button>
+      <Button size="small" isIconOnPhone tapArea="around">
+        <Play aria-hidden="true" />
+        <Text className="max-sm:sr-only">Icon only on a phone</Text>
+      </Button>
+    </HStack>
+  ),
+};
+
+const BUTTON_VARIANTS = ['primary', 'secondary', 'tertiary'] as const;
+
+const TEXT_SIZES = ['small', 'medium', 'nav'] as const;
+
+const ICON_SIZES = ['icon-small', 'icon-medium'] as const;
+
+export const AllVariants: Story = {
+  render: () => (
+    <table className="border-separate border-spacing-x-4 border-spacing-y-3 text-left">
+      <thead>
+        <tr>
+          <th className="text-body-sm font-normal text-fg-muted">variant</th>
+          {TEXT_SIZES.map(size => (
+            <th key={size} className="text-body-sm font-normal text-fg-muted">
+              {size}
+            </th>
+          ))}
+          {ICON_SIZES.map(size => (
+            <th key={size} className="text-body-sm font-normal text-fg-muted">
+              {size}
+            </th>
+          ))}
+          <th className="text-body-sm font-normal text-fg-muted">isActive</th>
+          <th className="text-body-sm font-normal text-fg-muted">aria-disabled</th>
+        </tr>
+      </thead>
+      <tbody>
+        {BUTTON_VARIANTS.map(variant => (
+          <tr key={variant}>
+            <th className="font-mono text-body-sm font-normal text-fg">{variant}</th>
+            {TEXT_SIZES.map(size => (
+              <td key={size}>
+                <Button variant={variant} size={size}>
+                  <Play aria-hidden="true" />
+                  Run now
+                </Button>
+              </td>
+            ))}
+            {ICON_SIZES.map(size => (
+              <td key={size}>
+                <Button variant={variant} size={size} aria-label="More actions">
+                  <MoreHorizontal aria-hidden="true" />
+                </Button>
+              </td>
+            ))}
+            <td>
+              <Button variant={variant} size="small" isActive>
+                Runs
+              </Button>
+            </td>
+            <td>
+              <Button variant={variant} size="small" aria-disabled>
+                Run now
+              </Button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ),
 };

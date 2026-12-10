@@ -70,3 +70,36 @@ test('runs a routine from the search', async ({ page, kombinat }) => {
     timeout: NEW_RUN_TIMEOUT_MS,
   });
 });
+
+test('shows why a routine that is already running did not start, and leaves the other actions enabled', async ({
+  page,
+  kombinat,
+}) => {
+  kombinat.addRoutine({ name: 'write-release-notes' });
+  kombinat.addRoutine({ name: 'write-changelog' });
+  await page.route('**/api/events', route => route.abort());
+  await page.goto('/runs');
+
+  await page.keyboard.press('ControlOrMeta+K');
+  const search = page.getByRole('dialog', { name: 'Search' });
+  await search.getByRole('combobox').fill('run write');
+  const releaseNotes = search.getByRole('option', {
+    name: 'Run write-release-notes now',
+    exact: true,
+  });
+  const changelog = search.getByRole('option', { name: 'Run write-changelog now', exact: true });
+  await expect(releaseNotes).toBeVisible();
+  kombinat.addRun({
+    routine: 'write-release-notes',
+    status: 'running',
+    endedAt: null,
+    exitCode: null,
+    pid: process.pid,
+  });
+  await releaseNotes.click();
+
+  await expect(search.getByRole('alert')).toHaveText('write-release-notes is already running');
+  await expect(releaseNotes).toHaveAttribute('aria-disabled', 'false');
+  await expect(changelog).toHaveAttribute('aria-disabled', 'false');
+  await expect(search).toBeVisible();
+});

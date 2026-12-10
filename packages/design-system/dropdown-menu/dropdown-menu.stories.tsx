@@ -17,6 +17,9 @@ const meta = {
     'DropdownMenu.RadioGroup': DropdownMenu.RadioGroup,
     'DropdownMenu.RadioItem': DropdownMenu.RadioItem,
     'DropdownMenu.Separator': DropdownMenu.Separator,
+    'DropdownMenu.ScrollArea': DropdownMenu.ScrollArea,
+    'DropdownMenu.Search': DropdownMenu.Search,
+    'DropdownMenu.Empty': DropdownMenu.Empty,
   },
   parameters: { layout: 'centered' },
 } satisfies Meta<typeof DropdownMenu.Root>;
@@ -80,4 +83,101 @@ function FiltersMenu() {
 
 export const Filters: Story = {
   render: () => <FiltersMenu />,
+};
+
+const GROUPS = [
+  'Daily digests',
+  'Dependency updates',
+  'Docs',
+  'Inbox triage',
+  'Incident review',
+  'Marketing',
+  'On call',
+  'Release train',
+  'Repo care',
+  'Sales follow-ups',
+  'Security',
+  'Support',
+  'Weekly reports',
+];
+
+interface ScrollableMenuProps {
+  groups: string[];
+}
+
+function ScrollableMenu({ groups }: ScrollableMenuProps) {
+  const [group, setGroup] = useState('All');
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <Button variant="secondary" size="small">
+          Group
+        </Button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content align="start">
+        <DropdownMenu.Label>Groups</DropdownMenu.Label>
+        <DropdownMenu.ScrollArea>
+          <DropdownMenu.RadioGroup value={group} onValueChange={setGroup}>
+            {groups.map(name => (
+              <DropdownMenu.RadioItem key={name} value={name}>
+                {name}
+              </DropdownMenu.RadioItem>
+            ))}
+          </DropdownMenu.RadioGroup>
+        </DropdownMenu.ScrollArea>
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  );
+}
+
+export const Scrollable: Story = {
+  render: () => <ScrollableMenu groups={GROUPS.slice(0, 8)} />,
+};
+
+interface SearchableMenuProps {
+  groups: string[];
+}
+
+function SearchableMenu({ groups }: SearchableMenuProps) {
+  const [group, setGroup] = useState('All');
+  const [search, setSearch] = useState('');
+  const foundGroups = groups.filter(name => name.toLowerCase().includes(search.toLowerCase()));
+  return (
+    <DropdownMenu.Root
+      onOpenChange={isOpen => {
+        if (isOpen) setSearch('');
+      }}
+    >
+      <DropdownMenu.Trigger asChild>
+        <Button variant="secondary" size="small">
+          Group
+        </Button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content align="start">
+        <DropdownMenu.Search
+          aria-label="Search groups"
+          placeholder="Search groups"
+          value={search}
+          onChange={event => setSearch(event.target.value)}
+        />
+        {foundGroups.length === 0 ? (
+          <DropdownMenu.Empty>No groups match</DropdownMenu.Empty>
+        ) : (
+          <DropdownMenu.ScrollArea>
+            <DropdownMenu.RadioGroup value={group} onValueChange={setGroup}>
+              {foundGroups.map(name => (
+                <DropdownMenu.RadioItem key={name} value={name}>
+                  {name}
+                </DropdownMenu.RadioItem>
+              ))}
+            </DropdownMenu.RadioGroup>
+          </DropdownMenu.ScrollArea>
+        )}
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  );
+}
+
+export const Searchable: Story = {
+  render: () => <SearchableMenu groups={GROUPS} />,
 };

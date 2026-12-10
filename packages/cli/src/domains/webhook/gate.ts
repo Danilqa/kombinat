@@ -3,8 +3,9 @@ import type { IncomingHttpHeaders } from 'node:http';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 
+import { parseJson } from 'utils/json';
+
 import { config } from '../../config';
-import { parseJson } from '../../utils/json';
 import type { Routine } from '../routine/types';
 import { withHookEnv } from '../run/hook-env';
 import { runShell } from '../run/shell';

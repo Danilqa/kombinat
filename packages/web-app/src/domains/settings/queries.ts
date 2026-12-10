@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSettings, updateSettings } from 'domains/settings/requests';
 import { api } from '@web-app/api';
 import {
-  QUERY_KEYS_CHANGED_BY_CLEANUP,
+  QUERY_KEYS_OF_RUN_RETENTION,
   SETTINGS_QUERY_KEY,
   invalidateQueryKeys,
 } from '@web-app/query-keys';
@@ -20,7 +20,7 @@ export function useUpdateRunRetention() {
     mutationFn: (runRetentionDays: number | null) => updateSettings(api, { runRetentionDays }),
     onSuccess: settings => {
       queryClient.setQueryData(SETTINGS_QUERY_KEY, settings);
-      return invalidateQueryKeys(queryClient, QUERY_KEYS_CHANGED_BY_CLEANUP);
+      return invalidateQueryKeys(queryClient, QUERY_KEYS_OF_RUN_RETENTION);
     },
   });
 }

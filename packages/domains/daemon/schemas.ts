@@ -1,17 +1,9 @@
 import { z } from 'zod';
 
 import { accountNameSchema } from '../agent/ids';
+import { planUsageSchema } from '../agent/schemas';
 
 export const diskSpaceSchema = z.object({ freeBytes: z.number(), totalBytes: z.number() });
-
-export const usageLimitSchema = z.object({ usedRatio: z.number(), resetsAt: z.string() });
-
-export const planLimitsSchema = z.object({
-  session: usageLimitSchema.nullable(),
-  week: usageLimitSchema.nullable(),
-});
-
-export const planUsageSchema = planLimitsSchema.extend({ updatedAt: z.string() });
 
 // A login that routines run on. name is null for the primary one.
 export const accountStatusSchema = z.object({

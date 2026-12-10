@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { Command as CommandPrimitive } from 'cmdk';
-import { cn } from '../utils';
+import { Command as CommandPrimitive, useCommandState } from 'cmdk';
+import { cn, tv } from '../utils';
 import { Spinner } from '../spinner';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 
@@ -14,12 +14,12 @@ function CommandDialog({ title, children, ...props }: CommandDialogProps) {
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
           data-slot="command-overlay"
-          className="fixed inset-0 z-50 bg-black/40 data-[state=closed]:animate-out data-[state=closed]:duration-100 data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
+          className="fixed inset-0 z-overlay bg-scrim data-[state=closed]:animate-out data-[state=closed]:duration-xs data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
         />
         <DialogPrimitive.Content
           data-slot="command-dialog"
           aria-describedby={undefined}
-          className="fixed top-[15vh] left-1/2 z-50 w-[min(40rem,calc(100%-1.5rem))] -translate-x-1/2 overflow-hidden rounded-xl border border-line bg-surface text-fg shadow-popover ease-out-quint data-[state=closed]:animate-out data-[state=closed]:duration-100 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 max-sm:top-[calc(--spacing(3)+env(safe-area-inset-top))]"
+          className="fixed top-[15vh] left-1/2 z-overlay w-[min(40rem,calc(100%-1.5rem))] -translate-x-1/2 overflow-hidden rounded-xl border border-line bg-surface text-fg shadow-popover ease-out-quint data-[state=closed]:animate-out data-[state=closed]:duration-xs data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 max-sm:top-[calc(--spacing(3)+env(safe-area-inset-top))]"
         >
           <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
           {children}
@@ -29,11 +29,34 @@ function CommandDialog({ title, children, ...props }: CommandDialogProps) {
   );
 }
 
-interface CommandProps extends React.ComponentProps<typeof CommandPrimitive> {}
+type CommandSize = 'large' | 'small';
 
-function Command({ className, ...props }: CommandProps) {
+const CommandSizeContext = React.createContext<CommandSize>('large');
+
+const commandVariants = tv({
+  slots: {
+    input:
+      'w-full border-b border-line bg-transparent font-normal text-fg placeholder:text-fg-muted focus-visible:shadow-none',
+    empty: 'm-1.5 px-3 text-center text-body text-fg-muted',
+    list: 'scroll-py-1.5 overflow-x-hidden overflow-y-auto overscroll-contain p-1.5',
+  },
+  variants: {
+    size: {
+      large: { input: 'h-14 px-4 text-title-md', empty: 'py-10', list: 'max-h-[min(26rem,60vh)]' },
+      small: { input: 'h-10 px-3 text-body', empty: 'py-6', list: 'max-h-[min(20rem,50vh)]' },
+    },
+  },
+});
+
+interface CommandProps extends React.ComponentProps<typeof CommandPrimitive> {
+  size?: CommandSize;
+}
+
+function Command({ className, size = 'large', ...props }: CommandProps) {
   return (
-    <CommandPrimitive data-slot="command" className={cn('flex flex-col', className)} {...props} />
+    <CommandSizeContext value={size}>
+      <CommandPrimitive data-slot="command" className={cn('flex flex-col', className)} {...props} />
+    </CommandSizeContext>
   );
 }
 
@@ -52,13 +75,11 @@ function CommandHeader({ className, ...props }: CommandHeaderProps) {
 interface CommandInputProps extends React.ComponentProps<typeof CommandPrimitive.Input> {}
 
 function CommandInput({ className, ...props }: CommandInputProps) {
+  const size = React.use(CommandSizeContext);
   return (
     <CommandPrimitive.Input
       data-slot="command-input"
-      className={cn(
-        'h-14 w-full border-b border-line bg-transparent px-4 text-title-md font-normal text-fg placeholder:text-fg-muted focus-visible:shadow-none',
-        className,
-      )}
+      className={commandVariants({ size }).input({ className })}
       {...props}
     />
   );
@@ -67,13 +88,13 @@ function CommandInput({ className, ...props }: CommandInputProps) {
 interface CommandListProps extends React.ComponentProps<typeof CommandPrimitive.List> {}
 
 function CommandList({ className, ...props }: CommandListProps) {
+  const isEmpty = useCommandState(state => state.filtered.count === 0);
+  const size = React.use(CommandSizeContext);
   return (
     <CommandPrimitive.List
       data-slot="command-list"
-      className={cn(
-        'max-h-[min(26rem,60vh)] scroll-py-1.5 overflow-x-hidden overflow-y-auto overscroll-contain p-1.5',
-        className,
-      )}
+      hidden={isEmpty}
+      className={commandVariants({ size }).list({ className })}
       {...props}
     />
   );
@@ -82,29 +103,31 @@ function CommandList({ className, ...props }: CommandListProps) {
 interface CommandEmptyProps extends React.ComponentProps<typeof CommandPrimitive.Empty> {}
 
 function CommandEmpty({ className, ...props }: CommandEmptyProps) {
+  const size = React.use(CommandSizeContext);
   return (
     <CommandPrimitive.Empty
       data-slot="command-empty"
-      className={cn('px-3 py-10 text-center text-body text-fg-muted', className)}
+      className={commandVariants({ size }).empty({ className })}
       {...props}
     />
   );
 }
 
-interface CommandLoadingProps extends React.ComponentProps<typeof CommandPrimitive.Loading> {}
+interface CommandLoadingProps extends React.ComponentProps<'div'> {}
 
 function CommandLoading({ className, children, ...props }: CommandLoadingProps) {
   return (
-    <CommandPrimitive.Loading
+    <div
       data-slot="command-loading"
-      className={cn('px-2.5 py-2 text-body text-fg-muted', className)}
+      role="presentation"
+      className={cn('m-1.5 px-2.5 py-2 text-body text-fg-muted', className)}
       {...props}
     >
       <span className="flex items-center gap-2">
         <Spinner />
         {children}
       </span>
-    </CommandPrimitive.Loading>
+    </div>
   );
 }
 
@@ -130,7 +153,7 @@ function CommandItem({ className, ...props }: CommandItemProps) {
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-body text-fg-secondary select-none data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50 data-[selected=true]:bg-neutral-soft data-[selected=true]:text-fg max-sm:min-h-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-fg-muted",
+        "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-body text-fg-secondary select-none data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50 data-[selected=true]:bg-neutral-soft data-[selected=true]:text-fg max-sm:min-h-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='icon-'])]:icon-md [&_svg:not([class*='text-'])]:text-fg-muted",
         className,
       )}
       {...props}

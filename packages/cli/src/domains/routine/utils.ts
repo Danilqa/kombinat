@@ -1,36 +1,43 @@
 import os from 'node:os';
 import path from 'node:path';
 
-import { PRIMARY_ACCOUNT } from 'domains/agent/ids';
+import { PRIMARY_ACCOUNT } from 'domains/agent/constants';
 import type { AgentName } from 'domains/agent/types';
 import { checkCanKeepMemory } from 'domains/agent/utils';
-import { ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
+import { ALL_GROUPS, NO_GROUP, ROUTINE_NAME_PATTERN } from 'domains/routine/constants';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
-import { listChainLoops } from 'domains/routine/utils';
-import { MAX_RETRIES, MAX_RUNS } from 'domains/run/constants';
-import { chainConditionSchema } from 'domains/run/schemas';
-import type { ChainCondition } from 'domains/run/types';
-import { parseTokenCount } from 'domains/run/utils';
-import { describeCron, nextCronRun, parseCron } from 'utils/cron';
+import { chainConditionSchema } from 'domains/routine/schemas';
+import type { ChainCondition } from 'domains/routine/types';
+import { listChainLoops } from 'domains/routine/chain';
+import { MAX_METRICS, MAX_RETRIES, MAX_RUNS, METRIC_NAME_PATTERN } from 'domains/run/constants';
+import { parseTokenCount } from 'domains/run/tokens';
+import { parseCron } from 'utils/cron';
 import { getErrorMessage } from 'utils/error';
 
 import { getAgent, parseAccountName, parseAgentName } from '../agent/registry';
 import type { AgentSettings } from '../agent/types';
-import { ROUTINE_SETTINGS } from './constants';
-import type { Routine, RoutineSetting } from './types';
+import { ROUTINE_DEFAULT_SETTINGS, ROUTINE_SETTINGS } from './constants';
+import type { Routine, RoutineDefaults, RoutineDefaultSetting, RoutineSetting } from './types';
 
 type FrontmatterValue = string | number | boolean;
 type Frontmatter = Record<string, FrontmatterValue>;
 
-interface ParsedFrontmatter {
+interface ParsedSettings {
   data: Frontmatter;
-  body: string;
   repeatedKeys: string[];
 }
+
+interface ParsedFrontmatter extends ParsedSettings {
+  body: string;
+}
+
+export const NO_ROUTINE_DEFAULTS: RoutineDefaults = { after: null };
 
 const DEFAULT_TIMEOUT_MINUTES = 55;
 
 const DEFAULT_CHAIN_CONDITION: ChainCondition = 'succeeds';
+
+const DEFAULT_POLL_MINUTES = 5;
 
 const MAX_TYPO_DISTANCE = 2;
 
@@ -44,22 +51,29 @@ function parseScalar(raw: string): FrontmatterValue {
   return value;
 }
 
-export function parseFrontmatter(source: string): ParsedFrontmatter {
-  const found = /^---\r?\n(?<head>[\s\S]*?)\r?\n---\r?\n?(?<body>[\s\S]*)$/.exec(source);
-  if (!found?.groups) throw new Error('must start with a frontmatter block between --- lines');
+function parseSettings(text: string, lineName: string): ParsedSettings {
   const data: Frontmatter = {};
   const repeatedKeys: string[] = [];
-  for (const line of (found.groups['head'] ?? '').split(/\r?\n/)) {
+  for (const line of text.split(/\r?\n/)) {
     if (!line.trim() || line.trim().startsWith('#')) continue;
     const separator = line.indexOf(':');
     const key = line.slice(0, separator).trim();
     if (separator === -1 || !key) {
-      throw new Error(`frontmatter line "${line}" must look like key: value`);
+      throw new Error(`${lineName} "${line}" must look like key: value`);
     }
     if (Object.hasOwn(data, key) && !repeatedKeys.includes(key)) repeatedKeys.push(key);
     data[key] = parseScalar(line.slice(separator + 1));
   }
-  return { data, body: (found.groups['body'] ?? '').trim(), repeatedKeys };
+  return { data, repeatedKeys };
+}
+
+export function parseFrontmatter(source: string): ParsedFrontmatter {
+  const found = /^---\r?\n(?<head>[\s\S]*?)\r?\n---\r?\n?(?<body>[\s\S]*)$/.exec(source);
+  if (!found?.groups) throw new Error('must start with a frontmatter block between --- lines');
+  return {
+    ...parseSettings(found.groups['head'] ?? '', 'frontmatter line'),
+    body: (found.groups['body'] ?? '').trim(),
+  };
 }
 
 function readValue(data: Frontmatter, key: RoutineSetting): FrontmatterValue | undefined {
@@ -69,6 +83,11 @@ function readValue(data: Frontmatter, key: RoutineSetting): FrontmatterValue | u
 function readString(data: Frontmatter, key: RoutineSetting): string | null {
   const value = readValue(data, key);
   return value === undefined || value === '' ? null : String(value);
+}
+
+function readAfter(data: Frontmatter, defaults: RoutineDefaults): string | null {
+  if (readValue(data, 'after') === false) return null;
+  return readString(data, 'after') ?? defaults.after;
 }
 
 function readNumber(data: Frontmatter, key: RoutineSetting): number | null {
@@ -139,6 +158,55 @@ function readChain(data: Frontmatter): ChainSettings {
   return { startsAfter: routineNameSchema.parse(startsAfter), startsWhen: condition.data };
 }
 
+function readMetrics(data: Frontmatter): string[] {
+  const names = (readString(data, 'metrics') ?? '')
+    .split(',')
+    .map(name => name.trim())
+    .filter(name => name !== '');
+  const wrong = names.find(name => !METRIC_NAME_PATTERN.test(name));
+  if (wrong !== undefined) {
+    throw new Error(
+      `metrics must be names of letters, digits and _ that start with a letter, separated by commas, got ${wrong}`,
+    );
+  }
+  const repeated = names.find((name, index) => names.indexOf(name) !== index);
+  if (repeated !== undefined) throw new Error(`metrics names ${repeated} more than once`);
+  if (names.length > MAX_METRICS) throw new Error(`metrics holds at most ${MAX_METRICS} names`);
+  return names;
+}
+
+interface PollSettings {
+  poll: string | null;
+  pollMinutes: number | null;
+}
+
+function readPoll(data: Frontmatter): PollSettings {
+  const poll = readString(data, 'poll');
+  const minutes = readNumber(data, 'pollMinutes');
+  if (poll === null) {
+    if (minutes !== null) throw new Error('pollMinutes needs poll');
+    return { poll: null, pollMinutes: null };
+  }
+  const pollMinutes = minutes ?? DEFAULT_POLL_MINUTES;
+  if (!Number.isInteger(pollMinutes) || pollMinutes < 1) {
+    throw new Error('pollMinutes must be a whole number of minutes, 1 or more');
+  }
+  return { poll, pollMinutes };
+}
+
+function readGroup(data: Frontmatter): string | null {
+  const group = readString(data, 'group');
+  if (group === null) return null;
+  if (!ROUTINE_NAME_PATTERN.test(group)) throw new Error('group must be lowercase kebab-case');
+  if (group === ALL_GROUPS) {
+    throw new Error(`group cannot be ${ALL_GROUPS}, which shows every routine`);
+  }
+  if (group === NO_GROUP) {
+    throw new Error(`group cannot be ${NO_GROUP}, which shows the routines without a group`);
+  }
+  return group;
+}
+
 function withFile<T>(file: string, read: () => T): T {
   try {
     return read();
@@ -162,7 +230,16 @@ function readAgentSettings(data: Frontmatter, agent: AgentName): AgentSettings {
   });
 }
 
-export function buildRoutine(file: string, source: string): Routine {
+export function parseRoutineDefaults(file: string, source: string): RoutineDefaults {
+  const { data } = withFile(file, () => parseSettings(source, 'line'));
+  return { after: readAfter(data, NO_ROUTINE_DEFAULTS) };
+}
+
+export function buildRoutine(
+  file: string,
+  source: string,
+  defaults: RoutineDefaults = NO_ROUTINE_DEFAULTS,
+): Routine {
   const { data, body } = withFile(file, () => parseFrontmatter(source));
   const fileName = path.basename(file, '.md');
   const name = readString(data, 'name') ?? fileName;
@@ -202,6 +279,7 @@ export function buildRoutine(file: string, source: string): Routine {
   return {
     name: routineNameSchema.parse(name),
     description: readString(data, 'description') ?? '',
+    group: withFile(file, () => readGroup(data)),
     schedule,
     cwd: cwd.replace(/^~(?=\/|$)/, os.homedir()),
     agent,
@@ -209,16 +287,18 @@ export function buildRoutine(file: string, source: string): Routine {
     enabled: enabled === undefined ? true : Boolean(enabled),
     webhook,
     webhookGate,
+    ...withFile(file, () => readPoll(data)),
     timeoutMinutes:
       withFile(file, () => readNumber(data, 'timeoutMinutes')) ?? DEFAULT_TIMEOUT_MINUTES,
     retries: withFile(file, () => readRetries(data)),
     runs,
     maxParallel,
     memory: memory ?? false,
+    metrics: withFile(file, () => readMetrics(data)),
     worktree: withFile(file, () => readBoolean(data, 'worktree')) ?? false,
     check,
     before: readString(data, 'before'),
-    after: readString(data, 'after'),
+    after: readAfter(data, defaults),
     ...withFile(file, () => readChain(data)),
     prompt: body,
     file,
@@ -279,6 +359,28 @@ export function listRoutineProblems(file: string, source: string): string[] {
   return problems;
 }
 
+function checkIsRoutineDefaultSetting(key: string): key is RoutineDefaultSetting {
+  return ROUTINE_DEFAULT_SETTINGS.some(setting => setting === key);
+}
+
+export function listRoutineDefaultsProblems(file: string, source: string): string[] {
+  try {
+    const { data, repeatedKeys } = withFile(file, () => parseSettings(source, 'line'));
+    return [
+      ...Object.keys(data)
+        .filter(key => !checkIsRoutineDefaultSetting(key))
+        .map(key =>
+          checkIsRoutineSetting(key)
+            ? `${file}: ${key} cannot have a default, only ${ROUTINE_DEFAULT_SETTINGS.join(', ')} can`
+            : describeUnknownSetting(file, key),
+        ),
+      ...repeatedKeys.map(key => `${file}: ${key} is set more than once, the last one wins`),
+    ];
+  } catch (error) {
+    return [getErrorMessage(error)];
+  }
+}
+
 // Files that do not load are left out of routines, but a routine may still start after one of them.
 export function listChainProblems(routines: Routine[], names: RoutineName[]): string[] {
   const missing = routines.flatMap(({ file, startsAfter }) =>
@@ -294,13 +396,4 @@ export function listChainProblems(routines: Routine[], names: RoutineName[]): st
     return `${files.join(', ')}: startsAfter makes a loop, ${order}. Remove startsAfter from one of them`;
   });
   return [...missing, ...loops];
-}
-
-export function describeSchedule(routine: Routine): string {
-  return routine.schedule === null ? 'Manual' : describeCron(routine.schedule);
-}
-
-export function getNextRun(routine: Routine, now = new Date()): string | null {
-  if (!routine.schedule || !routine.enabled) return null;
-  return nextCronRun(routine.schedule, now)?.toISOString() ?? null;
 }

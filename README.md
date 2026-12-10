@@ -7,12 +7,12 @@
 ## ✨ Features
 
 - **Routines in git.** One markdown file each, live within 5 minutes of the merge. Start from a template on the dashboard.
-- **Schedule or webhook.** Cron, once at a time you pick, or a request from Linear, GitHub or any other app.
+- **Schedule, polling or webhook.** Cron, once at a time you pick, or a request from Linear, GitHub or any other app.
 - **Any agent.** Claude Code, Codex or any other CLI.
 - **Your setup.** Your logins, skills, MCP servers, browser and `CLAUDE.md`.
 - **No API bill.** Runs on your subscription.
 - **Several subscriptions.** Run routines on more than one Claude or Codex login at once, such as work and personal.
-- **Insights.** Monitor your token spending.
+- **Insights.** Monitor your token spending, and the numbers your routines report, such as pull requests opened.
 - **Waits out limits.** A run that hits a Claude usage limit continues after the reset.
 - **Retries errors.** A run that stops with an error can try again a few minutes later, right where it stopped.
 - **Skips idle runs.** A check command skips a scheduled run when there is nothing to do, so you spend no tokens.
@@ -65,7 +65,7 @@ You need Node 24 and Claude Code or Codex, logged in. On Linux, see [docs/linux.
 The daemon serves a dashboard at http://localhost:7433.
 
 - Routines
-- Calendar, with a forecast of the weekly plan limit
+- Calendar
 - Runs
 - Insights
 - Inbox
@@ -146,13 +146,16 @@ To update them, see [packages/skills](packages/skills/README.md#install).
 - `maxParallel` is how many of those runs work at once. Default 1, one after another.
 - `check` is an optional shell command that runs before each scheduled run and skips it when there is nothing to do, so the agent spends no tokens then. Exit 0 starts the run and exit 78 skips it, see [docs/hooks.md](docs/hooks.md#check).
 - `before` is an optional shell command that runs first. If it fails or takes more than 3 minutes, the run fails.
-- `after` is an optional shell command that runs last, whatever the outcome, for example to post failures to Slack. It gets the finished run on stdin and cannot change it, see [docs/hooks.md](docs/hooks.md).
+- `after` is an optional shell command that runs last, whatever the outcome, for example to post failures to Slack. It gets the finished run on stdin and cannot change it, see [docs/hooks.md](docs/hooks.md). `routines/defaults.yaml` can give every routine the same one, and `after: false` turns that off, see [Default after hook](docs/hooks.md#default-after-hook).
 - `startsAfter` is another routine whose runs start this one, with their result, see [Chains](#chains).
 - `enabled: false` keeps the file but stops the schedule.
+- `group` is a name, such as `on-call`, that routines of one job share. The Routines page gets a Group filter that shows the routines of one group at a time, or the routines without a group under No group.
 - `webhook: true` lets other apps start the routine with a request, see [docs/webhook.md](docs/webhook.md).
+- `poll` is an optional shell command that lists items, such as the open pull requests, every `pollMinutes`, and each new item starts a run, for apps that cannot reach your machine with a request, see [docs/webhook.md](docs/webhook.md#polling).
 - `memory: true` keeps notes that carry over between runs, see below. Off by default.
+- `metrics` names the numbers each run reports, such as `pullRequests, issuesFiled`, which Insights adds up, see [Metrics](#metrics).
 
-`kombinat validate` checks every routine file. It reports settings it does not know, such as `scheduel`, settings set twice, the first wrong value in each file, and a `startsAfter` that names a missing routine or makes a loop. The daemon doesn't warn about unknown or repeated settings. Run `validate` after you edit a routine.
+`kombinat validate` checks every routine file and `routines/defaults.yaml`. It reports settings it does not know, such as `scheduel`, settings set twice, the first wrong value in each file, and a `startsAfter` that names a missing routine or makes a loop. The daemon doesn't warn about unknown or repeated settings. Run `validate` after you edit a routine.
 
 Changes apply on the next check, no restart needed. Write the prompt so the agent never has to ask a question: nobody will answer. When there is nothing to do, have it start its answer with "No" or "Nothing", such as "No open incidents.", so the dashboard's Inbox files the run under Nothing to report. When the agent may have to stop on an error, add [`onAgentGiveUp: fail`](#agents), so such a run fails instead of succeeding.
 
@@ -209,6 +212,22 @@ With `memory: true`, a `claude` or `codex` routine keeps notes for its next runs
 
 The routine's Memory tab in the dashboard shows the notes and the run that changed them last. Edit them to tell the next run something, or Clear them to start fresh. If you save notes while a run is at work, your notes win over the ones that run ends with. The notes stay on this machine in `~/.kombinat/memory/<routine>.md`, not in git, and can be up to 20,000 characters.
 
+### Metrics
+
+A run's status says whether the agent finished, not what it got done. With `metrics`, each run also reports numbers that you name:
+
+```yaml
+metrics: pullRequests, issuesFiled
+```
+
+Kombinat asks the agent to end its last message with those numbers, saves them with the run and takes them out of the message. Say in the prompt what each one counts when its name does not.
+
+- The run's page lists them, and the Insights page and the routine's page chart them per day and add them up over the last 7 or 30 days, next to the days before.
+- The `after` hook and `kombinat run` get them as `metrics` in the run's JSON, and `GET /api/insights` the sums.
+- A name holds letters, digits and `_` and starts with a letter. A routine has at most 12.
+- A number that the agent left out, or a value that is not a number, is not saved. A run that failed before its last message has none.
+- Replies to a run do not change its numbers.
+
 ### Agents
 
 | Setting           | `claude`                                                                          | `codex`                                                        | `command` |
@@ -226,7 +245,7 @@ The routine's Memory tab in the dashboard shows the notes and the run that chang
 - `claude` runs `claude -p`. Anything that needs approval is denied, and the run still succeeds. The dashboard marks such a run with how many actions were blocked, files it under Needs a look and lists each action with a rule that allows it, such as `Bash(git push *)`. Allow and continue resumes the session with those rules, for that reply only. To allow them in every run, add the rules to `permissions.allow` in `.claude/settings.json` in the routine's folder.
 - `fallbackModel` is the model Claude switches to when `model` is not available, overloaded or fails, such as `claude-sonnet-5-5`. A comma-separated list is tried in order. The run's transcript says when it switched.
 - `maxBudgetTokens` caps the tokens a run uses, counted as the dashboard counts them: input, output and cache. Kombinat stops the run after the model call that reaches it. A run can end over the budget by up to one call, since each call reads the whole conversation again. The run fails with the budget it reached and is not retried. Its next attempts and its turns after a usage limit share the budget, and each reply gets the whole budget. With `maxBudgetUsd` too, the run stops at whichever it reaches first.
-- `onUsageLimit` says what a run does when it hits the 5-hour or weekly limit of the Claude plan. With `wait`, the run shows Waiting for limit, and a minute after the reset, once a run slot is free, Kombinat continues its session where it stopped. The run's page has Continue now and Stop waiting, and its transcript marks the pause. With `fail`, the run fails at the limit.
+- `onUsageLimit` says what a run does when it hits the 5-hour or weekly limit of the Claude plan. With `wait`, the run shows Waiting for limit, and a minute after the reset, or sooner when a later run of the same account and model succeeds, once a run slot is free, Kombinat continues its session where it stopped. The run's page has Continue now and Stop waiting, and its transcript marks the pause. With `fail`, the run fails at the limit.
 - `onAgentGiveUp` says what a run does when Claude gives up because it could not do the job, for example when a query or a login failed and it stopped. With `succeed`, the default, the run succeeds with Claude's answer, as any run whose agent exits normally. With `fail`, Claude ends with a status next to its answer, through `claude -p --json-schema`, and when it gave up, the run fails with the answer as its error: the Inbox files it under Needs a look, the `after` hook gets `failed` and routines with `startsWhen: fails` start. It is not retried, since another attempt would meet the same problem.
 - `codex` runs `codex exec`. `permissionMode` sets its sandbox.
 - `command` runs any other CLI, for example `command: gemini --yolo`. It gets the prompt on stdin, and its output is the result.
@@ -244,7 +263,7 @@ A setting the agent does not support fails validation.
 
 ## 🪝 Webhooks
 
-A routine with `webhook: true` also runs when another app, such as Linear or GitHub, sends it a request. The request body goes into the prompt, an optional `webhookGate` command checks and filters requests, and requests that arrive while the routine runs wait in a queue. The gate can also tie requests to a conversation, so that follow-ups, such as messages to a Linear agent, continue the run that the first request started. See [docs/webhook.md](docs/webhook.md).
+A routine with `webhook: true` also runs when another app, such as Linear or GitHub, sends it a request. The request body goes into the prompt, an optional `webhookGate` command checks and filters requests, and requests that arrive while the routine runs wait in a queue. The gate can also tie requests to a conversation, so that follow-ups, such as messages to a Linear agent, continue the run that the first request started. When the app cannot reach your machine, a `poll` command takes the webhook's place: it lists the app's items, and each new one starts a run. See [docs/webhook.md](docs/webhook.md).
 
 ## 🎉 Updating
 

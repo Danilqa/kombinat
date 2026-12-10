@@ -1,76 +1,35 @@
 import { useRef, type RefObject } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { isMatching, P } from 'ts-pattern';
-import {
-  Card,
-  ErrorState,
-  LoadingState,
-  Markdown,
-  Tabs,
-  PageHeader,
-  SectionHeader,
-} from 'design-system';
-import { checkHasAccount } from 'domains/agent/utils';
-import { checkHasSeveralAccounts } from 'domains/daemon/utils';
-import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
+import { Card, ErrorState, LoadingState, Markdown, Tabs } from 'design-system';
+import { Text, Box, HStack } from 'design-system/primitives';
+import { listNextRoutines } from 'domains/routine/chain';
+import { routineNameSchema } from 'domains/routine/ids';
 import type { RoutineDetail } from 'domains/routine/types';
+import { checkHasWebhookOrPoll, checkShowsAccount } from 'domains/routine/utils';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
+import { RoutineMetricsSection } from '@web-app/domains/insights/components';
 import { NotifyMenu } from '@web-app/domains/inbox/components';
 import {
   AddedRoutineNotice,
   ChainSection,
   ChangePromptMenuItem,
   MemoryPanel,
-  OneTimeRunsTable,
+  OneTimeRunsSection,
   QueuedRunsSection,
-  RoutineBadges,
   RoutineDetailList,
+  RoutineHeader,
   RunNowButton,
   WebhookQueueButton,
 } from '@web-app/domains/routine/components';
 import { useRoutine } from '@web-app/domains/routine/queries';
 import { useRuns } from '@web-app/domains/run/queries';
 import { RunsList, TokenUsageSection } from '@web-app/domains/run/components';
-import { SkipsTable } from '@web-app/domains/scheduler/components';
+import { SkipsSection } from '@web-app/domains/scheduler/components';
 import { WebhookCallsList } from '@web-app/domains/webhook/components';
 import { useTabSearchParam } from '@web-app/hooks';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH } from '@web-app/paths';
-
-interface OneTimeRunsNoteProps {
-  count: number;
-}
-
-// Phones drop the middle, so the note stays on the heading's line.
-function OneTimeRunsNote({ count }: OneTimeRunsNoteProps) {
-  return (
-    <SectionHeader.Aside>
-      {count} {count === 1 ? 'run' : 'runs'},{' '}
-      <span className="max-sm:hidden">kept on this machine, </span>
-      not in git
-    </SectionHeader.Aside>
-  );
-}
-
-interface RoutineHeaderProps {
-  name: RoutineName;
-  routine: RoutineDetail | undefined;
-}
-
-// The title comes from the route, so the page has its heading while loading and on errors too.
-function RoutineHeader({ name, routine }: RoutineHeaderProps) {
-  return (
-    <header className="mb-6 min-w-0 space-y-3">
-      <div className="space-y-1">
-        <PageHeader.Title>{name}</PageHeader.Title>
-        {routine?.description && (
-          <p className="max-w-3xl text-body text-fg-secondary">{routine.description}</p>
-        )}
-      </div>
-      {routine && <RoutineBadges routine={routine} />}
-    </header>
-  );
-}
 
 interface RoutineViewProps {
   routine: RoutineDetail;
@@ -78,27 +37,29 @@ interface RoutineViewProps {
 }
 
 function RoutineView({ routine, runNowRef }: RoutineViewProps) {
-  const runs = useRuns(routine.name, routine.lastRun);
+  const runs = useRuns(routine.name, { latestRun: routine.lastRun, isPolling: true });
   const { data: status } = useDaemonStatus();
-  const hasAccount =
-    checkHasAccount(routine.agent) &&
-    (routine.account !== null || (status !== undefined && checkHasSeveralAccounts(status)));
+  const hasAccount = checkShowsAccount(routine, status);
   const memory = routine.memoryNotes;
+  const hasWebhookOrPoll = checkHasWebhookOrPoll(routine);
   const [tab, setTab] = useTabSearchParam([
     'runs',
     'prompt',
     ...(memory === null ? [] : ['memory' as const]),
-    ...(routine.webhook ? ['webhooks' as const] : []),
+    ...(hasWebhookOrPoll ? ['webhooks' as const] : []),
   ]);
   return (
-    <div className="space-y-10">
+    <Box className="space-y-10">
       <Card.Root>
         <RoutineDetailList
           routine={routine}
           hasAccount={hasAccount}
-          nextRoutines={routine.chain.filter(link => link.startsAfter === routine.name)}
+          nextRoutines={listNextRoutines(routine.chain, routine.name)}
         />
       </Card.Root>
+      {routine.metrics.length > 0 && (
+        <RoutineMetricsSection routine={routine.name} names={routine.metrics} />
+      )}
       {routine.chain.length > 0 && <ChainSection routine={routine.name} chain={routine.chain} />}
       {routine.tokenUsage && <TokenUsageSection usage={routine.tokenUsage} />}
       <Tabs.Root value={tab} onValueChange={setTab} className="gap-4">
@@ -106,14 +67,20 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
         <Tabs.List className="flex-wrap">
           <Tabs.Trigger value="runs">
             Runs
-            {runs.data && <span className="text-fg-secondary tabular-nums">{runs.data.total}</span>}
+            {runs.data && (
+              <Text tone="secondary" isNumeric>
+                {runs.data.total}
+              </Text>
+            )}
           </Tabs.Trigger>
           <Tabs.Trigger value="prompt">Prompt</Tabs.Trigger>
           {memory !== null && <Tabs.Trigger value="memory">Memory</Tabs.Trigger>}
-          {routine.webhook && (
+          {hasWebhookOrPoll && (
             <Tabs.Trigger value="webhooks">
               Webhooks
-              <span className="text-fg-secondary tabular-nums">{routine.webhookCalls.length}</span>
+              <Text tone="secondary" isNumeric>
+                {routine.webhookCalls.length}
+              </Text>
             </Tabs.Trigger>
           )}
         </Tabs.List>
@@ -123,36 +90,16 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
             queuedRuns={routine.queuedRuns}
             runNowRef={runNowRef}
           />
-          {routine.oneTimeRuns.length > 0 && (
-            <section>
-              <SectionHeader.Root aside={<OneTimeRunsNote count={routine.oneTimeRuns.length} />}>
-                Scheduled once
-              </SectionHeader.Root>
-              <Card.Root className="overflow-visible">
-                <OneTimeRunsTable
-                  routine={routine.name}
-                  oneTimeRuns={routine.oneTimeRuns}
-                  runNowRef={runNowRef}
-                />
-              </Card.Root>
-            </section>
-          )}
+          <OneTimeRunsSection
+            routine={routine.name}
+            oneTimeRuns={routine.oneTimeRuns}
+            runNowRef={runNowRef}
+          />
           <RunsList runs={runs} hasRoutineColumn={false} />
-          {routine.skips.length > 0 && (
-            <section>
-              <SectionHeader.Root
-                aside={<SectionHeader.Aside>{routine.skips.length} skipped</SectionHeader.Aside>}
-              >
-                Skipped runs
-              </SectionHeader.Root>
-              <Card.Root className="overflow-visible">
-                <SkipsTable skips={routine.skips} />
-              </Card.Root>
-            </section>
-          )}
+          <SkipsSection skips={routine.skips} />
         </Tabs.Content>
         <Tabs.Content value="prompt">
-          <Card.Root className="p-6">
+          <Card.Root padding="large">
             <Markdown source={routine.prompt} minHeadingLevel={2} />
           </Card.Root>
         </Tabs.Content>
@@ -167,15 +114,19 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
             />
           </Tabs.Content>
         )}
-        {routine.webhook && (
+        {hasWebhookOrPoll && (
           <Tabs.Content value="webhooks">
             <Card.Root>
-              <WebhookCallsList routine={routine.name} calls={routine.webhookCalls} />
+              <WebhookCallsList
+                routine={routine.name}
+                calls={routine.webhookCalls}
+                hasWebhook={routine.webhook}
+              />
             </Card.Root>
           </Tabs.Content>
         )}
       </Tabs.Root>
-    </div>
+    </Box>
   );
 }
 
@@ -187,13 +138,13 @@ export function RoutinePage() {
   const { data, error, isPending } = useRoutine(name, { isPolling: true });
 
   return (
-    <div>
+    <Box>
       <DocumentTitle title={name} />
       <Breadcrumbs
         crumbs={[{ label: 'Routines', to: ROUTINES_PATH }]}
         aside={
           data && (
-            <div className="flex min-w-0 items-center gap-2">
+            <HStack align="center" gap="2" className="min-w-0">
               <WebhookQueueButton routine={data.name} count={data.queuedWebhooks} />
               <NotifyMenu routine={data.name} />
               <RunNowButton
@@ -203,7 +154,7 @@ export function RoutinePage() {
                 isRunning={data.running}
                 menu={<ChangePromptMenuItem routine={data.name} />}
               />
-            </div>
+            </HStack>
           )
         }
       />
@@ -212,6 +163,6 @@ export function RoutinePage() {
       {error && <ErrorState message={error.message} />}
       {isPending && <LoadingState />}
       {data && <RoutineView routine={data} runNowRef={runNowRef} />}
-    </div>
+    </Box>
   );
 }

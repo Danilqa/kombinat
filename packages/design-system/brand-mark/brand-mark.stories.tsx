@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BrandMark } from './brand-mark';
+import { HStack } from '../primitives';
 
 const meta = {
   title: 'Components/BrandMark',
@@ -18,9 +19,9 @@ export const Large: Story = {
 
 export const WithName: Story = {
   render: () => (
-    <div className="flex items-center gap-2 text-title-md text-fg">
+    <HStack variant="title-md" tone="fg" align="center" gap="2">
       <BrandMark />
       Kombinat
-    </div>
+    </HStack>
   ),
 };

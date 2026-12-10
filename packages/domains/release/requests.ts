@@ -1,17 +1,20 @@
-import type { Api } from 'utils/api';
+import { requestRoute, type Api } from 'utils/api';
 
 import { CHANGELOG_FILE_PATH, GITHUB_RELEASES_PATH } from './constants';
 import type { ReleaseVersion } from './ids';
-import { githubReleasesSchema, releaseUpdateSchema, skippedReleaseSchema } from './schemas';
+import { RELEASE_ROUTES } from './routes';
+import { githubReleasesSchema } from './schemas';
 import type { ChangelogRelease, GithubRelease, ReleaseUpdate } from './types';
 import { parseChangelog } from './utils';
 
 export async function getReleaseUpdate(api: Api): Promise<ReleaseUpdate> {
-  return api.get('/api/releases').json(releaseUpdateSchema);
+  const route = RELEASE_ROUTES.getReleaseUpdate;
+  return requestRoute(api, route, {}).json(route.response);
 }
 
 export async function skipRelease(api: Api, version: ReleaseVersion): Promise<void> {
-  await api.post(`/api/releases/${version}/skip`).json(skippedReleaseSchema);
+  const route = RELEASE_ROUTES.skipRelease;
+  await requestRoute(api, route, { version }).json(route.response);
 }
 
 // Takes an api of https://api.github.com rather than of the daemon.

@@ -1,6 +1,6 @@
 import type { AgentName } from 'domains/agent/types';
 import type { RoutineName } from 'domains/routine/ids';
-import type { RoutineTemplate } from 'domains/routine/types';
+import type { RoutineTemplate } from 'domains/template/types';
 
 import { HOME } from './constants';
 import { init, text } from './sample/steps';

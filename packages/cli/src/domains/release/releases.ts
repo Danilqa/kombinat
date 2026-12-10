@@ -7,13 +7,14 @@ import { releaseVersionSchema, type ReleaseVersion } from 'domains/release/ids';
 import type { Release, ReleaseUpdate } from 'domains/release/types';
 import { listNewerReleases, parseGithubReleases } from 'domains/release/utils';
 import { createApi } from 'utils/api';
+import { HOUR_MS } from 'utils/date-time';
 
 import { config, PACKAGE_NAME } from '../../config';
 import { readJsonFile, writeJsonFile } from '../../utils/json';
 import { findDependencies } from '../../utils/package-manager';
 
 // GitHub allows 60 requests an hour without a token.
-const CHECK_INTERVAL_MS = 60 * 60_000;
+const CHECK_INTERVAL_MS = HOUR_MS;
 
 const github = createApi({ baseUrl: 'https://api.github.com', timeoutMs: 10_000 });
 

@@ -9,15 +9,17 @@ import { routineNameSchema } from 'domains/routine/ids';
 import { runIdSchema, type RunId } from 'domains/run/ids';
 import { runTriggerSchema } from 'domains/run/schemas';
 import type { RunTrigger } from 'domains/run/types';
+import { getRoutineNextRunAt } from 'domains/scheduler/utils';
 import { runTui } from 'tui';
 import { describeCron } from 'utils/cron';
 
 import { config, DEFAULT_PORT } from './config';
+import { ROUTINE_DEFAULTS_FILE } from './domains/routine/constants';
 import { getRoutine, listRoutineFiles, loadRoutines } from './domains/routine/storage';
 import {
   buildRoutine,
-  getNextRun,
   listChainProblems,
+  listRoutineDefaultsProblems,
   listRoutineProblems,
 } from './domains/routine/utils';
 import { replyToQueuedMessages, replyToRun, runRoutine } from './domains/run/runner';
@@ -154,11 +156,18 @@ function listRoutines(): void {
         `${routine.enabled ? '●' : '○'} ${routine.name.padEnd(28)}`,
         routine.agent.padEnd(8),
         when.padEnd(32),
-        `next ${formatTime(getNextRun(routine)).padEnd(22)}`,
+        `next ${formatTime(getRoutineNextRunAt(routine, [], new Date())).padEnd(22)}`,
         `last ${last ? `${last.status} ${formatTime(last.startedAt)}` : '-'}`,
       ].join(' '),
     );
   }
+}
+
+function listDefaultsProblems(): string[] {
+  const file = path.join(config.routinesDir, ROUTINE_DEFAULTS_FILE);
+  return fs.existsSync(file)
+    ? listRoutineDefaultsProblems(file, fs.readFileSync(file, 'utf8'))
+    : [];
 }
 
 function validateRoutines(): void {
@@ -173,6 +182,7 @@ function validateRoutines(): void {
   });
   const names = files.map(file => routineNameSchema.parse(path.basename(file, '.md')));
   const problems = [
+    ...listDefaultsProblems(),
     ...sources.flatMap(({ file, source }) => listRoutineProblems(file, source)),
     ...listChainProblems(routines, names),
   ];

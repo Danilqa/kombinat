@@ -6,7 +6,7 @@ interface EmptyStateProps {
 
 export function EmptyState({ children }: EmptyStateProps) {
   return (
-    <p className="animate-in py-10 text-center text-body text-fg-muted duration-300 fade-in">
+    <p className="animate-in py-10 text-center text-body text-balance text-fg-muted duration-lg fade-in">
       {children}
     </p>
   );

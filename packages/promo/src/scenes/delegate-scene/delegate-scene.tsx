@@ -22,7 +22,7 @@ function Message({ avatar, author, sentAt, progress, children }: MessageProps) {
           <span className="text-[15px] font-semibold">{author}</span>
           <span className="text-[12px] text-fg-muted">{sentAt}</span>
         </div>
-        <div className="text-[15px] leading-5.5 text-fg-prose">{children}</div>
+        <div className="text-[15px]/5.5 text-fg-prose">{children}</div>
       </div>
     </div>
   );
@@ -92,9 +92,7 @@ function TaskPanel({ time }: TaskPanelProps) {
         <span className="font-mono text-fg normal-case">ACME-142</span>
       </div>
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[18px] leading-6 font-semibold">
-          CSV export times out for big workspaces
-        </span>
+        <span className="text-[18px]/6 font-semibold">CSV export times out for big workspaces</span>
         <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-raised px-2.5 py-0.5 text-[13px] font-medium text-fg-secondary">
           <CircleDashed className="size-3.5" />
           Todo

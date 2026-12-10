@@ -1,9 +1,8 @@
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import { useCustomization } from '@web-app/customization';
 import {
   CalendarPage,
   ChangePromptPage,
-  InboxPage,
   InsightsPage,
   NewRunPage,
   NotFoundPage,
@@ -16,12 +15,12 @@ import {
 } from '@web-app/pages';
 import {
   CALENDAR_PATH,
+  CHANGE_PROMPT_PATH,
   INBOX_PATH,
   INSIGHTS_PATH,
   NEW_RUN_PATH,
   ROUTINES_PATH,
   ROUTINE_PATH,
-  ROUTINE_RUN_PATH,
   RUNS_PATH,
   RUN_PATH,
   TEMPLATES_PATH,
@@ -36,10 +35,10 @@ export function AppRoutes() {
       <Route path={CALENDAR_PATH} element={<CalendarPage />} />
       <Route path={RUNS_PATH} element={<RunsPage />} />
       <Route path={NEW_RUN_PATH} element={<NewRunPage />} />
-      <Route path={INBOX_PATH} element={<InboxPage />} />
+      <Route path={INBOX_PATH} element={<Navigate to={ROUTINES_PATH} replace />} />
       <Route path={INSIGHTS_PATH} element={<InsightsPage />} />
       <Route path={ROUTINE_PATH} element={<RoutinePage />} />
-      <Route path={ROUTINE_RUN_PATH} element={<ChangePromptPage />} />
+      <Route path={CHANGE_PROMPT_PATH} element={<ChangePromptPage />} />
       <Route path={TEMPLATES_PATH} element={<TemplatesPage />} />
       <Route path={TEMPLATE_PATH} element={<TemplatePage />} />
       <Route path={RUN_PATH} element={<RunPage />} />

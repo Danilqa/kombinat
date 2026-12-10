@@ -6,13 +6,20 @@ import { mergeConfig } from 'vite';
 
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
-  stories: ['../*/*.stories.tsx'],
-  addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
+  stories: ['../*/*.mdx', '../*/*.stories.tsx', '../primitives/*/*.stories.tsx'],
+  addons: [
+    '@storybook/addon-docs',
+    '@storybook/addon-a11y',
+    '@storybook/addon-vitest',
+    '@storybook/addon-mcp',
+  ],
+  features: { componentsManifest: true },
   staticDirs: ['./public'],
   core: { disableTelemetry: true },
   viteFinal: viteConfig =>
     mergeConfig(viteConfig, {
       plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
+      build: { rolldownOptions: { output: { keepNames: true } } },
     }),
 };
 

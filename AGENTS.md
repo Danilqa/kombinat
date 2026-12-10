@@ -12,8 +12,8 @@ Kombinat runs routines, markdown files in `routines/`, with AI agents on a sched
 | `website`       | Demo of the browser dashboard with sample data, deployed to GitHub Pages at https://kombinat.tech/                                                                                   |
 | `domains`       | Shared domain layer in pure TypeScript: schemas, types, requests, labels and mocks, see [its README](packages/domains/README.md)                                                     |
 | `design-system` | Tailwind tokens and styles, and the components that know no domain: shadcn/radix and generic layout pieces, with their Storybook at https://kombinat.tech/design-system/             |
-| `utils`         | Business-agnostic helpers that more than one package uses: api, error, date-time, cron and search                                                                                    |
-| `e2e`           | Playwright config and fixtures. The specs live in `web-app` as `*.e2e.ts`, next to the page or component they cover                                                                  |
+| `utils`         | Every helper that knows no business, whoever uses it: api, route, response, error, date-time, number-format, cron, search, json, markdown and scroll-spy                             |
+| `e2e`           | Playwright config and fixtures. The specs live in `web-app` as `*.e2e.ts`, next to the page or component they cover. `visual/` holds the screenshot tests                            |
 | `promo`         | Source of the promo video and the README's dashboard GIF: scenes drawn with React, tours of the website and the scripts that record them, see [its README](packages/promo/README.md) |
 | `skills`        | The `kombinat` plugin for Claude Code, with the skills that teach an agent to work with Kombinat, see [its README](packages/skills/README.md)                                        |
 
@@ -28,9 +28,11 @@ Run them from the repo root.
 ```bash
 pnpm install
 pnpm build                         # packages/cli/dist/cli.js and the dashboard in packages/cli/dist/web-app
-pnpm validate                      # format check, lint, typecheck and unit tests
+pnpm validate                      # format check, lint, knip, typecheck and unit tests
 pnpm test:e2e                      # Playwright against a real daemon from this checkout
 pnpm --filter e2e run web-app:ui   # the same in Playwright's UI mode
+pnpm test:visual                   # every story and the main website pages against their screenshots, in Docker
+pnpm test:visual --update-snapshots   # take the screenshots again after a change you meant
 pnpm cli <command>                 # the CLI from source, with example/routines as the routines folder
 pnpm --filter website dev          # the demo site at http://localhost:5174/
 pnpm --filter design-system storybook   # the Storybook of the design system at http://localhost:6006/
@@ -43,34 +45,50 @@ The checkout scripts (`cli`, `serve`, `dev`, `tui` and their `:local` variants) 
 
 To release, bump `version` in `packages/cli/package.json` and the `kombinat` version in `example/package.json`, and run `npm publish` in `packages/cli`. npm copies `package.json` as it is, so the `dependencies` of `cli` keep exact versions instead of `catalog:`.
 
-`.github/workflows/ci.yml` runs each check of `pnpm validate`, the website and Storybook builds, the npm package check and the e2e tests as parallel jobs on every PR. The ruleset of `main` requires every job by its name, so a PR merges only once they all pass. When you add or rename a job, update the ruleset too.
+`.github/workflows/ci.yml` runs each check of `pnpm validate`, with knip as a step of the lint job, the website and Storybook builds with the story and screenshot tests, the npm package check and the e2e tests as parallel jobs on every PR. The ruleset of `main` requires every job by its name, so a PR merges only once they all pass. When you add or rename a job, update the ruleset too.
 
 ## Structure
 
-Every kind of file has one home and one name. There is no folder named `components`, and no catch-all folder for code that merely appears together.
+Every kind of file has one home and one name. The only folders named `components` are those of the domains of `web-app` and `website`, each holding the component folders of its domain and their barrel `index.ts`. Beside `components/`, a domain with hooks of its own keeps them in its `hooks/`, apart from `web-app/src/hooks/` and `design-system/hooks/`, which hold the hooks that know no domain. There is no catch-all folder for code that merely appears together.
 
 ```
+architecture.js                   The map of the repo: the package order, the tooling packages, the domain folders with their orders, the most component folders of a web-app domain and the layers inside cli, web-app, tui and website.
+architecture.test.js              Checks every import under packages/, resolved to the file it reaches, and the size of each web-app domain against that map.
+knip.json                         The entry files of each package, from which `pnpm knip` finds the files, exports and dependencies that nothing uses.
 packages/
-  utils/                          Pure TypeScript that knows no business: api.ts, error.ts, date-time.ts, cron.ts, search.ts.
+  utils/                          Pure TypeScript that knows no business: api.ts, route.ts, response.ts, error.ts, date-time.ts, number-format.ts, cron.ts, search.ts, json.ts, markdown.ts, scroll-spy.ts.
   design-system/                  UI that knows no domain.
-    index.ts                      Re-exports every component and utils.ts. Other packages import `design-system`.
-    utils.ts                      `cn` and the hooks the components share.
+    index.ts                      Re-exports every component, hooks/, environment.ts and utils.ts. Other packages import `design-system`.
+    utils.ts                      The class engine: `tv`, `cn` and the merge config they share.
+    hooks/                        The hooks that know no domain and need neither react-router nor the installed app: a file per hook, or per pair such as `useLiveValue` and `useLiveText`.
+    environment.ts                `checkPrefersReducedMotion` and `checkIsApplePlatform`.
+    DESIGN_SYSTEM.md              The guideline: tokens, components and their props, and the checks.
     .storybook/                   The Storybook config, its theme and its logo.
+    vitest.config.ts              Runs every story as a test in Chromium, with its accessibility checks.
     styles/index.css              The Tailwind entry: tokens, base styles and custom utilities.
-    styles/*.stories.tsx          The Storybook pages of the tokens: colours and type.
+    styles/*.stories.tsx          The Storybook pages of the tokens and scales, under Foundations.
+    styles/guidelines.mdx         Shows DESIGN_SYSTEM.md as the first page of Storybook.
+    primitives/                   Box, Text, HStack, VStack and Grid, one folder each, exported as `design-system/primitives`.
     <component>/                  One folder per component.
   domains/                        Pure TypeScript. No React.
-    <domain>/                     ids.ts, types.ts, schemas.ts, requests.ts, constants.ts, utils.ts, mocks.ts.
+    <domain>/                     ids.ts, types.ts, schemas.ts, routes.ts, requests.ts, constants.ts, mocks.ts, and its rules and labels in utils.ts or one file per concept: run/status.ts, run/worktree.ts.
+    api/routes.ts                 The routes of every domain in one table. api is not a domain.
   web-app/src/                    The browser dashboard.
     main.tsx  app.tsx  app-providers.tsx  app-routes.tsx
     api.ts                        The ky client of the daemon's API.
-    query-keys.ts                 The root query keys and the keys each kind of change invalidates.
-    polling.ts  paths.ts  customization.ts
+    query-keys.ts                 The root query keys, and the keys that change with each kind of data.
+    polling.ts                    Every poll interval.
+    paths.ts  customization.ts    The paths of the routes and the slots of an embedding app. With api.ts, query-keys.ts and polling.ts, the app-wide layer: every other layer may import it, and it imports none of them.
     layout/                       The shell around the pages: app-header/, app-footer/, search-dialog/, breadcrumbs/, document-title/, nav-items.ts.
-    hooks/                        Hooks that know no domain.
+    hooks/                        Hooks that need react-router or the installed app.
     domains/<domain>/
       queries.ts                  The React Query hooks around the domain's requests.
-      <component>/                One folder per component that knows the domain.
+      components/
+        index.ts                  The barrel of the domain's components.
+        <component>/              One folder per component that knows the domain.
+      hooks/
+        index.ts                  The barrel of the hooks that other folders use.
+        use-*.ts                  The other hooks of the domain, such as inbox/hooks/use-mark-run-read.ts.
     pages/                        One file per route, next to its spec: routines.tsx, routines.e2e.ts.
   tui/src/                        The terminal dashboard.
     index.ts  daemon-client.ts  page-content.ts
@@ -80,45 +98,70 @@ packages/
     terminal/                     The layer under them all.
   cli/src/                        The CLI and the daemon.
     cli.ts  server.ts  config.ts
-    api/                          routes.ts, response.ts and one file of handlers and read models per domain.
+    api/                          routes.ts, the handlers of every route, response.ts and one file of handlers and read models per domain.
     domains/<domain>/             The daemon half of a domain.
     features/<feature>/           What the cli does that is not a domain.
     utils/
   website/src/                    The demo site.
     main.tsx  constants.ts
-    pages/  domains/<domain>/  layout/
+    pages/  layout/
+    domains/<domain>/             queries.ts, components/ and hooks/, as in the web-app.
     demo-api/                     The daemon's API, answered in the browser.
   promo/                          The promo video: src/ draws it, scripts/ record it.
   e2e/web-app/                    playwright.config.ts, index.ts and fixtures/.
+  e2e/visual/                     The screenshot tests: their config, specs, static server and screenshots/.
   skills/                         The Claude Code plugin: .claude-plugin/plugin.json and skills/<skill>/SKILL.md.
 ```
 
 ### A component folder
+
+A component folder sits at the root of `design-system` or in the `components/` folder of a domain.
 
 ```
 run-status-badge/
   index.ts                        export * from './run-status-badge'
   run-status-badge.tsx
   <part>.tsx                      A part only this component uses.
+  use-<hook>.ts  <helper>.ts      A hook or a helper only this component and its parts use.
   run-status-badge.e2e.ts         Its spec, when it has one.
   run-status-badge.stories.tsx    Its stories, for a design-system component.
 ```
 
-A part that two components use gets a folder of its own.
+A part that is more than a few lines of JSX gets its own `<part>.tsx` in the component's folder, named after the part: one part per file, or a few tiny ones that are only used together. A component file holds one component and at most small private parts, and what is not a component goes into a `use-*.ts` hook or a plain `.ts` file beside it, such as `download-file.ts` in `run-share-panel/`. Every `.ts` and `.tsx` file of `packages/web-app/src`, `packages/domains` and `packages/utils`, specs, unit tests and stories aside, stays at 200 lines or fewer, which the `max-lines` rule of ESLint checks. `LONG_FILES` in `eslint.config.js` names the only files that may be longer, each with its own limit, its length when it was listed rounded up to the next ten, so that it can shrink but not grow: `domains/template/templates.ts`, the data of the templates, and `utils/cron.ts`, one engine. `cli`, `tui`, `website`, `design-system`, `e2e` and `promo` do not keep the limit yet.
+
+A component that only one other component of its domain uses is a part of that component: its files live in that component's folder, its tests join that component's spec, and the `components/index.ts` of the domain does not export it, such as `runs-table.tsx` in `runs-list/`. A part that two components use, or that a page, the layout or another domain uses, gets a folder of its own. A test of one component's behaviour sits in that component's `<component>.e2e.ts`, and a page's spec covers what the page does with its components together.
+
+A domain of `web-app` holds at most 20 component folders in its `components/`, `mostComponentFolders` in `architecture.js`, and the architecture test fails above it. A domain that reaches it is split by concept into a new domain, the way `template` was split from `routine`. The test also fails on a folder at the root of a domain other than `components/` and `hooks/`, and on a `use-*.ts` file there.
 
 ### Where a new thing goes
 
-- A component that knows no domain goes in `design-system`. One that knows a domain goes in that domain's folder in `web-app`, the domain whose request or type it is built on, not the page it appears on.
-- A request goes in `packages/domains/<domain>/requests.ts`, and its hook in `packages/web-app/src/domains/<domain>/queries.ts`. Only `queries.ts` files call the requests and React Query, and only `utils/api.ts` imports ky: every client comes from its `createApi`.
+- A component that knows no domain goes in `design-system`. One that knows a domain goes in the `components/` folder of that domain in `web-app`, the domain whose request or type it is built on, not the page it appears on. A component that calls a mutation goes in the domain of that request, and one that only displays goes in the domain of the type it shows. A component that only one other component of the domain uses goes into that component's folder as a part, and a new component of a domain that already holds 20 goes into a new domain split from it by concept.
+- A new request is a route in `packages/domains/<domain>/routes.ts` first, then its request in `requests.ts` of the same folder, its handler in the daemon's `cli/src/api/<domain>.ts` and its handler in the demo's `website/src/demo-api/api.ts`. The type checker points at each handler that is missing. What the request answers, its checks in their order with their status and text, is a pure decision of the same domain, such as `decideStartRun` in `routine/start-run.ts`: it takes the body and the facts and returns an error or what to do, and the two handlers only gather the facts and carry it out. Its hook goes in `packages/web-app/src/domains/<domain>/queries.ts`. Only `queries.ts` files call the requests and React Query, and only `utils/api.ts` imports ky: every client comes from its `createApi`.
 - A page puts domains together, so it goes in `pages/`, and what surrounds every page goes in `layout/`.
-- A rule or a label that the daemon, the TUI and the dashboard share goes in `packages/domains/<domain>/utils.ts`.
+- A hook that knows no domain goes in `packages/web-app/src/hooks/` when it needs react-router or the installed app, and in `packages/design-system/hooks/` otherwise, in a file of its own. One that knows a domain goes in that domain's `hooks/` as a `use-*.ts` file, and into its `hooks/index.ts` once another folder uses it. A hook that only one component uses and that is about that component stays in its folder, such as `use-swipe-panels.ts` in `week-calendar/`.
+- A helper that knows no business goes in `packages/utils`, in the file of its topic, such as `date-time.ts` or `number-format.ts`. A new topic gets a new file, never a catch-all.
+- Every pure rule and label of a domain goes in `packages/domains/<domain>/`, whoever uses it, in the file named after its concept, such as `run/status.ts`, or in `utils.ts` in a small domain. The daemon half holds what needs node, files, processes or config.
 - A new domain gets a folder in `packages/domains`, and one in `cli`, `web-app` or `tui` only once that app has code for it.
+- A new domain or package goes into `architecture.js` first: a domain on a level of its order, a package on a level of the package order or among the tooling packages. ESLint and the architecture test stop at a folder that it does not list.
 
 ## Architecture
 
+The map of `architecture.js`. Each line but Tooling runs bottom to top: a package or a domain imports only what stands before it on its line, and a layer never imports what stands after it. Tooling stands beside the packages.
+
+```
+Packages        utils → design-system → domains → web-app and tui → cli and website
+Tooling         e2e, promo and skills
+Shared domains  agent → transcript, scheduler, daemon, webhook, settings and release → run → routine, calendar, inbox and insights → template → api
+Daemon domains  agent, settings, inbox and release → routine → run → webhook → scheduler
+cli/src/        utils/ → config.ts → domains/ → features/ → api/ → cli.ts and server.ts
+web-app/src/    the app-wide layer → hooks/ → domains/ → the app, pages/ and layout/ → main.tsx
+tui/src/        terminal/ and daemon-client.ts → page-content.ts → domains/ → the app and pages/ → index.ts
+website/src/    constants.ts → pages/, layout/, domains/ and demo-api/ → main.tsx
+```
+
 ### Dependency rules
 
-Packages, bottom to top: `utils` → `design-system` → `domains` → `web-app` and `tui` → `cli` and `website`. A package imports only the packages below it, by name. `e2e` is tooling beside them: it imports `domains` and reaches `packages/cli` by relative path. `promo` is tooling too: its scenes import `design-system`, and it records the website from its build, never by import.
+A package imports only the packages below it, by name. `e2e` is tooling beside them: it imports `domains` and reaches `packages/cli` by relative path. `promo` is tooling too: its scenes import `design-system`, and it records the website from its build, never by import.
 
 - `domains` and `utils` never import `cli`, its config, env, `node:*`, react-router or React. `domains` never imports `design-system`.
 - Only `web-app` and `website` import react-router.
@@ -126,59 +169,63 @@ Packages, bottom to top: `utils` → `design-system` → `domains` → `web-app`
 - Browser code never imports `node:*`. Tests and `vite.config.ts` may.
 - Specs import `test` and `expect` only from `e2e/web-app`, and only `packages/e2e` imports `@playwright/test`. Mocks are imported only from `*.test.ts`, `*.e2e.ts` and `packages/e2e`.
 
-`no-restricted-imports` blocks in `eslint.config.js` enforce these rules, the domain orders and the layers inside each package below. They check static imports only, not `await import()`. In `cli`, which has `domains/` and `utils/` folders of its own, they also miss a relative import of the `domains` and `utils` packages. `tui` and `website` have a `src/domains/` too, so there the rule goes by how far a path climbs, and in `website` it misses the files right in `src/`.
+`architecture.js` at the repo root is the map behind these rules: the package order with the folder and npm name of each package, the tooling packages with what they may reach, the domain folders with their orders and the most component folders of a `web-app` domain, and the layers inside `cli`, `web-app`, `tui` and `website` with what each may import. `eslint.config.js` builds its `no-restricted-imports` blocks and their messages from it, so the editor flags an import as you write it, by the way its path is written. `architecture.test.js` resolves every import under `packages/` to the file it reaches, re-exports, `await import()` and tests included, and checks those files against the same map, as the first step of `pnpm test`. It also fails on an import cycle between files or between domains, on a dynamic import that it cannot resolve, on a package or domain folder that the map does not list, on a `.ts` or `.tsx` file of `cli`, `web-app`, `tui` or `website` that is in no layer, a test in the layer of the code it tests, on a `web-app` domain with more component folders than the map allows, or with a folder other than `components/` and `hooks/` or a `use-*.ts` file at its root, on an import of a folder's own barrel from inside it, and when the block at the top of this section differs from the map.
 
 ### Domains
 
-A domain lives in up to four folders with the same name:
+A domain lives in up to five folders with the same name:
 
 - `packages/domains/<domain>`: the shared half that every app needs.
 - `packages/cli/src/domains/<domain>`: the daemon half, with files, child processes and config.
 - `packages/web-app/src/domains/<domain>`: the dashboard's hooks and components.
 - `packages/tui/src/domains/<domain>`: what the terminal draws.
+- `packages/website/src/domains/<domain>`: what only the demo site shows, such as the changelog of `release`.
 
-Each has an order of levels. A domain imports only the domains on the levels before its own, never one on its own level. Any daemon, dashboard or terminal domain may import any shared domain.
+Each has an order of levels, a domain line of the map above: the shared order, which the domain folders of `web-app`, `tui` and `website` follow too, and the daemon order. A domain imports only the domains on the levels before its own, never one on its own level. Any daemon, dashboard, terminal or website domain may import any shared domain. `api` is the one folder of the shared order that is not a domain: it puts the routes of every domain into one table. Besides, a shared domain may import the `ids.ts` of any other, which imports only zod.
 
-- Shared, and the same in `web-app` and `tui`: `agent`, `transcript`, `scheduler`, `daemon`, `webhook`, `settings` and `release`, then `run`, then `routine`, `calendar`, `inbox` and `insights`. Besides, a shared domain may import the `ids.ts` of any other, which imports only zod.
-- Daemon: `agent`, `settings`, `inbox` and `release`, then `routine`, then `run`, then `webhook`, then `scheduler`.
-
-A shared domain can have `ids.ts`, `types.ts`, `schemas.ts` (zod), `requests.ts` (each request takes the `Api` of `utils/api` first), `constants.ts`, `utils.ts` and `mocks.ts`. `routine` also has `templates.ts`, the ready routines of New routine, `run` has `export.ts`, a run as one Markdown file to share, with its secrets hidden, and `calendar` has `forecast.ts`, the forecast of each Claude account's weekly limit. Inside `packages/domains`, files import each other by relative path. Other packages import them per file, such as `domains/run/utils`.
+A shared domain can have `ids.ts`, `types.ts`, `schemas.ts` (zod), `routes.ts` (the method, path and schemas of each of its API requests), `requests.ts` (each request takes the `Api` of `utils/api` first, and its path and schema from its route), `constants.ts` and `mocks.ts`. It keeps its rules and labels in files named after the concept, as its daemon half does: `run` has `status.ts`, `outcome.ts`, `messages.ts`, `blocked-actions.ts`, `worktree.ts`, `wait-action.ts`, `runs-page.ts`, `retention.ts`, `tokens.ts`, `metrics.ts`, `run-id.ts`, `export.ts`, a run as one Markdown file to share, and `secrets.ts`, the secrets it hides. `inbox` has `unread-runs.ts`, the unread runs and marking them read, `groups.ts`, the groups of the inbox and their labels, and `notifications.ts`, the notify levels and the notifications of the runs they notify of. A small domain keeps them in one `utils.ts`, and there is no `run/utils.ts` or `inbox/utils.ts`. `agent` also has `plan-usage.ts`, the plan usage of a Claude login and the labels of its limits. `routine` has `chain.ts`, the routines that start after each other and the condition each waits for, `name.ts`, a free name, what is wrong with a name and the error of a name that is taken, `search.ts`, what a search of routines finds, `summary.ts`, the summary of a routine from its settings and its state, `start-run.ts` and `one-time-runs.ts`, the decisions of those requests, and `memory.ts`, the decision of saving notes, their labels and the lines a change added and removed, and `template` has `templates.ts`, the ready routines of New routine, and `add-routine.ts`, the decision of adding a routine from one, its schedule and agent checks among them. `calendar` has `forecast.ts`, the forecast of each Claude account's weekly limit, and `insights` has `metric-bars.ts`, the bars of a metric's days. Inside `packages/domains`, files import each other by relative path. Other packages import them per file, such as `domains/run/status`.
 
 The domain map, definitions and invariants are in [packages/domains/README.md](packages/domains/README.md).
 
 ### cli
 
 - `src/cli.ts` parses the arguments and dispatches the commands. `src/server.ts` is the HTTP transport and the daemon's wiring. `src/config.ts` stays one folder below the package root, which it finds from its own location.
-- `src/api/` is the HTTP API: `routes.ts` is the route table, `response.ts` the answers and the lookups of a routine and a run, and each other file holds the handlers and read models of one domain. It imports the domains and the features, and `server.ts` serves it. Domains and features never import `api/`, `server.ts` or `cli.ts`, and a domain never imports a feature.
+- `src/api/` is the HTTP API: `routes.ts` dispatches each request through the shared table of `domains/api/routes` to its handler, `response.ts` holds the answers and the lookups of a routine and a run, and each other file holds the handlers and read models of one domain. Each domain's handlers are typed over its routes and `routes.ts` puts them together over the whole table, so the type checker fails on a route without a handler or a handler without a route. `GET /api/events` is a stream route, which `server.ts` serves outside the handlers. It imports the domains and the features, and `server.ts` serves it.
 - `src/domains/` holds the daemon halves, `src/features/` connect, init, keep-awake, live-updates, login, machine-usage, readme, self-update and service, and `src/utils/` json and package-manager.
-- In a daemon domain, `storage.ts` reads and writes the domain's JSON state files, `mocks.ts` holds builders for tests, and every other file is named after what it does: `runner.ts` runs inside the `kombinat run` process, `launcher.ts` starts and tracks those processes from the daemon.
+- In a daemon domain, `storage.ts` reads and writes the domain's JSON state files and `mocks.ts` holds builders for tests. It may have `types.ts`, `schemas.ts`, `constants.ts` and one `utils.ts`, as `routine` does, and every other file is named after what it does: `runner.ts` runs inside the `kombinat run` process, `launcher.ts` starts and tracks those processes from the daemon.
 - `bin/kombinat.js` runs `src/cli.ts` through tsx in a checkout and `dist/cli.js` when installed from npm. esbuild bundles the workspace packages and ky, and keeps only zod and ts-pattern external. An npm package that bundled code imports at runtime must be a `cli` dependency, on the esbuild external list and in the CI check of `dist/cli.js` imports.
 
 ### web-app
 
-- `src/app.tsx`, `app-providers.tsx` and `app-routes.tsx` make the shell. `App` takes an optional `customization` that the layout and the pages read with `useCustomization()` from `src/customization.ts`, so an embedding app such as `website` can fill the slots around the pages and change their text. Route patterns and path helpers live in `src/paths.ts`.
-- Server data comes through React Query. `src/api.ts` is the ky client, a request is a function of `domains/<domain>/requests`, and its hook lives in `src/domains/<domain>/queries.ts`: only those files call the requests, `useQuery` and `useMutation`. A query key starts with the API path, such as `['routines', name]` for `/api/routines/<name>`. Queries poll with `refetchInterval`, and a mutation invalidates the keys of all the data it changes, which `src/query-keys.ts` lists. `useLiveUpdates` invalidates every query each time the daemon's `GET /api/events` stream reports a change, and follows the stream only while the tab is visible. The polls stay as the fallback for when the stream is down.
-- A page in `src/pages/` puts the components of several domains together, and `src/layout/` is the shell around the pages. A domain never imports a page, the layout or the app files. `queries.ts` never imports react-router: what follows a mutation, such as opening the new run, is a callback that the caller passes to the hook.
-- Imports across folders inside `web-app` use the `@web-app/*` alias and go through barrels, so one line brings several things: a domain's components come from its `components.ts`, such as `import { RetryCard, RunChat } from '@web-app/domains/run/components'`, its hooks from `queries.ts` and its `use-*.ts` files, and the rest from `@web-app/hooks`, `@web-app/layout` and `@web-app/pages`. Inside one domain, folders import each other by relative path, such as `../run-duration` and `../queries`, never their own barrel, and so do the files of `hooks/`, `layout/` and `pages/`. A new component folder goes into the `components.ts` of its domain, which the domain's first component creates.
+- `src/app.tsx`, `app-providers.tsx` and `app-routes.tsx` make the shell. `App` takes an optional `customization` that the layout and the pages read with `useCustomization()` from `src/customization.ts`, so an embedding app such as `website` can fill the slots around the pages and change their text: the `announcement` above the header, the `footer`, more `routes`, and in `pages` the slots of one page. `pages.routines` holds the `title` of the routines page and the `banner` that the layout shows under the header of that page only. Route patterns and path helpers live in `src/paths.ts`.
+- Server data comes through React Query. `src/api.ts` is the ky client, a request is a function of `domains/<domain>/requests`, and its hook lives in `src/domains/<domain>/queries.ts`: only those files call the requests, `useQuery` and `useMutation`. A query key starts with the API path, such as `['routines', name]` for `/api/routines/<name>`. Every query that can poll takes `{ isPolling }`, which is `false` unless the caller passes `true`, and polls with `refetchInterval` at an interval of `src/polling.ts`, the only place that holds one. `src/query-keys.ts` lists the keys that change with each kind of data, such as the running runs, the schedule or the inbox, and names each list after that data, not after a mutation: a mutation passes the list of the data it changes to `invalidateQueryKeys`, and a new mutation picks a list that exists before it adds one. `useLiveUpdates` invalidates every query each time the daemon's `GET /api/events` stream reports a change, and follows the stream only while the tab is visible. The polls stay as the fallback for when the stream is down.
+- A page in `src/pages/` puts the components of several domains together, and `src/layout/` is the shell around the pages. `queries.ts` never imports react-router: what follows a mutation, such as opening the new run, is a callback that the caller passes to the hook.
+- Imports across folders inside `web-app` use the `@web-app/*` alias and go through barrels, so one line brings several things: a domain's components come from its `components/index.ts`, such as `import { RetryCard, RunChat } from '@web-app/domains/run/components'`, its hooks from `queries.ts` and `hooks/index.ts`, and the rest from `@web-app/hooks`, `@web-app/layout` and `@web-app/pages`. Inside one domain, folders import each other by relative path, such as `../run-duration`, `../../queries` and `../../hooks/use-wait-countdown` from a component folder and `../queries` from a hook, never their own barrel, and so do the files of `hooks/`, `layout/` and `pages/`. A new component folder goes into the `components/` of its domain and its `index.ts`, which the domain's first component creates. A domain's `components/index.ts` exports its components, and the rare view helper that another domain needs, such as `getRunStatusTone` of `run` in `components/run-status-tone/`, the tone of a run's status, which the calendar uses. A domain's `hooks/index.ts` exports the hooks that other folders use, and the first of them creates it.
 - `src/index.css` imports the design-system stylesheet. Tailwind scans the package, so every class lives in `web-app` or `design-system`.
 - `public/` makes the dashboard an installable app: the manifest, the icons and `sw.js`, the service worker that `src/main.tsx` registers in the build. It answers only page loads, with `offline.html` when the daemon is unreachable, and caches nothing else. It also opens the run of a notification that is clicked. The edges of the layout pad by `env(safe-area-inset-*)`, since the app draws under the iPhone's status bar.
 
 ### tui
 
 - `src/index.ts` starts the terminal with `runTui`, and `src/app.ts` is the shell: `TuiApp` holds the state, handles the keys and lays out the panels. Its types, bottom bar, help popup and copyright line are the `app-*.ts` files next to it. `src/daemon-client.ts` reads the daemon through the domain requests, and `src/page-content.ts` holds the lines of the detail panel with their actions.
-- `src/pages/` composes the routine and the run page from `src/domains/<domain>/`, which holds what the terminal draws of each domain: rows, tables, headers and popups. A domain never imports the app or a page.
-- `src/terminal/` is the layer under them all and imports nothing else of `tui`: key parsing, spans and lines with their widths, the theme, markdown, and the generic drawing pieces, the box, the columns, the detail rows and the section title.
+- `src/pages/` composes the routine and the run page from `src/domains/<domain>/`, which holds what the terminal draws of each domain: rows, tables, headers and popups.
+- `src/terminal/` and `src/daemon-client.ts` are the layers under them all and import nothing else of `tui`. `src/terminal/` holds key parsing, spans and lines with their widths, the theme, markdown, and the generic drawing pieces, the box, the columns, the detail rows and the section title. `src/page-content.ts` stands on `terminal/`, under the domains that fill it.
 - Every import inside `tui` is a relative path.
 
 ### website
 
-- `src/main.tsx` renders the web-app's `App`, exported as `web-app/app`, with this `customization`: the star bar of `src/layout/star-bar/` as the `announcement` above the header, the swipeable cards of `src/layout/welcome-banner/` as the `banner` under the header of the routines page, the copyright of `src/layout/site-footer/` with a link to the changelog as the `footer`, the changelog page of `src/pages/changelog.tsx` in `routes`, and "Demo routines" as the `routinesTitle` heading of that page. The build copies `index.html` to `404.html` so that GitHub Pages opens deep links.
+- `src/main.tsx` renders the web-app's `App`, exported as `web-app/app`, with this `customization`: the star bar of `src/layout/star-bar/` as the `announcement` above the header, the web-app's `AppFooter` with Daniil Sitdikov as its owner as the `footer`, the changelog page of `src/pages/changelog.tsx` in `routes`, and in `pages.routines` "Demo routines" as the `title` of the routines page and the swipeable cards of `src/layout/welcome-banner/` as its `banner`, under the header. The build copies `index.html` to `404.html` so that GitHub Pages opens deep links.
 - The workers on the cards of the banner are the robots of the README banner. `src/layout/welcome-banner/drawings/` holds them as SVG files: a `worker-*.svg` faces right and has the centre of its head at the same point of every file, a `head-*.svg` is a head alone with its linework in the centre of the file, so it lines up with text as an icon does, a `tool-*.svg` comes with the hand that holds it, and a `mark-*.svg` and `hand.svg` are centred. `workers.tsx` places, mirrors and tilts a drawing by that point, and `worker-scenes.tsx` holds one scene per card: the workers stand behind the card's panel from the two-column layout up, and look in from the edges of the card on a phone. They peek out each time a card comes into view, and hold still for a reader who asked for reduced motion.
-- It imports the web-app only through its package exports: `web-app/app`, `web-app/paths`, `web-app/hooks` and `web-app/layout`. Every import inside the website is a relative path, through the barrels `layout/index.ts` and `domains/release/components.ts` as in the web-app.
-- `src/demo-api/` answers the dashboard's `/api` requests in the browser, as `cli/src/api/` does: `install.ts` puts it in front of `fetch`, `api.ts` holds the state and the route table, and `history.ts` builds runs and skips from the schedules relative to now. `sample/` holds the sample data: one file per routine in `routines/`, with its run outcomes and transcripts, the types, the values several routines share and the builders of transcript steps.
+- It imports the web-app only through its package exports: `web-app/app`, `web-app/paths` and `web-app/layout`, and its stylesheet as `web-app/index.css`. Every import inside the website is a relative path, through the barrels `layout/index.ts` and `domains/release/components/index.ts` as in the web-app.
+- `src/demo-api/` answers the dashboard's `/api` requests in the browser, as `cli/src/api/` does: `install.ts` puts it in front of `fetch`, `api.ts` holds the state and a handler for every route of the shared table, and `history.ts` builds runs and skips from the schedules relative to now. The routes the demo leaves out, receiving a webhook and skipping a release, have the handler `respondNotInDemo`, which answers 404 as an unknown path does. `api.test.ts` sends the demo a request of every route that succeeds, found in the sample data, and checks that it answers each one with a success and the route's schema. `sample/` holds the sample data: one file per routine in `routines/`, with its run outcomes and transcripts, the types, the values several routines share and the builders of transcript steps.
 - `public/og-image.gif` is the link preview image. `index.html` names it by its full URL in the Open Graph tags, since apps that unfurl links do not resolve relative paths.
-- The changelog page reads the releases from `changelog.json`, which the `save-changelog` plugin of `vite.config.ts` fetches from the GitHub API at build time, and draws them with the components of `src/domains/release/`. A visitor's browser may call GitHub only 60 times an hour, so the page calls GitHub itself only when the file is missing, as in dev. Only the website has it: the dashboard shows newer releases in its update card.
+- The changelog page reads the releases from `changelog.json`, which the `save-changelog` plugin of `vite.config.ts` fetches from the GitHub API at build time, and draws them with the components of `src/domains/release/components/`. A visitor's browser may call GitHub only 60 times an hour, so the page calls GitHub itself only when the file is missing, as in dev. Only the website has it: the dashboard shows newer releases in its update card.
 - `.github/workflows/website.yml` deploys it on every push to `main` and every published release, so a new release reaches the changelog, with the Storybook of `design-system` copied into `dist/design-system/`. The scripts load `vite.config.ts` with `--configLoader runner`, since it imports workspace packages written in TypeScript.
+
+### Screenshot tests
+
+- `packages/e2e/visual/` compares every story of the Storybook build and the main pages of the website build, on a laptop and a phone, with the PNGs in `screenshots/`, to the pixel. A spec lists the pages in `pages.visual.ts`, and `stories.visual.ts` reads the stories from the Storybook's `index.json`.
+- They run in Playwright's Docker image, `mcr.microsoft.com/playwright` with the same version as `@playwright/test`, so a Mac and CI draw the same pixels. `serve.ts` serves the two `dist` folders, the clock stands at 9 Dec 2026 14:00 UTC, every request to another host fails, and a page is taken at its full height by resizing the window once its loading states are gone and its height holds, waits for its fonts and images and drops `will-change`, so the pages show the same pixels each time. Chromium's own full-page capture moves the calendar's swipe panels, and it does not draw a `will-change` layer the same way twice. Geist comes from `@fontsource-variable`, not a font CDN.
+- `pnpm test:visual` builds both and runs them. After a change that you meant, run it with `--update-snapshots`, look at the new PNGs and commit them with the change. CI uploads the screenshots that differ.
 
 ### promo
 
@@ -191,16 +238,16 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 
 ### design-system
 
-- Other packages import everything from `design-system`, and the stylesheet as `design-system/styles.css`. Inside the package, a component imports another by its folder, such as `import { Tooltip } from '../tooltip'`, never the root barrel or the package name.
-- `styles/index.css` is the only place that defines tokens: colours, radii, text styles, shadows, the page width and animations. A literal token goes in the plain `@theme`, and one that points at another variable in `@theme inline`. The website's stylesheet adds only the animations of its banner.
-- A class uses a token, not a raw colour or a repeated arbitrary value: `max-w-page`, `bg-brand-violet`, `shadow-stripe-negative`. Write the canonical form Tailwind has for a value, `size-4.5` rather than `size-[18px]`. The root font size is 14px, so a rem-based step such as `max-w-3xl` is not the px value its name suggests.
-- `cn` in `utils.ts` merges classes. Its `extendTailwindMerge` config lists the custom names that can conflict with a Tailwind class: the text sizes, shadows, easings, animations and container of `@theme`, and the `top-below-*` utilities. Add a new one of these there too. The stylesheet leaves `utils.ts` out of the class scan.
-- `prettier-plugin-tailwindcss` sorts the classes, in `className` and in the calls of `cn` and `cva`, so `pnpm format:check` fails on another order.
+- Other packages import the components from `design-system`, the primitives from `design-system/primitives` and the stylesheet as `design-system/styles.css`. Inside the package, a component imports another by its folder, such as `import { Tooltip } from '../tooltip'`, and a hook by its file, such as `../hooks/use-live-value`, never the root barrel, `../hooks` or the package name.
+- `styles/index.css` is the only place that defines tokens: colours, radii, text styles, font weights, shadows, the page width, animations, layers, durations and icon sizes. A literal token goes in the plain `@theme`, and one that points at another variable in `@theme inline`. The web-app's stylesheet adds only the geometry of the calendar, its hour heights and the widths at which a block hides its text, and the website's only the animations of its banner.
+- [DESIGN_SYSTEM.md](packages/design-system/DESIGN_SYSTEM.md) is the guideline of the UI, and Storybook shows it as its first page. Read it before you write UI: the tokens and scales, the props that set each component's look, what a caller's `className` may do, and the checks. ESLint, with `eslint-plugin-better-tailwindcss` and the `kombinat/design-system-class-name`, `kombinat/plain-element` and `kombinat/lucide-icon` rules, and `pnpm --filter design-system test:stories` enforce it. A change to a token, a variant or a rule goes into the guideline too.
+- A component's look is one `tv` from `utils.ts`, the `tv` of tailwind-variants with Kombinat's merge config: a `base`, its `variants`, and `slots` when the look spans several elements, such as `Callout`, `Command` and `DayBar`. A caller's `className` goes into the same call, so it merges with the variants. `cn` in `utils.ts` merges the classes of anything else with the same engine. The `twMergeConfig` there lists the custom names that can conflict with a Tailwind class: the text sizes, radii, shadows, easings, animations and container of `@theme`, the layers, durations and icon sizes, `bg-brand-flow` and the layout utilities, such as `top-below-*`, `pb-safe-*` and `grid-cols-fit-fill`. Add a new one of these there too. The stylesheet leaves `utils.ts` out of the class scan.
+- `prettier-plugin-tailwindcss` sorts the classes, in `className` and in the calls of `cn` and `tv`, so `pnpm format:check` fails on another order.
 - The base layer owns the focus ring and the outline of forced colours, so an element does not take `outline-none`, except one that scripts focus without a ring, such as `main`. The app is dark only, and `<html>` carries `class="dark"` for the `dark:` classes of generated shadcn code.
-- `Card.Root` has no padding or gap of its own. A status dot is a `StatusDot`, or a `PingingStatusDot` where it can ping, with the tone that `getRunStatusTone` of `domains/run/utils` gives a run. A phone tap target that is smaller than 44px takes `tap-area`.
-- Every component folder has a `<component>.stories.tsx`, titled `Components/<Component>`, and `styles/` has the token pages under `Foundations/`. A new component gets its stories too. Stories import components by relative path like the rest of the package, set `component` for the docs page of its props, and `subcomponents` for the parts of a namespace.
+- Every component folder has a `<component>.stories.tsx`, titled `Components/<Component>`, or `Website/<Component>` when only the website uses the component, the primitives in `primitives/` theirs under `Primitives/`, and `styles/` has the token pages under `Foundations/`. A new component gets its stories too, and a component with more than one kind of variant an `AllVariants` story. `pnpm --filter design-system test:stories` renders every story in Chromium through the Vitest addon and fails on any accessibility violation, since `preview.tsx` sets `a11y.test` to `error`. CI runs it in the website build job. Stories import components by relative path like the rest of the package, build their examples from the primitives as the apps do, set `component` for the docs page of its props, and `subcomponents` for the parts of a namespace.
+- While Storybook runs, `@storybook/addon-mcp` serves an MCP server at http://localhost:6006/mcp with each component's props and stories and a tool that runs the story tests. Connect it with `claude mcp add --transport http storybook http://localhost:6006/mcp`, and look a component up there before you use or change it. `features.componentsManifest` in `.storybook/main.ts` feeds its docs tools.
 - `pnpm --filter design-system storybook:build` builds the Storybook into `dist/`, which the website workflow publishes at `/design-system/`. The stylesheet leaves `.storybook/` and the stories out of the class scan of the apps, and `.storybook/preview.css` adds the stories back for Storybook alone. `.storybook/theme.ts` repeats the tokens for Storybook's own UI, which the stylesheet does not reach.
-- To add a shadcn component, run the shadcn CLI in `packages/design-system`, where `components.json` is; its aliases resolve through the tsconfig paths there. It writes `<name>.tsx` at the package root. Move it into `<name>/<name>.tsx` with an `index.ts`, rewrite the generated `design-system/...` imports to relative ones, such as `../utils`, name the props interfaces `<Function>Props`, end the file with an export block as described in Code style and add the folder to the root `index.ts`.
+- To add a shadcn component, run the shadcn CLI in `packages/design-system`, where `components.json` is; its aliases resolve through the tsconfig paths there. It writes `<name>.tsx` at the package root. Move it into `<name>/<name>.tsx` with an `index.ts`, rewrite the generated `design-system/...` imports to relative ones, such as `../utils`, replace shadcn's colour names such as `bg-background`, `text-muted-foreground` and `border-input` with Kombinat's, such as `bg-page`, `text-fg-muted` and `border-line-strong`, name the props interfaces `<Function>Props`, end the file with an export block as described in Code style and add the folder to the root `index.ts`.
 
 ### skills
 
@@ -215,5 +262,6 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 - A component made of parts is a namespace, as in Radix. Its file keeps full names, `TableRow` with `TableRowProps`, and ends with `export { Table as Root, TableRow as Row }`. The folder's `index.ts` re-exports it with `export * as Table from './table'`, and callers write `<Table.Root>` and `<Table.Row>`. A component of one part keeps its name: `export * from './badge'`. Domain components follow the same rule.
 - An id is a branded zod type from the `ids.ts` of the domain it names, such as `RoutineName` from `domains/routine/ids` or `RunId` from `domains/run/ids`, never a plain `string`. A string becomes an id only through its schema's `parse`, where it comes in: a file, a URL, a CLI argument, an agent's output or a test.
 - React Compiler memoizes every component and hook of `web-app`, `website`, `design-system` and `promo`, so code does not call `memo`, `useMemo` or `useCallback`. The `react-hooks` rules of ESLint flag most code it cannot compile, but not all: no rule flags a conditional, `&&` or `?.` inside `try`, so compute such a value before the `try`. An effect reads a value it should not re-run on through `useEffectEvent`, and a page sets its title with `<DocumentTitle>` from `layout/`.
-- Unit tests sit next to their code as `*.test.ts` and run on node:test through tsx. `pnpm test` runs the tests of every package.
+- Unit tests sit next to their code as `*.test.ts` and run on node:test through tsx. `pnpm test` runs `architecture.test.js` first, then the tests of every package.
+- `pnpm knip` fails on a file that nothing loads, an export that nothing imports and a dependency that no file of its package uses. Every package's entry files, tests and specs among them, are in `knip.json`, and a package export counts only through what another package or a test imports from it. An export used only in its own file loses its `export`, and code that nothing uses is deleted.
 - Do not write comments by default. Write one short line only for a "why" the code cannot say.

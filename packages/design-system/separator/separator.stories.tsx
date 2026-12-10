@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Separator } from './separator';
+import { Box, Text, HStack } from '../primitives';
 
 const meta = {
   title: 'Components/Separator',
@@ -14,23 +15,23 @@ type Story = StoryObj<typeof meta>;
 
 export const Horizontal: Story = {
   render: args => (
-    <div className="max-w-sm space-y-3 text-body text-fg">
-      <p>Routines</p>
+    <Box variant="body" tone="fg" className="max-w-sm space-y-3">
+      <Text as="p">Routines</Text>
       <Separator {...args} />
-      <p>Runs</p>
-    </div>
+      <Text as="p">Runs</Text>
+    </Box>
   ),
 };
 
 export const Vertical: Story = {
   args: { orientation: 'vertical' },
   render: args => (
-    <div className="flex h-5 items-center gap-3 text-body text-fg">
-      <span>Routines</span>
+    <HStack variant="body" tone="fg" align="center" gap="3" className="h-5">
+      <Text>Routines</Text>
       <Separator {...args} />
-      <span>Runs</span>
+      <Text>Runs</Text>
       <Separator {...args} />
-      <span>Inbox</span>
-    </div>
+      <Text>Inbox</Text>
+    </HStack>
   ),
 };

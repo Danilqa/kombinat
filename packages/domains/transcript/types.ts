@@ -11,14 +11,15 @@ import type {
   resultItemSchema,
   retryItemSchema,
   retryOutcomeSchema,
+  runRetrySchema,
   textItemSchema,
   toolItemSchema,
   toolResultSchema,
   transcriptItemSchema,
   transcriptSchema,
   usageLimitItemSchema,
-  usageLimitKindSchema,
   usageLimitOutcomeSchema,
+  usageLimitWaitSchema,
 } from './schemas';
 
 export type ToolResult = z.infer<typeof toolResultSchema>;
@@ -34,8 +35,9 @@ export type MessageTiming = z.infer<typeof messageTimingSchema>;
 export type ToolItem = z.infer<typeof toolItemSchema>;
 export type ResultItem = z.infer<typeof resultItemSchema>;
 export type Transcript = z.infer<typeof transcriptSchema>;
-export type UsageLimitKind = z.infer<typeof usageLimitKindSchema>;
 export type UsageLimitOutcome = z.infer<typeof usageLimitOutcomeSchema>;
 export type UsageLimitItem = z.infer<typeof usageLimitItemSchema>;
+export type UsageLimitWait = z.infer<typeof usageLimitWaitSchema>;
 export type RetryOutcome = z.infer<typeof retryOutcomeSchema>;
 export type RetryItem = z.infer<typeof retryItemSchema>;
+export type RunRetry = z.infer<typeof runRetrySchema>;

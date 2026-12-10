@@ -1,0 +1,126 @@
+import { isMatching, match } from 'ts-pattern';
+
+import { parseJson } from 'utils/json';
+import { toApiError, type ApiError } from 'utils/response';
+
+import type { RoutineName } from '../routine/ids';
+import { getBlockedLabel } from '../run/blocked-actions';
+import { getRunSummary } from '../run/outcome';
+import { getRunStatusLabel } from '../run/status';
+import type { RunRecord } from '../run/types';
+import { DEFAULT_NOTIFY_LEVEL, MAX_RUN_NOTIFICATIONS, NOTIFY_LEVELS } from './constants';
+import { getInboxGroup, groupInboxRuns, type GroupedRun } from './groups';
+import { INBOX_ROUTES } from './routes';
+import { notifyLevelsSchema } from './schemas';
+import { toReadKey } from './unread-runs';
+import type { Inbox, InboxGroup, NotifyLevel, NotifyLevels, RunNotification } from './types';
+
+export function getNotifyLevelLabel(level: NotifyLevel): string {
+  return match(level)
+    .with('failures_and_findings', () => 'Failures and findings')
+    .with('failures', () => 'Failures only')
+    .with('every_run', () => 'Every run')
+    .with('never', () => 'Never')
+    .exhaustive();
+}
+
+export function getNotifyLevelShortLabel(level: NotifyLevel): string {
+  return match(level)
+    .with('failures_and_findings', () => 'Failures + findings')
+    .with('failures', () => 'Failures only')
+    .with('every_run', () => 'Every run')
+    .with('never', () => 'Off')
+    .exhaustive();
+}
+
+// A routine that never notifies is left out, so only the routines that notify are kept.
+export function changeNotifyLevel(
+  levels: NotifyLevels,
+  routine: RoutineName,
+  level: NotifyLevel,
+): NotifyLevels {
+  const others = Object.entries(levels).filter(([name]) => name !== routine);
+  const kept = isMatching(DEFAULT_NOTIFY_LEVEL, level) ? others : [...others, [routine, level]];
+  return notifyLevelsSchema.parse(Object.fromEntries(kept));
+}
+
+// A renamed or deleted routine keeps its level in the file, but it can no longer notify.
+export function keepNotifyLevelsOf(levels: NotifyLevels, routines: RoutineName[]): NotifyLevels {
+  const names = new Set<string>(routines);
+  return notifyLevelsSchema.parse(
+    Object.fromEntries(Object.entries(levels).filter(([name]) => names.has(name))),
+  );
+}
+
+function checkIsRunNotified(run: GroupedRun, level: NotifyLevel): boolean {
+  const group = getInboxGroup(run);
+  return match(level)
+    .with('failures_and_findings', () => !isMatching('quiet', group))
+    .with('failures', () => isMatching('needs_look', group))
+    .with('every_run', () => true)
+    .with('never', () => false)
+    .exhaustive();
+}
+
+// Only runs that came into the inbox since the last look notify, so opening the dashboard is quiet.
+export function listRunsToNotify(previousRuns: RunRecord[], inbox: Inbox): RunRecord[] {
+  const previousKeys = new Set(previousRuns.map(toReadKey));
+  return inbox.runs.filter(
+    run =>
+      !previousKeys.has(toReadKey(run)) &&
+      checkIsRunNotified(run, inbox.notify[run.routine] ?? DEFAULT_NOTIFY_LEVEL),
+  );
+}
+
+function getRunNotificationTitle(run: RunRecord): string {
+  return match(getInboxGroup(run))
+    .with('needs_look', () => `${run.routine} needs a look`)
+    .with('findings', () => `${run.routine} has findings`)
+    .with('quiet', () => `${run.routine} has nothing to report`)
+    .exhaustive();
+}
+
+function getRunNotificationBody(run: RunRecord): string {
+  const summary = getRunSummary(run);
+  const status =
+    run.blockedActions.length === 0
+      ? getRunStatusLabel(run.status)
+      : `${getRunStatusLabel(run.status)}, ${getBlockedLabel(run.blockedActions.length)}`;
+  if (summary === '') return status;
+  return match(getInboxGroup(run))
+    .with('needs_look', () => `${status}: ${summary}`)
+    .otherwise(() => summary);
+}
+
+function countRunsInGroup(count: number, group: InboxGroup): string {
+  const isOne = count === 1;
+  return match(group)
+    .with('needs_look', () => `${count} ${isOne ? 'needs' : 'need'} a look`)
+    .with('findings', () => `${count} ${isOne ? 'has' : 'have'} findings`)
+    .with('quiet', () => `${count} ${isOne ? 'has' : 'have'} nothing to report`)
+    .exhaustive();
+}
+
+export function buildRunNotifications(runs: RunRecord[]): RunNotification[] {
+  if (runs.length <= MAX_RUN_NOTIFICATIONS) {
+    return runs.map(run => ({
+      title: getRunNotificationTitle(run),
+      body: getRunNotificationBody(run),
+      run,
+    }));
+  }
+  const counts = groupInboxRuns(runs).map(({ group, runs: grouped }) =>
+    countRunsInGroup(grouped.length, group),
+  );
+  return [{ title: `${runs.length} runs finished`, body: `${counts.join(', ')}.`, run: null }];
+}
+
+export interface NotifyLevelChoice {
+  level: NotifyLevel;
+}
+
+export function decideNotifyLevel(body: string): ApiError | NotifyLevelChoice {
+  const request = INBOX_ROUTES.setNotifyLevel.body.safeParse(parseJson(body));
+  if (!request.success) return toApiError(400, `level must be one of ${NOTIFY_LEVELS.join(', ')}`);
+  return request.data;
+}

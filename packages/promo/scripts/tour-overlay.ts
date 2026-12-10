@@ -4,9 +4,9 @@ export const TOUR_OVERLAY = `
   window.addEventListener('DOMContentLoaded', () => {
     const style = document.createElement('style');
     style.textContent = [
-      'section[aria-roledescription="carousel"] { display: none !important; }',
+      'section[aria-roledescription="carousel"], [data-slot="conveyor"] { display: none !important; }',
       '#tour-cursor { position: fixed; left: 0; top: 0; width: 22px; height: 22px; margin: -3px 0 0 -4px; pointer-events: none; z-index: 2147483647; transform-origin: 4px 3px; transition: scale 0.12s ease-out; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }',
-      '#tour-caption { position: fixed; left: 50%; bottom: 28px; translate: -50% 8px; opacity: 0; padding: 9px 18px; border-radius: 9999px; background: rgba(24, 24, 27, 0.92); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 32px -8px rgba(0, 0, 0, 0.7); color: #ececee; font: 500 17px/24px Geist, sans-serif; white-space: nowrap; pointer-events: none; z-index: 2147483646; transition: opacity 0.3s ease-out, translate 0.3s ease-out; }',
+      '#tour-caption { position: fixed; left: 50%; bottom: 28px; translate: -50% 8px; opacity: 0; padding: 9px 18px; border-radius: 9999px; background: rgba(24, 24, 27, 0.92); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 32px -8px rgba(0, 0, 0, 0.7); color: #ececee; font: 500 17px/24px 'Geist Variable', sans-serif; white-space: nowrap; pointer-events: none; z-index: 2147483646; transition: opacity 0.3s ease-out, translate 0.3s ease-out; }',
       '#tour-caption[data-visible] { opacity: 1; translate: -50% 0; }',
     ].join('\\n');
     document.head.append(style);

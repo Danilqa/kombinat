@@ -127,3 +127,53 @@ test.describe('on a phone', () => {
     ).toBeVisible();
   });
 });
+
+test('charts the numbers that the runs of a routine reported, and each run lists its own', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'night-agent-tasks', metrics: 'pullRequests, issuesFiled' });
+  kombinat.addRoutine({ name: 'release-notes' });
+  const latest = kombinat.addRun({
+    routine: 'night-agent-tasks',
+    startedAt: time.minutesAgo(5),
+    metrics: { pullRequests: 2, issuesFiled: 0 },
+  });
+  kombinat.addRun({
+    routine: 'night-agent-tasks',
+    startedAt: time.minutesAgo(DAY_MINUTES),
+    metrics: { pullRequests: 1 },
+  });
+  kombinat.addRun({
+    routine: 'night-agent-tasks',
+    startedAt: time.minutesAgo(8 * DAY_MINUTES),
+    metrics: { pullRequests: 2 },
+  });
+  kombinat.addRun({ routine: 'release-notes', startedAt: time.minutesAgo(3) });
+  const metricCard = (name: string) =>
+    page
+      .locator('[data-slot="card"]')
+      .filter({ has: page.getByRole('heading', { name, level: 3 }) });
+
+  await page.goto('/insights');
+  await expect(metricCard('Pull requests')).toMatchAriaSnapshot(`
+    - heading "Pull requests" [level=3]
+    - link "night-agent-tasks"
+    - text: 3 +50% vs prior 7 days
+  `);
+  await expect(metricCard('Issues filed')).toContainText('None in prior 7 days');
+
+  await page.goto(`/runs/night-agent-tasks/${latest.id}`);
+  await expect(page.getByRole('main')).toMatchAriaSnapshot(`
+    - heading "Metrics" [level=2]
+    - term: Pull requests
+    - definition: "2"
+    - term: Issues filed
+    - definition: "0"
+  `);
+
+  await page.goto('/routines/night-agent-tasks');
+  await expect(metricCard('Pull requests')).toContainText('3+50% vs prior 7 days');
+  await expect(metricCard('Issues filed')).toContainText('0None in prior 7 days');
+});

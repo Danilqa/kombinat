@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '../button';
+import { Icon } from '../icon';
 import * as Collapsible from './collapsible';
 import { ChevronDown } from 'lucide-react';
+import { Box } from '../primitives';
 
 const meta = {
   title: 'Components/Collapsible',
@@ -23,18 +25,18 @@ export const Default: Story = {
       <Collapsible.Trigger asChild>
         <Button variant="tertiary" size="small" className="group">
           Show the steps
-          <ChevronDown
-            aria-hidden="true"
+          <Icon
+            icon={ChevronDown}
             className="transition-transform group-data-[state=open]:rotate-180"
           />
         </Button>
       </Collapsible.Trigger>
       <Collapsible.Content>
-        <ol className="mt-2 list-decimal space-y-1 pl-8 text-body text-fg-prose">
-          <li>Read the merged pull requests</li>
-          <li>Group them by area</li>
-          <li>Post the summary</li>
-        </ol>
+        <Box as="ol" variant="body" tone="prose" className="mt-2 list-decimal space-y-1 pl-8">
+          <Box as="li">Read the merged pull requests</Box>
+          <Box as="li">Group them by area</Box>
+          <Box as="li">Post the summary</Box>
+        </Box>
       </Collapsible.Content>
     </Collapsible.Root>
   ),

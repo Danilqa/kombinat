@@ -32,10 +32,9 @@ function useIsAfterFirstPaint(): boolean {
 
 interface SlidingPillProps {
   activeSelector: string;
-  className?: string;
 }
 
-export function SlidingPill({ activeSelector, className }: SlidingPillProps) {
+export function SlidingPill({ activeSelector }: SlidingPillProps) {
   const pillRef = useRef<HTMLSpanElement>(null);
   const [box, setBox] = useState<PillBox>({ x: 0, y: 0, width: 0, height: 0, isVisible: false });
   const isAfterFirstPaint = useIsAfterFirstPaint();
@@ -87,18 +86,40 @@ export function SlidingPill({ activeSelector, className }: SlidingPillProps) {
     };
   }, [activeSelector]);
 
+  const radius = box.height / 2;
+  const movingPartClassName = cn(
+    'absolute inset-y-0 left-0 bg-overlay will-change-transform',
+    isAfterFirstPaint && 'transition-transform duration-lg ease-out-quint',
+  );
   return (
     <span
       ref={pillRef}
       aria-hidden="true"
       className={cn(
-        'pointer-events-none absolute top-0 left-0 rounded-full bg-overlay',
-        isAfterFirstPaint &&
-          'transition-[translate,width,height,opacity] duration-300 ease-out-quint',
+        'pointer-events-none absolute top-0 left-0 will-change-transform',
+        isAfterFirstPaint && 'transition-[transform,opacity] duration-lg ease-out-quint',
         !box.isVisible && 'opacity-0',
-        className,
       )}
-      style={{ width: box.width, height: box.height, translate: `${box.x}px ${box.y}px` }}
-    />
+      style={{
+        width: box.width,
+        height: box.height,
+        transform: `translate(${box.x}px, ${box.y}px)`,
+      }}
+    >
+      <span
+        className="absolute inset-y-0 left-0 rounded-l-full bg-overlay"
+        style={{ width: radius + 1 }}
+      />
+      <span
+        className={cn(movingPartClassName, 'w-px origin-left')}
+        style={{
+          transform: `translateX(${radius}px) scaleX(${Math.max(box.width - box.height, 0)})`,
+        }}
+      />
+      <span
+        className={cn(movingPartClassName, 'rounded-r-full')}
+        style={{ width: radius + 1, transform: `translateX(${box.width - radius - 1}px)` }}
+      />
+    </span>
   );
 }

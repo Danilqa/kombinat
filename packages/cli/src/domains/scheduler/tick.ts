@@ -1,11 +1,12 @@
 import { isMatching, match, P } from 'ts-pattern';
 
 import type { AccountName } from 'domains/agent/ids';
-import { getCurrentUsageLimits } from 'domains/daemon/utils';
+import { getCurrentUsageLimits } from 'domains/agent/plan-usage';
 import type { RoutineName } from 'domains/routine/ids';
-import { listChainLoops } from 'domains/routine/utils';
+import { listChainLoops } from 'domains/routine/chain';
+import { checkHasWebhookOrPoll } from 'domains/routine/utils';
+import { checkIsRunAtWork } from 'domains/run/status';
 import type { QueuedRun, RunRecord } from 'domains/run/types';
-import { checkIsRunAtWork } from 'domains/run/utils';
 import type {
   OneTimeRun,
   SchedulerRoutineState,
@@ -15,6 +16,7 @@ import type {
 import { getSkipReasonLabel } from 'domains/scheduler/utils';
 import { cronRunsBetween } from 'utils/cron';
 import { getErrorMessage } from 'utils/error';
+import { DAY_MS, MINUTE_MS } from 'utils/date-time';
 
 import { config } from '../../config';
 import { readPlanUsage } from '../agent/storage';
@@ -32,6 +34,7 @@ import { dropQueuedRun, readQueuedRuns, writeQueuedRuns } from '../run/queued-ru
 import type { RunOptions } from '../run/runner';
 import { getRunningRuns, listRuns } from '../run/storage';
 import { checkIsWaitOver, requestWaitAction } from '../run/usage-limit';
+import { checkIsPollDue, runPoll } from '../webhook/poll';
 import { listQueuedRoutines, takeQueuedWebhook } from '../webhook/queue';
 import { startWebhook } from '../webhook/start';
 import { findChainStart } from './chain';
@@ -79,7 +82,7 @@ function addSkip(
 }
 
 function checkIsLate(scheduledFor: Date, now: Date): boolean {
-  return now.getTime() - scheduledFor.getTime() > 2 * config.tickSeconds * 1000 + 60_000;
+  return now.getTime() - scheduledFor.getTime() > 2 * config.tickSeconds * 1000 + MINUTE_MS;
 }
 
 function markScheduled(state: SchedulerState, routine: Routine, scheduledFor: Date): void {
@@ -188,6 +191,8 @@ interface TickResult {
   skipped: string[];
   // Each resolves to the log line of a check that ends after the tick.
   checks: Promise<string>[];
+  // Each resolves to the log line of a poll that ends after the tick, null when it found nothing new.
+  polls: Promise<string | null>[];
 }
 
 interface CheckSkip {
@@ -234,7 +239,8 @@ export function tick(now = new Date()): TickResult {
   const continued: RoutineName[] = [];
   const skipped: string[] = [];
   const checks: Promise<string>[] = [];
-  const floor = new Date(now.getTime() - config.catchUpWindowDays * 86_400_000);
+  const polls: Promise<string | null>[] = [];
+  const floor = new Date(now.getTime() - config.catchUpWindowDays * DAY_MS);
   const lastTick = new Date(state.lastTickAt);
   const routines = loadRoutines();
   const runningRuns = getRunningRuns();
@@ -389,7 +395,7 @@ export function tick(now = new Date()): TickResult {
   // After the schedules, so the queue never makes one skip.
   for (const name of listQueuedRoutines()) {
     const routine = routines.find(candidate => candidate.name === name);
-    if (routine === undefined || !routine.enabled || !routine.webhook) continue;
+    if (routine === undefined || !routine.enabled || !checkHasWebhookOrPoll(routine)) continue;
     if (runningNames.has(name) || runningCount >= config.maxConcurrentRuns) continue;
     const queued = takeQueuedWebhook(name);
     if (queued === null) continue;
@@ -399,16 +405,28 @@ export function tick(now = new Date()): TickResult {
     started.push(name);
   }
 
+  // A poll takes no slot: it starts no agent, and what it finds waits in the queue.
+  for (const routine of routines) {
+    const { name, poll } = routine;
+    if (poll === null || !routine.enabled || !checkIsPollDue(routine, now)) continue;
+    polls.push(
+      runPoll(routine, poll, now).catch(
+        (err: unknown) => `poll of ${name} failed: ${getErrorMessage(err)}`,
+      ),
+    );
+  }
+
   state.lastTickAt = now.toISOString();
   writeSchedulerState(state);
-  return { started, continued, skipped, checks };
+  return { started, continued, skipped, checks, polls };
 }
 
 export function startSchedulerLoop(log: (line: string) => void): () => void {
   const run = () => {
     try {
-      const { started, continued, skipped, checks } = tick();
+      const { started, continued, skipped, checks, polls } = tick();
       for (const check of checks) void check.then(log);
+      for (const poll of polls) void poll.then(line => line !== null && log(line));
       for (const name of started) log(`started ${name}`);
       for (const name of continued) log(`continued ${name}`);
       for (const name of skipped) log(`skipped ${name}`);

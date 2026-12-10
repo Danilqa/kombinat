@@ -1,9 +1,11 @@
-import type { RoutineName, RoutineTemplateId } from 'domains/routine/ids';
+import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
+import type { RoutineTemplateId } from 'domains/template/ids';
 
 export const ROUTINES_PATH = '/';
 export const ROUTINE_PATH = '/routines/:name';
-export const ROUTINE_RUN_PATH = '/routines/:name/run';
+export const ROUTINE_PATH_PREFIX = '/routines/';
+export const CHANGE_PROMPT_PATH = '/routines/:name/run';
 // Not under /routines, where a routine named templates would hide the page.
 export const TEMPLATES_PATH = '/templates';
 export const TEMPLATE_PATH = '/templates/:id';
@@ -14,11 +16,15 @@ export const INBOX_PATH = '/inbox';
 export const INSIGHTS_PATH = '/insights';
 export const RUN_PATH = '/runs/:routine/:id';
 
-export function getRoutinePath(name: RoutineName): string {
-  return `/routines/${encodeURIComponent(name)}`;
+export function getGroupPath(group: string): string {
+  return `${ROUTINES_PATH}?group=${encodeURIComponent(group)}`;
 }
 
-export function getRoutineRunPath(name: RoutineName): string {
+export function getRoutinePath(name: RoutineName): string {
+  return `${ROUTINE_PATH_PREFIX}${encodeURIComponent(name)}`;
+}
+
+export function getChangePromptPath(name: RoutineName): string {
   return `${getRoutinePath(name)}/run`;
 }
 

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Card } from '../card';
 import * as SectionHeader from './section-header';
+import { Box, Text } from '../primitives';
 
 const meta = {
   title: 'Components/SectionHeader',
@@ -17,11 +18,13 @@ export const Default: Story = {};
 
 export const WithContent: Story = {
   render: args => (
-    <section className="max-w-xl">
+    <Box as="section" className="max-w-xl">
       <SectionHeader.Root {...args} />
-      <Card.Root className="p-4 text-body text-fg-prose">
-        The header sticks while its section scrolls.
+      <Card.Root padding="small">
+        <Text as="p" variant="body" tone="prose">
+          The header sticks while its section scrolls.
+        </Text>
       </Card.Root>
-    </section>
+    </Box>
   ),
 };

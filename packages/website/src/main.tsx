@@ -1,9 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from 'web-app/app';
-import { CHANGELOG_PATH } from './constants';
+import { CHANGELOG_URL, GITHUB_REPO_URL } from 'domains/release/constants';
+import { AppFooter } from 'web-app/layout';
+import { CHANGELOG_PATH, DESIGN_SYSTEM_URL } from './constants';
 import { installDemoApi } from './demo-api/install';
-import { SiteFooter, StarBar, WelcomeBanner } from './layout';
+import { StarBar, WelcomeBanner } from './layout';
 import { ChangelogPage } from './pages/changelog';
 import './index.css';
 
@@ -17,10 +19,18 @@ createRoot(rootElement).render(
     <App
       customization={{
         announcement: <StarBar />,
-        banner: <WelcomeBanner />,
-        footer: <SiteFooter />,
+        footer: (
+          <AppFooter
+            owner="Daniil Sitdikov"
+            links={[
+              { label: 'Changelog', href: CHANGELOG_URL },
+              { label: 'Design system', href: DESIGN_SYSTEM_URL },
+              { label: 'GitHub', href: GITHUB_REPO_URL },
+            ]}
+          />
+        ),
         routes: [{ path: CHANGELOG_PATH, element: <ChangelogPage /> }],
-        routinesTitle: 'Demo routines',
+        pages: { routines: { title: 'Demo routines', banner: <WelcomeBanner /> } },
       }}
     />
   </StrictMode>,

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from 'design-system';
+import { Box } from 'design-system/primitives';
 import bolt from './drawings/mark-bolt.svg';
 import burst from './drawings/mark-burst.svg';
 import sparks from './drawings/mark-sparks.svg';
@@ -31,19 +32,19 @@ interface PanelSceneProps {
 // The workers stand around the panel from the two-column layout up, where it has room beside it.
 function PanelScene({ className, behind, inFront, children }: PanelSceneProps) {
   return (
-    <div className={className}>
-      <div className="relative">
-        <div aria-hidden="true" className="pointer-events-none max-lg:hidden">
+    <Box className={className}>
+      <Box className="relative">
+        <Box aria-hidden="true" className="pointer-events-none max-lg:hidden">
           {behind}
-        </div>
+        </Box>
         {children}
         {inFront && (
-          <div aria-hidden="true" className="pointer-events-none max-lg:hidden">
+          <Box aria-hidden="true" className="pointer-events-none max-lg:hidden">
             {inFront}
-          </div>
+          </Box>
         )}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }
 
@@ -53,7 +54,7 @@ interface AboveTopEdgeProps {
 
 // Ends at the top edge of the panel and cuts the workers there, so they stand behind it.
 function AboveTopEdge({ children }: AboveTopEdgeProps) {
-  return <div className="absolute inset-x-0 bottom-full h-20 overflow-hidden">{children}</div>;
+  return <Box className="absolute inset-x-0 bottom-full h-20 overflow-hidden">{children}</Box>;
 }
 
 interface FromBottomLeftCornerProps {
@@ -63,9 +64,9 @@ interface FromBottomLeftCornerProps {
 // Its top left corner is the bottom left corner of the panel, whatever the height of the panel.
 function FromBottomLeftCorner({ children }: FromBottomLeftCornerProps) {
   return (
-    <div className={cn('absolute bottom-0 left-0', HIDDEN_WITHOUT_ROOM_BESIDE_PANEL_CLASS)}>
+    <Box className={cn('absolute bottom-0 left-0', HIDDEN_WITHOUT_ROOM_BESIDE_PANEL_CLASS)}>
       {children}
-    </div>
+    </Box>
   );
 }
 
@@ -97,7 +98,7 @@ export function HidingWorkers({ children }: HidingWorkersProps) {
               className="bottom-4 left-76.5"
             />
           </AboveTopEdge>
-          <div
+          <Box
             className={cn(
               'absolute -bottom-10 -left-40 h-75 w-70',
               HIDDEN_WITHOUT_ROOM_BESIDE_PANEL_CLASS,
@@ -113,7 +114,7 @@ export function HidingWorkers({ children }: HidingWorkersProps) {
               tilt={-13}
               className="top-50.25 left-33.5"
             />
-          </div>
+          </Box>
         </>
       }
       inFront={
@@ -153,11 +154,11 @@ export function AlertedWorker({ children }: AlertedWorkerProps) {
       inFront={
         <>
           <Hand delay={0} className="-top-0.75 left-33" />
-          <div className={HIDDEN_WITHOUT_ROOM_BESIDE_PANEL_CLASS}>
+          <Box className={HIDDEN_WITHOUT_ROOM_BESIDE_PANEL_CLASS}>
             <Mark drawing={bolt} delay={150} className="top-6.5 -left-11.5 w-16 -rotate-14" />
             <Mark drawing={burst} delay={250} className="top-23 -left-21 w-13.5 rotate-8" />
             <Mark drawing={sparks} delay={350} className="top-39.5 -left-10.5 w-14.5 -rotate-70" />
-          </div>
+          </Box>
         </>
       }
     >
@@ -261,7 +262,7 @@ interface PhoneSceneProps {
 // The scene keeps its height free under the text and reaches the edges through the card's padding.
 function PhoneScene({ className, children }: PhoneSceneProps) {
   return (
-    <div
+    <Box
       aria-hidden="true"
       className={cn(
         'pointer-events-none relative -mx-5 mt-auto -mb-5 self-stretch sm:hidden',
@@ -269,7 +270,7 @@ function PhoneScene({ className, children }: PhoneSceneProps) {
       )}
     >
       {children}
-    </div>
+    </Box>
   );
 }
 

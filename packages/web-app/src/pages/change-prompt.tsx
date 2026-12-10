@@ -1,10 +1,19 @@
 import { useState, type SubmitEvent } from 'react';
-import { Loader, Play, RotateCcw } from 'lucide-react';
-import { useLocation, useNavigate, useParams } from 'react-router';
-import { Button, ErrorState, LoadingState, PageHeader } from 'design-system';
+import { RotateCcw } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router';
+import {
+  Button,
+  ErrorState,
+  InlineError,
+  LoadingState,
+  PageHeader,
+  PromptEditor,
+} from 'design-system';
+import { Text, Box, HStack } from 'design-system/primitives';
 import { routineNameSchema } from 'domains/routine/ids';
-import { PromptEditor } from '@web-app/domains/routine/components';
+import { RunButton } from '@web-app/domains/routine/components';
 import { useRoutine, useStartRoutineRunWithPrompt } from '@web-app/domains/routine/queries';
+import { useNavigateBack } from '@web-app/hooks';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH, getRoutinePath, getRunPath } from '@web-app/paths';
 
@@ -13,7 +22,6 @@ const FORM_ID = 'change-prompt';
 export function ChangePromptPage() {
   const name = routineNameSchema.parse(useParams<'name'>().name ?? '');
   const navigate = useNavigate();
-  const location = useLocation();
   const [changedPrompt, setChangedPrompt] = useState<string | null>(null);
   const { data, error, isPending } = useRoutine(name, { isPolling: true });
   const startRun = useStartRoutineRunWithPrompt(
@@ -29,13 +37,10 @@ export function ChangePromptPage() {
   }
 
   // Back to the page it was opened from, or to the routine when the page was opened by its URL.
-  function cancel() {
-    if (location.key === 'default') void navigate(getRoutinePath(name));
-    else void navigate(-1);
-  }
+  const cancel = useNavigateBack(getRoutinePath(name));
 
   return (
-    <div>
+    <Box>
       <DocumentTitle title={`Change prompt of ${name}`} />
       <Breadcrumbs
         crumbs={[
@@ -44,16 +49,8 @@ export function ChangePromptPage() {
         ]}
         aside={
           data && (
-            <div className="flex min-w-0 items-center gap-2">
-              {startRun.error && (
-                <span
-                  role="alert"
-                  className="max-w-56 animate-in truncate text-body-sm text-negative duration-200 fade-in slide-in-from-right-1"
-                  title={startRun.error.message}
-                >
-                  {startRun.error.message}
-                </span>
-              )}
+            <HStack align="center" gap="2" className="min-w-0">
+              {startRun.error && <InlineError message={startRun.error.message} />}
               {isChanged && (
                 <Button
                   type="button"
@@ -68,47 +65,41 @@ export function ChangePromptPage() {
               <Button type="button" variant="tertiary" size="small" onClick={cancel}>
                 Cancel
               </Button>
-              <Button
+              <RunButton
                 type="submit"
                 form={FORM_ID}
-                size="small"
+                label="Run"
+                isRunning={data.running}
+                isPending={startRun.isPending}
                 aria-disabled={isUnavailable || undefined}
-              >
-                {startRun.isPending || data.running ? (
-                  <Loader aria-hidden="true" className="size-3.5 spin-in-place" />
-                ) : (
-                  <Play
-                    aria-hidden="true"
-                    className="size-3.5 fill-current transition-transform duration-200 ease-out-quint group-hover/button:translate-x-0.5"
-                  />
-                )}
-                {data.running ? 'Running' : 'Run'}
-              </Button>
-            </div>
+              />
+            </HStack>
           )
         }
       />
-      <header className="mb-6 space-y-1">
+      <Box as="header" className="mb-6 space-y-1">
         <PageHeader.Title>Change prompt and run</PageHeader.Title>
-        <p className="max-w-3xl text-body text-fg-secondary">
+        <Text as="p" variant="body" tone="secondary" className="max-w-3xl">
           The prompt below runs once. The routine file stays as it is.
-        </p>
-      </header>
+        </Text>
+      </Box>
       {error && <ErrorState message={error.message} />}
       {isPending && <LoadingState />}
       {data && (
-        <form id={FORM_ID} onSubmit={submit}>
+        <Box as="form" id={FORM_ID} onSubmit={submit}>
           <PromptEditor
             value={prompt}
+            label="Prompt"
+            submitLabel="run"
             onChange={setChangedPrompt}
             footer={
-              <span className="min-w-0 truncate">
+              <Text className="min-w-0 truncate">
                 {isChanged ? 'Changed for this run' : data.file}
-              </span>
+              </Text>
             }
           />
-        </form>
+        </Box>
       )}
-    </div>
+    </Box>
   );
 }

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge, type BadgeVariant } from '../badge';
 import * as Table from './table';
 import { useState } from 'react';
+import { Text, Box } from '../primitives';
 
 interface Run {
   id: number;
@@ -35,12 +36,18 @@ function buildRuns(count: number): Run[] {
 function RunCells({ run }: RunCellsProps) {
   return (
     <>
-      <Table.Cell className="font-mono text-body-sm text-fg-muted">#{run.id}</Table.Cell>
+      <Table.Cell>
+        <Text font="mono" variant="body-sm" tone="muted">
+          #{run.id}
+        </Text>
+      </Table.Cell>
       <Table.Cell>{run.routine}</Table.Cell>
       <Table.Cell>
         <Badge variant={run.variant}>{run.status}</Badge>
       </Table.Cell>
-      <Table.Cell className="text-right text-fg-secondary">{run.duration}</Table.Cell>
+      <Table.Cell align="end" tone="secondary">
+        {run.duration}
+      </Table.Cell>
     </>
   );
 }
@@ -69,14 +76,14 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: args => (
-    <div className="rounded-xl border border-line bg-surface">
+    <Box radius="xl" borderSide="all" border="default" surface="surface">
       <Table.Root {...args}>
         <Table.Header>
           <Table.Row>
             <Table.Head className="w-20">Run</Table.Head>
             <Table.Head>Routine</Table.Head>
             <Table.Head>Status</Table.Head>
-            <Table.Head className="text-right">Duration</Table.Head>
+            <Table.Head align="end">Duration</Table.Head>
           </Table.Row>
         </Table.Header>
         <Table.Body>
@@ -89,12 +96,12 @@ export const Default: Story = {
         <Table.Footer>
           <Table.Row>
             <Table.Cell colSpan={3}>6 runs</Table.Cell>
-            <Table.Cell className="text-right">14m 30s</Table.Cell>
+            <Table.Cell align="end">14m 30s</Table.Cell>
           </Table.Row>
         </Table.Footer>
         <Table.Caption>The last runs of every routine</Table.Caption>
       </Table.Root>
-    </div>
+    </Box>
   ),
 };
 
@@ -105,16 +112,20 @@ const ALL_RUNS = buildRuns(TOTAL_RUNS);
 function VirtualTableDemo() {
   const [count, setCount] = useState(PAGE_SIZE);
   return (
-    <div className="rounded-xl border border-line bg-surface">
+    <Box radius="xl" borderSide="all" border="default" surface="surface">
       <Table.VirtualRoot
         data={ALL_RUNS.slice(0, count)}
         totalCount={TOTAL_RUNS}
         header={
           <Table.Row>
-            <Table.Head className="w-[15%]">Run</Table.Head>
-            <Table.Head className="w-[40%]">Routine</Table.Head>
-            <Table.Head className="w-[25%]">Status</Table.Head>
-            <Table.Head className="w-[20%] text-right">Duration</Table.Head>
+            <Table.Head width="15%">Run</Table.Head>
+            <Table.Head width="40%">Routine</Table.Head>
+            <Table.Head width="25%" phoneWidth="20%">
+              Status
+            </Table.Head>
+            <Table.Head align="end" width="20%" phoneWidth="25%">
+              Duration
+            </Table.Head>
           </Table.Row>
         }
         computeItemKey={run => run.id}
@@ -122,10 +133,41 @@ function VirtualTableDemo() {
         getRowProps={() => ({})}
         onEndReached={() => setCount(current => Math.min(current + PAGE_SIZE, TOTAL_RUNS))}
       />
-    </div>
+    </Box>
   );
 }
 
 export const Virtual: Story = {
   render: () => <VirtualTableDemo />,
+};
+
+export const CellVariants: Story = {
+  render: () => (
+    <Box radius="xl" borderSide="all" border="default" surface="surface">
+      <Table.Root>
+        <Table.Header>
+          <Table.Row>
+            <Table.Head>tone=&quot;default&quot;</Table.Head>
+            <Table.Head>tone=&quot;secondary&quot;</Table.Head>
+            <Table.Head>tone=&quot;negative&quot;</Table.Head>
+            <Table.Head align="end">align=&quot;end&quot;</Table.Head>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row>
+            <Table.Cell>weekly-report</Table.Cell>
+            <Table.Cell tone="secondary">Scheduled</Table.Cell>
+            <Table.Cell tone="negative">2 failed</Table.Cell>
+            <Table.Cell align="end">14m 30s</Table.Cell>
+          </Table.Row>
+          <Table.Row onClick={() => undefined}>
+            <Table.Cell>A row with onClick</Table.Cell>
+            <Table.Cell tone="secondary">gets the pointer</Table.Cell>
+            <Table.Cell tone="negative">0 failed</Table.Cell>
+            <Table.Cell align="end">2m 05s</Table.Cell>
+          </Table.Row>
+        </Table.Body>
+      </Table.Root>
+    </Box>
+  ),
 };
