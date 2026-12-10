@@ -411,6 +411,11 @@
   top: var(--app-header-height, 0px);
 }
 
+@utility h-reading-rail {
+  --rail-headers: calc(var(--app-header-height, 0px) + var(--page-header-height, 0px));
+  height: max(calc(86dvh - 2 * var(--rail-headers)), min(100dvh - var(--rail-headers), 24rem));
+}
+
 @utility pt-safe {
   padding-top: env(safe-area-inset-top);
 }
@@ -474,8 +479,32 @@
   grid-template-columns: minmax(0, 1fr) 20rem;
 }
 
-@utility grid-cols-label-main {
-  grid-template-columns: 10rem minmax(0, 1fr);
+@utility grid-cols-rail-main {
+  grid-template-columns: 15rem minmax(0, 1fr);
+}
+
+@utility wheel-nav {
+  --wheel-pitch: 29px;
+  --wheel-gap: 21px;
+  height: min(100%, calc((var(--wheel-pitch) * 6 + var(--wheel-gap)) * 2));
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 83%) 37.18%,
+    #000 46.28%,
+    #000 53.72%,
+    rgb(0 0 0 / 83%) 62.82%,
+    transparent
+  );
+}
+
+@utility wheel-nav-offset {
+  transform: translateY(
+    calc(
+      var(--wheel-offset, 0) * var(--wheel-pitch) + clamp(-1, var(--wheel-offset, 0), 1) *
+        var(--wheel-gap)
+    )
+  );
 }
 
 @utility align-icon {

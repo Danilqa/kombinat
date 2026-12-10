@@ -12,7 +12,7 @@ Kombinat runs routines, markdown files in `routines/`, with AI agents on a sched
 | `website`       | Demo of the browser dashboard with sample data, deployed to GitHub Pages at https://kombinat.tech/                                                                                   |
 | `domains`       | Shared domain layer in pure TypeScript: schemas, types, requests, labels and mocks, see [its README](packages/domains/README.md)                                                     |
 | `design-system` | Tailwind tokens and styles, and the components that know no domain: shadcn/radix and generic layout pieces, with their Storybook at https://kombinat.tech/design-system/             |
-| `utils`         | Every helper that knows no business, whoever uses it: api, route, response, error, date-time, number-format, cron, search, json and markdown                                         |
+| `utils`         | Every helper that knows no business, whoever uses it: api, route, response, error, date-time, number-format, cron, search, json, markdown and scroll-spy                             |
 | `e2e`           | Playwright config and fixtures. The specs live in `web-app` as `*.e2e.ts`, next to the page or component they cover. `visual/` holds the screenshot tests                            |
 | `promo`         | Source of the promo video and the README's dashboard GIF: scenes drawn with React, tours of the website and the scripts that record them, see [its README](packages/promo/README.md) |
 | `skills`        | The `kombinat` plugin for Claude Code, with the skills that teach an agent to work with Kombinat, see [its README](packages/skills/README.md)                                        |
@@ -56,7 +56,7 @@ architecture.js                   The map of the repo: the package order, the to
 architecture.test.js              Checks every import under packages/, resolved to the file it reaches, and the size of each web-app domain against that map.
 knip.json                         The entry files of each package, from which `pnpm knip` finds the files, exports and dependencies that nothing uses.
 packages/
-  utils/                          Pure TypeScript that knows no business: api.ts, route.ts, response.ts, error.ts, date-time.ts, number-format.ts, cron.ts, search.ts, json.ts, markdown.ts.
+  utils/                          Pure TypeScript that knows no business: api.ts, route.ts, response.ts, error.ts, date-time.ts, number-format.ts, cron.ts, search.ts, json.ts, markdown.ts, scroll-spy.ts.
   design-system/                  UI that knows no domain.
     index.ts                      Re-exports every component, hooks/, environment.ts and utils.ts. Other packages import `design-system`.
     utils.ts                      The class engine: `tv`, `cn` and the merge config they share.

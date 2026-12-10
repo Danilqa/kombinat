@@ -4,6 +4,7 @@ export * from './use-height-property';
 export * from './use-is-phone';
 export * from './use-live-value';
 export * from './use-now';
+export * from './use-scroll-spy';
 export * from './use-stick-to-bottom';
 export * from './use-stored-boolean';
 export * from './use-text-search';
