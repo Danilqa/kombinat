@@ -10,12 +10,19 @@ interface ApiOptions {
   baseUrl?: string;
   timeoutMs?: number;
   networkErrorMessage?: string;
+  headers?: Record<string, string>;
 }
 
-export function createApi({ baseUrl, timeoutMs, networkErrorMessage }: ApiOptions = {}): Api {
+export function createApi({
+  baseUrl,
+  timeoutMs,
+  networkErrorMessage,
+  headers,
+}: ApiOptions = {}): Api {
   return ky.create({
     // Not ky's baseUrl, which drops a path in the base URL when a request path starts with a slash.
     prefix: baseUrl,
+    headers,
     // ky retries a failed GET twice by default. A failure reaches the caller at once.
     retry: 0,
     // ky gives up after 10 seconds by default, which the first GET /api/releases can take.
