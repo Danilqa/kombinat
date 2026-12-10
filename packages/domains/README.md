@@ -475,5 +475,5 @@ Other packages import them per file, such as `domains/run/schemas`. Inside this 
 ## Rules
 
 - No request handling, no `node:*` outside `*.test.ts`, no env and no cli config: the daemon, the TUI and the web app all run this code.
-- No React, React Query, lucide-react or `design-system`, because cli and tui import this code. A component that knows a domain lives in `packages/web-app/src/domains/<domain>`, and its hooks in `queries.ts` there.
+- No React, React Query, lucide-react or `design-system`, because cli and tui import this code. A component that knows a domain lives in the `components/` of `packages/web-app/src/domains/<domain>`, and its hooks in `queries.ts` there.
 - Every pure rule and label of a domain lives here, whoever uses it, in `utils.ts` or the file of its concept. The daemon halves hold what needs node, files, processes or config. Each renderer keeps its own icons and colours.

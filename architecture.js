@@ -124,7 +124,7 @@ export const PACKAGE_LAYERS = [
       'hooks/': ['index.ts'],
       'layout/': ['index.ts'],
       'pages/': ['index.ts'],
-      'domains/*/': ['components.ts', 'queries.ts', 'use-*.ts'],
+      'domains/*/': ['components/index.ts', 'hooks/index.ts', 'queries.ts'],
     },
     layers: [
       { name: 'main.tsx', files: ['main.tsx', 'pwa.e2e.ts'], neverImports: [] },
@@ -181,7 +181,7 @@ export const PACKAGE_LAYERS = [
     hasRelativeImportsOnly: true,
     enteredThrough: {
       'layout/': ['index.ts'],
-      'domains/*/': ['components.ts', 'queries.ts', 'use-*.ts'],
+      'domains/*/': ['components/index.ts', 'hooks/index.ts', 'queries.ts'],
     },
     layers: [
       { name: 'main.tsx', files: ['main.tsx'], neverImports: [] },
