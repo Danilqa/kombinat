@@ -4,6 +4,7 @@ import { WEBSITE_URL } from './servers';
 
 const PAGES = [
   '/',
+  '/flows',
   '/routines/pr-review-sweep',
   '/runs',
   '/runs/pr-review-sweep/lava-0915-09122026',

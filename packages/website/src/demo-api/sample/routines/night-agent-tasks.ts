@@ -2,7 +2,7 @@ import { routineNameSchema } from 'domains/routine/ids';
 
 import { REPO, OPUS, SONNET } from '../shared';
 import { bash, edit, hook, init, modelFallback, read, text, type TranscriptStep } from '../steps';
-import type { DemoRoutine } from '../types';
+import type { DemoOutcome, DemoRoutine } from '../types';
 
 const AGENT_QUEUE_COMMAND =
   "gh issue list --label agent --state open --json number,title --jq 'sort_by(.number)'";
@@ -66,6 +66,62 @@ const nightAgentSteps: TranscriptStep[] = [
   ),
 ];
 
+interface IdeaBuild {
+  id: string;
+  minutes: number;
+  costUsd: number;
+  numTurns: number;
+  plan: string;
+  branch: string;
+  file: string;
+  code: string;
+  oldLine: string;
+  newLine: string;
+  title: string;
+  pullRequest: number;
+  resultText: string;
+}
+
+function toBuiltOutcome({
+  id,
+  minutes,
+  costUsd,
+  numTurns,
+  resultText,
+  ...build
+}: IdeaBuild): DemoOutcome {
+  const file = `${REPO}/src/invoices/${build.file}`;
+  return {
+    id,
+    weight: 0,
+    status: 'succeeded',
+    minutes,
+    costUsd,
+    numTurns,
+    resultText,
+    steps: [
+      hook('git switch main && git pull --ff-only', 0, 'Already up to date.'),
+      init({ model: OPUS, cwd: REPO, toolCount: 32, permissionMode: 'bypassPermissions' }),
+      text(build.plan),
+      bash(`git switch -c ${build.branch}`, `Switched to a new branch '${build.branch}'`),
+      read(file, build.code),
+      edit(file, build.oldLine, build.newLine),
+      bash(
+        'pnpm typecheck && pnpm lint && pnpm test',
+        ` Test Files  40 passed (40)
+  Tests  221 passed (221)`,
+      ),
+      bash(
+        `gh pr create --draft --title "${build.title}" --body-file /tmp/pr-${build.branch.replace('agent/', '')}.md`,
+        `https://github.com/acme/web/pull/${build.pullRequest}`,
+      ),
+    ],
+  };
+}
+
+const DOWNLOAD_ITEM = '<MenuItem onSelect={() => download(invoice)}>Download PDF</MenuItem>';
+const EXPORT_ACTION = '<BulkAction onSelect={() => exportCsv(selected)}>Export</BulkAction>';
+
 export const nightAgentTasks: DemoRoutine = {
   name: routineNameSchema.parse('night-agent-tasks'),
   description: 'Works through the issues labelled agent while I sleep',
@@ -78,6 +134,9 @@ export const nightAgentTasks: DemoRoutine = {
   permissionMode: 'bypassPermissions',
   command: null,
   cwd: REPO,
+  startsAfter: routineNameSchema.parse('product-discovery'),
+  startsWhen: 'has-findings',
+  approval: true,
   timeoutMinutes: 240,
   retries: 2,
   maxBudgetUsd: 5,
@@ -86,7 +145,9 @@ export const nightAgentTasks: DemoRoutine = {
 
 For each one, create a branch, implement it, add or update tests, and run \`pnpm typecheck\`, \`pnpm lint\` and \`pnpm test\`. Open a draft pull request that links the issue and explains the change. If the issue is unclear or needs a product decision, leave a question on it and move on.
 
-Never merge, and keep one issue per branch.`,
+Never merge, and keep one issue per branch.
+
+When the run starts from an approved product idea, build only the smallest version that the idea describes, in one draft pull request, and leave the queue for the next night.`,
   runModel: OPUS,
   outcomes: [
     {
@@ -108,17 +169,6 @@ Never merge, and keep one issue per branch.`,
       numTurns: 61,
       resultText: OPENED_RESULT,
       retry: { error: STREAM_IDLE_ERROR, afterStep: 9 },
-      steps: nightAgentSteps,
-    },
-    {
-      id: 'retrying',
-      weight: 0,
-      status: 'succeeded',
-      minutes: 8,
-      costUsd: 3.08,
-      numTurns: 57,
-      resultText: OPENED_RESULT,
-      retry: { error: STREAM_IDLE_ERROR, afterStep: 5 },
       steps: nightAgentSteps,
     },
     {
@@ -195,11 +245,56 @@ Never merge, and keep one issue per branch.`,
         ),
       ],
     },
+    toBuiltOutcome({
+      id: 'built-duplicate',
+      minutes: 24,
+      costUsd: 1.46,
+      numTurns: 31,
+      plan: "The approved idea: duplicate an invoice from its menu, with today's date and the next invoice number. Building only that.",
+      branch: 'agent/duplicate-invoice',
+      file: 'invoice-menu.tsx',
+      code: `1  export function InvoiceMenu({ invoice }: InvoiceMenuProps) {
+2    return (
+3      <Menu>
+4        ${DOWNLOAD_ITEM}
+5      </Menu>
+6    );
+7  }`,
+      oldLine: DOWNLOAD_ITEM,
+      newLine: `${DOWNLOAD_ITEM}
+        <MenuItem onSelect={() => duplicate(invoice)}>Duplicate</MenuItem>`,
+      title: 'Duplicate an invoice',
+      pullRequest: 495,
+      resultText:
+        "Built the approved idea in draft pull request #495 Duplicate an invoice: the invoice menu has Duplicate, which opens a new draft with the same client, lines and notes, today's date and the next invoice number.",
+    }),
+    toBuiltOutcome({
+      id: 'built-reminders',
+      minutes: 21,
+      costUsd: 1.31,
+      numTurns: 28,
+      plan: 'The approved idea: a Remind action for the selected overdue invoices that reuses the reminder email. Building only that.',
+      branch: 'agent/remind-overdue',
+      file: 'invoice-bulk-actions.tsx',
+      code: `1  export function InvoiceBulkActions({ selected }: InvoiceBulkActionsProps) {
+2    return (
+3      <BulkBar count={selected.length}>
+4        ${EXPORT_ACTION}
+5      </BulkBar>
+6    );
+7  }`,
+      oldLine: EXPORT_ACTION,
+      newLine: `${EXPORT_ACTION}
+        <BulkAction onSelect={() => confirmReminders(selected.filter(isOverdue))}>Remind</BulkAction>`,
+      title: 'Remind the selected overdue clients',
+      pullRequest: 496,
+      resultText:
+        'Built the approved idea in draft pull request #496 Remind the selected overdue clients: a Remind action in the invoices list sends the existing reminder email to each selected overdue invoice after a confirm dialog.',
+    }),
   ],
   pins: [
     { slotsAgo: 0, outcome: 'retried' },
     { slotsAgo: 1, outcome: 'fallback' },
     { slotsAgo: 3, outcome: 'budget' },
   ],
-  manualRuns: [{ minutesAgo: 3, outcome: 'retrying' }],
 };

@@ -1,5 +1,6 @@
 export * from './calendar';
 export * from './change-prompt';
+export * from './flows';
 export * from './insights';
 export * from './new-run';
 export * from './not-found';

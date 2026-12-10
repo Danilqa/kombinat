@@ -2,6 +2,25 @@ import { match } from 'ts-pattern';
 
 import { API_ROUTES } from 'domains/api/routes';
 import { CLAUDE_MODELS } from 'domains/agent/constants';
+import { findLatestAnswer } from 'domains/approval/answer';
+import { APPROVAL_NOT_FOUND_ERROR } from 'domains/approval/constants';
+import { decideApproval } from 'domains/approval/decision';
+import { approvalIdSchema, type ApprovalId } from 'domains/approval/ids';
+import {
+  addApprovalRequest,
+  type ApprovalRequest,
+  applyApprovalDecision,
+  checkIsWaiting,
+  checkIsWaitingToStart,
+  keepLiveApprovals,
+  markApprovalStarted,
+} from 'domains/approval/records';
+import type {
+  Approval,
+  ApprovalDecisionPlan,
+  ApprovalRecord,
+  ReviewedRunKey,
+} from 'domains/approval/types';
 import type { AgentOption, PlanUsage } from 'domains/agent/types';
 import { checkHasAccount } from 'domains/agent/utils';
 import { CALENDAR_RANGE_ERROR } from 'domains/calendar/constants';
@@ -30,7 +49,7 @@ import type {
   RoutineMemory,
   RoutineSummary,
 } from 'domains/routine/types';
-import { listChain } from 'domains/routine/chain';
+import { checkMeetsChainCondition, listChain } from 'domains/routine/chain';
 import { getUnknownRoutineError } from 'domains/routine/utils';
 import { decideAllowBlockedActions } from 'domains/run/blocked-actions';
 import { RUN_NOT_FOUND_ERROR, RUNS_CURSOR_ERROR } from 'domains/run/constants';
@@ -61,9 +80,9 @@ import { dispatchRoute, toPathSegments } from 'utils/route';
 import type { RouteHandlers, RouteTable } from 'utils/route';
 
 import { HOME, STATE_DIR } from './constants';
-import { createDemoHistory } from './history';
+import { createDemoHistory, type DemoDecidedApproval } from './history';
 import { demoRoutines } from './sample';
-import type { DemoQueuedWebhook, DemoRoutine, DemoWebhookCall } from './sample/types';
+import type { DemoDecision, DemoQueuedWebhook, DemoRoutine, DemoWebhookCall } from './sample/types';
 import { toTemplateRoutine } from './templates';
 
 interface DemoRequest {
@@ -176,7 +195,19 @@ function toRoutineSettings(routine: DemoRoutine): RoutineSettings {
     metrics: [],
     startsAfter: routine.startsAfter ?? null,
     startsWhen: routine.startsAfter === undefined ? null : (routine.startsWhen ?? 'succeeds'),
+    approval: routine.approval ?? false,
   };
+}
+
+function toApprovalId(nextRoutine: RoutineName, reviewedRun: ReviewedRunKey): ApprovalId {
+  return approvalIdSchema.parse(`${nextRoutine}-${reviewedRun.id}`);
+}
+
+function toDecisionPlan({ decision, note }: DemoDecision): ApprovalDecisionPlan {
+  return match(decision)
+    .with('approve', (): ApprovalDecisionPlan => ({ decision: 'approve', note }))
+    .with('decline', (): ApprovalDecisionPlan => ({ decision: 'decline', note }))
+    .exhaustive();
 }
 
 // Stands in for memory: true, which only the routines with sample notes have.
@@ -238,6 +269,10 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
       return [routine.name, queue];
     }),
   );
+  let approvals = history
+    .listDecidedApprovals(loadedAt)
+    .toSorted((a, b) => a.requestedAt.getTime() - b.requestedAt.getTime())
+    .reduce(addDecidedApproval, []);
 
   function listRuns(now: Date): RunRecord[] {
     const runs = history.listRuns(now);
@@ -288,6 +323,123 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     if (settings.runRetentionDays === null) return calls;
     const expired = new Set(findExpiredWebhookCalls(calls, settings.runRetentionDays, now));
     return calls.filter(call => !expired.has(call));
+  }
+
+  function readLatestAnswer(run: RunRecord, now: Date): string | null {
+    return findLatestAnswer(run, history.getTranscript(run.routine, run.id, now)?.items ?? []);
+  }
+
+  function addDecidedApproval(
+    records: ApprovalRecord[],
+    decided: DemoDecidedApproval,
+  ): ApprovalRecord[] {
+    const { nextRoutine, reviewedRun, requestedAt, decidedAt, decision, startedRunId } = decided;
+    const id = toApprovalId(nextRoutine, reviewedRun);
+    const run = findRun(reviewedRun.routine, reviewedRun.id, loadedAt);
+    const result = run === null ? null : readLatestAnswer(run, loadedAt);
+    const decidedRecords = addApprovalRequest(records, {
+      id,
+      nextRoutine,
+      reviewedRun,
+      requestedAt: requestedAt.toISOString(),
+    }).map(record =>
+      record.id === id
+        ? applyApprovalDecision(record, toDecisionPlan(decision), result, decidedAt)
+        : record,
+    );
+    return startedRunId === null
+      ? decidedRecords
+      : markApprovalStarted(decidedRecords, id, startedRunId);
+  }
+
+  function listApprovalRequests(routine: DemoRoutine, runs: RunRecord[]): ApprovalRequest[] {
+    const { startsAfter } = routine;
+    if (routine.approval !== true || startsAfter === undefined || !routine.enabled) return [];
+    const condition = routine.startsWhen ?? 'succeeds';
+    return runs.flatMap(run =>
+      run.routine !== startsAfter ||
+      run.endedAt === null ||
+      !checkMeetsChainCondition(run, condition)
+        ? []
+        : [
+            {
+              id: toApprovalId(routine.name, run),
+              nextRoutine: routine.name,
+              reviewedRun: { routine: run.routine, id: run.id },
+              requestedAt: run.endedAt,
+            },
+          ],
+    );
+  }
+
+  function requestApprovals(now: Date): void {
+    const runs = listRuns(now);
+    const oldestFirst = runs.toReversed();
+    const requests = routines.flatMap(routine => listApprovalRequests(routine, oldestFirst));
+    approvals = keepLiveApprovals(
+      requests.reduce(addApprovalRequest, approvals),
+      routines.map(toRoutineSettings),
+      ({ routine, id }) => runs.some(run => run.routine === routine && run.id === id),
+    );
+  }
+
+  function startApprovedRuns(now: Date): void {
+    for (const record of approvals.filter(checkIsWaitingToStart)) {
+      const routine = routines.find(candidate => candidate.name === record.nextRoutine);
+      if (routine === undefined || !routine.enabled) continue;
+      const isBusy =
+        queuedRuns.some(queued => queued.routine === routine.name) ||
+        listRoutineRuns(routine, now).some(checkIsRunActive);
+      if (isBusy) continue;
+      const runId = history.startApprovedRun(routine, record.reviewedRun, now);
+      approvals = markApprovalStarted(approvals, record.id, runId);
+    }
+  }
+
+  function toApproval(record: ApprovalRecord, runs: RunRecord[], now: Date): Approval {
+    const { routine, id } = record.reviewedRun;
+    const run =
+      runs.find(candidate => candidate.routine === routine && candidate.id === id) ?? null;
+    const result =
+      checkIsWaiting(record) && run !== null ? readLatestAnswer(run, now) : record.result;
+    return { ...record, result, run };
+  }
+
+  function getApprovals(now: Date): ApiResponse {
+    requestApprovals(now);
+    const runs = listRuns(now);
+    return ok({ approvals: approvals.map(record => toApproval(record, runs, now)) });
+  }
+
+  function decide(id: ApprovalId, body: string, now: Date): ApiResponse {
+    requestApprovals(now);
+    const record = approvals.find(candidate => candidate.id === id);
+    if (record === undefined) return failWith(APPROVAL_NOT_FOUND_ERROR);
+    const { reviewedRun } = record;
+    const run = findRun(reviewedRun.routine, reviewedRun.id, now);
+    const nextRoutine = routines.find(routine => routine.name === record.nextRoutine);
+    const plan = decideApproval(body, {
+      approval: record,
+      run,
+      isNextRoutineEnabled: nextRoutine?.enabled ?? false,
+      checkIsReviewedRoutineRunning: () =>
+        listRuns(now).some(
+          candidate => candidate.routine === reviewedRun.routine && checkIsRunActive(candidate),
+        ),
+    });
+    if (checkIsApiError(plan)) return failWith(plan);
+    const result = run === null ? null : readLatestAnswer(run, now);
+    approvals = approvals.map(candidate =>
+      candidate.id === id ? applyApprovalDecision(candidate, plan, result, now) : candidate,
+    );
+    match(plan)
+      .with({ decision: 'ask_changes' }, ({ message }) => {
+        if (run !== null) history.askForChanges(run.routine, run.id, message, now);
+      })
+      .with({ decision: 'approve' }, () => startApprovedRuns(now))
+      .with({ decision: 'decline' }, () => undefined)
+      .exhaustive();
+    return { status: 202, body: { ok: true } };
   }
 
   function getTokenUsages(now: Date, runs = listRuns(now)): Map<RoutineName, TokenUsage | null> {
@@ -369,6 +521,7 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
       scheduleHuman: link.scheduleHuman,
       startsAfter: link.startsAfter,
       startsWhen: link.startsWhen,
+      approval: link.approval,
       lastRun: link.lastRun,
     }));
   }
@@ -664,6 +817,8 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     setNotifyLevel: ({ name }, { body }) =>
       withRoutine(routineNameSchema.parse(name), routine => setNotifyLevel(routine, body)),
     getInsights: (_, { url, now }) => getInsights(url, now),
+    getApprovals: (_, { now }) => getApprovals(now),
+    decideApproval: ({ id }, { body, now }) => decide(approvalIdSchema.parse(id), body, now),
   };
 
   return {
@@ -671,6 +826,7 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
       const segments = toPathSegments(url.pathname).map(decodeURIComponent);
       startDueOneTimeRuns(now);
       startQueuedRuns(now);
+      startApprovedRuns(now);
       return (
         dispatchRoute(API_ROUTES, handlers, { method, segments }, { url, body, now }) ??
         failWith(NOT_FOUND_ERROR)

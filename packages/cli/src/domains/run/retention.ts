@@ -27,10 +27,14 @@ function deleteRun(run: RunRecord): void {
   deleteQueuedMessages(run);
 }
 
-export function deleteExpiredRuns(now = new Date()): RunRecord[] {
+type RunKey = Pick<RunRecord, 'routine' | 'id'>;
+
+export function deleteExpiredRuns(now = new Date(), keptRuns: RunKey[] = []): RunRecord[] {
   const { runRetentionDays } = readSettings();
   if (runRetentionDays === null) return [];
-  const expired = findExpiredRuns(listAllRuns(), runRetentionDays, now);
+  const expired = findExpiredRuns(listAllRuns(), runRetentionDays, now).filter(
+    run => !keptRuns.some(kept => kept.routine === run.routine && kept.id === run.id),
+  );
   expired.forEach(deleteRun);
   return expired;
 }

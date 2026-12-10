@@ -470,6 +470,31 @@ test('startsWhen needs startsAfter, and both need values a routine file can have
   );
 });
 
+test('a chained routine waits for approval only when the frontmatter turns it on', () => {
+  const chained = buildRoutine('/tmp/demo.md', routineFile('startsAfter: night-tasks'));
+  assert.equal(chained.approval, false);
+  const gated = buildRoutine(
+    '/tmp/demo.md',
+    routineFile('startsAfter: night-tasks\nstartsWhen: has-findings\napproval: true'),
+  );
+  assert.deepEqual(
+    [gated.startsAfter, gated.startsWhen, gated.approval],
+    ['night-tasks', 'has-findings', true],
+  );
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile('approval: false')).approval, false);
+});
+
+test('approval needs startsAfter and is true or false', () => {
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('approval: true')),
+    /approval needs startsAfter/,
+  );
+  assert.throws(
+    () => buildRoutine('/tmp/demo.md', routineFile('startsAfter: night-tasks\napproval: yes')),
+    /approval must be true or false/,
+  );
+});
+
 test('a chain is a problem when it names a missing routine or makes a loop', () => {
   const chained = (name: string, startsAfter: string) =>
     buildRoutine(

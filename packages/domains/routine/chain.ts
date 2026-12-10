@@ -76,13 +76,18 @@ export function checkMeetsChainCondition(
 }
 
 // The subject is the routine the run belongs to, or "it" where the routine is clear.
-export function getChainConditionLabel(condition: ChainCondition, subject = 'it'): string {
-  return match(condition)
+export function getChainConditionLabel(
+  condition: ChainCondition,
+  subject = 'it',
+  hasApproval = false,
+): string {
+  const label = match(condition)
     .with('finishes', () => `when ${subject} finishes`)
     .with('succeeds', () => `when ${subject} succeeds`)
     .with('fails', () => `when ${subject} fails`)
     .with('has-findings', () => `when ${subject} has findings`)
     .exhaustive();
+  return hasApproval ? `${label}, once you approve` : label;
 }
 
 interface ChainRunLink {

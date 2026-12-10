@@ -1,4 +1,5 @@
 import type { AgentName, UsageLimitKind } from 'domains/agent/types';
+import type { ApprovalDecision } from 'domains/approval/types';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainCondition } from 'domains/routine/types';
 import type { BlockedAction, ChangedFile, RunStatus } from 'domains/run/types';
@@ -41,7 +42,15 @@ export interface DemoOutcome {
   checkOutput?: string;
   // The files a worktree run committed. A worktree run without them changed nothing.
   changedFiles?: ChangedFile[];
+  revisedResultText?: string;
+  approvedOutcome?: string;
   steps: TranscriptStep[];
+}
+
+export interface DemoDecision {
+  decision: Exclude<ApprovalDecision, 'ask_changes'>;
+  minutesAfter: number;
+  note: string | null;
 }
 
 export interface DemoPin {
@@ -50,6 +59,7 @@ export interface DemoPin {
   outcome?: string;
   lateMinutes?: number;
   skip?: SkipReason;
+  decision?: DemoDecision;
 }
 
 interface DemoCheck {
@@ -127,4 +137,6 @@ export interface DemoRoutine {
   startsAfter?: RoutineName;
   // Without it, a routine that starts after another one starts when that one succeeds.
   startsWhen?: ChainCondition;
+  approval?: boolean;
+  chainedOutcome?: string;
 }

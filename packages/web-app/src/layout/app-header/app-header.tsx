@@ -14,7 +14,7 @@ import {
 import { Box, HStack, Text } from 'design-system/primitives';
 import { DaemonStatusIndicator, PlanUsageIndicator } from '@web-app/domains/daemon/components';
 import { InboxDrawer } from '@web-app/domains/inbox/components';
-import { INSIGHTS_PATH, ROUTINES_PATH } from '@web-app/paths';
+import { FLOWS_PATH, INSIGHTS_PATH, ROUTINES_PATH } from '@web-app/paths';
 import { navItems, type NavItem } from '../nav-items';
 import {
   SEARCH_SHORTCUT_ARIA,
@@ -24,6 +24,8 @@ import {
 } from '../search-dialog';
 
 type NavCurrent = 'page' | 'true';
+
+const PHONE_ICON_PATHS = new Set([FLOWS_PATH, INSIGHTS_PATH]);
 
 // On a detail page the section link is "current" but not the current page: the breadcrumb is.
 function getNavCurrent(item: NavItem, pathname: string): NavCurrent | undefined {
@@ -46,7 +48,7 @@ function NavLinkItem({ item, pathname }: NavLinkItemProps) {
         data-active={isActive || undefined}
       >
         <Icon icon={item.icon} size="sm" className="shrink-0" />
-        <Text className={cn(item.to === INSIGHTS_PATH && 'max-sm:sr-only')}>{item.label}</Text>
+        <Text className={cn(PHONE_ICON_PATHS.has(item.to) && 'max-sm:sr-only')}>{item.label}</Text>
       </Link>
     </NavPill>
   );
@@ -58,8 +60,8 @@ export function AppHeader() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   useHeightProperty(headerRef, '--app-header-height');
   useSearchShortcut(() => setIsSearchOpen(isOpen => !isOpen));
-  // Below lg the nav takes a row of its own. Its tabs don't fit it on phones, so there Insights
-  // keeps only its icon.
+  // Below lg the nav takes a row of its own. Its tabs don't fit it on phones, so there Flows and
+  // Insights keep only their icons.
   return (
     <>
       <Box aria-hidden="true" className="scroll-fade top-below-app-header" />
@@ -91,7 +93,7 @@ export function AppHeader() {
           </HStack>
           <Box aria-label="Main" as="nav" className="relative max-lg:order-last max-lg:w-full">
             <SlidingPill activeSelector="[data-active]" />
-            <HStack as="ul" align="center" gap="1">
+            <HStack as="ul" align="center" gap="1" className="max-sm:gap-0.5">
               {navItems.map(item => (
                 <Box key={item.to} as="li">
                   <NavLinkItem item={item} pathname={pathname} />

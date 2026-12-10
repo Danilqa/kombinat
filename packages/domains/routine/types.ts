@@ -1,5 +1,7 @@
 import type { z } from 'zod';
 
+import type { Approval } from '../approval/types';
+import type { RunRecord } from '../run/types';
 import type { RoutineName } from './ids';
 import type {
   addRoutineRequestSchema,
@@ -31,4 +33,37 @@ export type AddedRoutine = z.infer<typeof addedRoutineSchema>;
 export interface ChainedRoutine {
   name: RoutineName;
   startsAfter: RoutineName | null;
+}
+
+export interface FlowRoutine extends ChainedRoutine {
+  approval: boolean;
+}
+
+export interface Flow<T extends ChainedRoutine> {
+  start: RoutineName;
+  steps: T[][];
+}
+
+interface RoutinesFlowStage<T extends ChainedRoutine> {
+  kind: 'routines';
+  routines: T[];
+}
+
+interface ApprovalFlowStage<T extends ChainedRoutine> {
+  kind: 'approval';
+  routines: T[];
+}
+
+export type FlowStage<T extends ChainedRoutine> = RoutinesFlowStage<T> | ApprovalFlowStage<T>;
+
+export type FlowCardState = 'needs_you' | 'working' | 'declined' | 'done';
+
+export interface FlowCard {
+  start: RunRecord;
+  runs: RunRecord[];
+  run: RunRecord;
+  approval: Approval | null;
+  startStage: number;
+  stage: number;
+  state: FlowCardState;
 }

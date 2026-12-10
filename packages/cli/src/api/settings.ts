@@ -2,7 +2,7 @@ import type { SETTINGS_ROUTES } from 'domains/settings/routes';
 import { decideUpdateSettings } from 'domains/settings/utils';
 import { checkIsApiError, failWith, ok, type ApiResponse } from 'utils/response';
 
-import { deleteExpiredRuns } from '../domains/run/retention';
+import { deleteExpiredRunsOutsideReview } from '../domains/approval/retention';
 import { readSettings, writeSettings } from '../domains/settings/storage';
 import { deleteExpiredWebhookCalls } from '../domains/webhook/call-log';
 import type { ApiHandlers } from './response';
@@ -15,7 +15,7 @@ function updateSettings(body: Buffer): ApiResponse {
   const change = decideUpdateSettings(body.toString('utf8'));
   if (checkIsApiError(change)) return failWith(change);
   writeSettings(change.settings);
-  deleteExpiredRuns();
+  deleteExpiredRunsOutsideReview();
   deleteExpiredWebhookCalls();
   return ok(change.settings);
 }

@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { match } from 'ts-pattern';
 
+import type { ApprovalRecord } from 'domains/approval/types';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
 import { getRunStatusLabel } from 'domains/run/status';
@@ -74,4 +75,16 @@ export function appendChainedRun(prompt: string, run: RunRecord): string {
   return result === null || result.trim() === ''
     ? `${intro} That run left no result.\n`
     : `${intro} Its result:\n\n${fence(result)}`;
+}
+
+export function appendApprovedRun(
+  prompt: string,
+  { reviewedRun, result, note }: Pick<ApprovalRecord, 'reviewedRun' | 'result' | 'note'>,
+): string {
+  const intro = `${prompt}\n\nThis run started after a person approved the result of run ${reviewedRun.id} of ${reviewedRun.routine}.`;
+  const approved =
+    result === null || result.trim() === ''
+      ? `${intro} That run left no result.\n`
+      : `${intro} The result they approved:\n\n${fence(result)}`;
+  return note === null ? approved : `${approved}\nTheir note for you:\n\n${fence(note)}`;
 }

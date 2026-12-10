@@ -3,6 +3,7 @@ import { useCustomization } from '@web-app/customization';
 import {
   CalendarPage,
   ChangePromptPage,
+  FlowsPage,
   InsightsPage,
   NewRunPage,
   NotFoundPage,
@@ -16,6 +17,7 @@ import {
 import {
   CALENDAR_PATH,
   CHANGE_PROMPT_PATH,
+  FLOWS_PATH,
   INBOX_PATH,
   INSIGHTS_PATH,
   NEW_RUN_PATH,
@@ -32,6 +34,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path={ROUTINES_PATH} element={<RoutinesPage />} />
+      <Route path={FLOWS_PATH} element={<FlowsPage />} />
       <Route path={CALENDAR_PATH} element={<CalendarPage />} />
       <Route path={RUNS_PATH} element={<RunsPage />} />
       <Route path={NEW_RUN_PATH} element={<NewRunPage />} />

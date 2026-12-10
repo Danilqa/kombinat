@@ -69,6 +69,7 @@ function getChain(routine: Routine, routines: Routine[]): ChainLink[] {
     scheduleHuman: getScheduleLabel(link.schedule),
     startsAfter: link.startsAfter,
     startsWhen: link.startsWhen,
+    approval: link.approval,
     lastRun: listRuns(link.name)[0] ?? null,
   }));
 }

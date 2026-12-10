@@ -93,6 +93,7 @@ function makeRoutine(name: string, overrides: Partial<RoutineSummary> = {}): Rou
     metrics: [],
     startsAfter: null,
     startsWhen: null,
+    approval: false,
     ...overrides,
   };
 }
@@ -772,6 +773,7 @@ test('the routine page names the routine it starts after and the ones it then ru
     scheduleHuman: 'Manual',
     startsAfter,
     startsWhen: startsAfter === null ? null : ('has-findings' as const),
+    approval: false,
     lastRun: null,
   });
   const { app, press } = await makeApp({
@@ -779,8 +781,37 @@ test('the routine page names the routine it starts after and the ones it then ru
     chain: [link(smokeTest, null), link(onCall, smokeTest), link(notes, onCall)],
   });
   const routineScreen = await press('enter');
-  assert.match(routineScreen, /after\s+smoke-test, when it fails/);
-  assert.match(routineScreen, /then\s+release-notes, when it has findings/);
+  assert.match(routineScreen, /after\s+smoke-test, when it fails\s/);
+  assert.match(routineScreen, /then\s+release-notes, when it has findings\s/);
+  for (const line of app.render(60, 16)) assert.equal(lineWidth(line), 60);
+});
+
+test('the routine page says which routines of the chain wait for approval', async () => {
+  const overview = makeOverview();
+  const smokeTest = routineNameSchema.parse('smoke-test');
+  const onCall = routineNameSchema.parse('on-call-monitoring');
+  const notes = routineNameSchema.parse('release-notes');
+  overview.routines = overview.routines.map(routine => ({
+    ...routine,
+    startsAfter: routine.name === onCall ? smokeTest : null,
+    startsWhen: routine.name === onCall ? 'fails' : null,
+    approval: routine.name === onCall,
+  }));
+  const link = (name: typeof onCall, startsAfter: typeof onCall | null) => ({
+    name,
+    scheduleHuman: 'Manual',
+    startsAfter,
+    startsWhen: startsAfter === null ? null : ('succeeds' as const),
+    approval: startsAfter !== null,
+    lastRun: null,
+  });
+  const { app, press } = await makeApp({
+    overview,
+    chain: [link(smokeTest, null), link(onCall, smokeTest), link(notes, onCall)],
+  });
+  const routineScreen = await press('enter');
+  assert.match(routineScreen, /after\s+smoke-test, when it fails, once you approve/);
+  assert.match(routineScreen, /then\s+release-notes, when it succeeds, once you approve/);
   for (const line of app.render(60, 16)) assert.equal(lineWidth(line), 60);
 });
 

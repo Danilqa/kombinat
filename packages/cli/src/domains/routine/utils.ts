@@ -139,14 +139,18 @@ function readSchedule(data: Frontmatter): string | null {
 interface ChainSettings {
   startsAfter: RoutineName | null;
   startsWhen: ChainCondition | null;
+  approval: boolean;
 }
 
 function readChain(data: Frontmatter): ChainSettings {
   const startsAfter = readString(data, 'startsAfter');
   const startsWhen = readString(data, 'startsWhen');
+  const approval = readBoolean(data, 'approval') ?? false;
   if (startsAfter === null) {
     if (startsWhen !== null) throw new Error('startsWhen needs startsAfter');
-    return { startsAfter: null, startsWhen: null };
+    if (approval)
+      throw new Error('approval needs startsAfter, the routine whose result you approve');
+    return { startsAfter: null, startsWhen: null, approval: false };
   }
   if (!ROUTINE_NAME_PATTERN.test(startsAfter)) {
     throw new Error('startsAfter must be the name of a routine, in lowercase kebab-case');
@@ -155,7 +159,11 @@ function readChain(data: Frontmatter): ChainSettings {
   if (!condition.success) {
     throw new Error(`startsWhen must be one of ${chainConditionSchema.options.join(', ')}`);
   }
-  return { startsAfter: routineNameSchema.parse(startsAfter), startsWhen: condition.data };
+  return {
+    startsAfter: routineNameSchema.parse(startsAfter),
+    startsWhen: condition.data,
+    approval,
+  };
 }
 
 function readMetrics(data: Frontmatter): string[] {

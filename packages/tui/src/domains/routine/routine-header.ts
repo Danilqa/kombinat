@@ -32,21 +32,30 @@ function tokenUsageValue(usage: TokenUsage): Line {
   ];
 }
 
-function chainValue(name: RoutineName, condition: ChainCondition): Line {
-  return [text(name, S.cyan), text(`, ${getChainConditionLabel(condition)}`, S.dim)];
+function chainValue(name: RoutineName, condition: ChainCondition, hasApproval: boolean): Line {
+  return [
+    text(name, S.cyan),
+    text(`, ${getChainConditionLabel(condition, 'it', hasApproval)}`, S.dim),
+  ];
 }
 
 function chainPairs(routine: RoutineSummary, detail: RoutineDetail | undefined): DetailPair[] {
-  const { startsAfter, startsWhen } = routine;
+  const { startsAfter, startsWhen, approval } = routine;
   const nextRoutines = listNextRoutines(detail?.chain ?? [], routine.name).flatMap(link =>
     link.startsWhen !== null
-      ? [{ label: 'then', value: chainValue(link.name, link.startsWhen), isWide: true }]
+      ? [
+          {
+            label: 'then',
+            value: chainValue(link.name, link.startsWhen, link.approval),
+            isWide: true,
+          },
+        ]
       : [],
   );
   return [
     ...(startsAfter === null || startsWhen === null
       ? []
-      : [{ label: 'after', value: chainValue(startsAfter, startsWhen), isWide: true }]),
+      : [{ label: 'after', value: chainValue(startsAfter, startsWhen, approval), isWide: true }]),
     ...nextRoutines,
   ];
 }

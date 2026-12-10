@@ -50,6 +50,7 @@ The daemon ignores a misspelled setting, and a file with a wrong value stops the
 | Reacts to an event in another app                  | `webhook: true`, with a `webhookGate` that checks the sender and skips the events it doesn't need                                           |
 | Reacts to an app that can't reach the machine      | `poll`, a command that lists the items, such as the open pull requests. Each new item starts a run                                          |
 | Is one step of a longer job                        | `startsAfter`. One routine per step works better than one long prompt                                                                       |
+| Waits for a person to read the step before         | `startsAfter` with `approval: true`, see below                                                                                              |
 | Often finds nothing to do                          | `check`, a cheap command that skips the run, so the agent spends no tokens                                                                  |
 | Edits code                                         | `worktree: true`, with a `before` that installs the dependencies. Have it open draft pull requests, never merge                             |
 | Has to know what it already did                    | A mark where the work is, such as a label or an open pull request. `memory: true` only when there is no such place                          |
@@ -59,6 +60,22 @@ The daemon ignores a misspelled setting, and a file with a wrong value stops the
 | Fails now and then, such as on timeouts            | `retries: 1`                                                                                                                                |
 | Must not use up the work plan                      | `account: personal`, after the user signs in once with `kombinat login personal`                                                            |
 | Reports its outcome, such as to Slack              | `after`, a script that reads the finished run on stdin. It runs whatever the outcome. For every routine, put it in `routines/defaults.yaml` |
+
+A routine with `approval: true` waits after each run of its `startsAfter` until someone decides on the dashboard's Flows page or in the Inbox: Approve starts it with the result and their note, Ask for changes sends the note back to that run, and Decline starts nothing. Use it for a step that pushes, sends or deploys:
+
+```markdown
+---
+name: release-notes
+description: Release notes from the pull requests merged today
+cwd: ~/projects/app
+model: claude-sonnet-5-5
+timeoutMinutes: 20
+startsAfter: review-pull-requests
+approval: true
+---
+
+Write the release notes from the result below. Never publish them: answer with the notes only.
+```
 
 Then set the limits:
 
@@ -84,7 +101,7 @@ What Kombinat adds to the prompt:
 
 - **Webhook.** The request body, at the end. Say what is in it.
 - **Poll.** The new item, at the end. Say what is in it.
-- **Chain.** The result of the run before, at the end. After a routine with `runs`, the next one can start once per run, so have it skip what it already handled.
+- **Chain.** The result of the run before, at the end. After a routine with `runs`, the next one can start once per run, so have it skip what it already handled. With `approval: true`, the result that was approved and the note of the person, if any.
 - **Memory.** The notes of the runs before. The agent ends its answer with the updated notes, so say what to keep.
 - **Several runs.** Nothing: every run gets the same prompt, and runs that work at once see the same list. Have each one claim its item first: leave a comment on it, then take it only if that comment is the first claim.
 
@@ -112,6 +129,7 @@ The frontmatter is not full YAML: one `key: value` per line, and no lists or val
 | `check`                           | A shell command before each scheduled run, in `cwd`. Exit 0 starts the run, exit 78 skips it, any other exit fails it. Needs a `schedule`                                                                                                                                                                          |
 | `before`, `after`                 | Shell commands around the agent, 3 minutes each. A failed `before` fails the run. `after` gets the finished run as JSON on stdin, and `KOMBINAT_RUN_STATUS` and `KOMBINAT_TRIGGER`. It never changes the run's status, and doesn't run for an `aborted` run                                                        |
 | `startsAfter`, `startsWhen`       | The routine whose runs start this one, and how they must end: `succeeds` (default), `fails`, which covers timed out and aborted too, `finishes` or `has-findings`, a run that succeeded with something to report                                                                                                   |
+| `approval`                        | `true` makes a routine with `startsAfter` wait until a person approves the result of the run before, on the Flows page or in the Inbox. Default `false`                                                                                                                                                            |
 | `webhook`                         | `true` lets a POST to `http://localhost:7433/api/routines/<name>/webhook` start the routine                                                                                                                                                                                                                        |
 | `webhookGate`                     | A shell command that gets each request first: the body on stdin, the headers as JSON in `KOMBINAT_WEBHOOK_HEADERS`, 3 seconds. Exit 0 starts the run, and what it prints replaces the body. Exit 78 skips the request, 79 continues a conversation, any other exit rejects it. See the `write-webhook-gates` skill |
 | `metrics`                         | The names of the numbers each run reports, such as `pullRequests, issuesFiled`. The agent ends its last message with them, Kombinat saves them with the run, and Insights adds them up. Say in the prompt what each one counts                                                                                     |

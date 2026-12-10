@@ -65,6 +65,7 @@ export const routineSummarySchema = z.object({
   // The routine whose runs start this one, and how such a run must end. Older daemons do not send them.
   startsAfter: routineNameSchema.nullable().default(null),
   startsWhen: chainConditionSchema.nullable().default(null),
+  approval: z.boolean().default(false),
 });
 
 // A routine of the chain that a routine is part of, with its last run.
@@ -73,6 +74,7 @@ export const chainLinkSchema = z.object({
   scheduleHuman: z.string(),
   startsAfter: routineNameSchema.nullable(),
   startsWhen: chainConditionSchema.nullable(),
+  approval: z.boolean().default(false),
   lastRun: runRecordSchema.nullable(),
 });
 

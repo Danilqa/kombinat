@@ -43,6 +43,7 @@ const SHARED_DOMAIN_LEVELS = [
   ['agent'],
   ['transcript', 'scheduler', 'daemon', 'webhook', 'settings', 'release'],
   ['run'],
+  ['approval'],
   ['routine', 'calendar', 'inbox', 'insights'],
   ['template'],
   ['api'],
@@ -52,7 +53,7 @@ const DAEMON_DOMAIN_LEVELS = [
   ['agent', 'settings', 'inbox', 'release'],
   ['routine'],
   ['run'],
-  ['webhook'],
+  ['webhook', 'approval'],
   ['scheduler'],
 ];
 

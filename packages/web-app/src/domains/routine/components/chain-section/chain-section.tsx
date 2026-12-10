@@ -37,7 +37,7 @@ function ChainStep({ link, previous }: ChainStepProps) {
     >
       <Icon icon={ArrowDown} size="sm" className="sm:hidden" />
       <Icon icon={ArrowRight} size="sm" className="max-sm:hidden" />
-      {getChainConditionLabel(link.startsWhen, subject)}
+      {getChainConditionLabel(link.startsWhen, subject, link.approval)}
     </HStack>
   );
 }

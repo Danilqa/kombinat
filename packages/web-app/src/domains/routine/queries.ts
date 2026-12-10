@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Query } from '@tanstack/react-query';
 import { useRef } from 'react';
 import type { RoutineName } from 'domains/routine/ids';
 import {
@@ -14,6 +15,9 @@ import {
 } from 'domains/routine/requests';
 import type { AddRoutineRequest, AddedRoutine, StartRunRequest } from 'domains/routine/types';
 import type { RunId } from 'domains/run/ids';
+import { getRunsPage } from 'domains/run/requests';
+import { checkIsRunActive } from 'domains/run/status';
+import type { RunRecord, RunsPage } from 'domains/run/types';
 import { api } from '@web-app/api';
 import { getPollInterval, type PollingOptions } from '@web-app/polling';
 import {
@@ -21,6 +25,7 @@ import {
   QUERY_KEYS_OF_RUNNING_RUNS,
   QUERY_KEYS_OF_SCHEDULE,
   ROUTINES_QUERY_KEY,
+  RUNS_QUERY_KEY,
   invalidateQueryKeys,
   toQueryKeysOfRoutineDetail,
 } from '@web-app/query-keys';
@@ -32,6 +37,33 @@ export function useRoutines({ isPolling = false }: PollingOptions = {}) {
     refetchInterval: isPolling
       ? query => getPollInterval(query.state.data?.some(routine => routine.running) === true)
       : false,
+  });
+}
+
+export interface RoutinesRunsQuery {
+  runs: RunRecord[];
+  error: Error | null;
+  isPending: boolean;
+}
+
+export function useRoutinesRuns(
+  routines: RoutineName[],
+  { isPolling = false }: PollingOptions = {},
+): RoutinesRunsQuery {
+  return useQueries({
+    queries: routines.map(routine => ({
+      queryKey: [...RUNS_QUERY_KEY, { routine }, 'first-page'],
+      queryFn: () => getRunsPage(api, routine, null),
+      refetchInterval: isPolling
+        ? (query: Query<RunsPage>) =>
+            getPollInterval(query.state.data?.runs.some(checkIsRunActive) === true)
+        : false,
+    })),
+    combine: results => ({
+      runs: results.flatMap(({ data }) => data?.runs ?? []),
+      error: results.find(({ error }) => error !== null)?.error ?? null,
+      isPending: results.some(({ isPending }) => isPending),
+    }),
   });
 }
 

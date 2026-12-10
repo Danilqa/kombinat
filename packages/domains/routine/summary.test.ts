@@ -37,6 +37,7 @@ const SETTINGS: RoutineSettings = {
   metrics: ['reviews'],
   startsAfter: null,
   startsWhen: null,
+  approval: false,
 };
 
 const ENDED_RUN: RunRecord = makeRunRecord({

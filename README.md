@@ -148,6 +148,7 @@ To update them, see [packages/skills](packages/skills/README.md#install).
 - `before` is an optional shell command that runs first. If it fails or takes more than 3 minutes, the run fails.
 - `after` is an optional shell command that runs last, whatever the outcome, for example to post failures to Slack. It gets the finished run on stdin and cannot change it, see [docs/hooks.md](docs/hooks.md). `routines/defaults.yaml` can give every routine the same one, and `after: false` turns that off, see [Default after hook](docs/hooks.md#default-after-hook).
 - `startsAfter` is another routine whose runs start this one, with their result, see [Chains](#chains).
+- `approval: true` makes a routine with `startsAfter` wait until you approve the result of the run before it, see [Approval](#approval).
 - `enabled: false` keeps the file but stops the schedule.
 - `group` is a name, such as `on-call`, that routines of one job share. The Routines page gets a Group filter that shows the routines of one group at a time, or the routines without a group under No group.
 - `webhook: true` lets other apps start the routine with a request, see [docs/webhook.md](docs/webhook.md).
@@ -192,6 +193,29 @@ startsWhen: succeeds
 - A disabled routine does not start. Only runs that end after you add `startsAfter` start the routine.
 - Routines that start after each other in a loop, such as A after B and B after A, never start this way. `kombinat validate` reports the loop.
 - The routine's page shows Starts after, Then runs and a Chain card with every routine of the chain in order and its last run.
+
+#### Approval
+
+To read a result before the next routine works with it, add `approval: true`:
+
+```markdown
+---
+name: release-notes
+cwd: ~/projects/app
+startsAfter: pr-review-sweep
+approval: true
+---
+```
+
+When a run of `pr-review-sweep` ends as `startsWhen` asks, `release-notes` does not start. The run waits for you on the dashboard's Flows page and in the Inbox, with its result and three choices:
+
+- Approve starts `release-notes` with the result you approved and your note, if you write one, below its prompt. It waits while `release-notes` runs or all slots are taken.
+- Ask for changes sends your note to the run of `pr-review-sweep`, which continues its session. It shows Revising while it works, and its newest answer is then the result you review. A `command` run has no session, so it cannot be asked.
+- Decline starts nothing. The note is optional.
+
+You can approve once the run is done, and only while `release-notes` is enabled. A run that waits for your decision is kept, whatever the run retention says. If you remove `approval` or change `startsAfter` while a result waits, that result is dropped and starts nothing.
+
+Approval keeps a routine from starting by itself. It does not lock the routine: Run now, its schedule and its webhook still start it, and a program on the same machine can send the decision to the dashboard, see [Security](docs/security.md).
 
 ### Accounts
 
