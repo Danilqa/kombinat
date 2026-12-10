@@ -1,16 +1,16 @@
 # Design system
 
-The design system is the only place where Kombinat's UI gets its look. The dashboard and the website put its components together and place them on the page. They never restyle them.
+The design system is the only place where Kombinat's UI gets its look. The apps, which are the dashboard and the website, arrange its components on the page. They never restyle them.
 
-Its Storybook shows every token and component: https://kombinat.tech/design-system/. Run it with `pnpm --filter design-system storybook`.
+Storybook shows every token and component: https://kombinat.tech/design-system/. Run it locally with `pnpm --filter design-system storybook`.
 
 ## The rules
 
 1. **A class uses a token.** Colours, text styles, radii, shadows, layers, durations and icon sizes come from `styles/index.css`. Tailwind's own palette and scales do not exist here: `bg-red-500`, `text-sm` and `font-bold` are not classes.
-2. **A look comes from props.** A caller picks a variant, such as `<Button size="small" phoneSize="large">`, or builds from the primitives `Box`, `Text`, `HStack`, `VStack` and `Grid`, such as `<Text variant="body-sm" tone="muted">`. A `className` in the apps only lays things out.
-3. **A missing look is a new variant.** When no variant fits, add one to the component, with a story. Do not patch the component from the outside.
+2. **A look comes from props.** Pick a variant of a component, such as `<Button size="small" phoneSize="large">`. Build the rest from the primitives `Box`, `Text`, `HStack`, `VStack` and `Grid`, such as `<Text variant="body-sm" tone="muted">`. A `className` in the apps only lays things out.
+3. **A missing look is a new variant.** When no variant fits, add one to the component, with a story. Never patch a component from the outside.
 4. **An icon is an `Icon`.** Its size, colour and stroke come from props.
-5. **Lint and the story tests check all of this.** `pnpm validate` and CI fail on a rule that is broken. There is no `eslint-disable`.
+5. **Lint and the story tests check these rules.** `pnpm validate` and CI fail on a broken rule. ESLint ignores `eslint-disable` comments.
 
 ## Tokens
 
@@ -29,13 +29,17 @@ Its Storybook shows every token and component: https://kombinat.tech/design-syst
 | Durations    | `duration-xs` (100ms) `duration-sm` (150ms) `duration-md` (200ms) `duration-lg` (300ms) `duration-xl` (500ms), the same for `delay-*` and `animation-duration-*`, and the easing `ease-out-quint`                                                                                                                                 | Foundations/Motion     |
 | Icon sizes   | `2xs` (10px) `xs` (12px) `sm` (14px) `md` (16px), through `Icon`                                                                                                                                                                                                                                                                  | Foundations/Icons      |
 
-The text styles grow on phones, so `text-body` is 13px on a laptop and 16px on a phone. The root font size is 14px, so a rem step such as `max-w-3xl` is not the px value its name suggests.
+The text styles grow on phones: `text-body` is 13px on a laptop and 16px on a phone.
 
-An opacity on a colour, such as `bg-page/70`, is not allowed in the apps. A see-through colour is a token, such as `bg-glass`.
+The root font size is 14px, which makes a rem step such as `max-w-3xl` smaller than in Tailwind's docs.
+
+The apps never put an opacity on a colour, such as `bg-page/70`. Use a see-through token instead, such as `bg-glass`.
 
 ## Primitives
 
-The primitives take the tokens as props. They live in `primitives/` and are imported from `design-system/primitives`, apart from the components. The apps and the stories build every container and every piece of text from them, so they have no `div`, `span`, `p`, `ul` or heading of their own.
+The primitives take the tokens as props. They live in `primitives/`. Import them from `design-system/primitives`, and the components from `design-system`.
+
+The apps and the stories have no `div`, `span`, `p`, `ul` or heading of their own. They build every container and every piece of text from the primitives, such as `<Box as="ul">`.
 
 | Primitive | Renders             | Props that set its look                                                                                                                                                        |
 | --------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -45,44 +49,42 @@ The primitives take the tokens as props. They live in `primitives/` and are impo
 | `VStack`  | a `div`, `flex-col` | The same as `HStack`                                                                                                                                                           |
 | `Grid`    | a `div`, `grid`     | All of `Box`'s, and `gap`, `gapX`, `gapY` and `align`. Its columns come from a `grid-cols-*` class, such as `grid-cols-fit-fill` or `sm:grid-cols-2`                           |
 
-Each takes `as`, such as `<Text as="h2">` or `<HStack as="label">`, or `asChild` to give its look to its one child, such as a router `Link`.
-
-A primitive's `className` may also set padding, height and size, display, flex and grid layout, text alignment, line clamping, the cursor and an `@container`: anything but a look. `Input` and `Textarea` take the same classes.
+Each takes `as` to change its element, such as `<Text as="h2">` or `<HStack as="label">`. With `asChild`, it gives its look to its one child, such as a router `Link`.
 
 ## Components and their props
 
-| Component                  | Props that set its look                                                                                                                                                                   |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`                   | `variant`, `size` (`small`, `medium`, `nav`, `icon-small`, `icon-medium`), `phoneSize` (`small`, `medium`, `large`, `field`), `isIconOnPhone`, `tapArea`, `isActive`, `isGlass`           |
-| `ButtonGroup`              | Holds Buttons with `segment="first"` and `segment="last"`, as in a split button                                                                                                           |
-| `Badge`                    | `variant`, `size`, `isMono`                                                                                                                                                               |
-| `Icon`                     | `size`, `tone`, `weight`, `spin`, `isFilled`, `isLineAligned`, `hoverTone`, `openTone`, `nudge` (`left`, `right`, a step on hover of its Button), `isPending` (a spinning loader instead) |
-| `Card.Root`                | `padding` (`none`, `small`, `medium`, `large`), `hasFocusBorder`                                                                                                                          |
-| `Callout`                  | `tone` (`neutral`, `info`, `warning`) on the root, `icon` and `iconTone` on the title                                                                                                     |
-| `Table.Head`, `Table.Cell` | `align`, and `tone` on a cell. `width` and `phoneWidth` on a head, as a percentage. The table sets `tabular-nums`, and a row with `onClick` gets the pointer                              |
-| `Input`, `Select`          | `isMono` for names and paths. Both are 44px tall on a phone. `look="bare"` and `variant` on an Input for one inside another field                                                         |
-| `Textarea`                 | `variant` (`body`, `body-sm-relaxed`), `isMono`. It has no frame, so its container gives it one                                                                                           |
-| `NavPill`                  | `isActive`, around a link of the app header                                                                                                                                               |
-| `SegmentedControl`         | `isSelected` on each item                                                                                                                                                                 |
-| `CodeBlock`, `Tooltip`     | `tone`, and `isMono` on a tooltip                                                                                                                                                         |
-| `Popover.Content`          | `isFlush` for content that brings its own padding, such as a `Command`, and `isScrollable` for content that can be taller than the screen                                                 |
-| `Command.Root`             | `size` (`large` in the search dialog, `small` in a popover), which also sets the height of its list                                                                                       |
-| `DayBar`                   | `size`, and a `tone` on each segment                                                                                                                                                      |
-| `Markdown`                 | `size`, `listSpacing`                                                                                                                                                                     |
-| `PageHeader.Title`         | `isMono`                                                                                                                                                                                  |
-| `StatusDot`                | `tone`, from `getRunStatusTone` for a run                                                                                                                                                 |
-| `StatusPill`               | `tone` (`muted`, `warning`), for a status in the app header that opens a popover                                                                                                          |
-| `HelpTip`                  | `label`, and the tip as its children: a `?` that opens a tooltip on hover, focus or tap                                                                                                   |
-| `InlineError`              | `message`: one line beside the buttons it belongs to, cut with an ellipsis, with the whole message in its title                                                                           |
-| `RelativeTime`             | `isFocusable`, and `hasTooltip={false}` for a time inside a popover, without the tooltip of the exact time                                                                                |
-| `PromptEditor`             | `header`, `footer`, `label` and `submitLabel`: a monospaced textarea in a card that submits its form on ⌘↵ or Ctrl ↵                                                                      |
-| `FindBar`                  | `label`, `matchCount` and `current`: a find in page with the count of matches and buttons to move between them                                                                            |
+| Component                  | Props that set its look                                                                                                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                   | `variant`, `size` (`small`, `medium`, `nav`, `icon-small`, `icon-medium`), `phoneSize` (`small`, `medium`, `large`, `field`), `isIconOnPhone`, `tapArea`, `isActive`, `isGlass`                               |
+| `ButtonGroup`              | Holds Buttons with `segment="first"` and `segment="last"`, as in a split button                                                                                                                               |
+| `Badge`                    | `variant`, `size`, `isMono`                                                                                                                                                                                   |
+| `Icon`                     | `size`, `tone`, `weight`, `spin`, `isFilled`, `isLineAligned`, `hoverTone`, `openTone`, `nudge` (`left` or `right`, a step that way when its Button is hovered), `isPending` (a spinning loader in its place) |
+| `Card.Root`                | `padding` (`none`, `small`, `medium`, `large`), `hasFocusBorder`                                                                                                                                              |
+| `Callout`                  | `tone` (`neutral`, `info`, `warning`) on the root, `icon` and `iconTone` on the title                                                                                                                         |
+| `Table.Head`, `Table.Cell` | `align`, and `tone` on a cell. `width` and `phoneWidth` on a head, as a percentage. The table sets `tabular-nums`, and a row with `onClick` gets the pointer                                                  |
+| `Input`, `Select`          | `isMono` for names and paths. Both are 44px tall on a phone. An Input inside another field takes `look="bare"` and a `variant`                                                                                |
+| `Textarea`                 | `variant` (`body`, `body-sm-relaxed`), `isMono`. Its frame comes from its container                                                                                                                           |
+| `NavPill`                  | `isActive`, around a link of the app header                                                                                                                                                                   |
+| `SegmentedControl`         | `isSelected` on each item                                                                                                                                                                                     |
+| `CodeBlock`, `Tooltip`     | `tone`, and `isMono` on a tooltip                                                                                                                                                                             |
+| `Popover.Content`          | `isFlush` for content that brings its own padding, such as a `Command`, and `isScrollable` for content that can be taller than the screen                                                                     |
+| `Command.Root`             | `size` (`large` in the search dialog, `small` in a popover), which also sets the height of its list                                                                                                           |
+| `DayBar`                   | `size`, and a `tone` on each segment                                                                                                                                                                          |
+| `Markdown`                 | `size`, `listSpacing`                                                                                                                                                                                         |
+| `PageHeader.Title`         | `isMono`                                                                                                                                                                                                      |
+| `StatusDot`                | `tone`, from `getRunStatusTone` for a run                                                                                                                                                                     |
+| `StatusPill`               | `tone` (`muted`, `warning`), for a status in the app header that opens a popover                                                                                                                              |
+| `HelpTip`                  | `label`, and the tip as its children: a `?` that opens a tooltip on hover, focus or tap                                                                                                                       |
+| `InlineError`              | `message`: one line beside the buttons it belongs to, cut with an ellipsis, with the whole message in its title                                                                                               |
+| `RelativeTime`             | `isFocusable`, and `hasTooltip={false}` to drop the tooltip of the exact time, for a time inside a popover                                                                                                    |
+| `PromptEditor`             | `header`, `footer`, `label` and `submitLabel`: a monospaced textarea in a card that submits its form on ⌘↵ or Ctrl ↵                                                                                          |
+| `FindBar`                  | `label`, `matchCount` and `current`: a find in page with the count of matches and buttons to move between them                                                                                                |
 
 A phone tap target smaller than 44px takes `tapArea` on a Button and the `tap-area` class anywhere else.
 
-`Command.Empty` and `Command.Loading` go next to `Command.List`, not inside it. The list hides while it has no items, so it is never an empty listbox.
+`Command.Empty` and `Command.Loading` go next to `Command.List`, not inside it. The list hides while it has no items, and is never an empty listbox.
 
-## What a caller's className may do
+## What a `className` may do
 
 A `className` on a design-system component only places it:
 
@@ -93,31 +95,39 @@ A `className` on a design-system component only places it:
 - `gap-*` and `space-*` between its children, overflow and text wrapping
 - motion: `animate-in`, `fade-in`, `transition-*`, `duration-*`, transforms and `group` markers
 
-Anything else, such as a colour, a text style, padding or a radius, is a variant of the component. A Radix trigger takes the same rule: give it its look with `asChild` and a design-system component, such as `<Popover.Trigger asChild><StatusPill>`, or with an element you own.
+Anything else, such as a colour, a text style, padding or a radius, is a variant of the component.
 
-A container or text element in the apps is a primitive: `<Box as="ul">`, `<Text as="h2">`, `<HStack as="label">`. What stays plain, such as a `button`, `a`, `img`, `svg`, `input` or a table cell, takes layout classes only: no colour, text style, border, radius or shadow.
+A Radix trigger follows the same rule. Give it its look with `asChild` and a design-system component, such as `<Popover.Trigger asChild><StatusPill>`, or with an element you own.
 
-No class in the apps takes an arbitrary value, such as `w-[15%]`, `grid-cols-[max-content_1fr]` or `@max-[32px]:`. A layout that comes back gets a named utility in `styles/index.css`, a column width is a prop of `Table.Head`, and the geometry of one domain, such as the calendar's hour height, is a named utility or variant in the app's stylesheet. Only `transition-[…]` keeps its list of properties.
+A `className` on a primitive may also set padding, height and size, display, flex and grid layout, text alignment, line clamping, the cursor and an `@container`. It never sets a look: no colour, text style, border, radius or shadow. The same goes for `Input` and `Textarea`, and for the elements that stay plain, such as a `button`, `a`, `img`, `svg`, `input` or a table cell.
 
-The website's welcome banner and star bar are drawings, so their elements may take any token class and arbitrary values.
+No class in the apps takes an arbitrary value, such as `w-[15%]`, `grid-cols-[max-content_1fr]` or `@max-[32px]:`. Use one of these instead:
+
+- a named utility in `styles/index.css`, for a layout that repeats
+- `width` and `phoneWidth` of `Table.Head`, for a column width
+- a named utility or variant in the app's stylesheet, for the geometry of one domain, such as the calendar's hour height
+
+Only `transition-[…]` keeps its list of properties.
+
+The website's welcome banner and star bar are the exception. They are drawings, and their elements may take any token class and arbitrary values.
 
 ## Adding a variant or a component
 
-1. Add the variant to the component's `tv`, with literal class names, so Tailwind finds them. A look that spans several elements of one component takes `slots`.
-2. Give it a story, built from the primitives. A component with more than one kind of variant has an `AllVariants` story. Storybook shows each story's code as the JSX it renders, with namespace parts as `Callout.Title` and icons by name.
-3. Add a new token to `styles/index.css` first, and to the `twMergeConfig` in `utils.ts` when its name can conflict with a Tailwind class.
+1. When the look needs a new token, add it to `styles/index.css` first. Add it to the `twMergeConfig` in `utils.ts` too when its name can conflict with a Tailwind class.
+2. Add the variant to the component's `tv`. Write each class name in full: Tailwind finds only whole names. A look that spans several elements of one component takes `slots`.
+3. Give it a story, built from the primitives. A component with more than one kind of variant has an `AllVariants` story. Storybook shows each story's code as the JSX it renders, with namespace parts as `Callout.Title` and icons by name.
 4. A new component gets its own folder with an `index.ts` and its stories, and goes into the root `index.ts`.
 5. Run `pnpm validate` and `pnpm --filter design-system test:stories`.
 
 ## For agents
 
-While Storybook runs, it serves an MCP server at http://localhost:6006/mcp. An agent connects to it with `claude mcp add --transport http storybook http://localhost:6006/mcp` and reads there what it would otherwise guess:
+While Storybook runs, it serves an MCP server at http://localhost:6006/mcp. Connect an agent to it with `claude mcp add --transport http storybook http://localhost:6006/mcp`. The agent reads there what it would otherwise guess:
 
 - `docs-list`, `docs-show` and `docs-show-story` give every component with its props and the code of its stories, with the imports from `design-system`.
 - `get-storybook-story-instructions` tells how to write a story here, and `stories-preview` returns a link to a story.
 - `test-run` runs the stories with their accessibility checks.
 
-The published Storybook carries the same component list at https://kombinat.tech/design-system/manifests/components.json, for an agent without a local Storybook.
+An agent without a local Storybook reads the same component list at https://kombinat.tech/design-system/manifests/components.json.
 
 ## Checks
 
@@ -131,8 +141,8 @@ The published Storybook carries the same component list at https://kombinat.tech
   - in the apps, an opacity on a colour;
   - in the apps, a class that sets a look rather than a layout;
   - in the apps, an arbitrary value or an arbitrary breakpoint or container size.
-- **`kombinat/design-system-class-name`** fails on a `className` that changes how a design-system component looks. The primitives skip it, since the apps' look ban covers them.
+- **`kombinat/design-system-class-name`** fails on a `className` that changes how a design-system component looks. It skips the primitives, which the look check of `eslint-plugin-better-tailwindcss` already covers.
 - **`kombinat/plain-element`** fails on a `div`, `span`, `p`, list, heading or other container or text element in the apps and the stories.
-- **`kombinat/lucide-icon`** fails on a lucide icon that takes a `className`, `strokeWidth`, `size` or `color`. An icon inside a Button, a menu item or a command item can stay bare, since they size it.
+- **`kombinat/lucide-icon`** fails on a lucide icon that takes a `className`, `strokeWidth`, `size` or `color`. An icon inside a Button, a menu item or a command item can stay bare: its parent sizes it.
 - **`pnpm --filter design-system test:stories`** renders every story in Chromium and fails on any accessibility violation that axe finds. CI runs it in the website build job.
-- **`pnpm test:visual`** compares every story and the main website pages with their screenshots in Playwright's Docker image, and fails on one pixel of difference. A change to a look takes `pnpm test:visual --update-snapshots` and the new screenshots in the same PR.
+- **`pnpm test:visual`** compares every story and the main website pages with their screenshots in Playwright's Docker image, and fails on one pixel of difference. After you change a look, run `pnpm test:visual --update-snapshots` and commit the new screenshots in the same PR.
