@@ -38,6 +38,15 @@ export const Tones: Story = {
   ),
 };
 
+export const LowercaseAligned: Story = {
+  render: () => (
+    <HStack variant="body" weight="medium" tone="fg" align="center" gap="3">
+      <StatusDot tone="info" isLowercaseAligned />
+      post-release-monitoring
+    </HStack>
+  ),
+};
+
 export const Pinging: Story = {
   render: () => (
     <HStack variant="body" tone="fg" align="center" gap="2">

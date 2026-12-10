@@ -26,14 +26,15 @@ test('groups the runs that ended since the last look and clears them as they are
     resultText: 'No open incidents.',
     startedAt: time.minutesAgo(20),
   });
-  await page.goto('/');
-  const inbox = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Inbox/ });
+  await page.goto('/runs');
+  const inbox = page.getByRole('banner').getByRole('button', { name: /Inbox/ });
   await expect(inbox).toHaveAccessibleName('Inbox 3 unread');
 
   await inbox.click();
 
-  await expect(page.getByRole('main').getByText('3 unread')).toBeVisible();
-  await expect(page.getByRole('main')).toMatchAriaSnapshot(`
+  const drawer = page.getByRole('dialog', { name: 'Inbox' });
+  await expect(drawer.getByText('3 unread')).toBeAttached();
+  await expect(drawer).toMatchAriaSnapshot(`
     - region "Needs a look":
       - heading "Needs a look"
       - list:
@@ -50,18 +51,23 @@ test('groups the runs that ended since the last look and clears them as they are
         - listitem:
           - link /^watch-incidents .+ ago .* No open incidents\\.$/
   `);
-  await page.getByRole('link', { name: /^fix-e2e-tests/ }).click();
+  await expect(page.getByRole('heading', { name: 'Runs', level: 1 })).toBeVisible();
+
+  await drawer.getByRole('link', { name: /^fix-e2e-tests/ }).click();
+
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(fixed.id);
+  await expect(drawer.getByRole('region', { name: 'Has findings' })).toHaveCount(0);
   await expect(inbox).toHaveAccessibleName('Inbox 2 unread');
 
-  await inbox.click();
-  await expect(page.getByRole('region', { name: 'Has findings' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Mark all as read' }).click();
+  await drawer.getByRole('button', { name: 'Mark all as read' }).click();
 
   await expect(
-    page.getByText('You are all caught up. New runs show up here when they finish.'),
+    drawer.getByText('You are all caught up. New runs show up here when they finish.'),
   ).toBeVisible();
   await expect(inbox).toHaveAccessibleName('Inbox');
+
+  await drawer.getByRole('button', { name: 'Close' }).click();
+  await expect(drawer).toBeHidden();
 });
 
 test('a succeeded run that was blocked from an action needs a look', async ({
@@ -80,44 +86,33 @@ test('a succeeded run that was blocked from an action needs a look', async ({
 
   await page.goto('/inbox');
 
-  await expect(page.getByRole('region', { name: 'Needs a look' })).toMatchAriaSnapshot(`
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { name: 'Routines', level: 1 })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Inbox' }).getByRole('region'))
+    .toMatchAriaSnapshot(`
     - heading "Needs a look"
     - list:
       - listitem:
-        - link /^fix-e2e-tests Succeeded 1 blocked .+ ago .* Fixed the login spec on a branch\\.$/
+        - link /^fix-e2e-tests Succeeded .+ ago .* 1 blocked Fixed the login spec on a branch\\.$/
   `);
 });
 
-test.describe('on a tablet', () => {
-  test.use({ viewport: { width: 768, height: 1024 } });
+test('closes on Escape', async ({ page, kombinat }) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  await page.goto('/');
+  await page.getByRole('banner').getByRole('button', { name: 'Inbox' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Inbox' });
+  await expect(drawer).toBeVisible();
 
-  test('fits the highlight of the Inbox tab to it once its count clears', async ({
-    page,
-    kombinat,
-    time,
-  }) => {
-    kombinat.addRoutine({ name: 'triage-sentry' });
-    kombinat.lookAtInbox(time.minutesAgo(120));
-    kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(60) });
-    await page.goto('/inbox');
-    const nav = page.getByRole('navigation', { name: 'Main' });
-    const inbox = nav.getByRole('link', { name: /Inbox/ });
-    const highlight = nav.locator(':scope > span');
-    await expect(inbox).toHaveAccessibleName('Inbox 1 unread');
+  await page.keyboard.press('Escape');
 
-    await page.getByRole('button', { name: 'Mark all as read' }).click();
-
-    await expect(inbox).toHaveAccessibleName('Inbox');
-    await expect
-      .poll(async () => (await highlight.boundingBox())?.width)
-      .toBe((await inbox.boundingBox())?.width);
-  });
+  await expect(drawer).toBeHidden();
 });
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  test('opens the Inbox from beside the search and clears its count', async ({
+  test('opens the Inbox from beside the search and closes it for the run that is opened', async ({
     page,
     kombinat,
     time,
@@ -125,15 +120,20 @@ test.describe('on a phone', () => {
     kombinat.addRoutine({ name: 'triage-sentry' });
     kombinat.lookAtInbox(time.minutesAgo(120));
     kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(60) });
-    kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(30) });
+    const latest = kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(30) });
     await page.goto('/');
-    const inbox = page.getByRole('banner').getByRole('link', { name: /Inbox/ });
+    const inbox = page.getByRole('banner').getByRole('button', { name: /Inbox/ });
     await expect(inbox).toHaveAccessibleName('Inbox 2 unread');
 
     await inbox.tap();
-    await page.getByRole('button', { name: 'Mark all as read' }).tap();
+    const drawer = page.getByRole('dialog', { name: 'Inbox' });
+    await drawer
+      .getByRole('link', { name: /^triage-sentry/ })
+      .first()
+      .tap();
 
-    await expect(inbox).toHaveAccessibleName('Inbox');
-    await expect(inbox).toHaveAttribute('aria-current', 'page');
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(latest.id);
+    await expect(inbox).toHaveAccessibleName('Inbox 1 unread');
   });
 });

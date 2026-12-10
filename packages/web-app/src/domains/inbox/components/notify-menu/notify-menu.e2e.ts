@@ -53,7 +53,7 @@ test('notifies of the failures and findings of a routine and opens the run on a 
     startedAt: time.minutesAgo(10),
   });
   await expect(
-    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Inbox/ }),
+    page.getByRole('banner').getByRole('button', { name: /Inbox/ }),
   ).toHaveAccessibleName('Inbox 4 unread');
   await expect
     .poll(() => notifications)

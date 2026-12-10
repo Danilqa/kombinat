@@ -28,9 +28,13 @@ export const playReadmeTour: TourSteps = async (page, markCaption) => {
   await pause(2200);
 
   await caption('Unread runs, with failures and findings first');
-  await pointer.click(nav.getByRole('link', { name: /^Inbox/ }), { ms: 600 });
-  await page.getByRole('heading', { name: 'Inbox', level: 1 }).waitFor();
+  await pointer.click(page.getByRole('banner').getByRole('button', { name: /^Inbox/ }), {
+    ms: 600,
+  });
+  await page.getByRole('dialog', { name: 'Inbox' }).waitFor();
   await pause(2400);
+  await page.keyboard.press('Escape');
+  await pause(300);
 
   await caption('What runs now, with the disk and CPU of the machine');
   await pointer.click(page.getByRole('button', { name: /daemon status/ }), { ms: 700 });

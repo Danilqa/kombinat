@@ -18,15 +18,25 @@ const statusDotVariants = tv({
       info: { dot: 'bg-info', ping: 'bg-info', pingingDot: 'bg-info' },
       ghost: { dot: 'bg-fg-faint', ping: 'bg-fg-faint', pingingDot: 'bg-fg-faint' },
     },
+    isLowercaseAligned: {
+      true: { dot: 'translate-y-[0.045em]' },
+      false: {},
+    },
   },
 });
 
 interface StatusDotProps extends React.ComponentProps<'span'> {
   tone: StatusDotTone;
+  isLowercaseAligned?: boolean;
 }
 
-function StatusDot({ tone, className, ...props }: StatusDotProps) {
-  return <span className={statusDotVariants({ tone }).dot({ className })} {...props} />;
+function StatusDot({ tone, isLowercaseAligned = false, className, ...props }: StatusDotProps) {
+  return (
+    <span
+      className={statusDotVariants({ tone, isLowercaseAligned }).dot({ className })}
+      {...props}
+    />
+  );
 }
 
 interface PingingStatusDotProps extends StatusDotProps {

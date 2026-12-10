@@ -10,6 +10,7 @@ export * from './command';
 export * from './conveyor';
 export * from './day-bar';
 export * from './detail-list';
+export * from './drawer';
 export * from './dropdown-menu';
 export * from './empty-state';
 export * from './environment';

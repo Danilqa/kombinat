@@ -1,13 +1,14 @@
 import { cn } from 'design-system';
 import { Box, Text } from 'design-system/primitives';
 
+const MAX_COUNT = 99;
+
 interface UnreadBadgeProps {
   count: number;
-  max?: number;
   className?: string;
 }
 
-export function UnreadBadge({ count, max = Infinity, className }: UnreadBadgeProps) {
+export function UnreadBadge({ count, className }: UnreadBadgeProps) {
   return (
     <Box
       as="span"
@@ -22,7 +23,7 @@ export function UnreadBadge({ count, max = Infinity, className }: UnreadBadgePro
         className,
       )}
     >
-      <Text aria-hidden="true">{count > max ? `${max}+` : count}</Text>
+      <Text aria-hidden="true">{count > MAX_COUNT ? `${MAX_COUNT}+` : count}</Text>
       <Text className="sr-only"> {count} unread</Text>
     </Box>
   );
