@@ -1,53 +1,78 @@
-import { EmptyState, ErrorState, LoadingState, PageHeader, SectionHeader } from 'design-system';
-import { Box, Grid } from 'design-system/primitives';
+import { Link } from 'react-router';
+import { match } from 'ts-pattern';
+import {
+  Badge,
+  Card,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  PageHeader,
+  RelativeTime,
+} from 'design-system';
+import { Box, HStack, Text, VStack } from 'design-system/primitives';
+import { checkNeedsDecision } from 'domains/approval/labels';
 import type { Approval } from 'domains/approval/types';
-import { listFlows } from 'domains/routine/flows';
+import { listFlowApprovals, listFlowStages, listFlows } from 'domains/routine/flows';
 import type { Flow, RoutineSummary } from 'domains/routine/types';
 import { formatCount } from 'utils/number-format';
 import { useApprovals } from '@web-app/domains/approval/queries';
-import { FlowProcess, FlowRuns } from '@web-app/domains/routine/components';
-import { useRoutines, useRoutinesRuns } from '@web-app/domains/routine/queries';
+import { FlowRunStateBadge } from '@web-app/domains/routine/components';
+import { useFlowRuns } from '@web-app/domains/routine/hooks';
+import { useRoutines } from '@web-app/domains/routine/queries';
 import { DocumentTitle } from '@web-app/layout';
+import { getFlowPath } from '@web-app/paths';
 
-interface FlowSectionProps {
+function formatFlowSteps(flow: Flow<RoutineSummary>): string {
+  return listFlowStages(flow)
+    .map(stage =>
+      match(stage)
+        .with({ kind: 'approval' }, () => 'Your approval')
+        .with({ kind: 'routines' }, ({ routines }) => routines.map(({ name }) => name).join(' + '))
+        .exhaustive(),
+    )
+    .join(' → ');
+}
+
+interface FlowRowAsideProps {
   flow: Flow<RoutineSummary>;
   approvals: Approval[];
 }
 
-function FlowSection({ flow, approvals }: FlowSectionProps) {
-  const runs = useRoutinesRuns(
-    flow.steps.flat().map(({ name }) => name),
-    { isPolling: true },
-  );
+function FlowRowAside({ flow, approvals }: FlowRowAsideProps) {
+  const { flowRuns, isPending } = useFlowRuns(flow, approvals, { isPolling: true });
+  const waitingCount = listFlowApprovals(flow, approvals).filter(checkNeedsDecision).length;
+  const [newest] = flowRuns;
+  if (waitingCount > 0) {
+    return (
+      <Badge variant="warning" size="small">
+        {waitingCount} waiting for you
+      </Badge>
+    );
+  }
+  if (isPending) return null;
+  if (newest === undefined) {
+    return (
+      <Text variant="body-sm" tone="muted">
+        No runs yet
+      </Text>
+    );
+  }
   return (
-    <Box as="section" aria-label={flow.start}>
-      <SectionHeader.Root
-        aside={
-          <SectionHeader.Aside>
-            {formatCount(flow.steps.flat().length, 'routine')}
-          </SectionHeader.Aside>
-        }
-      >
-        {flow.start}
-      </SectionHeader.Root>
-      <Grid gap="6" align="start" className="lg:grid-cols-12">
-        <Box className="min-w-0 lg:col-span-7">
-          <FlowProcess flow={flow} approvals={approvals} />
-        </Box>
-        <Box className="min-w-0 lg:col-span-5">
-          <FlowRuns flow={flow} runs={runs} approvals={approvals} />
-        </Box>
-      </Grid>
-    </Box>
+    <>
+      <FlowRunStateBadge flowRun={newest} />
+      <Text variant="body-sm" tone="muted">
+        <RelativeTime iso={newest.run.endedAt ?? newest.run.startedAt} />
+      </Text>
+    </>
   );
 }
 
-interface FlowsViewProps {
+interface FlowListProps {
   flows: Flow<RoutineSummary>[];
   approvals: Approval[];
 }
 
-function FlowsView({ flows, approvals }: FlowsViewProps) {
+function FlowList({ flows, approvals }: FlowListProps) {
   if (flows.length === 0) {
     return (
       <EmptyState>
@@ -56,11 +81,35 @@ function FlowsView({ flows, approvals }: FlowsViewProps) {
     );
   }
   return (
-    <Box className="space-y-10">
-      {flows.map(flow => (
-        <FlowSection key={flow.start} flow={flow} approvals={approvals} />
-      ))}
-    </Box>
+    <Card.Root>
+      <Box as="ul" aria-label="Flows" divider="faint">
+        {flows.map(flow => (
+          <Box key={flow.start} as="li">
+            <VStack
+              asChild
+              hoverSurface="hover"
+              focusSurface="hover"
+              gap="1"
+              className="px-4 py-3 transition-colors"
+            >
+              <Link to={getFlowPath(flow.start)}>
+                <HStack as="span" align="center" gap="3" className="min-h-6 min-w-0">
+                  <Text variant="body" weight="medium" tone="fg" className="truncate">
+                    {flow.start}
+                  </Text>
+                  <HStack as="span" align="center" gap="2" className="ml-auto shrink-0">
+                    <FlowRowAside flow={flow} approvals={approvals} />
+                  </HStack>
+                </HStack>
+                <Text variant="body-sm" tone="muted" className="truncate">
+                  {formatFlowSteps(flow)}
+                </Text>
+              </Link>
+            </VStack>
+          </Box>
+        ))}
+      </Box>
+    </Card.Root>
   );
 }
 
@@ -86,7 +135,7 @@ export function FlowsPage() {
       {error && <ErrorState message={error.message} />}
       {!error && isPending && <LoadingState />}
       {!error && flows !== null && approvals.data && (
-        <FlowsView flows={flows} approvals={approvals.data} />
+        <FlowList flows={flows} approvals={approvals.data} />
       )}
     </Box>
   );

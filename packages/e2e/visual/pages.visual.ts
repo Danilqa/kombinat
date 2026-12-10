@@ -5,9 +5,12 @@ import { WEBSITE_URL } from './servers';
 const PAGES = [
   '/',
   '/flows',
+  '/flows/product-discovery',
+  '/flows/product-discovery/runs/product-discovery/meadow-0130-09122026',
+  '/flows/product-discovery/runs/pr-review-sweep/pocket-1115-09122026',
   '/routines/pr-review-sweep',
   '/runs',
-  '/runs/pr-review-sweep/lava-0915-09122026',
+  '/runs/pr-review-sweep/lamp-0915-09122026',
   '/runs/write-release-notes/tundra-1358-09122026',
   '/runs/new',
   '/calendar',

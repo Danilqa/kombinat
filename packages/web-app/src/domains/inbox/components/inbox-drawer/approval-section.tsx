@@ -4,17 +4,23 @@ import { Icon, RelativeTime, StatusDot } from 'design-system';
 import { Box, Grid, HStack, Text } from 'design-system/primitives';
 import type { Approval } from 'domains/approval/types';
 import { getRunSummary } from 'domains/run/outcome';
-import { FLOWS_PATH } from '@web-app/paths';
+import { findFlowOfRoutine } from 'domains/routine/flow-run-stages';
+import { listFlows } from 'domains/routine/flows';
+import type { Flow, FlowRoutine } from 'domains/routine/types';
+import { FLOWS_PATH, getFlowPath } from '@web-app/paths';
+import { useInboxRoutines } from '../../queries';
 import { InboxSectionHeader } from './inbox-section-header';
 
 const LABEL = 'Waiting for your approval';
 
 interface ApprovalRowProps {
   approval: Approval;
+  flows: Flow<FlowRoutine>[];
   onClick: () => void;
 }
 
-function ApprovalRow({ approval, onClick }: ApprovalRowProps) {
+function ApprovalRow({ approval, flows, onClick }: ApprovalRowProps) {
+  const flow = findFlowOfRoutine(flows, approval.nextRoutine);
   const summary = getRunSummary({ error: null, resultText: approval.result });
   return (
     <Box as="li">
@@ -27,7 +33,7 @@ function ApprovalRow({ approval, onClick }: ApprovalRowProps) {
         align="center"
         className="grid-cols-fit-fill px-4 py-3 transition-colors"
       >
-        <Link to={FLOWS_PATH} onClick={onClick}>
+        <Link to={flow ? getFlowPath(flow.start) : FLOWS_PATH} onClick={onClick}>
           <StatusDot aria-hidden="true" tone="warning" isLowercaseAligned />
           <HStack as="span" align="center" gap="1.5" className="min-w-0">
             <Text variant="body" weight="medium" tone="fg" className="max-w-3/5 shrink-0 truncate">
@@ -64,12 +70,19 @@ interface ApprovalSectionProps {
 }
 
 export function ApprovalSection({ approvals, onApprovalClick }: ApprovalSectionProps) {
+  const { data: routines } = useInboxRoutines();
+  const flows = listFlows(routines ?? []);
   return (
     <Box as="section" aria-label={LABEL}>
       <InboxSectionHeader label={LABEL} count={approvals.length} />
       <Box as="ul" divider="default">
         {approvals.map(approval => (
-          <ApprovalRow key={approval.id} approval={approval} onClick={onApprovalClick} />
+          <ApprovalRow
+            key={approval.id}
+            approval={approval}
+            flows={flows}
+            onClick={onApprovalClick}
+          />
         ))}
       </Box>
     </Box>

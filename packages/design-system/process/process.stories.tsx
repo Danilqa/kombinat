@@ -177,3 +177,23 @@ export const SeveralRows: Story = {
     </Process.Root>
   ),
 };
+
+export const Dimmed: Story = {
+  render: () => (
+    <Process.Root className="max-w-2xl">
+      <Process.Steps aria-label="Steps">
+        <Process.Step>
+          <Process.StepRow
+            number={1}
+            title="triage-issues"
+            description="Sorted 12 issues by area"
+            aside={<Badge variant="negative">Failed</Badge>}
+          />
+        </Process.Step>
+        <Process.Step>
+          <Process.StepRow number={2} isDimmed title="fix-issues" description="Not reached" />
+        </Process.Step>
+      </Process.Steps>
+    </Process.Root>
+  ),
+};

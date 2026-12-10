@@ -1,5 +1,6 @@
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
+import type { RunKey } from 'domains/run/types';
 import type { RoutineTemplateId } from 'domains/template/ids';
 
 export const ROUTINES_PATH = '/';
@@ -10,6 +11,8 @@ export const CHANGE_PROMPT_PATH = '/routines/:name/run';
 export const TEMPLATES_PATH = '/templates';
 export const TEMPLATE_PATH = '/templates/:id';
 export const FLOWS_PATH = '/flows';
+export const FLOW_PATH = '/flows/:flow';
+export const FLOW_RUN_PATH = '/flows/:flow/runs/:routine/:id';
 export const CALENDAR_PATH = '/calendar';
 export const RUNS_PATH = '/runs';
 export const NEW_RUN_PATH = '/runs/new';
@@ -31,6 +34,14 @@ export function getChangePromptPath(name: RoutineName): string {
 
 export function getRunPath(routine: RoutineName, id: RunId): string {
   return `/runs/${encodeURIComponent(routine)}/${encodeURIComponent(id)}`;
+}
+
+export function getFlowPath(start: RoutineName): string {
+  return `${FLOWS_PATH}/${encodeURIComponent(start)}`;
+}
+
+export function getFlowRunPath(start: RoutineName, { routine, id }: RunKey): string {
+  return `${getFlowPath(start)}/runs/${encodeURIComponent(routine)}/${encodeURIComponent(id)}`;
 }
 
 export function getTemplatePath(id: RoutineTemplateId): string {

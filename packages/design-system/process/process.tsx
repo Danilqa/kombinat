@@ -43,8 +43,12 @@ const processVariants = tv({
       true: { description: 'sm:col-span-1' },
       false: {},
     },
+    isDimmed: {
+      true: { marker: 'text-fg-faint', title: 'font-normal text-fg-muted' },
+      false: {},
+    },
   },
-  defaultVariants: { variant: 'solid', isLink: false, hasAction: false },
+  defaultVariants: { variant: 'solid', isLink: false, hasAction: false, isDimmed: false },
 });
 
 const slots = processVariants();
@@ -93,16 +97,28 @@ interface ProcessRowContentProps {
   description: ReactNode;
   aside: ReactNode;
   action?: ReactNode;
+  isDimmed?: boolean;
 }
 
-function ProcessRowContent({ marker, title, description, aside, action }: ProcessRowContentProps) {
+function ProcessRowContent({
+  marker,
+  title,
+  description,
+  aside,
+  action,
+  isDimmed = false,
+}: ProcessRowContentProps) {
   const hasAction = checkHasNode(action);
-  const { description: descriptionSlot } = processVariants({ hasAction });
+  const {
+    marker: markerSlot,
+    title: titleSlot,
+    description: descriptionSlot,
+  } = processVariants({ hasAction, isDimmed });
   return (
     <>
-      <span className={slots.marker()}>{marker}</span>
+      <span className={markerSlot()}>{marker}</span>
       <span className={slots.content()}>
-        <span className={slots.title()}>{title}</span>
+        <span className={titleSlot()}>{title}</span>
         {checkHasNode(description) && <span className={descriptionSlot()}>{description}</span>}
         {checkHasNode(aside) && <span className={slots.aside()}>{aside}</span>}
         {hasAction && <span className={slots.action()}>{action}</span>}
@@ -164,6 +180,7 @@ interface ProcessStepRowProps extends Omit<ComponentProps<'div'>, 'title'> {
   description?: ReactNode;
   aside?: ReactNode;
   asChild?: boolean;
+  isDimmed?: boolean;
 }
 
 function ProcessStepRow({
@@ -172,6 +189,7 @@ function ProcessStepRow({
   description,
   aside,
   asChild = false,
+  isDimmed = false,
   className,
   children,
   ...props
@@ -188,6 +206,7 @@ function ProcessStepRow({
         title={title}
         description={description}
         aside={aside}
+        isDimmed={isDimmed}
       />
       {asChild && <Slot.Slottable>{children}</Slot.Slottable>}
     </Comp>

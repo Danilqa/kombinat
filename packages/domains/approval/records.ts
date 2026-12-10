@@ -2,6 +2,7 @@ import { isMatching, match } from 'ts-pattern';
 
 import type { RoutineName } from '../routine/ids';
 import type { RunId } from '../run/ids';
+import { checkIsSameRun } from '../run/run-key';
 import { MAX_DECIDED_APPROVALS } from './constants';
 import type { ApprovalId } from './ids';
 import type { ApprovalDecisionPlan, ApprovalGate, ApprovalRecord, ReviewedRunKey } from './types';
@@ -11,10 +12,6 @@ export interface ApprovalRequest {
   nextRoutine: RoutineName;
   reviewedRun: ReviewedRunKey;
   requestedAt: string;
-}
-
-function checkIsSameRun(a: ReviewedRunKey, b: ReviewedRunKey): boolean {
-  return a.routine === b.routine && a.id === b.id;
 }
 
 export function checkIsWaiting(approval: Pick<ApprovalRecord, 'status'>): boolean {

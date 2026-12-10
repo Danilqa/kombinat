@@ -9,6 +9,7 @@ import { checkMeetsChainCondition } from 'domains/routine/chain';
 import { createRunId } from 'domains/run/run-id';
 import { compareRunsByNewest } from 'domains/run/runs-page';
 import type {
+  RunKey,
   RunRecord,
   RunStatus,
   RunTrigger,
@@ -70,6 +71,9 @@ interface DemoRun {
   pid: number;
   sessionId: SessionId;
   decision?: DemoDecision;
+  after: DemoRun | null;
+  startedAfter: RunKey | null;
+  flowRun: RunKey | null;
 }
 
 interface DemoMessage {
@@ -193,7 +197,25 @@ function createRun(
     startedAt,
     pid: randomInt(random, 20_000, 89_999),
     sessionId: sessionIdSchema.parse(randomUuid(random)),
+    after: null,
+    startedAfter: null,
+    flowRun: null,
   };
+}
+
+function withRunLinks(runs: DemoRun[], unique: DemoRun[]): DemoRun[] {
+  const uniqueRuns = new Map(runs.map((run, index) => [run, unique[index] ?? run]));
+  const toKey = (run: DemoRun): RunKey => {
+    const { routine, id } = uniqueRuns.get(run) ?? run;
+    return { routine: routine.name, id };
+  };
+  const findFlowRun = (run: DemoRun): RunKey | null =>
+    run.after === null ? null : (findFlowRun(run.after) ?? toKey(run.after));
+  return unique.map((run, index) => {
+    const { after } = runs[index] ?? run;
+    if (after === null) return run;
+    return { ...run, startedAfter: toKey(after), flowRun: findFlowRun(after) ?? toKey(after) };
+  });
 }
 
 function withUniqueIds(runs: DemoRun[]): DemoRun[] {
@@ -466,6 +488,8 @@ function toRunRecord(
     memorySentAt: null,
     worktree: routine.worktree === true ? getWorktree(run, !isRunning, isWorktreeRemoved) : null,
     metrics: null,
+    startedAfter: run.startedAfter,
+    flowRun: run.flowRun,
   };
 }
 
@@ -867,7 +891,7 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
     const startedAt = new Date(readyAt + delaySeconds * 1000);
     if (startedAt > now) return [];
     const outcome = pickChainedOutcome(routine, before.outcome, random);
-    return [createRun(routine, outcome, 'chain', null, startedAt, random)];
+    return [{ ...createRun(routine, outcome, 'chain', null, startedAt, random), after: before }];
   }
 
   // Each pass starts the routines after the runs of the pass before, one step of the chains at a time.
@@ -891,7 +915,8 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
       ...routines.flatMap(routine => getScheduledEvents(routine, now).runs),
       ...startedRuns.filter(run => run.startedAt <= now),
     ];
-    return withUniqueIds([...runs, ...listChainedRuns(runs, now)]);
+    const all = [...runs, ...listChainedRuns(runs, now)];
+    return withRunLinks(all, withUniqueIds(all));
   }
 
   function findDemoRun(routine: RoutineName, id: RunId, now: Date): DemoRun | undefined {
@@ -943,6 +968,7 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
     trigger: RunTrigger,
     scheduledFor: Date | null,
     pick: (random: Random) => DemoOutcome,
+    after: DemoRun | null = null,
   ): RunId {
     // Runs of one start that begin together still get ids of their own.
     const random = createRandom(
@@ -954,9 +980,10 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
         .filter(started => started.routine.name === routine.name)
         .map(started => started.id),
     );
-    const run = createRun(routine, outcome, trigger, scheduledFor, now, random, id =>
-      taken.has(id),
-    );
+    const run = {
+      ...createRun(routine, outcome, trigger, scheduledFor, now, random, id => taken.has(id)),
+      after,
+    };
     startedRuns.push(run);
     return run.id;
   }
@@ -995,10 +1022,16 @@ export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date
     },
     startApprovedRun(routine, reviewedRun, now) {
       const before = findDemoRun(reviewedRun.routine, reviewedRun.id, now);
-      return addStartedRun(routine, now, 'chain', null, random =>
-        before === undefined
-          ? pickOutcome(routine, random)
-          : pickChainedOutcome(routine, before.outcome, random),
+      return addStartedRun(
+        routine,
+        now,
+        'chain',
+        null,
+        random =>
+          before === undefined
+            ? pickOutcome(routine, random)
+            : pickChainedOutcome(routine, before.outcome, random),
+        before ?? null,
       );
     },
     listDecidedApprovals(now) {

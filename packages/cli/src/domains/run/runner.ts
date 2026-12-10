@@ -11,7 +11,8 @@ import { getAccountLabel, getAgentLabel } from 'domains/agent/utils';
 import { mergeBlockedActions } from 'domains/run/blocked-actions';
 import type { RunId } from 'domains/run/ids';
 import { addTokenCounts, getTokenTotal } from 'domains/run/tokens';
-import type { RunRecord, RunTrigger, RunWorktree, TokenCounts } from 'domains/run/types';
+import { formatRunKey, toFlowRunKey } from 'domains/run/run-key';
+import type { RunKey, RunRecord, RunTrigger, RunWorktree, TokenCounts } from 'domains/run/types';
 import type { RetryOutcome, UsageLimitOutcome } from 'domains/transcript/types';
 import { getErrorMessage } from 'utils/error';
 import { MINUTE_MS } from 'utils/date-time';
@@ -54,6 +55,8 @@ export interface RunOptions {
   scheduledFor?: string | null;
   runId?: RunId | null;
   conversation?: string | null;
+  startedAfter?: RunKey | null;
+  flowRun?: RunKey | null;
 }
 
 const KILL_GRACE_MS = MINUTE_MS;
@@ -601,6 +604,8 @@ export async function runRoutine(
     memorySentAt: null,
     worktree: null,
     metrics: null,
+    startedAfter: options.startedAfter ?? null,
+    flowRun: options.flowRun ?? null,
   };
 
   const checkError = takeCheckError(routine.name, id);
@@ -655,6 +660,7 @@ export async function runRoutine(
           KOMBINAT_ROUTINE: finished.routine,
           KOMBINAT_RUN_ID: finished.id,
           KOMBINAT_TRIGGER: finished.trigger,
+          KOMBINAT_FLOW_RUN: formatRunKey(toFlowRunKey(finished)),
           KOMBINAT_RUN_STATUS: finished.status,
         },
         input: `${JSON.stringify(finished)}\n`,

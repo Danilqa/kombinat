@@ -5,10 +5,16 @@ import { bash, mcp, text } from '../steps';
 import type { DemoOutcome, DemoRoutine } from '../types';
 
 const SINCE_LAST_RUN = { createdAfter: 'last run', state: 'all' };
+const MIN_CONVERSATIONS = 15;
+
+function toCheckOutput(conversationCount: number): string {
+  return `New conversations since the last run: ${conversationCount}`;
+}
 
 interface IdeaEvidence {
   id: string;
-  conversations: string;
+  conversationCount: number;
+  topics: string;
   usageQuery: string;
   usage: string;
   search: string;
@@ -19,7 +25,8 @@ interface IdeaEvidence {
 }
 
 function toIdeaOutcome({
-  conversations,
+  conversationCount,
+  topics,
   usageQuery,
   usage,
   search,
@@ -33,9 +40,14 @@ function toIdeaOutcome({
     minutes: 9,
     costUsd: 0.74,
     numTurns: 17,
+    checkOutput: toCheckOutput(conversationCount),
     steps: [
       opusInit,
-      mcp('mcp__intercom__search_conversations', SINCE_LAST_RUN, conversations),
+      mcp(
+        'mcp__intercom__search_conversations',
+        SINCE_LAST_RUN,
+        `${conversationCount} conversations: ${topics}`,
+      ),
       mcp('mcp__posthog__query', { query: usageQuery, days: 7 }, usage),
       bash(
         `gh issue list --label feature-request --search "${search}" --json number,title`,
@@ -57,6 +69,11 @@ export const productDiscovery: DemoRoutine = {
   permissionMode: 'auto',
   command: null,
   cwd: REPO,
+  check: {
+    command: `n=$(~/bin/count-conversations --since-last-run); echo "New conversations since the last run: $n"; [ "$n" -ge ${MIN_CONVERSATIONS} ] || exit 78`,
+    skipsOutcome: 'nothing',
+    skipOutput: toCheckOutput(6),
+  },
   timeoutMinutes: 20,
   maxBudgetUsd: 1,
   prompt: `Look for what our customers need next: the support conversations since your last run, product usage over the last 7 days, and the open feature requests.
@@ -87,8 +104,8 @@ When nothing is strong enough, start your answer with "No idea" and say why in o
     },
     toIdeaOutcome({
       id: 'remind-overdue',
-      conversations:
-        '27 conversations: 9 ask how to chase several overdue invoices at once, 8 about billing, 10 others',
+      conversationCount: 27,
+      topics: '9 ask how to chase several overdue invoices at once, 8 about billing, 10 others',
       usageQuery: 'reminder emails sent within 2 minutes of the previous one',
       usage: '31% of 2,140 reminder emails',
       search: 'reminder',
@@ -111,8 +128,8 @@ When nothing is strong enough, start your answer with "No idea" and say why in o
     }),
     toIdeaOutcome({
       id: 'duplicate-invoice',
-      conversations:
-        '31 conversations: 14 ask how to copy an old invoice, 9 about billing, 8 others',
+      conversationCount: 31,
+      topics: '14 ask how to copy an old invoice, 9 about billing, 8 others',
       usageQuery: 'invoices whose lines match an older invoice of the same client',
       usage: '22% of new invoices, 4 minutes on average to create',
       search: 'duplicate OR copy',
@@ -128,8 +145,9 @@ When nothing is strong enough, start your answer with "No idea" and say why in o
     }),
     toIdeaOutcome({
       id: 'client-portal',
-      conversations:
-        '19 conversations: 5 ask whether a client can see all their invoices in one place, 3 of them from one account',
+      conversationCount: 19,
+      topics:
+        '5 ask whether a client can see all their invoices in one place, 3 of them from one account',
       usageQuery: 'invoice emails opened more than 3 times',
       usage: '7% of invoice emails',
       search: 'portal',
@@ -144,7 +162,6 @@ When nothing is strong enough, start your answer with "No idea" and say why in o
     }),
   ],
   pins: [
-    { slotsAgo: 0, outcome: 'remind-overdue' },
     {
       slotsAgo: 1,
       outcome: 'client-portal',
@@ -164,4 +181,5 @@ When nothing is strong enough, start your answer with "No idea" and say why in o
       },
     },
   ],
+  manualRuns: [{ minutesAgo: 40, outcome: 'remind-overdue' }],
 };

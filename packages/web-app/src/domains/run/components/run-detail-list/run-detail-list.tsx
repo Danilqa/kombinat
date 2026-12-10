@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { type DetailEntry, DetailList, RelativeTime } from 'design-system';
 import { HStack, Text } from 'design-system/primitives';
 import { getTriggerLabel } from 'domains/run/status';
@@ -19,9 +20,28 @@ function formatOptionalTime(iso: string | null) {
   );
 }
 
-function getSummaryEntries(run: RunRecord): DetailEntry[] {
+export interface RunDetailLink {
+  label: string;
+  text: string;
+  to: string;
+}
+
+function toLinkEntry({ label, text, to }: RunDetailLink): DetailEntry {
+  return {
+    label,
+    value: (
+      <Text asChild hasHoverUnderline>
+        <Link to={to}>{text}</Link>
+      </Text>
+    ),
+    isMono: true,
+  };
+}
+
+function getSummaryEntries(run: RunRecord, links: RunDetailLink[]): DetailEntry[] {
   return [
     { label: 'Trigger', value: getTriggerLabel(run.trigger) },
+    ...links.map(toLinkEntry),
     ...(run.scheduledFor
       ? [{ label: 'Scheduled for', value: formatOptionalTime(run.scheduledFor) }]
       : []),
@@ -54,8 +74,9 @@ function getSummaryEntries(run: RunRecord): DetailEntry[] {
 
 interface RunDetailListProps {
   run: RunRecord;
+  links?: RunDetailLink[];
 }
 
-export function RunDetailList({ run }: RunDetailListProps) {
-  return <DetailList entries={getSummaryEntries(run)} />;
+export function RunDetailList({ run, links = [] }: RunDetailListProps) {
+  return <DetailList entries={getSummaryEntries(run, links)} />;
 }

@@ -1,25 +1,14 @@
 import { Link } from 'react-router';
 import { match } from 'ts-pattern';
-import { Badge, RelativeTime, StageTrack } from 'design-system';
-import type { BadgeVariant, StageTrackTone } from 'design-system';
+import { RelativeTime, StageTrack } from 'design-system';
+import type { StageTrackTone } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
-import { checkNeedsDecision, getApprovalStateLabel } from 'domains/approval/labels';
-import { getFlowCardStateLabel } from 'domains/routine/flow-cards';
-import type { FlowCard, FlowCardState } from 'domains/routine/types';
-import { getRunSummary } from 'domains/run/outcome';
-import { checkIsRunActive } from 'domains/run/status';
-import { getRunPath } from '@web-app/paths';
+import type { RoutineName } from 'domains/routine/ids';
+import type { FlowRun, FlowRunState } from 'domains/routine/types';
+import { getFlowRunPath } from '@web-app/paths';
+import { FlowRunStateBadge, getFlowRunTitle } from '../flow-run-state-badge';
 
-function getStateVariant(state: FlowCardState): BadgeVariant {
-  return match(state)
-    .with('needs_you', (): BadgeVariant => 'warning')
-    .with('working', (): BadgeVariant => 'info')
-    .with('declined', (): BadgeVariant => 'ghost')
-    .with('done', (): BadgeVariant => 'neutral')
-    .exhaustive();
-}
-
-function getCurrentTone(state: FlowCardState): StageTrackTone {
+function getCurrentTone(state: FlowRunState): StageTrackTone {
   return match(state)
     .with('needs_you', (): StageTrackTone => 'warning')
     .with('working', (): StageTrackTone => 'info')
@@ -28,43 +17,31 @@ function getCurrentTone(state: FlowCardState): StageTrackTone {
     .exhaustive();
 }
 
-function listTrackSegments(card: FlowCard, stageCount: number): StageTrackTone[] {
-  return Array.from({ length: stageCount }, (_, index): StageTrackTone => {
-    if (index < card.startStage) return 'faint';
-    if (index < card.stage) return 'positive';
-    return index === card.stage ? getCurrentTone(card.state) : 'strong';
-  });
-}
-
-function getStateLabel(card: FlowCard): string {
-  return card.approval !== null && checkNeedsDecision(card.approval)
-    ? getApprovalStateLabel('waiting')
-    : getFlowCardStateLabel(card.state);
-}
-
 interface FlowRunRowProps {
-  card: FlowCard;
+  flow: RoutineName;
+  flowRun: FlowRun;
   stageCount: number;
+  isCurrent: boolean;
 }
 
-export function FlowRunRow({ card, stageCount }: FlowRunRowProps) {
-  const { run, start } = card;
-  const summary =
-    getRunSummary(start) ||
-    `${start.routine} ${checkIsRunActive(start) ? 'is running' : 'has not reported yet'}`;
+export function FlowRunRow({ flow, flowRun, stageCount, isCurrent }: FlowRunRowProps) {
+  const { run } = flowRun;
+  const title = getFlowRunTitle(flowRun);
   return (
     <Box as="li">
       <VStack
         asChild
-        hoverSurface="hover"
+        surface={isCurrent ? 'neutral-tint' : undefined}
+        shadow={isCurrent ? 'stripe-info' : undefined}
+        hoverSurface={isCurrent ? undefined : 'hover'}
         focusSurface="hover"
         gap="1"
         className="px-4 py-3 transition-colors"
       >
-        <Link to={getRunPath(run.routine, run.id)}>
+        <Link to={getFlowRunPath(flow, flowRun.id)} aria-current={isCurrent ? 'page' : undefined}>
           <HStack as="span" align="center" gap="3" className="min-w-0">
-            <Text variant="body" tone="fg" className="truncate" title={summary}>
-              {summary}
+            <Text variant="body" tone="fg" className="truncate" title={title}>
+              {title}
             </Text>
             <Text variant="body-sm" tone="muted" className="ml-auto shrink-0">
               <RelativeTime iso={run.endedAt ?? run.startedAt} />
@@ -74,12 +51,13 @@ export function FlowRunRow({ card, stageCount }: FlowRunRowProps) {
             <Text variant="body-sm" tone="muted" className="truncate">
               {run.routine}
             </Text>
-            <Badge variant={getStateVariant(card.state)} size="small">
-              {getStateLabel(card)}
-            </Badge>
+            <FlowRunStateBadge flowRun={flowRun} />
             <StageTrack
-              label={`Stage ${card.stage + 1} of ${stageCount}`}
-              segments={listTrackSegments(card, stageCount)}
+              label={`Stage ${flowRun.stage + 1} of ${stageCount}`}
+              stages={stageCount}
+              current={flowRun.stage}
+              start={flowRun.startStage}
+              tone={getCurrentTone(flowRun.state)}
               className="ml-auto"
             />
           </HStack>

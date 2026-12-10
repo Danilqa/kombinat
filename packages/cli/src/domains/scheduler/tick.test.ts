@@ -99,6 +99,8 @@ test('a routine that is still running is skipped and not started twice', () => {
     memorySentAt: null,
     worktree: null,
     metrics: null,
+    startedAfter: null,
+    flowRun: null,
   });
   const result = tick(new Date('2026-09-30T10:02:30'));
   assert.deepEqual(result.started, []);
@@ -489,6 +491,8 @@ const makeQueuedRun = (routine: string, id: string, maxParallel: number) => ({
   scheduledFor: null,
   maxParallel,
   queuedAt: '2026-10-02T10:10:00Z',
+  startedAfter: null,
+  flowRun: null,
 });
 
 test('a scheduled time of a routine with runs starts the runs it allows at once and queues the rest', async () => {
@@ -703,6 +707,98 @@ test('a routine waits while it runs to start after a run, and loops start nothin
   for (const name of ['night-tasks', 'review', 'loop-a', 'loop-b']) {
     fs.rmSync(path.join(routinesDir, `${name}.md`));
   }
+});
+
+async function waitForEndedRuns(name: string, count: number): Promise<RunRecord[]> {
+  const routine = routineNameSchema.parse(name);
+  for (let i = 0; i < 100; i++) {
+    const runs = listRuns(routine);
+    if (runs.length >= count && runs.every(run => run.endedAt !== null)) return runs;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  return listRuns(routine);
+}
+
+test('a chained start keeps the run it started after, and the first run of the flow run down the chain', async () => {
+  writeRoutine('links-a', 'agent: command\ncommand: "true"');
+  writeRoutine('links-b', 'startsAfter: links-a\nagent: command\ncommand: cat');
+  writeRoutine('links-c', 'startsAfter: links-b\nagent: command\ncommand: cat');
+  await waitUntilIdle();
+  tick(new Date('2026-10-04T03:30:00'));
+  const first = makeRunRecord({
+    id: runIdSchema.parse('a1'),
+    routine: routineNameSchema.parse('links-a'),
+    status: 'succeeded',
+    endedAt: new Date('2026-10-04T03:31:00').toISOString(),
+    resultText: 'Done.',
+  });
+  writeRunRecord(first);
+
+  assert.ok(
+    tick(new Date('2026-10-04T03:31:30')).started.includes(routineNameSchema.parse('links-b')),
+  );
+  const [second] = await waitForEndedRuns('links-b', 1);
+  assert.ok(second);
+  assert.deepEqual(
+    [second.startedAfter, second.flowRun],
+    [
+      { routine: 'links-a', id: 'a1' },
+      { routine: 'links-a', id: 'a1' },
+    ],
+  );
+
+  assert.ok(
+    tick(new Date('2026-10-04T03:32:00')).started.includes(routineNameSchema.parse('links-c')),
+  );
+  const [third] = await waitForEndedRuns('links-c', 1);
+  assert.ok(third);
+  assert.deepEqual(
+    [third.startedAfter, third.flowRun],
+    [
+      { routine: 'links-b', id: second.id },
+      { routine: 'links-a', id: 'a1' },
+    ],
+  );
+  for (const name of ['links-a', 'links-b', 'links-c']) {
+    fs.rmSync(path.join(routinesDir, `${name}.md`));
+  }
+});
+
+test('every run of a chained batch keeps the links, the queued ones too', async () => {
+  writeRoutine('batch-a', 'agent: command\ncommand: "true"');
+  writeRoutine('batch-b', 'startsAfter: batch-a\nagent: command\ncommand: "true"\nruns: 2');
+  await waitUntilIdle();
+  tick(new Date('2026-10-04T03:40:00'));
+  writeRunRecord(
+    makeRunRecord({
+      id: runIdSchema.parse('ba1'),
+      routine: routineNameSchema.parse('batch-a'),
+      status: 'succeeded',
+      endedAt: new Date('2026-10-04T03:41:00').toISOString(),
+    }),
+  );
+  const links = { routine: 'batch-a', id: 'ba1' };
+
+  assert.ok(
+    tick(new Date('2026-10-04T03:41:30')).started.includes(routineNameSchema.parse('batch-b')),
+  );
+  assert.deepEqual(
+    readQueuedRuns().map(queued => [queued.routine, queued.startedAfter, queued.flowRun]),
+    [['batch-b', links, links]],
+  );
+  await waitForEndedRuns('batch-b', 1);
+  assert.ok(
+    tick(new Date('2026-10-04T03:42:00')).started.includes(routineNameSchema.parse('batch-b')),
+  );
+  const runs = await waitForEndedRuns('batch-b', 2);
+  assert.deepEqual(
+    runs.map(run => [run.startedAfter, run.flowRun]),
+    [
+      [links, links],
+      [links, links],
+    ],
+  );
+  for (const name of ['batch-a', 'batch-b']) fs.rmSync(path.join(routinesDir, `${name}.md`));
 });
 
 test('a routine with a poll is polled each time its minutes have passed, unless it is disabled', async () => {

@@ -5,6 +5,7 @@ import { getCurrentUsageLimits } from 'domains/agent/plan-usage';
 import type { RoutineName } from 'domains/routine/ids';
 import { listChainLoops } from 'domains/routine/chain';
 import { checkHasWebhookOrPoll } from 'domains/routine/utils';
+import { toChainedRunLinks } from 'domains/run/run-key';
 import { checkIsRunAtWork } from 'domains/run/status';
 import type { QueuedRun, RunRecord } from 'domains/run/types';
 import type {
@@ -171,6 +172,8 @@ function takeQueuedRuns(
       trigger: queued.trigger,
       scheduledFor: queued.scheduledFor,
       runId: queued.id,
+      startedAfter: queued.startedAfter,
+      flowRun: queued.flowRun,
     });
     doneRuns.add(queued);
     runningCount += 1;
@@ -395,7 +398,7 @@ export function tick(now = new Date()): TickResult {
     }
     startDetachedRuns(
       routine.name,
-      { trigger: 'chain' },
+      { trigger: 'chain', ...toChainedRunLinks(start.run) },
       { ...toBatch(routine), prompt: appendChainedRun(routine.prompt, start.run) },
     );
     entry.chainedAfter = { routine: startsAfter, endedAt: start.endedAt };

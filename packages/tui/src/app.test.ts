@@ -51,6 +51,8 @@ function makeRun(routine: string, id: string, overrides: Partial<RunRecord> = {}
     memorySentAt: null,
     worktree: null,
     metrics: null,
+    startedAfter: null,
+    flowRun: null,
     ...overrides,
   };
 }
@@ -747,6 +749,8 @@ test('the routine page shows how many runs each start makes and the ones that wa
     scheduledFor: null,
     maxParallel: 2,
     queuedAt: '2026-10-06T11:58:00Z',
+    startedAfter: null,
+    flowRun: null,
   });
   const { app, press } = await makeApp({
     overview,

@@ -51,6 +51,8 @@ test('a new run id skips the ids of queued runs', () => {
       scheduledFor: null,
       maxParallel: 1,
       queuedAt: new Date().toISOString(),
+      startedAfter: null,
+      flowRun: null,
     })),
   );
 

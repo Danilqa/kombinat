@@ -42,7 +42,7 @@ async function waitUntilIdle(): Promise<void> {
   }
 }
 
-function writeBuildRun(id: string, endedAt: string): RunRecord {
+function writeBuildRun(id: string, endedAt: string, overrides: Partial<RunRecord> = {}): RunRecord {
   const run = makeRunRecord({
     id: runIdSchema.parse(id),
     routine: build,
@@ -51,6 +51,7 @@ function writeBuildRun(id: string, endedAt: string): RunRecord {
     endedAt: new Date(endedAt).toISOString(),
     resultText: `Built ${id}.`,
     logFile: path.join(tmp, `${id}.jsonl`),
+    ...overrides,
   });
   writeRunRecord(run);
   return run;
@@ -159,6 +160,13 @@ test('an approved approval starts its routine once, with the approved result and
   assert.ok(started);
   assert.equal(approval?.startedRunId, started.id);
   assert.equal(started.trigger, 'chain');
+  assert.deepEqual(
+    [started.startedAfter, started.flowRun],
+    [
+      { routine: build, id: 'b1' },
+      { routine: build, id: 'b1' },
+    ],
+  );
   assert.equal(
     started.resultText,
     'Ship what build made.\n\nThis run started after a person approved the result of run b1 of build. The result they approved:\n\n```\nBuilt b1, then fixed the date parser.\n```\n\nTheir note for you:\n\n```\nShip only #491.\n```\n',
@@ -191,4 +199,35 @@ test('an approved approval does not start a disabled routine, and starts it once
     readApprovals().find(record => record.reviewedRun.id === 'b2')?.startedRunId,
     null,
   );
+});
+
+test('an approved start belongs to the flow run of the run it reviewed, or to that run when its record is gone', async () => {
+  const night = { routine: routineNameSchema.parse('night'), id: runIdSchema.parse('n1') };
+  writeBuildRun('b3', '2026-10-04T04:00:00', { flowRun: night });
+  tick(new Date('2026-10-04T04:00:30'));
+  writeBuildRun('b4', '2026-10-04T04:00:40');
+  tick(new Date('2026-10-04T04:00:50'));
+  writeApprovals(
+    readApprovals().map(record =>
+      ['b3', 'b4'].includes(record.reviewedRun.id)
+        ? { ...record, status: 'approved', note: null, result: `Built ${record.reviewedRun.id}.` }
+        : record,
+    ),
+  );
+  fs.rmSync(path.join(stateDir, 'runs', 'build', 'b4.json'));
+  const startedRun = async (reviewed: string) => {
+    const id = readApprovals().find(record => record.reviewedRun.id === reviewed)?.startedRunId;
+    await waitUntilIdle();
+    const run = listRuns(review).find(candidate => candidate.id === id);
+    assert.ok(run);
+    return [run.startedAfter, run.flowRun];
+  };
+
+  assert.deepEqual(startApprovedRuns(new Date('2026-10-04T04:01:00')), [review]);
+  assert.deepEqual(await startedRun('b3'), [{ routine: build, id: 'b3' }, night]);
+  assert.deepEqual(startApprovedRuns(new Date('2026-10-04T04:01:30')), [review]);
+  assert.deepEqual(await startedRun('b4'), [
+    { routine: build, id: 'b4' },
+    { routine: build, id: 'b4' },
+  ]);
 });

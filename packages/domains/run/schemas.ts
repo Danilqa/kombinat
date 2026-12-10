@@ -39,6 +39,8 @@ export const runTriggerSchema = z.enum([
   'chain',
 ]);
 
+export const runKeySchema = z.object({ routine: routineNameSchema, id: runIdSchema });
+
 // A run of a start that makes several, waiting for a slot of its own.
 export const queuedRunSchema = z.object({
   routine: routineNameSchema,
@@ -48,6 +50,8 @@ export const queuedRunSchema = z.object({
   // How many runs of the routine may work at once while this one waits.
   maxParallel: z.number(),
   queuedAt: z.string(),
+  startedAfter: runKeySchema.nullable().default(null),
+  flowRun: runKeySchema.nullable().default(null),
 });
 
 export const queuedRunsFileSchema = z.object({ runs: z.array(queuedRunSchema) });
@@ -125,6 +129,8 @@ export const runRecordSchema = z.object({
   // Records written before runs could have a worktree have none.
   worktree: runWorktreeSchema.nullable().default(null),
   metrics: runMetricsSchema.nullable().default(null),
+  startedAfter: runKeySchema.nullable().default(null),
+  flowRun: runKeySchema.nullable().default(null),
 });
 
 export const tokenDaySchema = z.object({ date: z.string(), total: z.number() });

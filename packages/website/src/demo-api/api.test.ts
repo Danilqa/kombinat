@@ -8,7 +8,7 @@ import { approvalIdSchema } from 'domains/approval/ids';
 import { getApprovalState } from 'domains/approval/labels';
 import { checkIsWaiting } from 'domains/approval/records';
 import type { Approval, ApprovalDecisionRequest } from 'domains/approval/types';
-import { listFlowCards } from 'domains/routine/flow-cards';
+import { listFlowRuns } from 'domains/routine/flow-runs';
 import { listFlows } from 'domains/routine/flows';
 import type { RoutineDetail, RoutineSummary } from 'domains/routine/types';
 import { checkCanContinueRun } from 'domains/run/messages';
@@ -347,15 +347,28 @@ test('the pass of the approved idea goes through every routine of its flow', () 
     ],
   );
   const approvals = listApprovals(api);
-  const card = listFlowCards(flow, listAllRuns(), approvals).find(
+  const flowRun = listFlowRuns(flow, listAllRuns(), approvals).find(
     candidate => candidate.approval === null && candidate.runs.length === 5,
   );
-  assert.ok(card !== undefined);
-  assert.equal(card.state, 'done');
+  assert.ok(flowRun !== undefined);
+  assert.equal(flowRun.state, 'done');
   assert.deepEqual(
-    card.runs.map(run => run.routine),
+    flowRun.runs.map(run => run.routine),
     flow.steps.flat().map(routine => routine.name),
   );
+  const [start, ...after] = flowRun.runs;
+  assert.ok(start !== undefined);
+  assert.equal(start.routine, 'product-discovery');
+  assert.equal(start.startedAfter, null);
+  assert.equal(start.flowRun, null);
+  const startKey = { routine: start.routine, id: start.id };
+  assert.deepEqual(flowRun.id, startKey);
+  after.forEach((run, index) => {
+    const before = flowRun.runs[index];
+    assert.ok(before !== undefined);
+    assert.deepEqual(run.flowRun, startKey);
+    assert.deepEqual(run.startedAfter, { routine: before.routine, id: before.id });
+  });
 });
 
 test('approving starts night-agent-tasks at once, and the started run finishes', () => {
@@ -374,6 +387,8 @@ test('approving starts night-agent-tasks at once, and the started run finishes',
   assert.equal(run.trigger, 'chain');
   assert.equal(run.status, 'running');
   assert.equal(run.startedAt, NOW.toISOString());
+  assert.deepEqual(run.startedAfter, waiting.reviewedRun);
+  assert.deepEqual(run.flowRun, waiting.reviewedRun);
   const done = getRun(api, run.routine, run.id, new Date(NOW.getTime() + MINUTE_MS));
   assert.equal(done.status, 'succeeded');
   assert.equal(done.resultText?.startsWith('Built the approved idea'), true);

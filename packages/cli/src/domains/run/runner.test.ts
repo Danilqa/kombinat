@@ -154,7 +154,7 @@ function watchRecordWrites(t: TestContext, routine: string, runId: RunId): Recor
 
 const HOOK_SCRIPT = `out=$(dirname "$0")
 pwd -P > "$out/cwd.txt"
-printf '%s\\n' "$KOMBINAT_ROUTINE" "$KOMBINAT_RUN_ID" "$KOMBINAT_TRIGGER" "$KOMBINAT_RUN_STATUS" "$KOMBINAT_REPO" "$PATH" > "$out/env.txt"
+printf '%s\\n' "$KOMBINAT_ROUTINE" "$KOMBINAT_RUN_ID" "$KOMBINAT_TRIGGER" "$KOMBINAT_RUN_STATUS" "$KOMBINAT_REPO" "$PATH" "$KOMBINAT_FLOW_RUN" > "$out/env.txt"
 runs="$KOMBINAT_STATE_DIR/runs/$KOMBINAT_ROUTINE"
 cp "$runs/$KOMBINAT_RUN_ID.json" "$out/during.json"
 cp "$runs/$KOMBINAT_RUN_ID.jsonl" "$out/during.jsonl" 2> /dev/null
@@ -188,6 +188,33 @@ function readHookCapture(name: string): HookCapture {
     duringLog: fs.existsSync(path.join(dir, 'during.jsonl')) ? read('during.jsonl') : '',
   };
 }
+
+test('a run keeps the run it started after and its flow run from its first write, and its after hook gets the flow run', async t => {
+  const runId = runIdSchema.parse('20261110T090000Z-flow');
+  const startedAfter = { routine: routineNameSchema.parse('review'), id: runIdSchema.parse('r1') };
+  const flowRun = { routine: routineNameSchema.parse('build'), id: runIdSchema.parse('b1') };
+  const recordFile = path.join(tmp, 'state', 'runs', 'after-flow', `${runId}.json`);
+  const renameSync = fs.renameSync.bind(fs);
+  const links: unknown[] = [];
+  t.mock.method(fs, 'renameSync', (from: fs.PathLike, to: fs.PathLike) => {
+    renameSync(from, to);
+    if (String(to) !== recordFile) return;
+    const written = runRecordSchema.parse(JSON.parse(fs.readFileSync(to, 'utf8')));
+    links.push([written.startedAfter, written.flowRun]);
+  });
+
+  const record = await runRoutine(makeRoutine('after-flow', makeRecordingHook('flow')), {
+    trigger: 'chain',
+    runId,
+    startedAfter,
+    flowRun,
+  });
+
+  assert.deepEqual([record.startedAfter, record.flowRun], [startedAfter, flowRun]);
+  assert.ok(links.length > 1);
+  for (const written of links) assert.deepEqual(written, [startedAfter, flowRun]);
+  assert.equal(readHookCapture('flow').env.at(6), 'build/b1');
+});
 
 test('a command that ignores the prompt still finishes its run', async () => {
   // Larger than a pipe buffer, so the command exits before the whole prompt is written.
@@ -288,6 +315,7 @@ test('the after hook gets the finished run on stdin and its env, while the run s
     config.projectRoot,
   ]);
   assert.ok((hook.env.at(5) ?? '').startsWith(`${path.join(config.projectRoot, 'scripts')}:`));
+  assert.equal(hook.env.at(6), `after-success/${runId}`);
   assert.deepEqual(hook.stdin, record);
   assert.deepEqual(readRunRecord(record.routine, record.id), record);
 

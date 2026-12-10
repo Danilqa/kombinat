@@ -648,6 +648,8 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
         scheduledFor: null,
         maxParallel,
         queuedAt: now.toISOString(),
+        startedAfter: null,
+        flowRun: null,
       })),
     ];
     startQueuedRuns(now);

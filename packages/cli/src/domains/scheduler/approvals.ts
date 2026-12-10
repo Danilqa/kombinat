@@ -9,6 +9,7 @@ import {
 } from 'domains/approval/records';
 import type { ApprovalRecord, ReviewedRunKey } from 'domains/approval/types';
 import type { RoutineName } from 'domains/routine/ids';
+import { toChainedRunLinks } from 'domains/run/run-key';
 
 import { readApprovals, writeApprovals } from '../approval/storage';
 import type { Routine } from '../routine/types';
@@ -72,9 +73,13 @@ export function syncApprovals({
       skipped.push(`${routine.name} (concurrency limit, will retry)`);
       continue;
     }
+    const reviewedRun = readRunRecord(record.reviewedRun.routine, record.reviewedRun.id) ?? {
+      ...record.reviewedRun,
+      flowRun: null,
+    };
     const startedRunId = startDetachedRuns(
       routine.name,
-      { trigger: 'chain' },
+      { trigger: 'chain', ...toChainedRunLinks(reviewedRun) },
       {
         count: routine.runs,
         maxParallel: routine.maxParallel,

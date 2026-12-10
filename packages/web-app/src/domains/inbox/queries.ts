@@ -4,10 +4,16 @@ import { isMatching } from 'ts-pattern';
 import { getInbox, markRunsRead, setNotifyLevel } from 'domains/inbox/requests';
 import type { Inbox, InboxRunKey, NotifyLevel } from 'domains/inbox/types';
 import type { RoutineName } from 'domains/routine/ids';
+import { getRoutines } from 'domains/routine/requests';
 import { api } from '@web-app/api';
 import { readNotificationAccess, useIsInstalledApp } from '@web-app/hooks';
 import { IDLE_POLL_MS, type PollingOptions } from '@web-app/polling';
-import { INBOX_QUERY_KEY, QUERY_KEYS_OF_INBOX, invalidateQueryKeys } from '@web-app/query-keys';
+import {
+  INBOX_QUERY_KEY,
+  QUERY_KEYS_OF_INBOX,
+  ROUTINES_QUERY_KEY,
+  invalidateQueryKeys,
+} from '@web-app/query-keys';
 
 export function useInbox({ isPolling = false }: PollingOptions = {}) {
   const queryClient = useQueryClient();
@@ -39,4 +45,8 @@ export function useSetNotifyLevel(routine: RoutineName) {
     mutationFn: (level: NotifyLevel) => setNotifyLevel(api, routine, level),
     onSuccess: () => invalidateQueryKeys(queryClient, QUERY_KEYS_OF_INBOX),
   });
+}
+
+export function useInboxRoutines() {
+  return useQuery({ queryKey: ROUTINES_QUERY_KEY, queryFn: () => getRoutines(api) });
 }

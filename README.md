@@ -193,6 +193,7 @@ startsWhen: succeeds
 - A disabled routine does not start. Only runs that end after you add `startsAfter` start the routine.
 - Routines that start after each other in a loop, such as A after B and B after A, never start this way. `kombinat validate` reports the loop.
 - The routine's page shows Starts after, Then runs and a Chain card with every routine of the chain in order and its last run.
+- A run that no chain started, such as by schedule, by hand or by webhook, and the runs that start after it, step by step, make a flow run, named after that first run. The dashboard's Flows page lists each chain, with its recent flow runs and a page for each, and the `after` hook gets the first run in `KOMBINAT_FLOW_RUN`.
 
 #### Approval
 

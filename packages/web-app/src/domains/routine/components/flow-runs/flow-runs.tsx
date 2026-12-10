@@ -1,23 +1,31 @@
 import { useId } from 'react';
 import { Card, ErrorState, LoadingState } from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
-import type { Approval } from 'domains/approval/types';
-import { listFlowCards } from 'domains/routine/flow-cards';
+import { checkIsSameRun } from 'domains/run/run-key';
 import { listFlowStages } from 'domains/routine/flows';
-import type { Flow, FlowCard, RoutineSummary } from 'domains/routine/types';
-import type { RoutinesRunsQuery } from '../../queries';
+import type { Flow, FlowRun, RoutineSummary } from 'domains/routine/types';
+import type { RunKey } from 'domains/run/types';
 import { FlowRunRow } from './flow-run-row';
 
-const MAX_CARDS = 8;
+const MAX_ROWS = 8;
+
+function listShownFlowRuns(flowRuns: FlowRun[], currentId: RunKey | null): FlowRun[] {
+  const shown = flowRuns.slice(0, MAX_ROWS);
+  const current =
+    currentId === null ? undefined : flowRuns.find(({ id }) => checkIsSameRun(id, currentId));
+  return current === undefined || shown.includes(current) ? shown : [...shown, current];
+}
 
 interface FlowRunsListProps {
-  cards: FlowCard[];
-  stageCount: number;
+  flow: Flow<RoutineSummary>;
+  flowRuns: FlowRun[];
+  currentId: RunKey | null;
   titleId: string;
 }
 
-function FlowRunsList({ cards, stageCount, titleId }: FlowRunsListProps) {
-  if (cards.length === 0) {
+function FlowRunsList({ flow, flowRuns, currentId, titleId }: FlowRunsListProps) {
+  const stageCount = listFlowStages(flow).length;
+  if (flowRuns.length === 0) {
     return (
       <Text as="p" variant="body-sm" tone="muted" className="px-4 pt-1.5 pb-4">
         No runs have gone through this flow yet.
@@ -26,11 +34,13 @@ function FlowRunsList({ cards, stageCount, titleId }: FlowRunsListProps) {
   }
   return (
     <Box as="ul" aria-labelledby={titleId} divider="faint">
-      {cards.map(card => (
+      {listShownFlowRuns(flowRuns, currentId).map(flowRun => (
         <FlowRunRow
-          key={`${card.start.routine}/${card.start.id}`}
-          card={card}
+          key={`${flowRun.id.routine}/${flowRun.id.id}`}
+          flow={flow.start}
+          flowRun={flowRun}
           stageCount={stageCount}
+          isCurrent={currentId !== null && checkIsSameRun(flowRun.id, currentId)}
         />
       ))}
     </Box>
@@ -39,34 +49,35 @@ function FlowRunsList({ cards, stageCount, titleId }: FlowRunsListProps) {
 
 interface FlowRunsProps {
   flow: Flow<RoutineSummary>;
-  runs: RoutinesRunsQuery;
-  approvals: Approval[];
+  flowRuns: FlowRun[];
+  error: Error | null;
+  isPending: boolean;
+  currentId?: RunKey | null;
 }
 
-export function FlowRuns({ flow, runs, approvals }: FlowRunsProps) {
+export function FlowRuns({ flow, flowRuns, error, isPending, currentId = null }: FlowRunsProps) {
   const titleId = useId();
-  const cards = listFlowCards(flow, runs.runs, approvals).slice(0, MAX_CARDS);
-  const isReady = runs.error === null && !runs.isPending;
+  const isReady = error === null && !isPending;
   return (
     <Card.Root>
       <HStack align="baseline" justify="between" gap="4" className="px-4 pt-4 pb-1.5">
-        <Text id={titleId} as="h3" variant="eyebrow">
-          Recent
+        <Text id={titleId} as="h2" variant="eyebrow">
+          Flow runs
         </Text>
         {isReady && (
           <Text variant="body-sm" tone="muted" isNumeric>
-            {cards.length}
+            {flowRuns.length}
           </Text>
         )}
       </HStack>
-      {runs.error && (
+      {error && (
         <Box className="px-4 pt-1.5">
-          <ErrorState message={runs.error.message} />
+          <ErrorState message={error.message} />
         </Box>
       )}
-      {runs.error === null && runs.isPending && <LoadingState />}
+      {error === null && isPending && <LoadingState />}
       {isReady && (
-        <FlowRunsList cards={cards} stageCount={listFlowStages(flow).length} titleId={titleId} />
+        <FlowRunsList flow={flow} flowRuns={flowRuns} currentId={currentId} titleId={titleId} />
       )}
     </Card.Root>
   );

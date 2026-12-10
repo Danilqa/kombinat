@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 import type { Approval } from '../approval/types';
-import type { RunRecord } from '../run/types';
+import type { RunKey, RunRecord } from '../run/types';
 import type { RoutineName } from './ids';
 import type {
   addRoutineRequestSchema,
@@ -56,14 +56,35 @@ interface ApprovalFlowStage<T extends ChainedRoutine> {
 
 export type FlowStage<T extends ChainedRoutine> = RoutinesFlowStage<T> | ApprovalFlowStage<T>;
 
-export type FlowCardState = 'needs_you' | 'working' | 'declined' | 'done';
+export type FlowRunState = 'needs_you' | 'working' | 'declined' | 'done';
 
-export interface FlowCard {
+export interface FlowRun {
+  id: RunKey;
   start: RunRecord;
   runs: RunRecord[];
+  approvals: Approval[];
   run: RunRecord;
   approval: Approval | null;
   startStage: number;
   stage: number;
-  state: FlowCardState;
+  state: FlowRunState;
 }
+
+export interface FlowRunRoutine<T extends ChainedRoutine> {
+  routine: T;
+  runs: RunRecord[];
+}
+
+interface RoutinesFlowRunStage<T extends ChainedRoutine> {
+  kind: 'routines';
+  routines: FlowRunRoutine<T>[];
+}
+
+interface ApprovalFlowRunStage<T extends ChainedRoutine> {
+  kind: 'approval';
+  routines: T[];
+  approvals: Approval[];
+}
+
+export type FlowRunStage<T extends ChainedRoutine> =
+  RoutinesFlowRunStage<T> | ApprovalFlowRunStage<T>;
