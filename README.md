@@ -283,7 +283,7 @@ A setting the agent does not support fails validation.
 - On macOS, the installed daemon keeps the Mac awake while it is on power. On battery the Mac sleeps as usual, and a laptop with a closed lid can still sleep. macOS has a system-wide switch that turns sleep off, `sudo pmset -a disablesleep 1`, which Kombinat does not touch.
 - If the Mac was asleep, each routine runs once for its latest missed time, up to 7 days back.
 - A routine never runs twice at the same time, unless its `maxParallel` allows it. If it is still running at its next time, that run is skipped. A run that waits for a usage limit to reset or for its next attempt counts as running, and so do the queued runs of a start with `runs`.
-- At most 3 runs work at once. A run that waits for a usage limit or for its next attempt does not count toward this.
+- The scheduler starts a run only while fewer than 3 runs work. Run now, New run and a message to a run start at once, so more can work for a while. A run that waits for a usage limit or for its next attempt does not count toward this.
 - To run a routine once at another time, such as tonight, open the menu next to Run now and pick a time, or press `L` in the terminal. The time is kept on this machine, not in the routine file. The run waits while the routine is still running, and the routine's page lists it with Cancel. After a sleep, missed one-time runs count as missed times: the routine runs once.
 - To run a one-off task, press New run on the Runs page of the dashboard, write the prompt and pick a routine. The prompt runs once in that routine's folder, with its agent and settings, and the routine file stays as it is.
 
@@ -302,7 +302,7 @@ Merged changes to your routines go live within 5 minutes. To update Kombinat, bu
 | `KOMBINAT_PORT`           | `7433`                | dashboard port                         |
 | `KOMBINAT_STATE_DIR`      | `~/.kombinat`         | logs and history                       |
 | `KOMBINAT_ROUTINES_DIR`   | `./routines`          | routine files                          |
-| `KOMBINAT_MAX_CONCURRENT` | `3`                   | runs that can work at once             |
+| `KOMBINAT_MAX_CONCURRENT` | `3`                   | runs the scheduler lets work at once   |
 | `KOMBINAT_TICK_SECONDS`   | `30`                  | how often the daemon checks routines   |
 | `KOMBINAT_PULL_MINUTES`   | `5`                   | auto `git pull` interval, 0 to disable |
 | `KOMBINAT_PULL_BRANCH`    | `main`                | branch the daemon pulls                |

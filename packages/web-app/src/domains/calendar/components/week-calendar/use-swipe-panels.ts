@@ -55,17 +55,25 @@ export function useSwipePanels(
   const headerTrackRef = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState(0);
   const settleRef = useRef<() => void>(() => undefined);
+  const slideTargetRef = useRef<number | null>(null);
+  const queuedStepsRef = useRef(0);
   const step = useEffectEvent(onStep);
 
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
+    slideTargetRef.current = null;
+    queuedStepsRef.current = 0;
     if (scroller) recentre(scroller, headerTrackRef.current, radius);
   }, [periodKey, radius]);
 
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (scroller === null) return;
-    const recentreScroller = () => recentre(scroller, headerTrackRef.current, radius);
+    const recentreScroller = () => {
+      slideTargetRef.current = null;
+      queuedStepsRef.current = 0;
+      recentre(scroller, headerTrackRef.current, radius);
+    };
     let timer: ReturnType<typeof setTimeout> | undefined;
     let wheelTimer: ReturnType<typeof setTimeout> | undefined;
     let isWheeling = false;
@@ -87,12 +95,21 @@ export function useSwipePanels(
       const offset = getPanelOffset();
       const steps = Math.round(offset);
       if (steps === 0 || Math.abs(offset - steps) * scroller.clientWidth > 1) return;
+      const queued = queuedStepsRef.current;
       flushSync(() => {
         step(steps);
         setPreview(0);
       });
       shownPreview = 0;
       recentreScroller();
+      if (queued === 0) return;
+      const direction = Math.sign(queued);
+      slideTargetRef.current = radius + direction;
+      queuedStepsRef.current = queued - direction;
+      scroller.scrollTo({
+        left: scroller.clientWidth * (radius + direction),
+        behavior: getScrollBehavior(),
+      });
     };
     // Safari before 26 has no scrollend, so a pause in scrolling counts as the end too.
     const scheduleSettle = () => {
@@ -106,6 +123,8 @@ export function useSwipePanels(
     };
     const handleTouchStart = () => {
       isTouching = true;
+      slideTargetRef.current = null;
+      queuedStepsRef.current = 0;
       clearTimeout(timer);
     };
     const handleTouchEnd = () => {
@@ -128,6 +147,8 @@ export function useSwipePanels(
       if (Math.abs(deltaX) <= Math.abs(event.shiftKey ? 0 : event.deltaY)) return;
       event.preventDefault();
       isWheeling = true;
+      slideTargetRef.current = null;
+      queuedStepsRef.current = 0;
       scroller.style.scrollSnapType = 'none';
       const centre = width * radius;
       scroller.scrollLeft = Math.min(
@@ -163,9 +184,14 @@ export function useSwipePanels(
   function slide(direction: StepDirection, behavior: ScrollBehavior = getScrollBehavior()) {
     const scroller = scrollerRef.current;
     if (scroller === null || scroller.clientWidth === 0) return;
+    if (slideTargetRef.current !== null) {
+      queuedStepsRef.current += direction;
+      return;
+    }
     settleRef.current();
     const inView = Math.round(scroller.scrollLeft / scroller.clientWidth);
     const target = Math.max(0, Math.min(radius * 2, inView + direction));
+    slideTargetRef.current = target;
     scroller.scrollTo({ left: scroller.clientWidth * target, behavior });
   }
 

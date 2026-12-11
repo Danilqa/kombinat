@@ -1,15 +1,20 @@
 import { Search } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import { isMatching } from 'ts-pattern';
-import { Button, Card, Separator, Tabs } from 'design-system';
+import { Button, Card, Separator, Tabs, useHeightProperty } from 'design-system';
 import { HStack, Text } from 'design-system/primitives';
 import type { RunWithTranscript } from 'domains/run/types';
 import { useTabSearchParam } from '@web-app/hooks';
 import { RunChat } from '../run-chat';
 import { RunMetricsSection } from '../run-metrics-section';
 import { RunOutput } from '../run-output';
+import { useTabScroll } from './use-tab-scroll';
 
 export const RUN_TABS = ['information', 'transcript'] as const;
+
+function getParent(element: HTMLElement): HTMLElement | null {
+  return element.parentElement;
+}
 
 interface RunTabsProps extends RunWithTranscript {
   details: ReactNode;
@@ -22,8 +27,12 @@ export function RunTabs({ run, transcript, details }: RunTabsProps) {
   const isSearchOpen = searchValue !== null;
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const canSearch = isMatching('transcript', tab) && transcript.items.length > 0;
+  const rowRef = useRef<HTMLDivElement>(null);
+  const setRowHeight = useHeightProperty('--section-header-height', getParent);
+  const rememberScroll = useTabScroll(tab, rowRef);
 
   function handleTabChange(value: string) {
+    rememberScroll();
     setTab(value);
     setSearchValue(null);
   }
@@ -35,7 +44,17 @@ export function RunTabs({ run, transcript, details }: RunTabsProps) {
 
   return (
     <Tabs.Root value={tab} onValueChange={handleTabChange} className="gap-4">
-      <HStack align="center" justify="between" gap="2">
+      <HStack
+        ref={row => {
+          rowRef.current = row;
+          return setRowHeight(row);
+        }}
+        align="center"
+        justify="between"
+        gap="2"
+        surface="page"
+        className="sticky top-below-page-header z-sticky -my-2 py-2"
+      >
         <Tabs.List>
           <Tabs.Trigger value="information">Information</Tabs.Trigger>
           <Tabs.Trigger value="transcript">

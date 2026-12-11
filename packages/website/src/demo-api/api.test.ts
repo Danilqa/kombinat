@@ -110,6 +110,12 @@ function listAllRuns(): RunRecord[] {
   }
 }
 
+function listFirstRunKeys(api: DemoApi): string[] {
+  const route = API_ROUTES.getRunsPage;
+  const answer = sendTo(api, route, { path: getRoutePath(route, {}) });
+  return route.response.parse(answer.body).runs.map(run => `${run.routine}/${run.id}`);
+}
+
 function getRoutineDetail(routine: RoutineSummary): RoutineDetail {
   const route = API_ROUTES.getRoutine;
   return route.response.parse(
@@ -457,4 +463,11 @@ test('declining records the note, and the demo answers as the daemon does a deci
       body: { error: 'Approval not found' },
     },
   );
+});
+
+test('the same load time gives the same runs, so a reload that keeps it keeps their links', () => {
+  const loadedAt = new Date(NOW.getTime() - 20 * MINUTE_MS);
+  const runs = listFirstRunKeys(createDemoApi(loadedAt));
+  assert.deepEqual(listFirstRunKeys(createDemoApi(loadedAt)), runs);
+  assert.notDeepEqual(listFirstRunKeys(createDemoApi(NOW)), runs);
 });

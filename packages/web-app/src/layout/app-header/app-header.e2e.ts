@@ -29,6 +29,28 @@ test('shows the free disk space and the cpu load of the machine', async ({ page 
   await expect(details).toContainText(/CPU load(\d+%|-)/);
 });
 
+test('counts the runs past the limit that Run now and replies started', async ({
+  page,
+  kombinat,
+}) => {
+  for (const name of ['triage-issues', 'review-prs', 'write-docs', 'sweep-logs']) {
+    kombinat.addRoutine({ name });
+    kombinat.addRun({
+      routine: name,
+      status: 'running',
+      endedAt: null,
+      exitCode: null,
+      pid: process.pid,
+    });
+  }
+  await page.goto('/');
+
+  const status = page.getByRole('button', { name: /daemon status/ });
+  await expect(status).toHaveText(/^4 running, daemon status$/);
+  await status.click();
+  await expect(page.getByRole('dialog')).toContainText('Running4, over the limit of 3');
+});
+
 test('shows how much of the Claude plan is left once a run reports it', async ({
   page,
   kombinat,

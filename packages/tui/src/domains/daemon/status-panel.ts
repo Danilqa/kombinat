@@ -1,7 +1,11 @@
 import { checkIsUsageLow, formatUsageLeft, getMostUsedLimit } from 'domains/agent/plan-usage';
 import type { CurrentUsageLimit } from 'domains/agent/types';
 import type { DaemonStatus } from 'domains/daemon/types';
-import { checkHasSeveralAccounts, getAccountLimits } from 'domains/daemon/utils';
+import {
+  checkHasSeveralAccounts,
+  checkIsOverRunLimit,
+  getAccountLimits,
+} from 'domains/daemon/utils';
 import { formatRelativeCompact, formatSpan } from 'utils/date-time';
 
 import { S, text } from '../../terminal/text';
@@ -60,7 +64,9 @@ export function statusLines(
       text(formatRelativeCompact(status.lastTickAt, now), S.cyan),
       text(' · ', S.dim),
       text(
-        `${status.running}/${status.maxConcurrentRuns} running`,
+        checkIsOverRunLimit(status)
+          ? `${status.running} running`
+          : `${status.running}/${status.maxConcurrentRuns} running`,
         status.running > 0 ? S.boldYellow : undefined,
       ),
       text(' · ', S.dim),

@@ -1,8 +1,9 @@
 import { Star, X } from 'lucide-react';
-import { useState, type TransitionEvent } from 'react';
+import { useRef, useState, type TransitionEvent } from 'react';
 import { Icon, checkPrefersReducedMotion, cn, useStoredBoolean } from 'design-system';
 import { Grid, Box, Text } from 'design-system/primitives';
 import { REPO_URL } from '../../constants';
+import { focusNextTabbable } from './focus-next-tabbable';
 
 const CLOSED_KEY = 'kombinat-website:star-bar-closed';
 
@@ -10,6 +11,7 @@ const CLOSED_KEY = 'kombinat-website:star-bar-closed';
 export function StarBar() {
   const [isClosed, setIsClosed] = useStoredBoolean(CLOSED_KEY, false);
   const [isClosing, setIsClosing] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
   if (isClosed) return null;
 
   function finishClosing(event: TransitionEvent<HTMLDivElement>) {
@@ -17,12 +19,15 @@ export function StarBar() {
   }
 
   function close() {
+    const bar = barRef.current;
+    if (bar?.contains(document.activeElement)) focusNextTabbable(bar);
     if (checkPrefersReducedMotion()) setIsClosed(true);
     else setIsClosing(true);
   }
 
   return (
     <Grid
+      ref={barRef}
       inert={isClosing}
       onTransitionEnd={finishClosing}
       className={cn(

@@ -48,7 +48,7 @@ Start with the facts. Run `kombinat` from the folder with `routines/`, with its 
 
 ## Schedule and failures
 
-- Several routines start at the same minute, or their blocks in the calendar list `overlaps`. At most 3 runs work at a time, or `KOMBINAT_MAX_CONCURRENT`, and a routine that finds no free slot loses that time.
+- Several routines start at the same minute, or their blocks in the calendar list `overlaps`. The scheduler starts a run only while fewer than 3 work, or `KOMBINAT_MAX_CONCURRENT`, and a routine that finds no free slot loses that time.
 - A run takes longer than the time to the next one, so that time is skipped.
 - `maxParallel` is above 1 without `worktree: true`, so the runs change the same checkout.
 - A `check` exits 78 when its own command fails, so a broken check looks like nothing to do.

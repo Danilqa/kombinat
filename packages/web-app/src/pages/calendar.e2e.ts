@@ -123,6 +123,34 @@ test('switches weeks with the keyboard', async ({ page }) => {
   await expect(weekRange).toHaveText(thisWeek);
 });
 
+test('moves a week for each click of an arrow, however quick the clicks', async ({
+  page,
+  time,
+}) => {
+  const today = new Date(time.todayAt(12));
+  const monday = today.getTime() - ((today.getUTCDay() + 6) % 7) * DAY_MS;
+  const formatWeek = (weeks: number) =>
+    [0, 6]
+      .map(day => new Date(monday + (weeks * 7 + day) * DAY_MS))
+      .map(
+        date =>
+          `${date.getUTCDate()} ${date.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })}`,
+      )
+      .join(' – ');
+  await page.goto('/calendar');
+  const weekRange = page.getByRole('heading', { level: 2 });
+  await expect(weekRange).toHaveText(formatWeek(0));
+
+  await page.getByRole('button', { name: 'Next week' }).click();
+  await page.getByRole('button', { name: 'Next week' }).click();
+  await expect(weekRange).toHaveText(formatWeek(2));
+  await page.getByRole('button', { name: 'Previous week' }).click();
+  await page.getByRole('button', { name: 'Previous week' }).click();
+  await page.getByRole('button', { name: 'Previous week' }).click();
+
+  await expect(weekRange).toHaveText(formatWeek(-1));
+});
+
 test('shows one day across the grid and remembers the Day view', async ({
   page,
   kombinat,
@@ -219,6 +247,50 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: time.formatDay(otherDay), exact: true }).tap();
     await expect(otherDayRun).toBeVisible();
     await expect(todayRun).toBeHidden();
+  });
+
+  test('keeps the dock above the calendar while the forecast pushes it down', async ({
+    page,
+    kombinat,
+    time,
+  }) => {
+    kombinat.addRoutine({ name: 'hourly-triage', schedule: '0 * * * *' });
+    kombinat.addRun({
+      routine: 'hourly-triage',
+      startedAt: time.minutesAgo(600),
+      endedAt: time.minutesAgo(590),
+      status: 'succeeded',
+      costUsd: 10,
+    });
+    kombinat.addPlanUsage(null, {
+      updatedAt: time.minutesAgo(1),
+      session: null,
+      week: { usedRatio: 0.6, resetsAt: time.minutesAgo(-48 * 60) },
+    });
+    await page.setViewportSize({ width: 390, height: 640 });
+    await page.goto('/calendar');
+    await page.getByRole('button', { name: 'Plan forecast' }).tap();
+    await expect(page.getByRole('region', { name: 'Plan forecast' })).toContainText('Used now');
+    const week = page.getByRole('heading', { level: 2, name: / – / });
+    let weekY = -1;
+    await expect
+      .poll(async () => {
+        const y = (await week.boundingBox())?.y ?? 0;
+        const isStill = y === weekY;
+        weekY = y;
+        return isStill;
+      })
+      .toBe(true);
+
+    const insights = page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Insights' });
+    const distance = weekY - ((await insights.boundingBox())?.y ?? 0);
+    expect(distance).toBeGreaterThan(0);
+    await page.evaluate(by => window.scrollBy(0, by), distance);
+    await insights.tap({ timeout: 5000 });
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Insights');
   });
 
   test('swipes to the next day', async ({ page, kombinat, time }) => {

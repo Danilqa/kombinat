@@ -83,7 +83,7 @@ Then set the limits:
 - **Time.** Set `timeoutMinutes` to what the job needs, not the default 55.
 - **Permissions.** Keep the default mode. For `claude`, it denies what needs approval, so allow what the routine needs, such as `Bash(git push *)`, in `permissions.allow` of `.claude/settings.json` in its `cwd`. With `worktree: true`, commit that file: a worktree holds only what git tracks. Use `bypassPermissions` only when asked to.
 - **Plan.** A `claude` routine adds to the weekly limit of its account. For one that runs often, check that its account keeps `runsOutAt: null` in `curl -s http://localhost:7433/api/calendar/forecast`.
-- **Schedule.** Cron runs in local time. Pick a minute that no other routine has, such as `15`. At most 3 runs work at a time on the machine, or `KOMBINAT_MAX_CONCURRENT`, and a routine that finds no free slot loses that time. `curl -s 'http://localhost:7433/api/calendar?from=<ISO date>&to=<ISO date>'` lists the week's planned runs, and `overlaps` names the ones that run at the same time. To run a routine once at another time, such as tonight, the menu next to Run now has Run once later.
+- **Schedule.** Cron runs in local time. Pick a minute that no other routine has, such as `15`. The scheduler starts a run only while fewer than 3 work on the machine, or `KOMBINAT_MAX_CONCURRENT`, and a routine that finds no free slot loses that time. `curl -s 'http://localhost:7433/api/calendar?from=<ISO date>&to=<ISO date>'` lists the week's planned runs, and `overlaps` names the ones that run at the same time. To run a routine once at another time, such as tonight, the menu next to Run now has Run once later.
 
 ## Write the prompt
 
