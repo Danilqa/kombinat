@@ -8,9 +8,8 @@ import { useTabSearchParam } from '@web-app/hooks';
 import { RunChat } from '../run-chat';
 import { RunMetricsSection } from '../run-metrics-section';
 import { RunOutput } from '../run-output';
+import { RUN_TABS } from './run-tab-names';
 import { useTabScroll } from './use-tab-scroll';
-
-export const RUN_TABS = ['information', 'transcript'] as const;
 
 function getParent(element: HTMLElement): HTMLElement | null {
   return element.parentElement;

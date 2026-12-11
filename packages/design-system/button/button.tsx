@@ -137,4 +137,4 @@ function ButtonGroup({ className, ...props }: ButtonGroupProps) {
   return <div data-slot="button-group" className={cn('flex', className)} {...props} />;
 }
 
-export { Button, ButtonGroup, buttonVariants };
+export { Button, ButtonGroup };
