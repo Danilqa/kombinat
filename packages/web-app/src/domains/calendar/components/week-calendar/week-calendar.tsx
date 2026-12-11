@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { match } from 'ts-pattern';
-import { ErrorState, useIsPhone, useNow, useStoredBoolean } from 'design-system';
+import { ErrorState, cn, useIsPhone, useNow, useStoredBoolean } from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { countOverlapPairs } from 'domains/calendar/utils';
@@ -110,7 +110,7 @@ export function WeekCalendar() {
       <Text
         as="div"
         tone="fg"
-        className={isDetailed ? 'calendar-hours-detailed' : 'calendar-hours'}
+        className={cn('isolate', isDetailed ? 'calendar-hours-detailed' : 'calendar-hours')}
       >
         <Box surface="page" className="sticky top-below-headers z-floating">
           <Box radius="top-xl" borderSide="x-top" border="default" surface="surface">
