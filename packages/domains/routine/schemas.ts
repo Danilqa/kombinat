@@ -6,10 +6,10 @@ import { accountNameSchema } from '../agent/ids';
 import { agentNameSchema } from '../agent/schemas';
 import { MAX_RUNS } from '../run/constants';
 import { runIdSchema } from '../run/ids';
-import { queuedRunSchema, runRecordSchema, tokenUsageSchema } from '../run/schemas';
+import { queueEntrySchema, runRecordSchema, tokenUsageSchema } from '../run/schemas';
 import { oneTimeRunSchema, skipSchema } from '../scheduler/schemas';
 import { routineTemplateIdSchema } from '../template/ids';
-import { queuedWebhookSchema, webhookCallSchema } from '../webhook/schemas';
+import { webhookCallSchema } from '../webhook/schemas';
 import { MEMORY_MAX_LENGTH, ROUTINE_NAME_PATTERN } from './constants';
 import { routineNameSchema } from './ids';
 
@@ -31,7 +31,7 @@ export const routineSummarySchema = z.object({
   pollMinutes: z.number().nullable().default(null),
   // Older daemons do not send it, and tui --url may talk to one.
   check: z.string().nullable().default(null),
-  queuedWebhooks: z.number(),
+  queueLength: z.number(),
   agent: agentNameSchema,
   // null runs on the primary login. Older daemons do not send it, and tui --url may talk to one.
   account: accountNameSchema.nullable().default(null),
@@ -98,13 +98,12 @@ export const routineMemorySchema = z.object({
 export const routineDetailSchema = routineSummarySchema.extend({
   prompt: z.string(),
   skips: z.array(skipSchema),
-  queue: z.array(queuedWebhookSchema),
+  // Oldest first.
+  queue: z.array(queueEntrySchema),
   // Older daemons do not send it, and tui --url may talk to one.
   webhookCalls: z.array(webhookCallSchema).default([]),
   // Older daemons do not send it, and tui --url may talk to one.
   oneTimeRuns: z.array(oneTimeRunSchema).default([]),
-  // Older daemons do not send it, and tui --url may talk to one.
-  queuedRuns: z.array(queuedRunSchema).default([]),
   // null when the routine has no memory. Older daemons do not send it.
   memoryNotes: routineMemorySchema.nullable().default(null),
   // Empty when no routine starts after it or before it. Older daemons do not send it.

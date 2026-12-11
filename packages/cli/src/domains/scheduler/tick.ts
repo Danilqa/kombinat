@@ -4,9 +4,13 @@ import type { AccountName } from 'domains/agent/ids';
 import { getCurrentUsageLimits } from 'domains/agent/plan-usage';
 import type { RoutineName } from 'domains/routine/ids';
 import { listChainLoops } from 'domains/routine/chain';
-import { checkHasWebhookOrPoll } from 'domains/routine/utils';
+import { checkIsQueuedRunPaused } from 'domains/routine/queue';
 import { toChainedRunLinks } from 'domains/run/run-key';
-import { checkIsRunAtWork } from 'domains/run/status';
+import {
+  checkIsRunAtWork,
+  checkIsScheduledTrigger,
+  checkIsWebhookTrigger,
+} from 'domains/run/status';
 import type { QueuedRun, RunRecord } from 'domains/run/types';
 import type {
   OneTimeRun,
@@ -26,6 +30,7 @@ import type { Routine } from '../routine/types';
 import {
   checkIsRunning,
   countStartingRuns,
+  queueDetachedRuns,
   startDetachedRun,
   startDetachedRuns,
 } from '../run/launcher';
@@ -36,7 +41,6 @@ import type { RunOptions } from '../run/runner';
 import { getRunningRuns, listRuns } from '../run/storage';
 import { checkIsWaitOver, requestWaitAction } from '../run/usage-limit';
 import { checkIsPollDue, runPoll } from '../webhook/poll';
-import { listQueuedRoutines, takeQueuedWebhook } from '../webhook/queue';
 import { startWebhook } from '../webhook/start';
 import { syncApprovals } from './approvals';
 import type { RequestedApproval } from './approvals';
@@ -103,6 +107,12 @@ function recordSkip(
   markScheduled(state, routine, scheduledFor);
 }
 
+function checkHasQueuedTime(routine: Routine): boolean {
+  return readQueuedRuns().some(
+    queued => queued.routine === routine.name && checkIsScheduledTrigger(queued.trigger),
+  );
+}
+
 const toBatch = (routine: Routine): RunBatch => ({
   count: routine.runs,
   maxParallel: routine.maxParallel,
@@ -140,6 +150,7 @@ function checkIsClaudeAtLimit(
 }
 
 // Oldest first, each while its routine has fewer runs at once than its start allows and a slot is free.
+// A run that cannot start holds back the later runs of its routine, so a routine's runs start in order.
 function takeQueuedRuns(
   routines: Routine[],
   runningRuns: RunRecord[],
@@ -150,6 +161,7 @@ function takeQueuedRuns(
   if (queuedRuns.length === 0) return [];
   const started: RoutineName[] = [];
   const doneRuns = new Set<QueuedRun>();
+  const heldNames = new Set<RoutineName>();
   let runningCount = slotsTaken;
   for (const queued of queuedRuns) {
     const routine = routines.find(candidate => candidate.name === queued.routine);
@@ -158,23 +170,31 @@ function takeQueuedRuns(
       doneRuns.add(queued);
       continue;
     }
+    if (heldNames.has(routine.name) || checkIsQueuedRunPaused(queued, routine.enabled)) continue;
     if (runningCount >= config.maxConcurrentRuns) break;
-    if (
+    const isWebhook = checkIsWebhookTrigger(queued.trigger);
+    const isAtLimit =
       isMatching({ agent: 'claude' }, routine) &&
-      checkIsClaudeAtLimit(runningRuns, routine.account, now)
-    ) {
-      continue;
-    }
+      checkIsClaudeAtLimit(runningRuns, routine.account, now);
     const activeCount =
       runningRuns.filter(run => run.routine === routine.name).length + countStarting(routine.name);
-    if (activeCount >= queued.maxParallel) continue;
-    startDetachedRun(routine.name, {
-      trigger: queued.trigger,
-      scheduledFor: queued.scheduledFor,
-      runId: queued.id,
-      startedAfter: queued.startedAfter,
-      flowRun: queued.flowRun,
-    });
+    if (isAtLimit || activeCount >= queued.maxParallel) {
+      heldNames.add(routine.name);
+      continue;
+    }
+    if (isWebhook) {
+      startWebhook(routine.name, queued);
+      // A reply starts no new run, so nothing else would hold the next one back this tick.
+      heldNames.add(routine.name);
+    } else {
+      startDetachedRun(routine.name, {
+        trigger: queued.trigger,
+        scheduledFor: queued.scheduledFor,
+        runId: queued.id,
+        startedAfter: queued.startedAfter,
+        flowRun: queued.flowRun,
+      });
+    }
     doneRuns.add(queued);
     runningCount += 1;
     started.push(routine.name);
@@ -195,7 +215,15 @@ function listBusyRoutines(routines: Routine[], runningRuns: RunRecord[]): Set<Ro
   return new Set([
     ...runningRuns.map(r => r.routine),
     ...startingNames,
-    ...readQueuedRuns().map(queued => queued.routine),
+    ...readQueuedRuns()
+      .filter(
+        queued =>
+          !routines.some(
+            routine =>
+              routine.name === queued.routine && checkIsQueuedRunPaused(queued, routine.enabled),
+          ),
+      )
+      .map(queued => queued.routine),
   ]);
 }
 
@@ -239,7 +267,7 @@ async function startAfterCheck(
     const skip = match(decision)
       .with({ outcome: 'skip' }, ({ output }): CheckSkip => ({ reason: 'nothing_to_do', output }))
       .with({ outcome: 'start' }, (start): CheckSkip | null => {
-        if (checkIsRunning(routine.name)) return { reason: 'already_running', output: null };
+        if (checkIsRunning(routine)) return { reason: 'already_running', output: null };
         startDetachedRuns(
           routine.name,
           { ...options, runId: prepareCheckedRun(routine.name, start) },
@@ -292,6 +320,16 @@ export function tick(now = new Date()): TickResult {
       recordSkip(state, routine, scheduledFor, 'disabled', now);
       continue;
     }
+    const options: RunOptions = {
+      trigger: isCatchUp ? 'catch_up' : 'schedule',
+      scheduledFor: scheduledFor.toISOString(),
+    };
+    // A routine with a check decides again at its next time instead.
+    if (runningNames.has(routine.name) && routine.check === null && !checkHasQueuedTime(routine)) {
+      queueDetachedRuns(routine.name, options, toBatch(routine));
+      markScheduled(state, routine, scheduledFor);
+      continue;
+    }
     if (runningNames.has(routine.name)) {
       recordSkip(state, routine, scheduledFor, 'already_running', now);
       skipped.push(`${routine.name} (already running)`);
@@ -301,10 +339,6 @@ export function tick(now = new Date()): TickResult {
       skipped.push(`${routine.name} (concurrency limit, will retry)`);
       continue;
     }
-    const options: RunOptions = {
-      trigger: isCatchUp ? 'catch_up' : 'schedule',
-      scheduledFor: scheduledFor.toISOString(),
-    };
     if (routine.check === null) {
       startDetachedRuns(routine.name, options, toBatch(routine));
       started.push(routine.name);
@@ -426,23 +460,7 @@ export function tick(now = new Date()): TickResult {
     continued.push(run.routine);
   }
 
-  const startedQueued = takeQueuedRuns(routines, runningRuns, runningCount, now);
-  started.push(...startedQueued);
-  runningCount += startedQueued.length;
-  for (const name of startedQueued) runningNames.add(name);
-
-  // After the schedules, so the queue never makes one skip.
-  for (const name of listQueuedRoutines()) {
-    const routine = routines.find(candidate => candidate.name === name);
-    if (routine === undefined || !routine.enabled || !checkHasWebhookOrPoll(routine)) continue;
-    if (runningNames.has(name) || runningCount >= config.maxConcurrentRuns) continue;
-    const queued = takeQueuedWebhook(name);
-    if (queued === null) continue;
-    startWebhook(name, queued);
-    runningCount += 1;
-    runningNames.add(name);
-    started.push(name);
-  }
+  started.push(...takeQueuedRuns(routines, runningRuns, runningCount, now));
 
   // A poll takes no slot: it starts no agent, and what it finds waits in the queue.
   for (const routine of routines) {

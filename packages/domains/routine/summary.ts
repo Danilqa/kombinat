@@ -1,14 +1,15 @@
 import { checkIsRunActive } from '../run/status';
-import type { RunRecord, TokenUsage } from '../run/types';
+import type { QueuedRun, RunRecord, TokenUsage } from '../run/types';
 import type { OneTimeRun, Skip } from '../scheduler/types';
 import { getRoutineNextRunAt } from '../scheduler/utils';
+import { checkIsQueuedRunPaused } from './queue';
 import type { RoutineSummary } from './types';
 import { getScheduleLabel } from './utils';
 
 type RoutineStateField =
   | 'scheduleHuman'
   | 'nextRunAt'
-  | 'queuedWebhooks'
+  | 'queueLength'
   | 'file'
   | 'running'
   | 'lastRun'
@@ -24,10 +25,9 @@ export interface RoutineSummaryInput {
   runs: RunRecord[];
   oneTimeRuns: OneTimeRun[];
   lastSkip: Skip | null;
-  queuedWebhooks: number;
+  queue: Pick<QueuedRun, 'trigger'>[];
   tokenUsage: TokenUsage | null;
   isStarting: boolean;
-  hasQueuedRuns: boolean;
   file: string;
   now: Date;
 }
@@ -37,10 +37,9 @@ export function buildRoutineSummary({
   runs,
   oneTimeRuns,
   lastSkip,
-  queuedWebhooks,
+  queue,
   tokenUsage,
   isStarting,
-  hasQueuedRuns,
   file,
   now,
 }: RoutineSummaryInput): RoutineSummary {
@@ -57,7 +56,7 @@ export function buildRoutineSummary({
     poll: settings.poll,
     pollMinutes: settings.pollMinutes,
     check: settings.check,
-    queuedWebhooks,
+    queueLength: queue.length,
     agent: settings.agent,
     account: settings.account,
     model: settings.model,
@@ -74,7 +73,10 @@ export function buildRoutineSummary({
     maxBudgetUsd: settings.maxBudgetUsd,
     maxBudgetTokens: settings.maxBudgetTokens,
     file,
-    running: isStarting || hasQueuedRuns || runs.some(checkIsRunActive),
+    running:
+      isStarting ||
+      queue.some(queued => !checkIsQueuedRunPaused(queued, settings.enabled)) ||
+      runs.some(checkIsRunActive),
     lastRun: runs[0] ?? null,
     lastSkip,
     tokenUsage,

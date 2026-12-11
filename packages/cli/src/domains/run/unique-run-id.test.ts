@@ -53,6 +53,7 @@ test('a new run id skips the ids of queued runs', () => {
       queuedAt: new Date().toISOString(),
       startedAfter: null,
       flowRun: null,
+      conversation: null,
     })),
   );
 

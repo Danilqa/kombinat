@@ -9,6 +9,7 @@ import type { RoutineName } from 'domains/routine/ids';
 import {
   addRoutine,
   cancelOneTimeRun,
+  cancelQueuedRun,
   cancelQueuedRuns,
   getRoutine,
   getRoutines,
@@ -152,6 +153,15 @@ export function useCancelQueuedRuns(routine: RoutineName, onSuccess: () => void)
   return useMutation({
     mutationFn: () => cancelQueuedRuns(api, routine),
     onSuccess: () => onSuccess(),
+    onSettled: () => invalidateQueryKeys(queryClient, QUERY_KEYS_OF_RUNNING_RUNS),
+  });
+}
+
+export function useCancelQueuedRun(routine: RoutineName, onSuccess: (id: RunId) => void) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: RunId) => cancelQueuedRun(api, routine, id),
+    onSuccess: (_, id) => onSuccess(id),
     onSettled: () => invalidateQueryKeys(queryClient, QUERY_KEYS_OF_RUNNING_RUNS),
   });
 }

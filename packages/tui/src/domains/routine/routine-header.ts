@@ -1,12 +1,7 @@
 import { getChainConditionLabel, listNextRoutines } from 'domains/routine/chain';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainCondition, RoutineDetail, RoutineSummary } from 'domains/routine/types';
-import {
-  getBudgetLabel,
-  getQueuedRunsLabel,
-  getRetriesLabel,
-  getRunCountLabel,
-} from 'domains/routine/utils';
+import { getBudgetLabel, getRetriesLabel, getRunCountLabel } from 'domains/routine/utils';
 import { getMetricLabel } from 'domains/run/metrics';
 import { formatTokens, getTokenTotal } from 'domains/run/tokens';
 import type { TokenUsage } from 'domains/run/types';
@@ -179,11 +174,8 @@ export function routineHeaderLines(
     [
       text(routine.name, S.boldMagenta),
       ...(routine.running ? [text(`  ${spinner(now)} running`, S.boldYellow)] : []),
-      ...(detail === undefined || detail.queuedRuns.length === 0
-        ? []
-        : [text(`  · ${getQueuedRunsLabel(detail.queuedRuns.length)}`, S.yellow)]),
-      ...(routine.queuedWebhooks > 0
-        ? [text(`  · ${formatQueueLabel(routine.queuedWebhooks)}`, S.yellow)]
+      ...(routine.queueLength > 0
+        ? [text(`  · ${formatQueueLabel(routine.queueLength)}`, S.yellow)]
         : []),
     ],
     ...wrapLine([text(sanitize(routine.description))], width),

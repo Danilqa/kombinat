@@ -1,15 +1,19 @@
 import { match } from 'ts-pattern';
 
 import type { RunId } from 'domains/run/ids';
+import { checkIsWebhookTrigger } from 'domains/run/status';
 import type { WebhookCallSource } from 'domains/webhook/types';
 
 import type { Routine } from '../routine/types';
-import { checkIsRunning } from '../run/launcher';
+import { checkIsRunning, toQueuedRun } from '../run/launcher';
+import { writePayload } from '../run/payload';
+import { listRoutineQueuedRuns, queueRuns } from '../run/queued-runs';
 import { createUniqueRunId } from '../run/unique-run-id';
 import { decideWebhook } from './gate';
 import type { WebhookRequest } from './gate';
-import { countQueuedWebhooks, enqueueWebhook } from './queue';
 import { getQueuedWebhookRunId, startWebhook } from './start';
+
+export const WEBHOOK_QUEUE_LIMIT = 100;
 
 interface NoWebhookOutcome {
   outcome: 'no_webhook';
@@ -37,6 +41,11 @@ interface FailedOutcome {
 export type WebhookOutcome =
   NoWebhookOutcome | StartedOutcome | IgnoredOutcome | RejectedOutcome | FailedOutcome;
 
+function countQueuedWebhooks(routine: Routine): number {
+  return listRoutineQueuedRuns(routine.name).filter(queued => checkIsWebhookTrigger(queued.trigger))
+    .length;
+}
+
 export function startOrQueueRun(
   routine: Routine,
   payload: string,
@@ -44,15 +53,29 @@ export function startOrQueueRun(
   source: WebhookCallSource,
 ): WebhookOutcome {
   if (!routine.enabled) return { outcome: 'disabled' };
-  const webhook = { runId: createUniqueRunId(routine.name), payload, conversation, source };
-  if (checkIsRunning(routine.name) || countQueuedWebhooks(routine.name) > 0) {
+  const trigger = match(source)
+    .with('request', () => 'webhook' as const)
+    .with('poll', () => 'poll' as const)
+    .exhaustive();
+  // One at a time, so a message never works beside the run of its own conversation.
+  const webhook = toQueuedRun(
+    routine.name,
+    createUniqueRunId(routine.name),
+    { trigger, conversation },
+    1,
+  );
+  const isRunning = checkIsRunning(routine);
+  if (isRunning && countQueuedWebhooks(routine) >= WEBHOOK_QUEUE_LIMIT) {
+    return { outcome: 'queue_full' };
+  }
+  if (payload !== '') writePayload(routine.name, webhook.id, payload);
+  if (isRunning) {
     const runId = getQueuedWebhookRunId(routine.name, webhook);
-    return enqueueWebhook(routine.name, webhook)
-      ? { outcome: 'queued', runId }
-      : { outcome: 'queue_full' };
+    queueRuns([webhook]);
+    return { outcome: 'queued', runId };
   }
   const runId = startWebhook(routine.name, webhook);
-  return { outcome: runId === webhook.runId ? 'started' : 'continued', runId };
+  return { outcome: runId === webhook.id ? 'started' : 'continued', runId };
 }
 
 export async function receiveWebhook(

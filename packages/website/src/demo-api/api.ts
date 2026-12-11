@@ -36,6 +36,7 @@ import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import { countChangedLines, decideSaveMemory } from 'domains/routine/memory';
 import { getRoutineExistsError } from 'domains/routine/name';
 import { decideCancelOneTimeRun, decideScheduleOneTimeRun } from 'domains/routine/one-time-runs';
+import { decideCancelQueuedRun } from 'domains/routine/queue';
 import { decideStartRun } from 'domains/routine/start-run';
 import { buildRoutineSummary, type RoutineSettings } from 'domains/routine/summary';
 import type {
@@ -54,9 +55,9 @@ import { findExpiredRuns } from 'domains/run/retention';
 import { createRunId } from 'domains/run/run-id';
 import { checkIsSameRun, toRunKey } from 'domains/run/run-key';
 import { filterRuns, paginateRuns, parseRunsPageQuery } from 'domains/run/runs-page';
-import { checkIsRunActive, checkIsRunAtWork } from 'domains/run/status';
+import { checkIsRunActive, checkIsRunAtWork, checkIsWebhookTrigger } from 'domains/run/status';
 import { buildTokenUsages } from 'domains/run/tokens';
-import type { QueuedRun, RunKey, RunRecord, TokenUsage } from 'domains/run/types';
+import type { QueueEntry, QueuedRun, RunKey, RunRecord, TokenUsage } from 'domains/run/types';
 import { decideWaitAction } from 'domains/run/wait-action';
 import { decideRemoveWorktree } from 'domains/run/worktree';
 import { DEFAULT_SETTINGS } from 'domains/settings/constants';
@@ -64,7 +65,7 @@ import type { Settings } from 'domains/settings/types';
 import { decideUpdateSettings } from 'domains/settings/utils';
 import type { MessageTiming } from 'domains/transcript/types';
 import { webhookCallIdSchema } from 'domains/webhook/ids';
-import type { QueuedWebhook, WebhookCall } from 'domains/webhook/types';
+import type { WebhookCall } from 'domains/webhook/types';
 import { findExpiredWebhookCalls } from 'domains/webhook/utils';
 import type { OneTimeRun } from 'domains/scheduler/types';
 import { addOneTimeRun, listRoutineOneTimeRuns, removeOneTimeRun } from 'domains/scheduler/utils';
@@ -77,6 +78,7 @@ import type { RouteHandlers, RouteTable } from 'utils/route';
 
 import { HOME, STATE_DIR } from './constants';
 import { createDemoHistory, type DemoRunDecision } from './history';
+import { createRandom, type Random } from './random';
 import { demoRoutines } from './sample';
 import type { DemoQueuedWebhook, DemoRoutine, DemoWebhookCall } from './sample/types';
 import { toTemplateRoutine } from './templates';
@@ -116,25 +118,35 @@ const RELEASE_UPDATE: ReleaseUpdate = {
 
 const respondNotInDemo = (): ApiResponse => failWith(NOT_FOUND_ERROR);
 
-function createFreeRunId(at: Date, taken: Set<RunId>): RunId {
-  const id = createRunId(at, candidate => taken.has(candidate));
+function createFreeRunId(at: Date, taken: Set<RunId>, random: Random = Math.random): RunId {
+  const id = createRunId(at, candidate => taken.has(candidate), random);
   taken.add(id);
   return id;
 }
 
 function toQueuedWebhook(
   { minutesAgo, payload }: DemoQueuedWebhook,
+  routine: RoutineName,
   loadedAt: Date,
   taken: Set<RunId>,
-): QueuedWebhook {
+): QueueEntry {
   const queuedAt = new Date(loadedAt.getTime() - minutesAgo * MINUTE_MS);
   return {
-    runId: createFreeRunId(queuedAt, taken),
+    routine,
+    id: createFreeRunId(queuedAt, taken, createRandom(`${routine}/${queuedAt.toISOString()}`)),
+    trigger: 'webhook',
+    scheduledFor: null,
+    maxParallel: 1,
     queuedAt: queuedAt.toISOString(),
+    startedAfter: null,
+    flowRun: null,
+    conversation: null,
     bytes: new TextEncoder().encode(payload).length,
     preview: payload,
   };
 }
+
+const toQueueEntry = (queued: QueuedRun): QueueEntry => ({ ...queued, bytes: null, preview: null });
 
 function toWebhookCall(
   receivedAt: Date,
@@ -253,7 +265,7 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
         runsAtLoad.filter(run => run.routine === routine.name).map(run => run.id),
       );
       const queue = (routine.queuedWebhooks ?? []).map(webhook =>
-        toQueuedWebhook(webhook, loadedAt, taken),
+        toQueuedWebhook(webhook, routine.name, loadedAt, taken),
       );
       return [routine.name, queue];
     }),
@@ -277,9 +289,13 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     return listRuns(now).filter(run => run.routine === routine.name);
   }
 
-  function listQueue(routine: DemoRoutine, routineRuns: RunRecord[]): QueuedWebhook[] {
+  // The sample webhooks wait only while the routine's sample run works.
+  function listQueue(routine: DemoRoutine, routineRuns: RunRecord[]): QueueEntry[] {
     const isRunning = routineRuns.some(checkIsRunActive);
-    return isRunning ? (queues.get(routine.name) ?? []) : [];
+    return [
+      ...(isRunning ? (queues.get(routine.name) ?? []) : []),
+      ...queuedRuns.filter(queued => queued.routine === routine.name).map(toQueueEntry),
+    ];
   }
 
   function listWebhookCalls(routine: DemoRoutine, now: Date): WebhookCall[] {
@@ -295,13 +311,15 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
         ? []
         : [toWebhookCall(receivedAt, { outcome: 'started', status: 200, payload }, run.id)];
     });
-    const queued = listQueue(routine, runs).map(webhook =>
-      toWebhookCall(
-        new Date(webhook.queuedAt),
-        { outcome: 'queued', status: 200, payload: webhook.preview },
-        webhook.runId,
-      ),
-    );
+    const queued = listQueue(routine, runs)
+      .filter(entry => checkIsWebhookTrigger(entry.trigger))
+      .map(webhook =>
+        toWebhookCall(
+          new Date(webhook.queuedAt),
+          { outcome: 'queued', status: 200, payload: webhook.preview ?? '' },
+          webhook.id,
+        ),
+      );
     const others = (routine.webhookCalls ?? []).map(({ minutesAgo, ...call }) =>
       toWebhookCall(new Date(loadedAt.getTime() - minutesAgo * MINUTE_MS), call, null),
     );
@@ -447,10 +465,9 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
       runs: routineRuns,
       oneTimeRuns: listRoutineOneTimeRuns(oneTimeRuns, routine.name),
       lastSkip: history.listSkips(routine, now).at(-1) ?? null,
-      queuedWebhooks: listQueue(routine, routineRuns).length,
+      queue: listQueue(routine, routineRuns),
       tokenUsage: tokenUsages.get(routine.name) ?? null,
       isStarting: false,
-      hasQueuedRuns: queuedRuns.some(queued => queued.routine === routine.name),
       file: `routines/${routine.name}.md`,
       now,
     });
@@ -519,7 +536,6 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
       queue: listQueue(routine, listRoutineRuns(routine, now)),
       webhookCalls: listWebhookCalls(routine, now),
       oneTimeRuns: listRoutineOneTimeRuns(oneTimeRuns, routine.name),
-      queuedRuns: queuedRuns.filter(queued => queued.routine === routine.name),
       memoryNotes: checkHasMemory(routine) ? (memories.get(routine.name) ?? null) : null,
       chain: getChain(routine, now, runs),
     };
@@ -634,6 +650,7 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
         queuedAt: now.toISOString(),
         startedAfter: null,
         flowRun: null,
+        conversation: null,
       })),
     ];
     startQueuedRuns(now);
@@ -642,6 +659,23 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
 
   function cancelQueuedRuns(routine: DemoRoutine): ApiResponse {
     queuedRuns = queuedRuns.filter(queued => queued.routine !== routine.name);
+    queues.set(routine.name, []);
+    return ok({ ok: true });
+  }
+
+  function cancelQueuedRun(routine: DemoRoutine, id: RunId, now: Date): ApiResponse {
+    const queued = decideCancelQueuedRun(id, {
+      routine: routine.name,
+      queuedRuns: listQueue(routine, listRoutineRuns(routine, now)),
+    });
+    if (checkIsApiError(queued)) return failWith(queued);
+    queuedRuns = queuedRuns.filter(
+      candidate => candidate.routine !== queued.routine || candidate.id !== queued.id,
+    );
+    queues.set(
+      routine.name,
+      (queues.get(routine.name) ?? []).filter(candidate => candidate.id !== queued.id),
+    );
     return ok({ ok: true });
   }
 
@@ -781,6 +815,10 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
     startRoutineRun: ({ name }, { body, now }) =>
       withRoutine(routineNameSchema.parse(name), routine => startRun(routine, body, now)),
     cancelQueuedRuns: ({ name }) => withRoutine(routineNameSchema.parse(name), cancelQueuedRuns),
+    cancelQueuedRun: ({ name, id }, { now }) =>
+      withRoutine(routineNameSchema.parse(name), routine =>
+        cancelQueuedRun(routine, runIdSchema.parse(id), now),
+      ),
     scheduleOneTimeRun: ({ name }, { body, now }) =>
       withRoutine(routineNameSchema.parse(name), routine => scheduleOneTimeRun(routine, body, now)),
     cancelOneTimeRun: ({ name }, { body }) =>

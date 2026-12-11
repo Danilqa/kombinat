@@ -1,7 +1,6 @@
 import { match } from 'ts-pattern';
 
 import { describeCron, parseCron } from 'utils/cron';
-import { formatCount } from 'utils/number-format';
 import { toApiError, type ApiError } from 'utils/response';
 import { getRoutePath } from 'utils/route';
 
@@ -10,14 +9,16 @@ import type { DaemonStatus } from '../daemon/types';
 import { checkHasSeveralAccounts } from '../daemon/utils';
 import { RETRY_DELAY_MINUTES } from '../run/constants';
 import { formatTokenLimit } from '../run/tokens';
+import type { QueuedRun } from '../run/types';
 import { ALL_GROUPS, NO_GROUP } from './constants';
 import type { RoutineName } from './ids';
+import { checkIsQueuedRunPaused } from './queue';
 import { ROUTINE_ROUTES } from './routes';
 import type { RoutineSummary } from './types';
 
 type WebhookSettings = Pick<RoutineSummary, 'webhook' | 'poll'>;
 
-// A routine that polls has a queue and a call log too, though no request reaches it.
+// A routine that polls has a call log too, though no request reaches it.
 export function checkHasWebhookOrPoll(routine: WebhookSettings): boolean {
   return routine.webhook || routine.poll !== null;
 }
@@ -109,14 +110,13 @@ export function getRunCountLabel(runs: number, maxParallel: number): string {
   return `${runs} each time, ${pace}`;
 }
 
-export function getQueuedRunsLabel(count: number): string {
-  return `${formatCount(count, 'run')} queued`;
-}
-
-export function getQueuedRunsPaceLabel(maxParallel: number): string {
-  return maxParallel === 1
-    ? 'They start one after another, as each run ends.'
-    : `They start as runs end, up to ${maxParallel} at once.`;
+export function getQueuePaceLabel(queue: Pick<QueuedRun, 'trigger'>[], isEnabled: boolean): string {
+  if (queue.some(queued => checkIsQueuedRunPaused(queued, isEnabled))) {
+    return 'Webhooks and polled items wait until the routine is enabled.';
+  }
+  return queue.length === 1
+    ? 'It starts once the routine is free.'
+    : 'They start in order, oldest first, once the routine is free.';
 }
 
 export function getBudgetLabel(

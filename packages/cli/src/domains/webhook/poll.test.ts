@@ -24,9 +24,9 @@ const {
   UNLISTED_SEEN_LIMIT,
 } = await import('./poll');
 const { listWebhookCalls } = await import('./call-log');
-const { receiveWebhook } = await import('./receive');
-const { countQueuedWebhooks, enqueueWebhook, WEBHOOK_QUEUE_LIMIT } = await import('./queue');
-const { makeWebhook } = await import('./mocks');
+const { receiveWebhook, WEBHOOK_QUEUE_LIMIT } = await import('./receive');
+const { listRoutineQueuedRuns, queueRuns } = await import('../run/queued-runs');
+const { makeQueuedWebhook } = await import('./mocks');
 const { getRoutine } = await import('../routine/storage');
 const { writeRunRecord } = await import('../run/storage');
 const { makeRunRecord } = await import('domains/run/mocks');
@@ -137,24 +137,28 @@ test('new items wait in the queue while the routine runs, with their conversatio
 
   listItems({ id: 'c-1', body: 'First' }, { id: 'c-2', body: 'Second', conversation: 'pr-7' });
   assert.equal(await poll(mentions), 'polled mentions: 2 items new');
-  assert.equal(countQueuedWebhooks(mentions), 2);
+  assert.deepEqual(
+    listRoutineQueuedRuns(mentions).map(({ trigger, conversation }) => [trigger, conversation]),
+    [
+      ['poll', null],
+      ['poll', 'pr-7'],
+    ],
+  );
   assert.deepEqual(
     listWebhookCalls(mentions).map(call => call.outcome),
     ['queued', 'queued'],
   );
-  const queueDir = path.join(stateDir, 'queue', mentions);
-  const [conversation] = fs.readdirSync(queueDir).filter(entry => entry.endsWith('.conversation'));
-  assert.ok(conversation);
-  assert.equal(fs.readFileSync(path.join(queueDir, conversation), 'utf8'), 'pr-7');
 });
 
 test('an item that finds the queue full stays new for the next poll', async () => {
   const flood = addRoutine('flood');
   listItems();
   await poll(flood);
-  for (let index = 0; index < WEBHOOK_QUEUE_LIMIT; index += 1) {
-    enqueueWebhook(flood, makeWebhook(`queued-${index}`, ''));
-  }
+  queueRuns(
+    Array.from({ length: WEBHOOK_QUEUE_LIMIT }, (_, index) =>
+      makeQueuedWebhook(flood, `queued-${index}`),
+    ),
+  );
 
   listItems({ id: 'late', body: 'Late' });
   assert.equal(await poll(flood), 'polled flood: 1 item new, 1 for a later poll');

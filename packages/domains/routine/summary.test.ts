@@ -57,10 +57,9 @@ const INPUT: RoutineSummaryInput = {
   runs: [ENDED_RUN],
   oneTimeRuns: [],
   lastSkip: SKIP,
-  queuedWebhooks: 2,
+  queue: [],
   tokenUsage: null,
   isStarting: false,
-  hasQueuedRuns: false,
   file: 'routines/pr-review.md',
   now: new Date('2026-12-09T14:00:00'),
 };
@@ -71,7 +70,7 @@ test('a summary has the settings of the routine and what its state says of it', 
     ...SETTINGS,
     scheduleHuman: 'Daily at 09:00',
     nextRunAt: new Date('2026-12-10T09:00:00').toISOString(),
-    queuedWebhooks: 2,
+    queueLength: 0,
     file: 'routines/pr-review.md',
     running: false,
     lastRun: ENDED_RUN,
@@ -104,8 +103,21 @@ test('the next run is the earliest of the schedule and the one-time runs, and no
 
 test('a routine runs while a run starts, waits in the queue or is active', () => {
   assert.equal(buildRoutineSummary({ ...INPUT, isStarting: true }).running, true);
-  assert.equal(buildRoutineSummary({ ...INPUT, hasQueuedRuns: true }).running, true);
+  const queued = buildRoutineSummary({
+    ...INPUT,
+    queue: [{ trigger: 'schedule' }, { trigger: 'webhook' }],
+  });
+  assert.equal(queued.queueLength, 2);
+  assert.equal(queued.running, true);
   assert.equal(buildRoutineSummary({ ...INPUT, runs: [makeRunRecord()] }).running, true);
+});
+
+test('the webhooks that wait for a disabled routine count in its queue but do not keep it running', () => {
+  const disabled = { ...INPUT, settings: { ...SETTINGS, enabled: false } };
+  const summary = buildRoutineSummary({ ...disabled, queue: [{ trigger: 'webhook' }] });
+  assert.equal(summary.queueLength, 1);
+  assert.equal(summary.running, false);
+  assert.equal(buildRoutineSummary({ ...disabled, queue: [{ trigger: 'manual' }] }).running, true);
 });
 
 test('a routine without runs has no last run', () => {

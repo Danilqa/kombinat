@@ -105,3 +105,16 @@ export function getTriggerLabel(trigger: RunTrigger): string {
     .with('chain', () => 'Chain')
     .exhaustive();
 }
+
+// A request or a polled item.
+export function checkIsWebhookTrigger(trigger: RunTrigger): boolean {
+  return match(trigger)
+    .with('webhook', 'poll', () => true)
+    .otherwise(() => false);
+}
+
+export function checkIsScheduledTrigger(trigger: RunTrigger): boolean {
+  return match(trigger)
+    .with('schedule', 'catch_up', () => true)
+    .otherwise(() => false);
+}

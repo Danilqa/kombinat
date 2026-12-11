@@ -45,6 +45,11 @@ export async function cancelQueuedRuns(api: Api, name: RoutineName): Promise<voi
   await requestRoute(api, route, { name }).json(route.response);
 }
 
+export async function cancelQueuedRun(api: Api, name: RoutineName, id: RunId): Promise<void> {
+  const route = ROUTINE_ROUTES.cancelQueuedRun;
+  await requestRoute(api, route, { name, id }).json(route.response);
+}
+
 export async function startRoutineRunWithPrompt(
   api: Api,
   name: RoutineName,

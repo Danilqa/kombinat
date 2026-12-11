@@ -13,10 +13,10 @@ curl -X POST http://localhost:7433/api/routines/review-pr/webhook -d '{"pullRequ
 | `404`  | The routine has no `webhook: true`                                                                       |
 | `409`  | The routine is disabled                                                                                  |
 | `413`  | The body is over 256 KB                                                                                  |
-| `429`  | 100 requests already wait in the queue                                                                   |
+| `429`  | 100 requests and polled items already wait in the queue                                                  |
 | `504`  | The gate took longer than 3 seconds                                                                      |
 
-While the routine runs, new requests wait in a queue and start one by one, oldest first, at the daemon's 30-second check. The agent gets only the body, not the headers or the query string.
+While the routine runs, new requests wait in its queue, with its scheduled times and polled items, and start one by one, oldest first, at the daemon's 30-second check. They also wait while the Claude plan of the routine's account is at its usage limit. The Queue tab of the routine lists them, where you can remove one or all. The agent gets only the body, not the headers or the query string.
 
 ## Call log
 

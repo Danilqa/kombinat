@@ -67,7 +67,7 @@ function sendMessage(routine: Routine, run: RunRecord, body: Buffer): ApiRespons
   const plan = decideRunMessage(body.toString('utf8'), {
     routine: routine.name,
     run,
-    checkIsRoutineRunning: () => checkIsRunning(routine.name),
+    checkIsRoutineRunning: () => checkIsRunning(routine),
   });
   if (checkIsApiError(plan)) return failWith(plan);
   match(plan)
@@ -86,7 +86,7 @@ function allowBlockedActions(routine: Routine, run: RunRecord): ApiResponse {
   const allowed = decideAllowBlockedActions({
     routine: routine.name,
     run,
-    checkIsRoutineRunning: () => checkIsRunning(routine.name),
+    checkIsRoutineRunning: () => checkIsRunning(routine),
   });
   if (checkIsApiError(allowed)) return failWith(allowed);
   startDetachedReply(run, {

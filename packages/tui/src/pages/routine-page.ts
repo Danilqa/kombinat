@@ -29,7 +29,8 @@ export function getRoutineTabs(routine: RoutineSummary): RoutineTab[] {
     'prompt',
     ...(routine.memory ? (['memory'] as const) : []),
     'skips',
-    ...(checkHasWebhookOrPoll(routine) ? (['queue', 'webhooks'] as const) : []),
+    'queue',
+    ...(checkHasWebhookOrPoll(routine) ? (['webhooks'] as const) : []),
   ];
 }
 

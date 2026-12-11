@@ -28,6 +28,10 @@ export function getRoutinePath(name: RoutineName): string {
   return `${ROUTINE_PATH_PREFIX}${encodeURIComponent(name)}`;
 }
 
+export function getRoutineQueuePath(name: RoutineName): string {
+  return `${getRoutinePath(name)}?tab=queue`;
+}
+
 export function getChangePromptPath(name: RoutineName): string {
   return `${getRoutinePath(name)}/run`;
 }

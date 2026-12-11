@@ -10,7 +10,7 @@ import {
   getBudgetLabel,
   getGroupLabel,
   getDisabledRoutineError,
-  getQueuedRunsPaceLabel,
+  getQueuePaceLabel,
   getScheduleLabel,
   getScheduleValueError,
   getUnknownRoutineError,
@@ -121,12 +121,22 @@ test('a routine that takes webhooks or polls says so, and also when it has a sch
   );
 });
 
-test('queued runs start one after another, or as many at once as the routine allows', () => {
-  assert.equal(getQueuedRunsPaceLabel(1), 'They start one after another, as each run ends.');
-  assert.equal(getQueuedRunsPaceLabel(3), 'They start as runs end, up to 3 at once.');
+test('the runs of the queue start in order once the routine is free', () => {
+  assert.equal(
+    getQueuePaceLabel([{ trigger: 'webhook' }], true),
+    'It starts once the routine is free.',
+  );
+  assert.equal(
+    getQueuePaceLabel([{ trigger: 'schedule' }, { trigger: 'manual' }], false),
+    'They start in order, oldest first, once the routine is free.',
+  );
+  assert.equal(
+    getQueuePaceLabel([{ trigger: 'manual' }, { trigger: 'poll' }], false),
+    'Webhooks and polled items wait until the routine is enabled.',
+  );
 });
 
-test('a routine has a queue and a call log when it takes webhooks or polls', () => {
+test('a routine has a call log when it takes webhooks or polls', () => {
   assert.equal(checkHasWebhookOrPoll({ webhook: true, poll: null }), true);
   assert.equal(
     checkHasWebhookOrPoll({ webhook: false, poll: 'gh issue list --json number' }),

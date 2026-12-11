@@ -38,7 +38,11 @@ function writeRoutine(name: string, frontmatter: string): void {
 }
 
 async function waitUntilIdle(): Promise<void> {
-  for (let i = 0; i < 100 && [build, review, busy].some(name => checkIsRunning(name)); i++) {
+  for (
+    let i = 0;
+    i < 100 && [build, review, busy].some(name => checkIsRunning({ name, enabled: true }));
+    i++
+  ) {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
 }

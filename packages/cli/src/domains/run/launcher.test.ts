@@ -14,7 +14,7 @@ process.env['KOMBINAT_STATE_DIR'] = path.join(tmp, 'state');
 const { config } = await import('../../config');
 const { checkIsRunning, checkIsStarting, startDetachedRun, startDetachedRuns } =
   await import('./launcher');
-const { cancelQueuedRuns, readQueuedRuns } = await import('./queued-runs');
+const { cancelQueuedRuns, listRoutineQueuedRuns, readQueuedRuns } = await import('./queued-runs');
 const { listRuns, writeRunRecord } = await import('./storage');
 const { makeRunRecord } = await import('domains/run/mocks');
 
@@ -43,9 +43,9 @@ test('a start of several runs gives each the prompt, and its queued runs keep th
   for (const id of [firstId, ...queuedIds]) assert.equal(readPrompt(id), 'Fix the oldest bug');
 
   writeRunRecord(makeRunRecord({ id: firstId, routine, status: 'succeeded' }));
-  assert.equal(checkIsRunning(routine), true);
-  cancelQueuedRuns(routine);
-  assert.equal(checkIsRunning(routine), false);
+  assert.equal(checkIsRunning({ name: routine, enabled: true }), true);
+  cancelQueuedRuns(listRoutineQueuedRuns(routine));
+  assert.equal(checkIsRunning({ name: routine, enabled: true }), false);
   assert.deepEqual(readQueuedRuns(), []);
   for (const id of queuedIds) assert.throws(() => readPrompt(id), { code: 'ENOENT' });
 });
@@ -65,9 +65,9 @@ test('a replying run keeps its routine running until its reply process is gone',
   });
   fs.writeFileSync(run.logFile, '');
   writeRunRecord(run);
-  assert.equal(checkIsRunning(run.routine), true);
+  assert.equal(checkIsRunning({ name: run.routine, enabled: true }), true);
   writeRunRecord({ ...run, replyPid: spawnSync('true').pid });
-  assert.equal(checkIsRunning(run.routine), false);
+  assert.equal(checkIsRunning({ name: run.routine, enabled: true }), false);
   assert.equal(listRuns(run.routine)[0]?.replyPid, null);
   assert.deepEqual(
     fs

@@ -5,6 +5,7 @@ import { match } from 'ts-pattern';
 import { routineNameSchema } from 'domains/routine/ids';
 import { decideSaveMemory } from 'domains/routine/memory';
 import { decideCancelOneTimeRun, decideScheduleOneTimeRun } from 'domains/routine/one-time-runs';
+import { decideCancelQueuedRun } from 'domains/routine/queue';
 import type { ROUTINE_ROUTES } from 'domains/routine/routes';
 import { decideStartRun } from 'domains/routine/start-run';
 import { buildRoutineSummary } from 'domains/routine/summary';
@@ -14,7 +15,9 @@ import { getRoutineExistsError } from 'domains/routine/name';
 import { getScheduleLabel } from 'domains/routine/utils';
 import { TOKEN_USAGE_DAYS } from 'domains/run/constants';
 import { buildTokenUsages } from 'domains/run/tokens';
-import type { RunRecord, TokenUsage } from 'domains/run/types';
+import { runIdSchema, type RunId } from 'domains/run/ids';
+import { checkIsWebhookTrigger } from 'domains/run/status';
+import type { QueueEntry, QueuedRun, RunRecord, TokenUsage } from 'domains/run/types';
 import type { OneTimeRun } from 'domains/scheduler/types';
 import { listRoutineOneTimeRuns } from 'domains/scheduler/utils';
 import { decideAddRoutine } from 'domains/template/add-routine';
@@ -28,6 +31,7 @@ import { loadRoutines } from '../domains/routine/storage';
 import { addRoutineFromTemplate } from '../domains/routine/templates';
 import type { Routine } from '../domains/routine/types';
 import { checkIsRunning, checkIsStarting, startDetachedRuns } from '../domains/run/launcher';
+import { readPayload } from '../domains/run/payload';
 import {
   cancelQueuedRuns,
   listRoutineQueuedRuns,
@@ -37,27 +41,27 @@ import { listRuns, listRunsSince } from '../domains/run/storage';
 import { getSkips, readOneTimeRuns, writeOneTimeRuns } from '../domains/scheduler/storage';
 import { startQueuedRuns } from '../domains/scheduler/tick';
 import { listWebhookCalls } from '../domains/webhook/call-log';
-import { countQueuedWebhooks, listQueuedWebhooks } from '../domains/webhook/queue';
 import { withRoutine } from './response';
 import type { ApiHandlers } from './response';
 import { handleWebhook } from './webhook';
+
+const PREVIEW_CHARS = 2000;
 
 function toRoutineSummary(
   routine: Routine,
   runs: RunRecord[],
   oneTimeRuns: OneTimeRun[],
   tokenUsage: TokenUsage | null,
-  hasQueuedRuns: boolean,
+  queue: QueuedRun[],
 ): RoutineSummary {
   return buildRoutineSummary({
     settings: routine,
     runs,
     oneTimeRuns,
     lastSkip: getSkips(routine.name).at(-1) ?? null,
-    queuedWebhooks: countQueuedWebhooks(routine.name),
+    queue,
     tokenUsage,
     isStarting: checkIsStarting(routine.name),
-    hasQueuedRuns,
     file: path.relative(config.projectRoot, routine.file),
     now: new Date(),
   });
@@ -76,7 +80,7 @@ function getChain(routine: Routine, routines: Routine[]): ChainLink[] {
 
 function getRoutineSummaries(): RoutineSummary[] {
   const oneTimeRuns = readOneTimeRuns();
-  const queuedRoutines = new Set(readQueuedRuns().map(queued => queued.routine));
+  const queuedRuns = readQueuedRuns();
   const routines = loadRoutines();
   const runsByRoutine = routines.map(routine => listRuns(routine.name));
   const tokenUsages = buildTokenUsages(runsByRoutine, new Date());
@@ -86,9 +90,20 @@ function getRoutineSummaries(): RoutineSummary[] {
       runsByRoutine[index] ?? [],
       listRoutineOneTimeRuns(oneTimeRuns, routine.name),
       tokenUsages[index] ?? null,
-      queuedRoutines.has(routine.name),
+      queuedRuns.filter(queued => queued.routine === routine.name),
     ),
   );
+}
+
+function toQueueEntry(queued: QueuedRun): QueueEntry {
+  // A webhook with an empty body leaves no payload file.
+  const payload =
+    readPayload(queued.routine, queued.id) ?? (checkIsWebhookTrigger(queued.trigger) ? '' : null);
+  return {
+    ...queued,
+    bytes: payload === null ? null : Buffer.byteLength(payload),
+    preview: payload?.slice(0, PREVIEW_CHARS) ?? null,
+  };
 }
 
 function getRoutineDetail(routine: Routine): ApiResponse {
@@ -104,13 +119,12 @@ function getRoutineDetail(routine: Routine): ApiResponse {
   const [tokenUsage = null] = buildTokenUsages([runs, ...otherRuns], now);
   const queuedRuns = listRoutineQueuedRuns(routine.name);
   const detail: RoutineDetail = {
-    ...toRoutineSummary(routine, runs, oneTimeRuns, tokenUsage, queuedRuns.length > 0),
+    ...toRoutineSummary(routine, runs, oneTimeRuns, tokenUsage, queuedRuns),
     prompt: routine.prompt,
     skips: getSkips(routine.name),
-    queue: listQueuedWebhooks(routine.name),
+    queue: queuedRuns.map(toQueueEntry),
     webhookCalls: listWebhookCalls(routine.name),
     oneTimeRuns,
-    queuedRuns,
     memoryNotes: routine.memory ? readRoutineMemory(routine.name) : null,
     chain: getChain(routine, routines),
   };
@@ -169,7 +183,7 @@ function startRun(routine: Routine, body: Buffer): ApiResponse {
     routine: routine.name,
     runs: routine.runs,
     maxParallel: routine.maxParallel,
-    checkIsRunning: () => checkIsRunning(routine.name),
+    checkIsRunning: () => checkIsRunning(routine),
   });
   if (checkIsApiError(start)) return failWith(start);
   const runId = startDetachedRuns(
@@ -182,7 +196,17 @@ function startRun(routine: Routine, body: Buffer): ApiResponse {
 }
 
 function cancelRoutineQueuedRuns(routine: Routine): ApiResponse {
-  cancelQueuedRuns(routine.name);
+  cancelQueuedRuns(listRoutineQueuedRuns(routine.name));
+  return ok({ ok: true });
+}
+
+function cancelQueuedRun(routine: Routine, id: RunId): ApiResponse {
+  const queued = decideCancelQueuedRun(id, {
+    routine: routine.name,
+    queuedRuns: readQueuedRuns(),
+  });
+  if (checkIsApiError(queued)) return failWith(queued);
+  cancelQueuedRuns([queued]);
   return ok({ ok: true });
 }
 
@@ -194,6 +218,10 @@ export const ROUTINE_HANDLERS: ApiHandlers<typeof ROUTINE_ROUTES> = {
     withRoutine(routineNameSchema.parse(name), routine => startRun(routine, context.request.body)),
   cancelQueuedRuns: ({ name }) =>
     withRoutine(routineNameSchema.parse(name), cancelRoutineQueuedRuns),
+  cancelQueuedRun: ({ name, id }) =>
+    withRoutine(routineNameSchema.parse(name), routine =>
+      cancelQueuedRun(routine, runIdSchema.parse(id)),
+    ),
   scheduleOneTimeRun: ({ name }, context) =>
     withRoutine(routineNameSchema.parse(name), routine =>
       scheduleOneTimeRun(routine, context.request.body),

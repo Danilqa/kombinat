@@ -12,8 +12,8 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kombinat-test-'));
 process.env['KOMBINAT_STATE_DIR'] = path.join(tmp, 'state');
 
 const { getQueuedWebhookRunId } = await import('./start');
-const { enqueueWebhook } = await import('./queue');
-const { makeWebhook } = await import('./mocks');
+const { queueRuns } = await import('../run/queued-runs');
+const { makeQueuedWebhook } = await import('./mocks');
 const { writeRunRecord } = await import('../run/storage');
 const { startDetachedRun } = await import('../run/launcher');
 const { makeRunRecord } = await import('domains/run/mocks');
@@ -48,13 +48,13 @@ test('a queued webhook answers with the run its conversation continues or starts
       conversation: 'issue-4',
     }),
   );
-  enqueueWebhook(chat, makeWebhook('q1', 'Hi', 'issue-2'));
+  queueRuns([makeQueuedWebhook(chat, 'q1', 'issue-2')]);
 
-  assert.equal(getQueuedWebhookRunId(chat, makeWebhook('new', 'Hi')), 'new');
-  assert.equal(getQueuedWebhookRunId(chat, makeWebhook('new', 'Hi', 'issue-1')), 'r1');
-  assert.equal(getQueuedWebhookRunId(chat, makeWebhook('new', 'Hi', 'issue-2')), 'q1');
-  assert.equal(getQueuedWebhookRunId(chat, makeWebhook('new', 'Hi', 'issue-3')), 'new');
-  assert.equal(getQueuedWebhookRunId(chat, makeWebhook('new', 'Hi', 'issue-4')), 'r3');
+  assert.equal(getQueuedWebhookRunId(chat, makeQueuedWebhook(chat, 'new')), 'new');
+  assert.equal(getQueuedWebhookRunId(chat, makeQueuedWebhook(chat, 'new', 'issue-1')), 'r1');
+  assert.equal(getQueuedWebhookRunId(chat, makeQueuedWebhook(chat, 'new', 'issue-2')), 'q1');
+  assert.equal(getQueuedWebhookRunId(chat, makeQueuedWebhook(chat, 'new', 'issue-3')), 'new');
+  assert.equal(getQueuedWebhookRunId(chat, makeQueuedWebhook(chat, 'new', 'issue-4')), 'r3');
 });
 
 test('a queued webhook answers with the run of its conversation that is still starting', () => {
@@ -64,6 +64,12 @@ test('a queued webhook answers with the run of its conversation that is still st
     runId: runIdSchema.parse('s1'),
     conversation: 'issue-1',
   });
-  assert.equal(getQueuedWebhookRunId(starting, makeWebhook('new', 'Hi', 'issue-1')), 's1');
-  assert.equal(getQueuedWebhookRunId(starting, makeWebhook('new', 'Hi', 'issue-2')), 'new');
+  assert.equal(
+    getQueuedWebhookRunId(starting, makeQueuedWebhook(starting, 'new', 'issue-1')),
+    's1',
+  );
+  assert.equal(
+    getQueuedWebhookRunId(starting, makeQueuedWebhook(starting, 'new', 'issue-2')),
+    'new',
+  );
 });

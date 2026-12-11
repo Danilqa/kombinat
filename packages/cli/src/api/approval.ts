@@ -45,11 +45,16 @@ function decide(id: ApprovalId, body: Buffer): ApiResponse {
   if (record === undefined) return failWith(APPROVAL_NOT_FOUND_ERROR);
   const run = readReviewedRun(record.reviewedRun);
   const nextRoutine = routines.find(routine => routine.name === record.nextRoutine);
+  const reviewedRoutine = routines.find(routine => routine.name === record.reviewedRun.routine);
   const plan = decideApproval(body.toString('utf8'), {
     approval: record,
     run,
     isNextRoutineEnabled: nextRoutine?.enabled ?? false,
-    checkIsReviewedRoutineRunning: () => checkIsRunning(record.reviewedRun.routine),
+    checkIsReviewedRoutineRunning: () =>
+      checkIsRunning({
+        name: record.reviewedRun.routine,
+        enabled: reviewedRoutine?.enabled ?? true,
+      }),
   });
   if (checkIsApiError(plan)) return failWith(plan);
   const result = run === null ? null : readReviewedAnswer(run).answer;

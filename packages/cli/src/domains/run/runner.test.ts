@@ -895,7 +895,7 @@ test('a run stopped by a usage limit waits for the reset and continues its sessi
   assert.equal(waiting.pid, process.pid);
   assert.equal(waiting.error, null);
   assert.equal(waiting.usageLimit?.limit, 'session');
-  assert.equal(checkIsRunning(waiting.routine), true);
+  assert.equal(checkIsRunning({ name: waiting.routine, enabled: true }), true);
   requestWaitAction(waiting, 'continue');
 
   const finished = await finishing;
@@ -1015,7 +1015,7 @@ test('a run that stops with an error waits and continues its session in the next
   const retrying = await waitForStatus('retried', runId, 'retrying');
   assert.equal(retrying.pid, process.pid);
   assert.equal(retrying.error, null);
-  assert.equal(checkIsRunning(retrying.routine), true);
+  assert.equal(checkIsRunning({ name: retrying.routine, enabled: true }), true);
   const { retry } = retrying;
   assert.equal(retry?.attempt, 2);
   assert.equal(retry.attempts, 3);

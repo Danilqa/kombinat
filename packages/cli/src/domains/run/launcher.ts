@@ -4,7 +4,7 @@ import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
 import { checkIsRunActive } from 'domains/run/status';
 import { formatRunKey } from 'domains/run/run-key';
-import type { RunRecord } from 'domains/run/types';
+import type { QueuedRun, RunRecord } from 'domains/run/types';
 import { MINUTE_MS } from 'utils/date-time';
 
 import { config, getCliArgs } from '../../config';
@@ -12,7 +12,7 @@ import type { ChatMessage } from './event-log';
 import { appendLogEvent } from './event-log';
 import { HOOK_TIMEOUT_MS } from './hooks';
 import { writePrompt } from './payload';
-import { checkHasQueuedRuns, readQueuedRuns, writeQueuedRuns } from './queued-runs';
+import { checkHasQueuedRuns, queueRuns, type RoutineState } from './queued-runs';
 import type { RunOptions } from './runner';
 import { listRuns, readRunRecord, writeRunRecord } from './storage';
 import { createUniqueRunId } from './unique-run-id';
@@ -60,11 +60,11 @@ export function findStartingConversationRun(
 }
 
 // Its queued runs keep a routine running between the runs of one start.
-export function checkIsRunning(routineName: RoutineName): boolean {
+export function checkIsRunning(routine: RoutineState): boolean {
   return (
-    checkIsStarting(routineName) ||
-    checkHasQueuedRuns(routineName) ||
-    listRuns(routineName).some(checkIsRunActive)
+    checkIsStarting(routine.name) ||
+    checkHasQueuedRuns(routine) ||
+    listRuns(routine.name).some(checkIsRunActive)
   );
 }
 
@@ -96,6 +96,25 @@ export interface RunBatch {
   prompt?: string | null;
 }
 
+export function toQueuedRun(
+  routineName: RoutineName,
+  id: RunId,
+  options: RunOptions,
+  maxParallel: number,
+): QueuedRun {
+  return {
+    routine: routineName,
+    id,
+    trigger: options.trigger,
+    scheduledFor: options.scheduledFor ?? null,
+    maxParallel,
+    queuedAt: new Date().toISOString(),
+    startedAfter: options.startedAfter ?? null,
+    flowRun: options.flowRun ?? null,
+    conversation: options.conversation ?? null,
+  };
+}
+
 // Starts the first run and queues the others, which the scheduler starts as slots free up.
 export function startDetachedRuns(
   routineName: RoutineName,
@@ -107,23 +126,20 @@ export function startDetachedRuns(
   if (prompt !== null) {
     for (const runId of [firstId, ...queuedIds]) writePrompt(routineName, runId, prompt);
   }
-  if (queuedIds.length > 0) {
-    const queuedAt = new Date().toISOString();
-    writeQueuedRuns([
-      ...readQueuedRuns(),
-      ...queuedIds.map(id => ({
-        routine: routineName,
-        id,
-        trigger: options.trigger,
-        scheduledFor: options.scheduledFor ?? null,
-        maxParallel,
-        queuedAt,
-        startedAfter: options.startedAfter ?? null,
-        flowRun: options.flowRun ?? null,
-      })),
-    ]);
-  }
+  queueRuns(queuedIds.map(id => toQueuedRun(routineName, id, options, maxParallel)));
   return startDetachedRun(routineName, { ...options, runId: firstId });
+}
+
+// Its first run waits until no run of the routine is at work, as a start would.
+export function queueDetachedRuns(
+  routineName: RoutineName,
+  options: RunOptions,
+  { count, maxParallel }: RunBatch,
+): void {
+  const ids = Array.from({ length: count }, () => createUniqueRunId(routineName));
+  queueRuns(
+    ids.map((id, index) => toQueuedRun(routineName, id, options, index === 0 ? 1 : maxParallel)),
+  );
 }
 
 export function startDetachedReply(run: RunRecord, message: ChatMessage): void {
