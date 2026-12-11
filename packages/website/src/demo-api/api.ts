@@ -465,7 +465,7 @@ export function createDemoApi(loadedAt = new Date()): DemoApi {
       runs: routineRuns,
       oneTimeRuns: listRoutineOneTimeRuns(oneTimeRuns, routine.name),
       lastSkip: history.listSkips(routine, now).at(-1) ?? null,
-      queueLength: listQueue(routine, routineRuns).length,
+      queue: listQueue(routine, routineRuns),
       tokenUsage: tokenUsages.get(routine.name) ?? null,
       isStarting: false,
       file: `routines/${routine.name}.md`,

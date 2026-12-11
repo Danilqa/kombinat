@@ -61,7 +61,12 @@ export function QueueRow({ routine, entry, index, removeButtonRef, onRemoved }: 
           </Button>
         </HStack>
       </HStack>
-      {entry.preview !== null && (
+      {entry.preview === '' && (
+        <Text as="p" variant="body-sm" tone="muted" className="pl-12">
+          Empty body
+        </Text>
+      )}
+      {entry.preview !== null && entry.preview !== '' && (
         <Text
           as="pre"
           font="mono"
@@ -69,7 +74,7 @@ export function QueueRow({ routine, entry, index, removeButtonRef, onRemoved }: 
           tone="secondary"
           className="line-clamp-2 pl-12 break-all whitespace-pre-wrap"
         >
-          {entry.preview === '' ? 'Empty body' : entry.preview}
+          {entry.preview}
         </Text>
       )}
       {remove.error && (

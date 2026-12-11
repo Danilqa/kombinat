@@ -1,7 +1,8 @@
 import { checkIsRunActive } from '../run/status';
-import type { RunRecord, TokenUsage } from '../run/types';
+import type { QueuedRun, RunRecord, TokenUsage } from '../run/types';
 import type { OneTimeRun, Skip } from '../scheduler/types';
 import { getRoutineNextRunAt } from '../scheduler/utils';
+import { checkIsQueuedRunPaused } from './queue';
 import type { RoutineSummary } from './types';
 import { getScheduleLabel } from './utils';
 
@@ -24,7 +25,7 @@ export interface RoutineSummaryInput {
   runs: RunRecord[];
   oneTimeRuns: OneTimeRun[];
   lastSkip: Skip | null;
-  queueLength: number;
+  queue: Pick<QueuedRun, 'trigger'>[];
   tokenUsage: TokenUsage | null;
   isStarting: boolean;
   file: string;
@@ -36,7 +37,7 @@ export function buildRoutineSummary({
   runs,
   oneTimeRuns,
   lastSkip,
-  queueLength,
+  queue,
   tokenUsage,
   isStarting,
   file,
@@ -55,7 +56,7 @@ export function buildRoutineSummary({
     poll: settings.poll,
     pollMinutes: settings.pollMinutes,
     check: settings.check,
-    queueLength,
+    queueLength: queue.length,
     agent: settings.agent,
     account: settings.account,
     model: settings.model,
@@ -72,7 +73,10 @@ export function buildRoutineSummary({
     maxBudgetUsd: settings.maxBudgetUsd,
     maxBudgetTokens: settings.maxBudgetTokens,
     file,
-    running: isStarting || queueLength > 0 || runs.some(checkIsRunActive),
+    running:
+      isStarting ||
+      queue.some(queued => !checkIsQueuedRunPaused(queued, settings.enabled)) ||
+      runs.some(checkIsRunActive),
     lastRun: runs[0] ?? null,
     lastSkip,
     tokenUsage,

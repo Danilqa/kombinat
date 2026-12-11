@@ -31,7 +31,6 @@ export const routineSummarySchema = z.object({
   pollMinutes: z.number().nullable().default(null),
   // Older daemons do not send it, and tui --url may talk to one.
   check: z.string().nullable().default(null),
-  // How many runs wait in the routine's queue.
   queueLength: z.number(),
   agent: agentNameSchema,
   // null runs on the primary login. Older daemons do not send it, and tui --url may talk to one.

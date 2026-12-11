@@ -383,12 +383,21 @@ test('queued webhooks start one at a time once their routine is idle', () => {
   assert.equal(countQueued(triage), 1);
 });
 
-test('a disabled routine keeps its queued webhooks', () => {
+test('a disabled routine keeps its queued webhooks, which keep none of its other runs waiting', async () => {
   writeRoutine('paused', 'webhook: true\nenabled: false\nagent: command\ncommand: "true"');
   queueWebhook(paused, '20261109T120000Z-cccc', '');
   assert.deepEqual(tick(new Date('2026-10-02T10:04:00')).started, []);
   assert.equal(countQueued(paused), 1);
+  assert.equal(checkIsRunning({ name: paused, enabled: false }), false);
+
+  queueRuns([makeQueuedWebhook(paused, '20261109T120000Z-dddd', null, 'manual')]);
+  assert.deepEqual(tick(new Date('2026-10-02T10:04:10')).started, [paused]);
+  assert.deepEqual(
+    listRoutineQueuedRuns(paused).map(({ id }) => id),
+    ['20261109T120000Z-cccc'],
+  );
   writeQueuedRuns([]);
+  await waitUntilIdle();
 });
 
 test('a queued webhook of a conversation continues the run that has it', () => {
@@ -453,7 +462,7 @@ async function waitUntilIdle(): Promise<void> {
   const names = fs
     .readdirSync(routinesDir)
     .map(file => routineNameSchema.parse(path.basename(file, '.md')));
-  for (let i = 0; i < 100 && names.some(name => checkIsRunning(name)); i++) {
+  for (let i = 0; i < 100 && names.some(name => checkIsRunning({ name, enabled: true })); i++) {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
 }
@@ -566,7 +575,7 @@ test('a scheduled time of a routine with runs starts the runs it allows at once 
       },
     ].toSorted((a, b) => a.routine.localeCompare(b.routine)),
   );
-  assert.equal(checkIsRunning(queueBatch), true);
+  assert.equal(checkIsRunning({ name: queueBatch, enabled: true }), true);
   writeQueuedRuns([]);
   for (const name of ['queue-batch', 'parallel-batch']) {
     fs.rmSync(path.join(routinesDir, `${name}.md`));

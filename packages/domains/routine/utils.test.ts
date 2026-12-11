@@ -122,10 +122,17 @@ test('a routine that takes webhooks or polls says so, and also when it has a sch
 });
 
 test('the runs of the queue start in order once the routine is free', () => {
-  assert.equal(getQueuePaceLabel(1), 'It starts once the routine is free.');
   assert.equal(
-    getQueuePaceLabel(3),
+    getQueuePaceLabel([{ trigger: 'webhook' }], true),
+    'It starts once the routine is free.',
+  );
+  assert.equal(
+    getQueuePaceLabel([{ trigger: 'schedule' }, { trigger: 'manual' }], false),
     'They start in order, oldest first, once the routine is free.',
+  );
+  assert.equal(
+    getQueuePaceLabel([{ trigger: 'manual' }, { trigger: 'poll' }], false),
+    'Webhooks and polled items wait until the routine is enabled.',
   );
 });
 

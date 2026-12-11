@@ -95,7 +95,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
           <SkipsSection skips={routine.skips} />
         </Tabs.Content>
         <Tabs.Content value="queue">
-          <RoutineQueue routine={routine.name} queue={routine.queue} runNowRef={runNowRef} />
+          <RoutineQueue routine={routine} runNowRef={runNowRef} />
         </Tabs.Content>
         <Tabs.Content value="prompt">
           <Card.Root padding="large">

@@ -12,7 +12,7 @@ import type { ChatMessage } from './event-log';
 import { appendLogEvent } from './event-log';
 import { HOOK_TIMEOUT_MS } from './hooks';
 import { writePrompt } from './payload';
-import { checkHasQueuedRuns, queueRuns } from './queued-runs';
+import { checkHasQueuedRuns, queueRuns, type RoutineState } from './queued-runs';
 import type { RunOptions } from './runner';
 import { listRuns, readRunRecord, writeRunRecord } from './storage';
 import { createUniqueRunId } from './unique-run-id';
@@ -60,11 +60,11 @@ export function findStartingConversationRun(
 }
 
 // Its queued runs keep a routine running between the runs of one start.
-export function checkIsRunning(routineName: RoutineName): boolean {
+export function checkIsRunning(routine: RoutineState): boolean {
   return (
-    checkIsStarting(routineName) ||
-    checkHasQueuedRuns(routineName) ||
-    listRuns(routineName).some(checkIsRunActive)
+    checkIsStarting(routine.name) ||
+    checkHasQueuedRuns(routine) ||
+    listRuns(routine.name).some(checkIsRunActive)
   );
 }
 

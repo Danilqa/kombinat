@@ -64,7 +64,7 @@ export function startOrQueueRun(
     { trigger, conversation },
     1,
   );
-  const isRunning = checkIsRunning(routine.name);
+  const isRunning = checkIsRunning(routine);
   if (isRunning && countQueuedWebhooks(routine) >= WEBHOOK_QUEUE_LIMIT) {
     return { outcome: 'queue_full' };
   }

@@ -52,14 +52,14 @@ function toRoutineSummary(
   runs: RunRecord[],
   oneTimeRuns: OneTimeRun[],
   tokenUsage: TokenUsage | null,
-  queueLength: number,
+  queue: QueuedRun[],
 ): RoutineSummary {
   return buildRoutineSummary({
     settings: routine,
     runs,
     oneTimeRuns,
     lastSkip: getSkips(routine.name).at(-1) ?? null,
-    queueLength,
+    queue,
     tokenUsage,
     isStarting: checkIsStarting(routine.name),
     file: path.relative(config.projectRoot, routine.file),
@@ -90,7 +90,7 @@ function getRoutineSummaries(): RoutineSummary[] {
       runsByRoutine[index] ?? [],
       listRoutineOneTimeRuns(oneTimeRuns, routine.name),
       tokenUsages[index] ?? null,
-      queuedRuns.filter(queued => queued.routine === routine.name).length,
+      queuedRuns.filter(queued => queued.routine === routine.name),
     ),
   );
 }
@@ -119,7 +119,7 @@ function getRoutineDetail(routine: Routine): ApiResponse {
   const [tokenUsage = null] = buildTokenUsages([runs, ...otherRuns], now);
   const queuedRuns = listRoutineQueuedRuns(routine.name);
   const detail: RoutineDetail = {
-    ...toRoutineSummary(routine, runs, oneTimeRuns, tokenUsage, queuedRuns.length),
+    ...toRoutineSummary(routine, runs, oneTimeRuns, tokenUsage, queuedRuns),
     prompt: routine.prompt,
     skips: getSkips(routine.name),
     queue: queuedRuns.map(toQueueEntry),
@@ -183,7 +183,7 @@ function startRun(routine: Routine, body: Buffer): ApiResponse {
     routine: routine.name,
     runs: routine.runs,
     maxParallel: routine.maxParallel,
-    checkIsRunning: () => checkIsRunning(routine.name),
+    checkIsRunning: () => checkIsRunning(routine),
   });
   if (checkIsApiError(start)) return failWith(start);
   const runId = startDetachedRuns(

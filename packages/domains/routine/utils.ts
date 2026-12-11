@@ -9,8 +9,10 @@ import type { DaemonStatus } from '../daemon/types';
 import { checkHasSeveralAccounts } from '../daemon/utils';
 import { RETRY_DELAY_MINUTES } from '../run/constants';
 import { formatTokenLimit } from '../run/tokens';
+import type { QueuedRun } from '../run/types';
 import { ALL_GROUPS, NO_GROUP } from './constants';
 import type { RoutineName } from './ids';
+import { checkIsQueuedRunPaused } from './queue';
 import { ROUTINE_ROUTES } from './routes';
 import type { RoutineSummary } from './types';
 
@@ -108,8 +110,11 @@ export function getRunCountLabel(runs: number, maxParallel: number): string {
   return `${runs} each time, ${pace}`;
 }
 
-export function getQueuePaceLabel(count: number): string {
-  return count === 1
+export function getQueuePaceLabel(queue: Pick<QueuedRun, 'trigger'>[], isEnabled: boolean): string {
+  if (queue.some(queued => checkIsQueuedRunPaused(queued, isEnabled))) {
+    return 'Webhooks and polled items wait until the routine is enabled.';
+  }
+  return queue.length === 1
     ? 'It starts once the routine is free.'
     : 'They start in order, oldest first, once the routine is free.';
 }

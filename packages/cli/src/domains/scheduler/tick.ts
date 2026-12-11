@@ -4,6 +4,7 @@ import type { AccountName } from 'domains/agent/ids';
 import { getCurrentUsageLimits } from 'domains/agent/plan-usage';
 import type { RoutineName } from 'domains/routine/ids';
 import { listChainLoops } from 'domains/routine/chain';
+import { checkIsQueuedRunPaused } from 'domains/routine/queue';
 import { toChainedRunLinks } from 'domains/run/run-key';
 import {
   checkIsRunAtWork,
@@ -169,7 +170,7 @@ function takeQueuedRuns(
       doneRuns.add(queued);
       continue;
     }
-    if (heldNames.has(routine.name)) continue;
+    if (heldNames.has(routine.name) || checkIsQueuedRunPaused(queued, routine.enabled)) continue;
     if (runningCount >= config.maxConcurrentRuns) break;
     const isWebhook = checkIsWebhookTrigger(queued.trigger);
     const isAtLimit =
@@ -177,7 +178,7 @@ function takeQueuedRuns(
       checkIsClaudeAtLimit(runningRuns, routine.account, now);
     const activeCount =
       runningRuns.filter(run => run.routine === routine.name).length + countStarting(routine.name);
-    if ((isWebhook && !routine.enabled) || isAtLimit || activeCount >= queued.maxParallel) {
+    if (isAtLimit || activeCount >= queued.maxParallel) {
       heldNames.add(routine.name);
       continue;
     }
@@ -214,7 +215,15 @@ function listBusyRoutines(routines: Routine[], runningRuns: RunRecord[]): Set<Ro
   return new Set([
     ...runningRuns.map(r => r.routine),
     ...startingNames,
-    ...readQueuedRuns().map(queued => queued.routine),
+    ...readQueuedRuns()
+      .filter(
+        queued =>
+          !routines.some(
+            routine =>
+              routine.name === queued.routine && checkIsQueuedRunPaused(queued, routine.enabled),
+          ),
+      )
+      .map(queued => queued.routine),
   ]);
 }
 
@@ -258,7 +267,7 @@ async function startAfterCheck(
     const skip = match(decision)
       .with({ outcome: 'skip' }, ({ output }): CheckSkip => ({ reason: 'nothing_to_do', output }))
       .with({ outcome: 'start' }, (start): CheckSkip | null => {
-        if (checkIsRunning(routine.name)) return { reason: 'already_running', output: null };
+        if (checkIsRunning(routine)) return { reason: 'already_running', output: null };
         startDetachedRuns(
           routine.name,
           { ...options, runId: prepareCheckedRun(routine.name, start) },

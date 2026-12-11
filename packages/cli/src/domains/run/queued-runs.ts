@@ -1,14 +1,18 @@
 import path from 'node:path';
 
 import type { RoutineName } from 'domains/routine/ids';
+import { checkIsQueuedRunPaused } from 'domains/routine/queue';
 import { queuedRunsFileSchema } from 'domains/run/schemas';
 import type { QueuedRun } from 'domains/run/types';
 
 import { config } from '../../config';
 import { readJsonFile, writeJsonFile } from '../../utils/json';
+import type { Routine } from '../routine/types';
 import { takePayload, takePrompt } from './payload';
 
 export const QUEUED_RUNS_FILE = 'queued-runs.json';
+
+export type RoutineState = Pick<Routine, 'name' | 'enabled'>;
 
 const queuedRunsFile = () => path.join(config.stateDir, QUEUED_RUNS_FILE);
 
@@ -29,8 +33,10 @@ export function listRoutineQueuedRuns(routine: RoutineName): QueuedRun[] {
   return readQueuedRuns().filter(run => run.routine === routine);
 }
 
-export function checkHasQueuedRuns(routine: RoutineName): boolean {
-  return readQueuedRuns().some(run => run.routine === routine);
+export function checkHasQueuedRuns(routine: RoutineState): boolean {
+  return readQueuedRuns().some(
+    run => run.routine === routine.name && !checkIsQueuedRunPaused(run, routine.enabled),
+  );
 }
 
 // A run that never starts must not leave its prompt or payload behind.

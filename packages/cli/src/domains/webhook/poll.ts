@@ -167,7 +167,7 @@ export async function runPoll(
     return match(output)
       .with({ outcome: 'invalid' }, ({ error }) => {
         const isReported = state?.isFailureReported ?? false;
-        const canReport = !isReported && !checkIsRunning(routine.name);
+        const canReport = !isReported && !checkIsRunning(routine);
         if (canReport) startFailedRun(routine.name, result.event, error);
         writeJsonFile(getPollStateFile(routine.name), {
           polledAt,
