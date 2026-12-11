@@ -1,4 +1,4 @@
-import { useLayoutEffect, type RefObject } from 'react';
+import type { RefCallback } from 'react';
 
 function getRoot(): HTMLElement {
   return document.documentElement;
@@ -6,12 +6,10 @@ function getRoot(): HTMLElement {
 
 // Sticky parts read the heights of the sticky headers above them from these custom properties.
 export function useHeightProperty(
-  ref: RefObject<HTMLElement | null>,
   property: string,
   getTarget: (element: HTMLElement) => HTMLElement | null = getRoot,
-) {
-  useLayoutEffect(() => {
-    const element = ref.current;
+): RefCallback<HTMLElement> {
+  return element => {
     const target = element && getTarget(element);
     if (!element || !target) return;
     const update = () => target.style.setProperty(property, `${element.offsetHeight}px`);
@@ -22,5 +20,5 @@ export function useHeightProperty(
       observer.disconnect();
       target.style.removeProperty(property);
     };
-  }, [ref, property, getTarget]);
+  };
 }

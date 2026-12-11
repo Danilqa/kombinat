@@ -12,7 +12,7 @@ import { Text, Box, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import { RoutinePicker, RunButton } from '@web-app/domains/routine/components';
 import { useRoutines, useStartRoutineRunWithPrompt } from '@web-app/domains/routine/queries';
-import { useNavigateBack } from '@web-app/hooks';
+import { useNavigateBack, useTransitionMutation } from '@web-app/hooks';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { RUNS_PATH, getRunPath } from '@web-app/paths';
 
@@ -25,9 +25,11 @@ export function NewRunPage() {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const { data, error, isPending } = useRoutines({ isPolling: true });
-  const startRun = useStartRoutineRunWithPrompt(
-    (runId, startedRoutine) =>
-      void navigate(getRunPath(startedRoutine, runId), { state: { isStarting: true } }),
+  const startRun = useTransitionMutation(
+    useStartRoutineRunWithPrompt(
+      (runId, startedRoutine) =>
+        void navigate(getRunPath(startedRoutine, runId), { state: { isStarting: true } }),
+    ),
   );
   const routine = data?.find(candidate => candidate.name === routineName) ?? null;
   const isRunning = routine?.running === true;

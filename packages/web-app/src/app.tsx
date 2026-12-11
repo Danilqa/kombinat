@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { useLocation } from 'react-router';
+import { LoadingState } from 'design-system';
 import { Box, VStack } from 'design-system/primitives';
 import { AppProviders } from '@web-app/app-providers';
 import { AppRoutes } from '@web-app/app-routes';
@@ -37,9 +39,11 @@ function AppLayout() {
           focusRing="hidden"
           className="mx-auto max-w-page px-4 sm:px-6"
         >
-          <Box key={pathname} className="animate-in duration-sm ease-out-quint fade-in">
-            <AppRoutes />
-          </Box>
+          <Suspense fallback={<LoadingState />}>
+            <Box key={pathname} className="animate-in duration-sm ease-out-quint fade-in">
+              <AppRoutes />
+            </Box>
+          </Suspense>
         </Box>
       </Box>
       {footer === undefined ? <AppFooter /> : footer}

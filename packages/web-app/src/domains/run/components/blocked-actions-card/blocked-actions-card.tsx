@@ -9,6 +9,7 @@ import { checkCanContinueRun } from 'domains/run/messages';
 import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
 import { getWorktreeBaseStep } from 'domains/run/worktree';
+import { useTransitionMutation } from '@web-app/hooks';
 import { useAllowBlockedActions } from '../../queries';
 import { BlockedActionRow } from './blocked-action-row';
 
@@ -28,10 +29,8 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
   const rules = listBlockedRules(actions);
   const { state: copyState, copy } = useCopyToClipboard();
   const isCopied = isMatching('copied', copyState);
-  const { mutate, isPending, isSuccess, error } = useAllowBlockedActions(
-    run.routine,
-    run.id,
-    onAllowed,
+  const { mutate, isPending, isSuccess, error } = useTransitionMutation(
+    useAllowBlockedActions(run.routine, run.id, onAllowed),
   );
   const isOne = actions.length === 1;
   const hasOneRule = rules.length === 1;

@@ -130,6 +130,7 @@ test('offers the agents and models of this machine, and bug investigation starts
   await page.getByLabel('Working directory').fill(daemon.root);
   await page.getByRole('button', { name: 'Add routine' }).click();
   await expect(page).toHaveURL(/\/routines\/investigate-bug-reports$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('investigate-bug-reports');
   await expect(page.getByText('Codex', { exact: true })).toBeVisible();
   await expect(page.getByText('gpt-5.4', { exact: true })).toBeVisible();
 });

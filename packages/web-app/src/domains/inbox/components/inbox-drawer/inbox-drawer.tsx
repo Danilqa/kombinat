@@ -1,5 +1,5 @@
 import { CheckCheck, Inbox } from 'lucide-react';
-import { useState } from 'react';
+import { useOptimistic, useState, useTransition } from 'react';
 import { useLocation } from 'react-router';
 import {
   Badge,
@@ -26,10 +26,11 @@ export function InboxDrawer() {
   const { pathname } = useLocation();
   const { data, error, isPending } = useInbox({ isPolling: true });
   const markRead = useMarkRunsRead();
+  const [, startMarkingRead] = useTransition();
+  const [runs, setRuns] = useOptimistic(data?.runs ?? []);
   const isPhone = useIsPhone();
   const [isOpen, setIsOpen] = useState(false);
   const approvals = useApprovals({ isPolling: true });
-  const runs = data?.runs ?? [];
   const waitingApprovals = (approvals.data ?? []).filter(checkNeedsDecision);
   const count = runs.length + waitingApprovals.length;
   const countLabel = formatInboxCount(runs.length, waitingApprovals.length);
@@ -37,6 +38,14 @@ export function InboxDrawer() {
 
   function closeOnPhone() {
     if (isPhone) setIsOpen(false);
+  }
+
+  function markAllRead() {
+    const keys = runs.map(toInboxRunKey);
+    startMarkingRead(async () => {
+      setRuns([]);
+      await markRead.mutateAsync(keys).catch(() => undefined);
+    });
   }
 
   return (
@@ -62,13 +71,7 @@ export function InboxDrawer() {
             )}
           </HStack>
           {runs.length > 0 && (
-            <Button
-              variant="secondary"
-              size="small"
-              tapArea="around"
-              disabled={markRead.isPending}
-              onClick={() => markRead.mutate(runs.map(toInboxRunKey))}
-            >
+            <Button variant="secondary" size="small" tapArea="around" onClick={markAllRead}>
               <CheckCheck aria-hidden="true" />
               Mark all as read
             </Button>

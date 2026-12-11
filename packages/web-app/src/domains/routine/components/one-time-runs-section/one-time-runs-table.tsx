@@ -5,6 +5,7 @@ import { Box, Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { OneTimeRun } from 'domains/scheduler/types';
 import { formatDayTime } from 'utils/date-time';
+import { useTransitionMutation } from '@web-app/hooks';
 import { useCancelOneTimeRun } from '../../queries';
 
 interface OneTimeRunsTableProps {
@@ -16,13 +17,15 @@ interface OneTimeRunsTableProps {
 export function OneTimeRunsTable({ routine, oneTimeRuns, runNowRef }: OneTimeRunsTableProps) {
   const cancelButtons = useRef(new Map<string, HTMLButtonElement>());
   // The cancelled row unmounts, so the focus moves on before it would drop to the page.
-  const cancel = useCancelOneTimeRun(routine, at => {
-    if (document.activeElement !== cancelButtons.current.get(at)) return;
-    const index = oneTimeRuns.findIndex(run => run.at === at);
-    const rest = oneTimeRuns.filter(run => run.at !== at);
-    const next = rest[Math.min(index, rest.length - 1)];
-    (next === undefined ? runNowRef.current : cancelButtons.current.get(next.at))?.focus();
-  });
+  const cancel = useTransitionMutation(
+    useCancelOneTimeRun(routine, at => {
+      if (document.activeElement !== cancelButtons.current.get(at)) return;
+      const index = oneTimeRuns.findIndex(run => run.at === at);
+      const rest = oneTimeRuns.filter(run => run.at !== at);
+      const next = rest[Math.min(index, rest.length - 1)];
+      (next === undefined ? runNowRef.current : cancelButtons.current.get(next.at))?.focus();
+    }),
+  );
   return (
     <>
       <Table.Root>
@@ -38,7 +41,6 @@ export function OneTimeRunsTable({ routine, oneTimeRuns, runNowRef }: OneTimeRun
         <Table.Body>
           {oneTimeRuns.map(({ at }) => {
             const time = formatDayTime(at);
-            const isCancelling = cancel.isPending && cancel.variables === at;
             return (
               <Table.Row key={at}>
                 <Table.Cell>
@@ -58,10 +60,8 @@ export function OneTimeRunsTable({ routine, oneTimeRuns, runNowRef }: OneTimeRun
                     variant="tertiary"
                     size="small"
                     phoneSize="large"
-                    aria-disabled={isCancelling || undefined}
-                    onClick={() => {
-                      if (!isCancelling) cancel.mutate(at);
-                    }}
+                    aria-disabled={cancel.isPending || undefined}
+                    onClick={() => cancel.mutate(at)}
                   >
                     <X aria-hidden="true" />
                     Cancel

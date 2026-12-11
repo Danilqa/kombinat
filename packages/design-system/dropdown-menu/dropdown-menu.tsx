@@ -162,13 +162,11 @@ function DropdownMenuRadioItem({ className, children, ...props }: DropdownMenuRa
 const ITEM_SELECTOR = '[role^="menuitem"]:not([data-disabled])';
 const SEARCH_KEYS = ['ArrowDown', 'ArrowUp', 'Escape', 'Tab'];
 
-function useScrollEdges(scrollerRef: React.RefObject<HTMLDivElement | null>) {
+function useScrollEdges() {
   const [hasMoreAbove, setHasMoreAbove] = React.useState(false);
   const [hasMoreBelow, setHasMoreBelow] = React.useState(false);
 
-  React.useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
+  function observeScroller(scroller: HTMLDivElement) {
     const update = () => {
       const end = scroller.scrollHeight - scroller.clientHeight;
       setHasMoreAbove(scroller.scrollTop > 1);
@@ -182,16 +180,15 @@ function useScrollEdges(scrollerRef: React.RefObject<HTMLDivElement | null>) {
       resizeObserver.disconnect();
       scroller.removeEventListener('scroll', update);
     };
-  }, [scrollerRef]);
+  }
 
-  return { hasMoreAbove, hasMoreBelow };
+  return { hasMoreAbove, hasMoreBelow, scrollerRef: observeScroller };
 }
 
 interface DropdownMenuScrollAreaProps extends React.ComponentProps<'div'> {}
 
 function DropdownMenuScrollArea({ className, ...props }: DropdownMenuScrollAreaProps) {
-  const scrollerRef = React.useRef<HTMLDivElement>(null);
-  const { hasMoreAbove, hasMoreBelow } = useScrollEdges(scrollerRef);
+  const { hasMoreAbove, hasMoreBelow, scrollerRef } = useScrollEdges();
   return (
     <div data-slot="dropdown-menu-scroll-area" className="relative">
       <div

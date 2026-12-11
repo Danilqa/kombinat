@@ -70,6 +70,43 @@ test('groups the runs that ended since the last look and clears them as they are
   await expect(drawer).toBeHidden();
 });
 
+test('empties at once when all is marked read, and shows the runs again when that fails', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'watch-incidents' });
+  kombinat.lookAtInbox(time.minutesAgo(120));
+  kombinat.addRun({
+    routine: 'watch-incidents',
+    resultText: 'No open incidents.',
+    startedAt: time.minutesAgo(20),
+  });
+  let answer = (): void => undefined;
+  const isAnswered = new Promise<void>(resolve => {
+    answer = resolve;
+  });
+  await page.route('**/api/inbox/read', async route => {
+    await isAnswered;
+    await route.fulfill({ status: 500, json: { error: 'The state folder is read-only' } });
+  });
+  await page.goto('/runs');
+  const inbox = page.getByRole('banner').getByRole('button', { name: /Inbox/ });
+  await inbox.click();
+  const drawer = page.getByRole('dialog', { name: 'Inbox' });
+
+  await drawer.getByRole('button', { name: 'Mark all as read' }).click();
+
+  await expect(
+    drawer.getByText('You are all caught up. New runs show up here when they finish.'),
+  ).toBeVisible();
+  await expect(inbox).toHaveAccessibleName('Inbox');
+  answer();
+  await expect(drawer.getByText('The state folder is read-only')).toBeVisible();
+  await expect(drawer.getByRole('link', { name: /^watch-incidents/ })).toBeVisible();
+  await expect(inbox).toHaveAccessibleName('Inbox 1 unread');
+});
+
 test('a succeeded run that was blocked from an action needs a look', async ({
   page,
   kombinat,

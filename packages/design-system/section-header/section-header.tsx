@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useHeightProperty } from '../hooks/use-height-property';
 
 interface SectionHeaderProps {
@@ -12,8 +12,7 @@ function getParent(element: HTMLElement): HTMLElement | null {
 
 // The height goes on its section, so only the sticky parts of that section move below it.
 function SectionHeader({ children, aside }: SectionHeaderProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  useHeightProperty(ref, '--section-header-height', getParent);
+  const ref = useHeightProperty('--section-header-height', getParent);
   return (
     <div
       ref={ref}

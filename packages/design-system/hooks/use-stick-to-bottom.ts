@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 
 const NEAR_BOTTOM_PX = 120;
 
@@ -12,6 +12,10 @@ function checkIsNearBottom(): boolean {
 export function useStickToBottom(contentKey: unknown): () => void {
   const isStuckRef = useRef(checkIsNearBottom());
   const previousKeyRef = useRef(contentKey);
+  const catchUpOnShow = useEffectEvent(() => {
+    previousKeyRef.current = contentKey;
+    isStuckRef.current = checkIsNearBottom();
+  });
 
   useEffect(() => {
     const update = () => {
@@ -19,6 +23,10 @@ export function useStickToBottom(contentKey: unknown): () => void {
     };
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
+  }, []);
+
+  useLayoutEffect(() => {
+    catchUpOnShow();
   }, []);
 
   useLayoutEffect(() => {

@@ -1,12 +1,4 @@
-import {
-  createContext,
-  use,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ComponentProps,
-  type CSSProperties,
-} from 'react';
+import { createContext, use, useState, type ComponentProps, type CSSProperties } from 'react';
 import { cn, tv } from '../utils';
 import { useHasUserInput } from './use-has-user-input';
 
@@ -37,17 +29,14 @@ interface WheelNavProps extends ComponentProps<'nav'> {
 }
 
 function WheelNav({ current, className, children, ...props }: WheelNavProps) {
-  const wheelRef = useRef<HTMLDivElement>(null);
   const [reach, setReach] = useState(DEFAULT_REACH);
   const isAnimated = useHasUserInput();
 
-  useLayoutEffect(() => {
-    const wheel = wheelRef.current;
-    if (!wheel) return;
+  function observeReach(wheel: HTMLDivElement) {
     const observer = new ResizeObserver(() => setReach(getReach(wheel)));
     observer.observe(wheel);
     return () => observer.disconnect();
-  }, []);
+  }
 
   return (
     <nav
@@ -55,7 +44,7 @@ function WheelNav({ current, className, children, ...props }: WheelNavProps) {
       className={cn('flex h-full flex-col justify-center', className)}
       {...props}
     >
-      <div ref={wheelRef} className="relative -mx-2 wheel-nav overflow-y-clip px-2">
+      <div ref={observeReach} className="relative -mx-2 wheel-nav overflow-y-clip px-2">
         <WheelNavContext value={{ current, reach, isAnimated }}>{children}</WheelNavContext>
       </div>
     </nav>

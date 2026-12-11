@@ -1,17 +1,12 @@
-import {
-  useDeferredValue,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type SubmitEvent,
-} from 'react';
+import { useDeferredValue, useRef, useState, type KeyboardEvent, type SubmitEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Card, EmptyState, Markdown } from 'design-system';
 import { HStack, Text, Box } from 'design-system/primitives';
 import { MEMORY_MAX_LENGTH } from 'domains/routine/constants';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineMemory } from 'domains/routine/types';
 import type { RunId } from 'domains/run/ids';
+import { useTransitionMutation } from '@web-app/hooks';
 import { useSaveRoutineMemory } from '../../queries';
 import { MemoryActions } from './memory-actions';
 import { MemoryEditor } from './memory-editor';
@@ -30,19 +25,11 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
   const editButton = useRef<HTMLButtonElement>(null);
   const undoButton = useRef<HTMLButtonElement>(null);
   const notesField = useRef<HTMLTextAreaElement>(null);
-  const save = useSaveRoutineMemory(routine);
+  const save = useTransitionMutation(useSaveRoutineMemory(routine));
   const isEmpty = memory.text === '';
   // Long notes take a moment to render, which happens after the page shows.
   const shownText = useDeferredValue(memory.text, '');
-  const isEditing = draft !== null;
   const isTooLong = draft !== null && draft.length > MEMORY_MAX_LENGTH;
-
-  // New notes go at the end, so the caret starts there.
-  useLayoutEffect(() => {
-    const field = notesField.current;
-    if (isEditing && field !== null)
-      field.setSelectionRange(field.value.length, field.value.length);
-  }, [isEditing]);
 
   function saveText(text: string, onSaved: () => void) {
     if (save.isPending) return;
@@ -52,7 +39,9 @@ export function MemoryPanel({ routine, memory, lastRunId, isRunning }: MemoryPan
   function startEditing() {
     save.reset();
     setClearedText(null);
-    setDraft(memory.text);
+    flushSync(() => setDraft(memory.text));
+    const field = notesField.current;
+    if (field !== null) field.setSelectionRange(field.value.length, field.value.length);
   }
 
   // The buttons that had the focus unmount, so it moves to the one that takes their place.

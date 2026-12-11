@@ -32,6 +32,71 @@ test("continues a run's session with a message and shows the reply", async ({
   await expect(message).toHaveAttribute('placeholder', 'Message Claude');
 });
 
+test('shows a message as it is sent, and gives its text back when it cannot be sent', async ({
+  page,
+  kombinat,
+  claude,
+}) => {
+  kombinat.addRoutine({ name: 'fix-e2e-tests' });
+  const run = kombinat.addRun({
+    routine: 'fix-e2e-tests',
+    sessionId: 'b5c1e2d4',
+    resumeCommand: 'claude --resume b5c1e2d4',
+    events: [claude.init(), claude.text('The checkout test is flaky.'), claude.result()],
+  });
+  let answer = (): void => undefined;
+  const isAnswered = new Promise<void>(resolve => {
+    answer = resolve;
+  });
+  await page.route(`**/api/runs/fix-e2e-tests/${run.id}/messages`, async route => {
+    await isAnswered;
+    await route.fulfill({
+      status: 409,
+      json: { error: 'fix-e2e-tests is running, send the message once it is done' },
+    });
+  });
+
+  await page.goto(`/runs/fix-e2e-tests/${run.id}`);
+  await page.getByRole('tab', { name: /Transcript & chat/ }).click();
+  const message = page.getByRole('textbox', { name: 'Message' });
+  await message.fill('Open a PR with the fix');
+  await message.press('Enter');
+
+  const sent = page.getByText('You wrote: Open a PR with the fix');
+  await expect(sent).toBeVisible();
+  await expect(message).toHaveValue('');
+  answer();
+  await expect(page.getByRole('alert')).toHaveText(
+    'fix-e2e-tests is running, send the message once it is done',
+  );
+  await expect(sent).toBeHidden();
+  await expect(message).toHaveValue('Open a PR with the fix');
+});
+
+test('keeps a message that is not sent yet while the Information tab is open', async ({
+  page,
+  kombinat,
+  claude,
+}) => {
+  kombinat.addRoutine({ name: 'fix-e2e-tests' });
+  const run = kombinat.addRun({
+    routine: 'fix-e2e-tests',
+    sessionId: 'b5c1e2d4',
+    resumeCommand: 'claude --resume b5c1e2d4',
+    events: [claude.init(), claude.text('The checkout test is flaky.'), claude.result()],
+  });
+
+  await page.goto(`/runs/fix-e2e-tests/${run.id}`);
+  await page.getByRole('tab', { name: /Transcript & chat/ }).click();
+  const message = page.getByRole('textbox', { name: 'Message' });
+  await message.fill('Open a PR with the fix');
+  await page.getByRole('tab', { name: 'Information' }).click();
+  await expect(message).toBeHidden();
+  await page.getByRole('tab', { name: /Transcript & chat/ }).click();
+
+  await expect(message).toHaveValue('Open a PR with the fix');
+});
+
 test('a run without an agent session cannot be continued', async ({ page, kombinat }) => {
   kombinat.addRoutine({ name: 'say-hello', agent: 'command', command: 'echo Hello' });
   const run = kombinat.addRun({

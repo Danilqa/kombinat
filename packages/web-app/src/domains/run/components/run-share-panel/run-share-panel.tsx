@@ -1,5 +1,5 @@
 import { Check, Copy, Download, FileCode, Loader, ShieldAlert, ShieldCheck, X } from 'lucide-react';
-import { useId, useState, type KeyboardEvent, type Ref } from 'react';
+import { useId, useState, useTransition, type KeyboardEvent, type Ref } from 'react';
 import { isMatching } from 'ts-pattern';
 import { Button, CodeBlock, Icon, useCopyToClipboard } from 'design-system';
 import { Box, HStack, Text, Grid } from 'design-system/primitives';
@@ -23,7 +23,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
   const [hasToolCalls, setHasToolCalls] = useState(true);
   const [hasTokens, setHasTokens] = useState(true);
   const { state: copyState, copy } = useCopyToClipboard();
-  const [isBuildingHtml, setIsBuildingHtml] = useState(false);
+  const [isBuildingHtml, startBuildingHtml] = useTransition();
   const { markdown, sections, hiddenSecrets } = buildRunExport(
     { run, transcript },
     { hasToolCalls, hasTokens },
@@ -34,14 +34,14 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
   const isCopied = isMatching('copied', copyState);
   const hasHiddenSecrets = hiddenSecrets.length > 0;
 
-  async function downloadHtml() {
+  function downloadHtml() {
     if (isBuildingHtml) return;
-    setIsBuildingHtml(true);
-    await buildRunHtml(run, sections)
-      .then(html =>
-        downloadFile(getRunExportFileName(run, 'html'), html, 'text/html;charset=utf-8'),
-      )
-      .finally(() => setIsBuildingHtml(false));
+    startBuildingHtml(async () => {
+      const html = await buildRunHtml(run, sections).catch(() => null);
+      if (html !== null) {
+        downloadFile(getRunExportFileName(run, 'html'), html, 'text/html;charset=utf-8');
+      }
+    });
   }
 
   function closeOnEscape(event: KeyboardEvent<HTMLElement>) {
@@ -128,7 +128,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
           size="small"
           phoneSize="large"
           aria-disabled={isBuildingHtml || undefined}
-          onClick={() => void downloadHtml()}
+          onClick={downloadHtml}
         >
           {isBuildingHtml ? <Icon icon={Loader} spin="regular" /> : <FileCode aria-hidden="true" />}
           Download HTML

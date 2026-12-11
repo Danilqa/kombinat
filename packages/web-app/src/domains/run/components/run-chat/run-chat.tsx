@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useDeferredValue, useOptimistic, useRef } from 'react';
 import {
   FindBar,
   Spinner,
@@ -8,9 +8,14 @@ import {
 } from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
-import { checkCanMessageRun } from 'domains/run/messages';
+import {
+  buildSentMessage,
+  checkCanMessageRun,
+  checkHasSentMessageArrived,
+  type SentMessage,
+} from 'domains/run/messages';
 import { checkIsRunActive } from 'domains/run/status';
-import type { RunWithTranscript } from 'domains/run/types';
+import type { RunMessage, RunWithTranscript } from 'domains/run/types';
 import { TranscriptList } from '@web-app/domains/transcript/components';
 import { RunMessageForm } from './run-message-form';
 
@@ -29,11 +34,19 @@ export function RunChat({
   onSearchValueChange,
   onSearchClose,
 }: RunChatProps) {
-  const stickToBottom = useStickToBottom(transcript.eventCount);
+  const [sending, setSending] = useOptimistic<SentMessage | null>(null);
+  const sentMessage =
+    sending === null || checkHasSentMessageArrived(transcript.items, sending) ? null : sending.item;
+  const stickToBottom = useStickToBottom(transcript.eventCount + Number(sentMessage !== null));
   const transcriptRef = useRef<HTMLDivElement>(null);
   const debouncedSearch = useDebouncedValue(searchValue?.trim() ?? '', SEARCH_DELAY_MS);
-  const search = searchValue === null ? '' : debouncedSearch;
+  const search = useDeferredValue(searchValue === null ? '' : debouncedSearch);
   const textSearch = useTextSearch(transcriptRef, search);
+
+  function showSentMessage(message: RunMessage) {
+    stickToBottom();
+    setSending(buildSentMessage(run, message, transcript.items));
+  }
 
   return (
     <Box className="space-y-6">
@@ -53,6 +66,7 @@ export function RunChat({
       <Box ref={transcriptRef}>
         <TranscriptList
           items={transcript.items}
+          sentMessage={sentMessage}
           isRunning={checkIsRunActive(run)}
           search={search}
         />
@@ -65,7 +79,7 @@ export function RunChat({
       )}
       <Box surface="fade-up" className="sticky bottom-0 z-raised pb-above-dock pt-6">
         {checkCanMessageRun(run) ? (
-          <RunMessageForm run={run} onSent={stickToBottom} />
+          <RunMessageForm run={run} onSend={showSentMessage} onSent={stickToBottom} />
         ) : (
           <Text as="p" variant="body-sm" tone="muted">
             This run has no agent session to continue.

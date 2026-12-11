@@ -6,7 +6,7 @@ import type { Inbox, InboxRunKey, NotifyLevel } from 'domains/inbox/types';
 import type { RoutineName } from 'domains/routine/ids';
 import { getRoutines } from 'domains/routine/requests';
 import { api } from '@web-app/api';
-import { readNotificationAccess, useIsInstalledApp } from '@web-app/hooks';
+import { useIsInstalledApp, useNotificationPermission } from '@web-app/hooks';
 import { IDLE_POLL_MS, type PollingOptions } from '@web-app/polling';
 import {
   INBOX_QUERY_KEY,
@@ -18,9 +18,9 @@ import {
 export function useInbox({ isPolling = false }: PollingOptions = {}) {
   const queryClient = useQueryClient();
   const isInstalledApp = useIsInstalledApp();
+  const [access] = useNotificationPermission();
   const notify = queryClient.getQueryData<Inbox>(INBOX_QUERY_KEY)?.notify ?? {};
-  const isNotifying =
-    Object.keys(notify).length > 0 && isMatching('granted', readNotificationAccess());
+  const isNotifying = Object.keys(notify).length > 0 && isMatching('granted', access);
   return useQuery({
     queryKey: INBOX_QUERY_KEY,
     queryFn: () => getInbox(api),

@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import type { FocusEvent } from 'react';
 import { Button, Markdown, cn } from 'design-system';
 import { Box, Text } from 'design-system/primitives';
@@ -10,9 +10,8 @@ interface FoldedMarkdownProps {
 
 function FoldedMarkdown({ source }: FoldedMarkdownProps) {
   const id = useId();
-  const ref = useRef<HTMLDivElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
-  const hasOverflow = useHasOverflow(ref);
+  const [hasOverflow, overflowRef] = useHasOverflow();
 
   function expandOnHiddenFocus(event: FocusEvent<HTMLDivElement>) {
     const box = event.currentTarget;
@@ -28,7 +27,7 @@ function FoldedMarkdown({ source }: FoldedMarkdownProps) {
     <Box>
       <Box
         id={id}
-        ref={ref}
+        ref={overflowRef}
         onFocus={expandOnHiddenFocus}
         className={cn(!isExpanded && 'line-clamp-10')}
       >

@@ -1,5 +1,5 @@
 import { ArrowUp, Clock, Loader } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useState, useTransition } from 'react';
 import type { KeyboardEvent, SyntheticEvent } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
@@ -8,7 +8,7 @@ import { Box, Text, HStack } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
 import { getActiveRunMessageTiming } from 'domains/run/messages';
 import { checkIsRunActive, checkIsRunWaiting } from 'domains/run/status';
-import type { RunRecord } from 'domains/run/types';
+import type { RunMessage, RunRecord } from 'domains/run/types';
 import type { MessageTiming } from 'domains/transcript/types';
 import { useSendRunMessage } from '../../queries';
 
@@ -46,18 +46,17 @@ function getCopy(
 
 interface RunMessageFormProps {
   run: RunRecord;
+  onSend: (message: RunMessage) => void;
   onSent: () => void;
 }
 
-export function RunMessageForm({ run, onSent }: RunMessageFormProps) {
+export function RunMessageForm({ run, onSend, onSent }: RunMessageFormProps) {
   const id = useId();
   const hintId = useId();
   const [text, setText] = useState('');
   const [isAfterRun, setIsAfterRun] = useState(false);
-  const { mutate, isPending, error } = useSendRunMessage(run.routine, run.id, () => {
-    setText('');
-    onSent();
-  });
+  const [isPending, startSending] = useTransition();
+  const { mutateAsync, error } = useSendRunMessage(run.routine, run.id, onSent);
   const isActive = checkIsRunActive(run);
   const canReadWhileWorking = isMatching(
     'while_working',
@@ -72,7 +71,15 @@ export function RunMessageForm({ run, onSent }: RunMessageFormProps) {
 
   function send(event: SyntheticEvent) {
     event.preventDefault();
-    if (!isUnavailable) mutate({ text, timing: timing ?? 'while_working' });
+    if (isUnavailable) return;
+    const message: RunMessage = { text, timing: timing ?? 'while_working' };
+    setText('');
+    startSending(async () => {
+      onSend(message);
+      await mutateAsync(message).catch(() => {
+        setText(current => (current === '' ? message.text : current));
+      });
+    });
   }
 
   function sendOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
