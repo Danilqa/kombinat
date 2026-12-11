@@ -1,6 +1,7 @@
-import { lazy, useEffect, type ComponentType } from 'react';
+import { useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { useCustomization } from '@web-app/customization';
+import { LazyPageView, loadLazyPageAt, preloadLazyPages, toLazyPage } from '@web-app/app-lazy-page';
 import { NotFoundPage } from '@web-app/pages/not-found';
 import { RoutinesPage } from '@web-app/pages/routines';
 import {
@@ -20,55 +21,36 @@ import {
   TEMPLATE_PATH,
 } from '@web-app/paths';
 
-const lazyPageLoaders: (() => Promise<unknown>)[] = [];
+const LAZY_PAGES = [
+  toLazyPage(FLOWS_PATH, () => import('@web-app/pages/flows'), 'FlowsPage'),
+  toLazyPage(FLOW_PATH, () => import('@web-app/pages/flow'), 'FlowPage'),
+  toLazyPage(FLOW_RUN_PATH, () => import('@web-app/pages/flow-run'), 'FlowRunPage'),
+  toLazyPage(CALENDAR_PATH, () => import('@web-app/pages/calendar'), 'CalendarPage'),
+  toLazyPage(RUNS_PATH, () => import('@web-app/pages/runs'), 'RunsPage'),
+  toLazyPage(NEW_RUN_PATH, () => import('@web-app/pages/new-run'), 'NewRunPage'),
+  toLazyPage(INSIGHTS_PATH, () => import('@web-app/pages/insights'), 'InsightsPage'),
+  toLazyPage(ROUTINE_PATH, () => import('@web-app/pages/routine'), 'RoutinePage'),
+  toLazyPage(CHANGE_PROMPT_PATH, () => import('@web-app/pages/change-prompt'), 'ChangePromptPage'),
+  toLazyPage(TEMPLATES_PATH, () => import('@web-app/pages/templates'), 'TemplatesPage'),
+  toLazyPage(TEMPLATE_PATH, () => import('@web-app/pages/template'), 'TemplatePage'),
+  toLazyPage(RUN_PATH, () => import('@web-app/pages/run'), 'RunPage'),
+];
 
-function toLazyPage<Name extends string>(
-  load: () => Promise<Record<Name, ComponentType>>,
-  name: Name,
-) {
-  lazyPageLoaders.push(load);
-  return lazy<ComponentType>(async () => ({ default: (await load())[name] }));
+export function loadInitialPage(): Promise<void> {
+  const pathname = location.pathname.slice(import.meta.env.BASE_URL.length - 1);
+  return loadLazyPageAt(LAZY_PAGES, pathname);
 }
-
-function preloadLazyPages() {
-  for (const load of lazyPageLoaders) void load().catch(() => undefined);
-}
-
-const CalendarPage = toLazyPage(() => import('@web-app/pages/calendar'), 'CalendarPage');
-const ChangePromptPage = toLazyPage(
-  () => import('@web-app/pages/change-prompt'),
-  'ChangePromptPage',
-);
-const FlowPage = toLazyPage(() => import('@web-app/pages/flow'), 'FlowPage');
-const FlowRunPage = toLazyPage(() => import('@web-app/pages/flow-run'), 'FlowRunPage');
-const FlowsPage = toLazyPage(() => import('@web-app/pages/flows'), 'FlowsPage');
-const InsightsPage = toLazyPage(() => import('@web-app/pages/insights'), 'InsightsPage');
-const NewRunPage = toLazyPage(() => import('@web-app/pages/new-run'), 'NewRunPage');
-const RoutinePage = toLazyPage(() => import('@web-app/pages/routine'), 'RoutinePage');
-const RunPage = toLazyPage(() => import('@web-app/pages/run'), 'RunPage');
-const RunsPage = toLazyPage(() => import('@web-app/pages/runs'), 'RunsPage');
-const TemplatePage = toLazyPage(() => import('@web-app/pages/template'), 'TemplatePage');
-const TemplatesPage = toLazyPage(() => import('@web-app/pages/templates'), 'TemplatesPage');
 
 export function AppRoutes() {
   const { routes = [] } = useCustomization();
-  useEffect(preloadLazyPages, []);
+  useEffect(() => preloadLazyPages(LAZY_PAGES), []);
   return (
     <Routes>
       <Route path={ROUTINES_PATH} element={<RoutinesPage />} />
-      <Route path={FLOWS_PATH} element={<FlowsPage />} />
-      <Route path={FLOW_PATH} element={<FlowPage />} />
-      <Route path={FLOW_RUN_PATH} element={<FlowRunPage />} />
-      <Route path={CALENDAR_PATH} element={<CalendarPage />} />
-      <Route path={RUNS_PATH} element={<RunsPage />} />
-      <Route path={NEW_RUN_PATH} element={<NewRunPage />} />
       <Route path={INBOX_PATH} element={<Navigate to={ROUTINES_PATH} replace />} />
-      <Route path={INSIGHTS_PATH} element={<InsightsPage />} />
-      <Route path={ROUTINE_PATH} element={<RoutinePage />} />
-      <Route path={CHANGE_PROMPT_PATH} element={<ChangePromptPage />} />
-      <Route path={TEMPLATES_PATH} element={<TemplatesPage />} />
-      <Route path={TEMPLATE_PATH} element={<TemplatePage />} />
-      <Route path={RUN_PATH} element={<RunPage />} />
+      {LAZY_PAGES.map(page => (
+        <Route key={page.path} path={page.path} element={<LazyPageView page={page} />} />
+      ))}
       {routes.map(({ path, element }) => (
         <Route key={path} path={path} element={element} />
       ))}

@@ -63,3 +63,5 @@ export function App({ customization = {} }: AppProps) {
     </AppProviders>
   );
 }
+
+export { loadInitialPage } from '@web-app/app-routes';

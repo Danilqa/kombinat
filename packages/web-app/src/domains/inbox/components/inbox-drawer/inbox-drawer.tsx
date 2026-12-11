@@ -1,5 +1,5 @@
 import { CheckCheck, Inbox } from 'lucide-react';
-import { useOptimistic, useState, useTransition } from 'react';
+import { useOptimistic, useRef, useState, useTransition } from 'react';
 import { useLocation } from 'react-router';
 import {
   Badge,
@@ -28,6 +28,7 @@ export function InboxDrawer() {
   const markRead = useMarkRunsRead();
   const [, startMarkingRead] = useTransition();
   const [runs, setRuns] = useOptimistic(data?.runs ?? []);
+  const contentRef = useRef<HTMLDivElement>(null);
   const isPhone = useIsPhone();
   const [isOpen, setIsOpen] = useState(false);
   const approvals = useApprovals({ isPolling: true });
@@ -42,6 +43,7 @@ export function InboxDrawer() {
 
   function markAllRead() {
     const keys = runs.map(toInboxRunKey);
+    contentRef.current?.focus();
     startMarkingRead(async () => {
       setRuns([]);
       await markRead.mutateAsync(keys).catch(() => undefined);
@@ -59,7 +61,7 @@ export function InboxDrawer() {
           )}
         </Button>
       </Drawer.Trigger>
-      <Drawer.Content>
+      <Drawer.Content ref={contentRef}>
         <Drawer.Header>
           <HStack align="center" gap="2" className="mr-auto min-w-0">
             <Drawer.Title>Inbox</Drawer.Title>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type AnimationEvent } from 'react';
 import { isMatching, match } from 'ts-pattern';
 import { EmptyState, Markdown, cn } from 'design-system';
 import { Box } from 'design-system/primitives';
@@ -52,8 +52,13 @@ interface TranscriptListProps {
 }
 
 export function TranscriptList({ items, sentMessage, isRunning, search }: TranscriptListProps) {
-  // Only events that arrive after the page opens animate in, not the whole transcript.
-  const [initialKeys] = useState(() => new Set(items.map(item => item.key)));
+  // Only events that arrive after the page opens animate in, and only once.
+  const [settledKeys, setSettledKeys] = useState(() => new Set(items.map(item => item.key)));
+
+  function settleItem(event: AnimationEvent<HTMLDivElement>, key: string) {
+    if (event.target !== event.currentTarget) return;
+    setSettledKeys(keys => new Set(keys).add(key));
+  }
   if (items.length === 0 && sentMessage === null) {
     return <EmptyState>{getTranscriptEmptyLabel(isRunning)}</EmptyState>;
   }
@@ -65,9 +70,10 @@ export function TranscriptList({ items, sentMessage, isRunning, search }: Transc
           borderSide={checkIsSubagent(item) ? 'left' : undefined}
           border={checkIsSubagent(item) ? 'strong' : undefined}
           className={cn(
-            !initialKeys.has(item.key) && !checkShowsOnSend(item) && ENTER_CLASS_NAME,
+            !settledKeys.has(item.key) && !checkShowsOnSend(item) && ENTER_CLASS_NAME,
             checkIsSubagent(item) && 'ml-5 pl-3',
           )}
+          onAnimationEnd={event => settleItem(event, item.key)}
         >
           {renderItem(item, isRunning, search)}
         </Box>

@@ -1,7 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from '@web-app/app';
+import { App, loadInitialPage } from '@web-app/app';
 import '@web-app/index.css';
+
+await loadInitialPage();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing #root element');

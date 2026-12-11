@@ -71,10 +71,19 @@ const tabsContentVariants = tv({
 
 interface TabsContentProps extends React.ComponentProps<typeof TabsPrimitive.Content> {
   isKeptMounted?: boolean;
+  isPrerendered?: boolean;
 }
 
-function TabsContent({ className, isKeptMounted = false, children, ...props }: TabsContentProps) {
+function TabsContent({
+  className,
+  isKeptMounted = false,
+  isPrerendered = false,
+  children,
+  ...props
+}: TabsContentProps) {
   const isSelected = React.use(TabsValueContext) === props.value;
+  const [hasOpened, setHasOpened] = React.useState(isSelected || isPrerendered);
+  if (isSelected && !hasOpened) setHasOpened(true);
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
@@ -82,11 +91,11 @@ function TabsContent({ className, isKeptMounted = false, children, ...props }: T
       {...(isKeptMounted && { forceMount: true })}
       {...props}
     >
-      {isKeptMounted ? (
-        <React.Activity mode={isSelected ? 'visible' : 'hidden'}>{children}</React.Activity>
-      ) : (
-        children
-      )}
+      {isKeptMounted
+        ? hasOpened && (
+            <React.Activity mode={isSelected ? 'visible' : 'hidden'}>{children}</React.Activity>
+          )
+        : children}
     </TabsPrimitive.Content>
   );
 }
