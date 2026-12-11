@@ -52,6 +52,7 @@ interface LoadedRuns {
 export interface RunsQuery {
   data: LoadedRuns;
   error: Error | null;
+  nextPageError: Error | null;
   isFetchingNextPage: boolean;
   loadNextPage: () => void;
 }
@@ -79,17 +80,17 @@ export function useRuns(
   { latestRun = null, isPolling = false }: RunsQueryOptions = {},
 ): RunsQuery {
   const [endReachedAt, setEndReachedAt] = useState<number | null>(null);
-  const { data, error, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
-    useSuspenseInfiniteQuery<RunsPage, Error, LoadedRuns, QueryKey, RunsCursor | null>({
-      queryKey: routine === null ? RUNS_QUERY_KEY : [...RUNS_QUERY_KEY, { routine }],
-      queryFn: ({ pageParam }) => getRunsPage(api, routine, pageParam),
-      initialPageParam: null,
-      getNextPageParam: page => page.nextCursor,
-      select: toLoadedRuns,
-      refetchInterval: isPolling
-        ? query => getPollInterval(checkHasActiveRun(query.state.data))
-        : false,
-    });
+  const query = useSuspenseInfiniteQuery<RunsPage, Error, LoadedRuns, QueryKey, RunsCursor | null>({
+    queryKey: routine === null ? RUNS_QUERY_KEY : [...RUNS_QUERY_KEY, { routine }],
+    queryFn: ({ pageParam }) => getRunsPage(api, routine, pageParam),
+    initialPageParam: null,
+    getNextPageParam: page => page.nextCursor,
+    select: toLoadedRuns,
+    refetchInterval: isPolling
+      ? runsQuery => getPollInterval(checkHasActiveRun(runsQuery.state.data))
+      : false,
+  });
+  const { data, error, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = query;
   // The routine query can see a new run, or the end of one, before these pages do.
   const isBehind = checkIsBehind(data.runs[0], latestRun);
   useEffect(() => {
@@ -104,7 +105,8 @@ export function useRuns(
   });
   return {
     data,
-    error,
+    error: query.isFetchNextPageError ? null : error,
+    nextPageError: query.isFetchNextPageError ? error : null,
     isFetchingNextPage,
     loadNextPage: () => setEndReachedAt(loadedCount),
   };

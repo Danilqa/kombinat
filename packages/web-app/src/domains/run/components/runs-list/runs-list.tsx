@@ -13,7 +13,7 @@ interface LoadedRunsProps {
 }
 
 function LoadedRuns({ routine, latestRun, hasRoutineColumn }: LoadedRunsProps) {
-  const { data, error, isFetchingNextPage, loadNextPage } = useRuns(routine, {
+  const { data, error, nextPageError, isFetchingNextPage, loadNextPage } = useRuns(routine, {
     latestRun,
     isPolling: true,
   });
@@ -29,6 +29,11 @@ function LoadedRuns({ routine, latestRun, hasRoutineColumn }: LoadedRunsProps) {
         />
       </Card.Root>
       {isFetchingNextPage && <LoadingState />}
+      {nextPageError && (
+        <Box className="mt-4">
+          <ErrorState message={nextPageError.message} />
+        </Box>
+      )}
     </>
   );
 }
