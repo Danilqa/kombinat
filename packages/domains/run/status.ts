@@ -106,7 +106,7 @@ export function getTriggerLabel(trigger: RunTrigger): string {
     .exhaustive();
 }
 
-// A request or a polled item, which starts one run of its own.
+// A request or a polled item.
 export function checkIsWebhookTrigger(trigger: RunTrigger): boolean {
   return match(trigger)
     .with('webhook', 'poll', () => true)

@@ -324,7 +324,7 @@ export function tick(now = new Date()): TickResult {
       trigger: isCatchUp ? 'catch_up' : 'schedule',
       scheduledFor: scheduledFor.toISOString(),
     };
-    // One time waits while the routine runs. A check decides at the next time instead.
+    // A routine with a check decides again at its next time instead.
     if (runningNames.has(routine.name) && routine.check === null && !checkHasQueuedTime(routine)) {
       queueDetachedRuns(routine.name, options, toBatch(routine));
       markScheduled(state, routine, scheduledFor);

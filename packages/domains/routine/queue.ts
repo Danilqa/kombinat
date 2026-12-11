@@ -20,8 +20,6 @@ export function decideCancelQueuedRun(
   );
 }
 
-// A webhook or polled item of a disabled routine waits until the routine is enabled again, and keeps
-// no other run of it waiting.
 export function checkIsQueuedRunPaused(
   queued: Pick<QueuedRun, 'trigger'>,
   isEnabled: boolean,

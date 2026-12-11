@@ -35,7 +35,6 @@ export function getQueuedWebhookRunId(routine: RoutineName, webhook: WebhookRun)
   );
 }
 
-// Its payload is in the run's payload file, which a new run reads and a reply takes as its message.
 export function startWebhook(routine: RoutineName, webhook: WebhookRun): RunId {
   const run =
     webhook.conversation === null ? null : findConversationRun(routine, webhook.conversation);

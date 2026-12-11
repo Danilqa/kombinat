@@ -130,8 +130,7 @@ export function startDetachedRuns(
   return startDetachedRun(routineName, { ...options, runId: firstId });
 }
 
-// Queues every run of a start that came while its routine ran. Its first run waits until no run
-// of the routine is at work, as the start would have.
+// Its first run waits until no run of the routine is at work, as a start would.
 export function queueDetachedRuns(
   routineName: RoutineName,
   options: RunOptions,
