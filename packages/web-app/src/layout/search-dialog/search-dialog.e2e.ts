@@ -79,6 +79,7 @@ test('shows why a routine that is already running did not start, and leaves the 
   kombinat.addRoutine({ name: 'write-changelog' });
   await page.route('**/api/events', route => route.abort());
   await page.goto('/runs');
+  await expect(page.getByRole('heading', { name: 'Runs', level: 1 })).toBeVisible();
 
   await page.keyboard.press('ControlOrMeta+K');
   const search = page.getByRole('dialog', { name: 'Search' });

@@ -100,7 +100,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
         </Tabs.Content>
         {memory !== null && (
           // Kept mounted, so long notes render once in the background and the tab opens at once.
-          <Tabs.Content value="memory" isKeptMounted>
+          <Tabs.Content value="memory" isKeptMounted isPrerendered>
             <MemoryPanel
               routine={routine.name}
               memory={memory}

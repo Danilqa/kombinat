@@ -1,18 +1,16 @@
-import { lazy, StrictMode } from 'react';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from 'web-app/app';
+import { App, loadInitialPage } from 'web-app/app';
 import { CHANGELOG_URL, GITHUB_REPO_URL } from 'domains/release/constants';
 import { AppFooter } from 'web-app/layout';
 import { CHANGELOG_PATH, DESIGN_SYSTEM_URL } from './constants';
 import { installDemoApi } from './demo-api/install';
 import { StarBar, WelcomeBanner } from './layout';
+import { ChangelogPage } from './pages/changelog';
 import './index.css';
 
 installDemoApi();
-
-const ChangelogPage = lazy(async () => ({
-  default: (await import('./pages/changelog')).ChangelogPage,
-}));
+await loadInitialPage();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing #root element');

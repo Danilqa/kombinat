@@ -22,13 +22,14 @@ export function UsageLimitCard({ run, wait }: UsageLimitCardProps) {
   const titleId = useId();
   // The runner takes the action within a second, and this card goes away once it has.
   const [requested, setRequested] = useState<UsageLimitWaitAction | null>(null);
-  const { mutate, isPending, error } = useTransitionMutation(
+  const { mutate, isPending, pendingVariables, error } = useTransitionMutation(
     useSendWaitAction(run.routine, run.id, setRequested),
   );
+  const shownAction = requested ?? pendingVariables ?? null;
   const { countdown, isWaitingForSlot } = useWaitCountdown(wait);
   const isBusy = isPending || requested !== null;
-  const isContinuing = isMatching('continue', requested);
-  const isStopping = isMatching('stop', requested);
+  const isContinuing = isMatching('continue', shownAction);
+  const isStopping = isMatching('stop', shownAction);
 
   function act(action: UsageLimitWaitAction) {
     if (!isBusy) mutate(action);

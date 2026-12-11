@@ -22,12 +22,13 @@ interface RetryActionsProps {
 function RetryActions({ run, retry }: RetryActionsProps) {
   // The runner takes the action within a second, and the run leaves this state once it has.
   const [requested, setRequested] = useState<UsageLimitWaitAction | null>(null);
-  const { mutate, isPending, error } = useTransitionMutation(
+  const { mutate, isPending, pendingVariables, error } = useTransitionMutation(
     useSendWaitAction(run.routine, run.id, setRequested),
   );
+  const shownAction = requested ?? pendingVariables ?? null;
   const isBusy = isPending || requested !== null;
-  const isRetrying = isMatching('continue', requested);
-  const isStopping = isMatching('stop', requested);
+  const isRetrying = isMatching('continue', shownAction);
+  const isStopping = isMatching('stop', shownAction);
 
   function act(action: UsageLimitWaitAction) {
     if (!isBusy) mutate(action);

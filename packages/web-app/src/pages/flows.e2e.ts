@@ -355,6 +355,7 @@ test('shows the error of a decision the daemon refuses', async ({ page, kombinat
   addProductFlow(kombinat);
   const reviewed = kombinat.addRun({ routine: 'product-discovery', resultText: RESULT });
   const approval = kombinat.addApproval({ nextRoutine: 'product-engineer', reviewedRun: reviewed });
+  await page.route('**/api/events', route => route.abort());
   await page.goto(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
   const approve = page.getByRole('button', { name: /^Approve/ });
   await expect(approve).toBeVisible();

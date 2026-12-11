@@ -101,6 +101,7 @@ test('empties at once when all is marked read, and shows the runs again when tha
     drawer.getByText('You are all caught up. New runs show up here when they finish.'),
   ).toBeVisible();
   await expect(inbox).toHaveAccessibleName('Inbox');
+  await expect(drawer).toBeFocused();
   answer();
   await expect(drawer.getByText('The state folder is read-only')).toBeVisible();
   await expect(drawer.getByRole('link', { name: /^watch-incidents/ })).toBeVisible();
