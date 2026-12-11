@@ -123,6 +123,34 @@ test('switches weeks with the keyboard', async ({ page }) => {
   await expect(weekRange).toHaveText(thisWeek);
 });
 
+test('moves a week for each click of an arrow, however quick the clicks', async ({
+  page,
+  time,
+}) => {
+  const today = new Date(time.todayAt(12));
+  const monday = today.getTime() - ((today.getUTCDay() + 6) % 7) * DAY_MS;
+  const formatWeek = (weeks: number) =>
+    [0, 6]
+      .map(day => new Date(monday + (weeks * 7 + day) * DAY_MS))
+      .map(
+        date =>
+          `${date.getUTCDate()} ${date.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })}`,
+      )
+      .join(' – ');
+  await page.goto('/calendar');
+  const weekRange = page.getByRole('heading', { level: 2 });
+  await expect(weekRange).toHaveText(formatWeek(0));
+
+  await page.getByRole('button', { name: 'Next week' }).click();
+  await page.getByRole('button', { name: 'Next week' }).click();
+  await expect(weekRange).toHaveText(formatWeek(2));
+  await page.getByRole('button', { name: 'Previous week' }).click();
+  await page.getByRole('button', { name: 'Previous week' }).click();
+  await page.getByRole('button', { name: 'Previous week' }).click();
+
+  await expect(weekRange).toHaveText(formatWeek(-1));
+});
+
 test('shows one day across the grid and remembers the Day view', async ({
   page,
   kombinat,
