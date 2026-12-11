@@ -22,6 +22,7 @@ import type { RunId } from 'domains/run/ids';
 import { getRunsPage } from 'domains/run/requests';
 import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
+import { toError } from 'utils/error';
 import { api } from '@web-app/api';
 import { getPollInterval, type PollingOptions } from '@web-app/polling';
 import {
@@ -49,15 +50,29 @@ export interface RoutinesRunsQuery {
   error: Error | null;
 }
 
+async function getFirstRunsOrError(
+  routine: RoutineName,
+  readPrevious: () => RoutinesRunsQuery | undefined,
+): Promise<RoutinesRunsQuery> {
+  try {
+    const { runs } = await getRunsPage(api, routine, null);
+    return { runs, error: null };
+  } catch (error) {
+    return { runs: readPrevious()?.runs ?? [], error: toError(error) };
+  }
+}
+
 export function useRoutinesRuns(
   routines: RoutineName[],
   { isPolling = false }: PollingOptions = {},
 ): RoutinesRunsQuery {
+  const queryClient = useQueryClient();
   return useSuspenseQueries({
     queries: routines.map(routine =>
       queryOptions({
         queryKey: [...RUNS_QUERY_KEY, { routine }, 'first-page'],
-        queryFn: () => getRunsPage(api, routine, null),
+        queryFn: ({ queryKey }) =>
+          getFirstRunsOrError(routine, () => queryClient.getQueryData<RoutinesRunsQuery>(queryKey)),
         refetchInterval: isPolling
           ? query => getPollInterval(query.state.data?.runs.some(checkIsRunActive) === true)
           : false,
@@ -65,7 +80,7 @@ export function useRoutinesRuns(
     ),
     combine: results => ({
       runs: results.flatMap(({ data }) => data.runs),
-      error: results.find(({ error }) => error !== null)?.error ?? null,
+      error: results.find(({ data }) => data.error !== null)?.data.error ?? null,
     }),
   });
 }

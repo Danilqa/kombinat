@@ -3,17 +3,13 @@ import { QueryErrorResetBoundary, useQueryClient, type Query } from '@tanstack/r
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 import { isMatching } from 'ts-pattern';
 import { ErrorState, LoadingState } from 'design-system';
-import { getErrorMessage } from 'utils/error';
+import { toError } from 'utils/error';
 import { IDLE_POLL_MS } from './polling';
 
 type ErrorRenderer = (error: Error) => ReactNode;
 
 function renderErrorState(error: Error) {
   return <ErrorState message={error.message} />;
-}
-
-function toError(thrown: unknown): Error {
-  return thrown instanceof Error ? thrown : new Error(getErrorMessage(thrown));
 }
 
 function checkHasFailedWithoutData(query: Query): boolean {
@@ -49,6 +45,7 @@ function QueryErrorFallback({ error, resetErrorBoundary, renderError }: QueryErr
         recover();
       }
     });
+    refetchFailedQueries();
     const interval = setInterval(refetchFailedQueries, IDLE_POLL_MS);
     return () => {
       clearInterval(interval);

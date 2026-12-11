@@ -177,3 +177,33 @@ test('charts the numbers that the runs of a routine reported, and each run lists
   await expect(metricCard('Pull requests')).toContainText('3+50% vs prior 7 days');
   await expect(metricCard('Issues filed')).toContainText('0None in prior 7 days');
 });
+
+test('shows the numbers at once when opened again after a load that failed', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'night-agent-tasks' });
+  kombinat.addRun({
+    routine: 'night-agent-tasks',
+    startedAt: time.minutesAgo(5),
+    tokens: tokens(2),
+  });
+  await page.route('**/api/events', route => route.abort());
+  await page.route('**/api/insights**', route =>
+    route.fulfill({ status: 500, json: { error: 'The insights broke' } }),
+  );
+  await page.goto('/insights');
+  const error = page.getByText('The insights broke');
+  await expect(error).toBeVisible();
+  const dock = page.getByRole('navigation', { name: 'Main' });
+  await dock.getByRole('link', { name: 'Routines' }).click();
+  await expect(page.getByRole('heading', { name: 'Routines', level: 1 })).toBeVisible();
+  await page.unroute('**/api/insights**');
+
+  await dock.getByRole('link', { name: 'Insights' }).click();
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Insights');
+  await expect(error).toBeHidden({ timeout: 3000 });
+  await expect(page.getByRole('main').getByText('night-agent-tasks').first()).toBeVisible();
+});
