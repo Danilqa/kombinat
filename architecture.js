@@ -129,7 +129,7 @@ export const PACKAGE_LAYERS = [
     },
     layers: [
       { name: 'main.tsx', files: ['main.tsx', 'pwa.e2e.ts'], neverImports: [] },
-      { name: 'the app', files: ['app.tsx', 'app-*.tsx'], neverImports: ['main.tsx'] },
+      { name: 'the app', files: ['app.tsx', 'app-*.tsx', 'app-*.ts'], neverImports: ['main.tsx'] },
       { name: 'pages/', files: ['pages/**'], neverImports: ['main.tsx'] },
       { name: 'layout/', files: ['layout/**'], neverImports: ['main.tsx'] },
       {

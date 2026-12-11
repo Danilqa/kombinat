@@ -64,4 +64,4 @@ export function App({ customization = {} }: AppProps) {
   );
 }
 
-export { loadInitialPage } from '@web-app/app-routes';
+export { loadInitialPage } from '@web-app/app-pages';
