@@ -1,5 +1,10 @@
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Query } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useMutation,
+  useQueryClient,
+  useSuspenseQueries,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
 import type { RoutineName } from 'domains/routine/ids';
 import {
   addRoutine,
@@ -16,7 +21,8 @@ import type { AddRoutineRequest, AddedRoutine, StartRunRequest } from 'domains/r
 import type { RunId } from 'domains/run/ids';
 import { getRunsPage } from 'domains/run/requests';
 import { checkIsRunActive } from 'domains/run/status';
-import type { RunRecord, RunsPage } from 'domains/run/types';
+import type { RunRecord } from 'domains/run/types';
+import { toError } from 'utils/error';
 import { api } from '@web-app/api';
 import { getPollInterval, type PollingOptions } from '@web-app/polling';
 import {
@@ -30,7 +36,7 @@ import {
 } from '@web-app/query-keys';
 
 export function useRoutines({ isPolling = false }: PollingOptions = {}) {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: ROUTINES_QUERY_KEY,
     queryFn: () => getRoutines(api),
     refetchInterval: isPolling
@@ -42,45 +48,50 @@ export function useRoutines({ isPolling = false }: PollingOptions = {}) {
 export interface RoutinesRunsQuery {
   runs: RunRecord[];
   error: Error | null;
-  isPending: boolean;
+}
+
+async function getFirstRunsOrError(
+  routine: RoutineName,
+  readPrevious: () => RoutinesRunsQuery | undefined,
+): Promise<RoutinesRunsQuery> {
+  try {
+    const { runs } = await getRunsPage(api, routine, null);
+    return { runs, error: null };
+  } catch (error) {
+    return { runs: readPrevious()?.runs ?? [], error: toError(error) };
+  }
 }
 
 export function useRoutinesRuns(
   routines: RoutineName[],
   { isPolling = false }: PollingOptions = {},
 ): RoutinesRunsQuery {
-  return useQueries({
-    queries: routines.map(routine => ({
-      queryKey: [...RUNS_QUERY_KEY, { routine }, 'first-page'],
-      queryFn: () => getRunsPage(api, routine, null),
-      refetchInterval: isPolling
-        ? (query: Query<RunsPage>) =>
-            getPollInterval(query.state.data?.runs.some(checkIsRunActive) === true)
-        : false,
-    })),
+  const queryClient = useQueryClient();
+  return useSuspenseQueries({
+    queries: routines.map(routine =>
+      queryOptions({
+        queryKey: [...RUNS_QUERY_KEY, { routine }, 'first-page'],
+        queryFn: ({ queryKey }) =>
+          getFirstRunsOrError(routine, () => queryClient.getQueryData<RoutinesRunsQuery>(queryKey)),
+        refetchInterval: isPolling
+          ? query => getPollInterval(query.state.data?.runs.some(checkIsRunActive) === true)
+          : false,
+      }),
+    ),
     combine: results => ({
-      runs: results.flatMap(({ data }) => data?.runs ?? []),
-      error: results.find(({ error }) => error !== null)?.error ?? null,
-      isPending: results.some(({ isPending }) => isPending),
+      runs: results.flatMap(({ data }) => data.runs),
+      error: results.find(({ data }) => data.error !== null)?.data.error ?? null,
     }),
   });
 }
 
-interface RoutineQueryOptions extends PollingOptions {
-  isEnabled?: boolean;
-}
-
-export function useRoutine(
-  name: RoutineName,
-  { isPolling = false, isEnabled = true }: RoutineQueryOptions = {},
-) {
-  return useQuery({
+export function useRoutine(name: RoutineName, { isPolling = false }: PollingOptions = {}) {
+  return useSuspenseQuery({
     queryKey: [...ROUTINES_QUERY_KEY, name],
     queryFn: () => getRoutine(api, name),
     refetchInterval: isPolling
       ? query => getPollInterval(query.state.data?.running === true)
       : false,
-    enabled: isEnabled,
   });
 }
 

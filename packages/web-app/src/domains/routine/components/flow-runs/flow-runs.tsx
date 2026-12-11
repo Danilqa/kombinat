@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Button, Card, ErrorState, LoadingState } from 'design-system';
+import { Button, Card, ErrorState } from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
 import { checkIsSameRun, formatRunKey } from 'domains/run/run-key';
 import { orderFlowRunsByDecision } from 'domains/routine/flow-runs';
@@ -81,13 +81,12 @@ interface FlowRunsProps {
   flow: Flow<RoutineSummary>;
   flowRuns: FlowRun[];
   error: Error | null;
-  isPending: boolean;
   currentId?: RunKey | null;
 }
 
-export function FlowRuns({ flow, flowRuns, error, isPending, currentId = null }: FlowRunsProps) {
+export function FlowRuns({ flow, flowRuns, error, currentId = null }: FlowRunsProps) {
   const titleId = useId();
-  const hasRuns = !isPending && error === null;
+  const hasRuns = error === null;
   return (
     <Card.Root>
       <HStack align="baseline" justify="between" gap="4" className="px-4 pt-4 pb-1.5">
@@ -105,7 +104,6 @@ export function FlowRuns({ flow, flowRuns, error, isPending, currentId = null }:
           <ErrorState message={error.message} />
         </Box>
       )}
-      {error === null && isPending && <LoadingState />}
       {hasRuns && (
         <FlowRunsList flow={flow} flowRuns={flowRuns} currentId={currentId} titleId={titleId} />
       )}

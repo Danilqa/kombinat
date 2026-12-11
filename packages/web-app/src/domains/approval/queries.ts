@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
 
 import type { ApprovalId } from 'domains/approval/ids';
 import { checkIsOpenApproval, checkNeedsDecision } from 'domains/approval/labels';
@@ -16,14 +22,22 @@ function checkIsMoving(approval: Approval): boolean {
   return checkIsOpenApproval(approval) && !checkNeedsDecision(approval);
 }
 
-export function useApprovals({ isPolling = false }: PollingOptions = {}) {
-  return useQuery({
+function toApprovalsQuery({ isPolling = false }: PollingOptions) {
+  return queryOptions({
     queryKey: APPROVALS_QUERY_KEY,
     queryFn: () => getApprovals(api),
     refetchInterval: isPolling
       ? query => getPollInterval(query.state.data?.some(checkIsMoving) === true)
       : false,
   });
+}
+
+export function useApprovals(options: PollingOptions = {}) {
+  return useQuery(toApprovalsQuery(options));
+}
+
+export function useSuspenseApprovals(options: PollingOptions = {}) {
+  return useSuspenseQuery(toApprovalsQuery(options));
 }
 
 interface ApprovalDecisionVariables {

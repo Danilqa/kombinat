@@ -368,3 +368,20 @@ test('shows the error of a decision the daemon refuses', async ({ page, kombinat
   const steps = page.getByRole('list', { name: 'Steps of this flow run' });
   await expect(steps.getByText('Declined', { exact: true })).toBeVisible();
 });
+
+test('a flow run still offers its decision when the runs of one of its steps do not load', async ({
+  page,
+  kombinat,
+}) => {
+  addProductFlow(kombinat);
+  const reviewed = kombinat.addRun({ routine: 'product-discovery', resultText: RESULT });
+  kombinat.addApproval({ nextRoutine: 'product-engineer', reviewedRun: reviewed });
+  await page.route('**/api/runs?routine=tech-lead*', route =>
+    route.fulfill({ status: 500, json: { error: 'The runs of tech-lead broke' } }),
+  );
+
+  await page.goto(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
+
+  await expect(page.getByRole('list', { name: 'Steps of this flow run' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Approve/ })).toBeVisible();
+});

@@ -1,15 +1,9 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import {
-  EmptyState,
-  ErrorState,
-  Icon,
-  LoadingState,
-  PageHeader,
-  useScrollSpy,
-} from 'design-system';
+import { EmptyState, ErrorState, Icon, PageHeader, useScrollSpy } from 'design-system';
 import { Box, Text } from 'design-system/primitives';
 import { DocumentTitle } from 'web-app/layout';
+import { QueryErrorBoundary } from 'web-app/query-boundary';
 import { RELEASES_URL } from '../constants';
 import { useChangelog } from '../domains/release/queries';
 import { RELEASE_NOTES_SELECTOR, ReleaseEntry, ReleaseRail } from '../domains/release/components';
@@ -17,16 +11,15 @@ import { RELEASE_NOTES_SELECTOR, ReleaseEntry, ReleaseRail } from '../domains/re
 // Each release renders its markdown, so a long history opens a page at a time to stay quick on phones.
 const PAGE_SIZE = 10;
 
-export function ChangelogPage() {
+function ChangelogReleases() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const lastReleaseRef = useRef<HTMLLIElement>(null);
-  const { data, isError, isPending } = useChangelog();
+  const { data } = useChangelog();
   const { currentIndex, scrollToSection, containerRef, anchorRef } = useScrollSpy({
     sectionSelector: RELEASE_NOTES_SELECTOR,
   });
-  const hasOlderReleases = data !== undefined && data.length > visibleCount;
+  const hasOlderReleases = data.length > visibleCount;
 
-  // A new observer reports at once, so a page shorter than the screen keeps filling it.
   useEffect(() => {
     const lastRelease = lastReleaseRef.current;
     if (!hasOlderReleases || lastRelease === null) return;
@@ -47,6 +40,33 @@ export function ChangelogPage() {
     scrollToSection(index);
   };
 
+  if (data.length === 0) return <EmptyState>No releases yet.</EmptyState>;
+  return (
+    <Box className="lg:grid lg:grid-cols-rail-main lg:gap-x-10">
+      <Box className="sticky top-below-page-header hidden h-reading-rail self-start lg:block">
+        <ReleaseRail
+          releases={data}
+          current={currentIndex}
+          anchorRef={anchorRef}
+          onSelect={showRelease}
+        />
+      </Box>
+      <Box as="ol" ref={containerRef} divider="faint">
+        {data.slice(0, visibleCount).map((release, index) => (
+          <Box
+            as="li"
+            key={release.version}
+            ref={index === visibleCount - 1 ? lastReleaseRef : undefined}
+          >
+            <ReleaseEntry release={release} isLatest={index === 0} />
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
+export function ChangelogPage() {
   return (
     <Box>
       <DocumentTitle title="Changelog" />
@@ -72,36 +92,13 @@ export function ChangelogPage() {
           </Text>
         }
       />
-      {isError && (
-        <ErrorState message="Can't load the changelog from GitHub. Reload the page or read the release notes there." />
-      )}
-      {isPending && <LoadingState />}
-      {data &&
-        (data.length === 0 ? (
-          <EmptyState>No releases yet.</EmptyState>
-        ) : (
-          <Box className="lg:grid lg:grid-cols-rail-main lg:gap-x-10">
-            <Box className="sticky top-below-page-header hidden h-reading-rail self-start lg:block">
-              <ReleaseRail
-                releases={data}
-                current={currentIndex}
-                anchorRef={anchorRef}
-                onSelect={showRelease}
-              />
-            </Box>
-            <Box as="ol" ref={containerRef} divider="faint">
-              {data.slice(0, visibleCount).map((release, index) => (
-                <Box
-                  as="li"
-                  key={release.version}
-                  ref={index === visibleCount - 1 ? lastReleaseRef : undefined}
-                >
-                  <ReleaseEntry release={release} isLatest={index === 0} />
-                </Box>
-              ))}
-            </Box>
-          </Box>
-        ))}
+      <QueryErrorBoundary
+        renderError={() => (
+          <ErrorState message="Can't load the changelog from GitHub. Reload the page or read the release notes there." />
+        )}
+      >
+        <ChangelogReleases />
+      </QueryErrorBoundary>
     </Box>
   );
 }

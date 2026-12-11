@@ -1,13 +1,10 @@
 import { ListOrdered } from 'lucide-react';
-import { useState } from 'react';
 import { match } from 'ts-pattern';
 
-import { Badge, Button, Icon, Popover, Spinner } from 'design-system';
-import { Box, HStack, Text } from 'design-system/primitives';
+import { Badge, Button, Icon, Popover } from 'design-system';
+import { Box, Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
-import { formatCount } from 'utils/number-format';
-import { WebhookQueueList } from '@web-app/domains/webhook/components';
-import { useRoutine } from '../../queries';
+import { WebhookQueue } from './webhook-queue';
 
 type WebhookQueueButtonLook = 'button' | 'chip';
 
@@ -26,13 +23,10 @@ interface WebhookQueueButtonProps {
 }
 
 export function WebhookQueueButton({ routine, count, look = 'button' }: WebhookQueueButtonProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const { data, error } = useRoutine(routine, { isEnabled: isOpen });
   if (count === 0) return null;
-  const shownCount = data?.queue.length ?? count;
 
   return (
-    <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
+    <Popover.Root>
       <Popover.Trigger asChild>
         {match(look)
           .with('button', () => (
@@ -66,23 +60,7 @@ export function WebhookQueueButton({ routine, count, look = 'button' }: WebhookQ
         className="w-96 max-w-screen-inset"
         onClick={event => event.stopPropagation()}
       >
-        <Box borderSide="bottom" border="default" className="px-3 py-2.5">
-          <Text as="div" weight="medium">
-            {formatCount(shownCount, 'webhook')} in queue
-          </Text>
-        </Box>
-        {error && (
-          <Text role="alert" as="p" tone="negative" className="px-3 py-2.5">
-            {error.message}
-          </Text>
-        )}
-        {data === undefined && error === null && (
-          <HStack as="p" tone="muted" align="center" gap="2" className="px-3 py-2.5">
-            <Spinner />
-            Loading…
-          </HStack>
-        )}
-        <WebhookQueueList queue={data?.queue ?? []} />
+        <WebhookQueue routine={routine} count={count} />
       </Popover.Content>
     </Popover.Root>
   );

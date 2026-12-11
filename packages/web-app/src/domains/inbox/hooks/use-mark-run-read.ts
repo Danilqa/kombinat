@@ -4,9 +4,9 @@ import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
 import { useMarkRunsRead } from '../queries';
 
-export function useMarkRunRead(run: RunRecord | undefined) {
+export function useMarkRunRead(run: RunRecord) {
   const { mutate: markRunsRead } = useMarkRunsRead();
-  const finishedRun = run === undefined || checkIsRunActive(run) ? null : run;
+  const finishedRun = checkIsRunActive(run) ? null : run;
   const routine = finishedRun?.routine ?? null;
   const id = finishedRun?.id ?? null;
   useEffect(() => {

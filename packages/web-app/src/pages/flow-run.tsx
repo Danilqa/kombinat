@@ -1,21 +1,23 @@
+import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
-import { ErrorState, LoadingState, PageHeader, RelativeTime } from 'design-system';
+import { ErrorState, PageHeader, RelativeTime } from 'design-system';
 import { Box, Grid, HStack, Text } from 'design-system/primitives';
 import type { Approval } from 'domains/approval/types';
 import { getFlowRunTitle } from 'domains/routine/flow-run-state';
 import { findFlowRun } from 'domains/routine/flow-runs';
 import { findFlow, listFlows } from 'domains/routine/flows';
-import { routineNameSchema } from 'domains/routine/ids';
+import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import type { Flow, FlowRun, RoutineSummary } from 'domains/routine/types';
 import { runIdSchema } from 'domains/run/ids';
 import type { RunKey } from 'domains/run/types';
-import { useApprovals } from '@web-app/domains/approval/queries';
+import { useSuspenseApprovals } from '@web-app/domains/approval/queries';
 import { FlowRunProcess, FlowRunStateBadge, FlowRuns } from '@web-app/domains/routine/components';
 import { useFlowRuns } from '@web-app/domains/routine/hooks';
 import { useFlowRunRuns } from '@web-app/domains/run/queries';
 import { useRoutines } from '@web-app/domains/routine/queries';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { FLOWS_PATH, getFlowPath } from '@web-app/paths';
+import { QueryErrorBoundary } from '@web-app/query-boundary';
 
 interface FlowRunHeaderProps {
   flowRun: FlowRun | undefined;
@@ -41,33 +43,52 @@ function FlowRunHeader({ flowRun, id }: FlowRunHeaderProps) {
   );
 }
 
-interface FlowRunViewProps {
+interface FlowRunLayoutProps {
+  id: RunKey;
+  flowRun?: FlowRun | undefined;
+  process: ReactNode;
+  runs: ReactNode;
+}
+
+function FlowRunLayout({ id, flowRun, process, runs }: FlowRunLayoutProps) {
+  return (
+    <>
+      <FlowRunHeader flowRun={flowRun} id={id} />
+      <Grid gap="6" align="start" className="lg:grid-cols-12">
+        <Box className="min-w-0 lg:col-span-7">{process}</Box>
+        <Box className="relative min-w-0 lg:sticky lg:top-below-page-header-gap lg:col-span-5 lg:max-h-below-page-header lg:overflow-y-auto">
+          {runs}
+        </Box>
+      </Grid>
+    </>
+  );
+}
+
+interface LoadedFlowRunProps {
   flow: Flow<RoutineSummary>;
   approvals: Approval[];
   id: RunKey;
   hasPageError: boolean;
 }
 
-function FlowRunView({ flow, approvals, id, hasPageError }: FlowRunViewProps) {
+function LoadedFlowRun({ flow, approvals, id, hasPageError }: LoadedFlowRunProps) {
   const flowRunRuns = useFlowRunRuns(id, { isPolling: true });
   const flowRunsQuery = useFlowRuns(flow, approvals, {
     isPolling: true,
-    extraRuns: flowRunRuns.data ?? [],
+    extraRuns: flowRunRuns.data,
   });
-  const { flowRuns } = flowRunsQuery;
   const runsError = flowRunsQuery.error ?? flowRunRuns.error;
   const error = hasPageError ? null : runsError;
-  const isPending = flowRunsQuery.isPending || flowRunRuns.isPending;
   const flowRun = findFlowRun(flowRunsQuery.allFlowRuns, id);
   return (
-    <>
-      <FlowRunHeader flowRun={flowRun} id={id} />
-      <Grid gap="6" align="start" className="lg:grid-cols-12">
-        <Box className="min-w-0 lg:col-span-7">
+    <FlowRunLayout
+      id={id}
+      flowRun={flowRun}
+      process={
+        <>
           {error && flowRun === undefined && <ErrorState message={error.message} />}
-          {isPending && <LoadingState />}
           {flowRun && <FlowRunProcess flow={flow} flowRun={flowRun} />}
-          {!isPending && !hasPageError && runsError === null && flowRun === undefined && (
+          {!hasPageError && runsError === null && flowRun === undefined && (
             <>
               <ErrorState message="Flow run not found" />
               <Text asChild tone="fg" hasHoverUnderline>
@@ -75,17 +96,50 @@ function FlowRunView({ flow, approvals, id, hasPageError }: FlowRunViewProps) {
               </Text>
             </>
           )}
-        </Box>
-        <Box className="relative min-w-0 lg:sticky lg:top-below-page-header-gap lg:col-span-5 lg:max-h-below-page-header lg:overflow-y-auto">
-          <FlowRuns
-            flow={flow}
-            flowRuns={flowRuns}
-            error={error}
-            isPending={isPending}
-            currentId={id}
-          />
-        </Box>
-      </Grid>
+        </>
+      }
+      runs={<FlowRuns flow={flow} flowRuns={flowRunsQuery.flowRuns} error={error} currentId={id} />}
+    />
+  );
+}
+
+interface FlowRunViewProps extends LoadedFlowRunProps {}
+
+function FlowRunView(props: FlowRunViewProps) {
+  const { flow, id } = props;
+  return (
+    <QueryErrorBoundary
+      renderError={error => (
+        <FlowRunLayout
+          id={id}
+          process={<ErrorState message={error.message} />}
+          runs={<FlowRuns flow={flow} flowRuns={[]} error={error} currentId={id} />}
+        />
+      )}
+    >
+      <LoadedFlowRun {...props} />
+    </QueryErrorBoundary>
+  );
+}
+
+interface FlowRunContentProps {
+  name: RoutineName;
+  id: RunKey;
+}
+
+function FlowRunContent({ name, id }: FlowRunContentProps) {
+  const routines = useRoutines({ isPolling: true });
+  const approvals = useSuspenseApprovals({ isPolling: true });
+  const error = routines.error ?? approvals.error;
+  const flow = findFlow(listFlows(routines.data), name);
+  return (
+    <>
+      {error && <ErrorState message={error.message} />}
+      {flow === undefined ? (
+        <ErrorState message={`Unknown flow ${name}`} />
+      ) : (
+        <FlowRunView flow={flow} approvals={approvals.data} id={id} hasPageError={error !== null} />
+      )}
     </>
   );
 }
@@ -97,10 +151,6 @@ export function FlowRunPage() {
     routine: routineNameSchema.parse(params.routine ?? ''),
     id: runIdSchema.parse(params.id ?? ''),
   };
-  const routines = useRoutines({ isPolling: true });
-  const approvals = useApprovals({ isPolling: true });
-  const error = routines.error ?? approvals.error;
-  const flow = routines.data === undefined ? undefined : findFlow(listFlows(routines.data), name);
 
   return (
     <Box>
@@ -111,12 +161,9 @@ export function FlowRunPage() {
           { label: name, to: getFlowPath(name) },
         ]}
       />
-      {error && <ErrorState message={error.message} />}
-      {(routines.isPending || approvals.isPending) && <LoadingState />}
-      {routines.data && flow === undefined && <ErrorState message={`Unknown flow ${name}`} />}
-      {flow && approvals.data && (
-        <FlowRunView flow={flow} approvals={approvals.data} id={id} hasPageError={error !== null} />
-      )}
+      <QueryErrorBoundary>
+        <FlowRunContent name={name} id={id} />
+      </QueryErrorBoundary>
     </Box>
   );
 }

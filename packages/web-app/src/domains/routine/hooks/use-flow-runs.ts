@@ -16,7 +16,6 @@ interface FlowRunsQuery {
   allFlowRuns: FlowRun[];
   hasLoadedRuns: boolean;
   error: Error | null;
-  isPending: boolean;
 }
 
 function toUniqueRuns(runs: RunRecord[]): RunRecord[] {
@@ -28,7 +27,7 @@ export function useFlowRuns(
   approvals: Approval[],
   { extraRuns = [], ...options }: FlowRunsOptions = {},
 ): FlowRunsQuery {
-  const { runs, error, isPending } = useRoutinesRuns(
+  const { runs, error } = useRoutinesRuns(
     flow.steps.flat().map(({ name }) => name),
     options,
   );
@@ -39,6 +38,5 @@ export function useFlowRuns(
     allFlowRuns: listAllFlowRuns(flow, allRuns, approvals),
     hasLoadedRuns: runs.length > 0,
     error,
-    isPending,
   };
 }

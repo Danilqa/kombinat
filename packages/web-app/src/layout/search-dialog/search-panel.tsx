@@ -1,21 +1,87 @@
 import { Search } from 'lucide-react';
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Badge, Command, Kbd, useDebouncedValue } from 'design-system';
-import { Text, HStack } from 'design-system/primitives';
-import { checkRoutineMatchesSearch } from 'domains/routine/search';
-import { checkMatchesSearch } from 'utils/search';
-import { RoutineCommandItem, RunNowCommandItem } from '@web-app/domains/routine/components';
+import { HStack } from 'design-system/primitives';
+import type { RoutineSummary } from 'domains/routine/types';
 import { useRoutines } from '@web-app/domains/routine/queries';
 import { useRunsSearch } from '@web-app/domains/run/queries';
-import { getRoutinePath, getRunPath } from '@web-app/paths';
-import { navItems } from '../nav-items';
-import { toPageValue, toRoutineValue, toRunNowValue, toRunValue } from './command-values';
-import { RunsGroup } from './runs-group';
+import { QueryBoundary } from '@web-app/query-boundary';
+import { SearchResults, type SearchResultsBase } from './search-results';
 
 const RUNS_SEARCH_DELAY_MS = 150;
-const RECENT_RUNS_COUNT = 5;
-const FOUND_RUNS_COUNT = 20;
+
+interface RunSearchResultsProps extends SearchResultsBase {
+  routines: RoutineSummary[];
+  routinesError: Error | null;
+  runsSearch: string;
+}
+
+function RunSearchResults({ routines, routinesError, runsSearch, ...base }: RunSearchResultsProps) {
+  const runs = useRunsSearch(runsSearch);
+  return (
+    <SearchResults
+      {...base}
+      routines={routines}
+      runs={runs.data.runs}
+      runsSearch={runsSearch}
+      isLoadingRuns={runs.isFetching || runsSearch !== base.search}
+      error={routinesError ?? runs.error}
+    />
+  );
+}
+
+interface RoutineSearchResultsProps extends SearchResultsBase {
+  runsSearch: string;
+}
+
+function RoutineSearchResults({ runsSearch, ...base }: RoutineSearchResultsProps) {
+  const routines = useRoutines();
+  const deferredRunsSearch = useDeferredValue<string | null>(runsSearch, null);
+  return (
+    <QueryBoundary
+      fallback={
+        <SearchResults
+          {...base}
+          routines={routines.data}
+          runs={[]}
+          runsSearch={runsSearch}
+          isLoadingRuns
+          error={routines.error}
+        />
+      }
+      renderError={error => (
+        <SearchResults
+          {...base}
+          routines={routines.data}
+          runs={[]}
+          runsSearch={runsSearch}
+          isLoadingRuns={false}
+          error={routines.error ?? error}
+        />
+      )}
+      resetKeys={[runsSearch]}
+    >
+      {deferredRunsSearch === null ? (
+        <SearchResults
+          {...base}
+          routines={routines.data}
+          runs={[]}
+          runsSearch={runsSearch}
+          isLoadingRuns
+          error={routines.error}
+        />
+      ) : (
+        <RunSearchResults
+          {...base}
+          routines={routines.data}
+          routinesError={routines.error}
+          runsSearch={deferredRunsSearch}
+        />
+      )}
+    </QueryBoundary>
+  );
+}
 
 interface SearchPanelProps {
   onClose: () => void;
@@ -24,43 +90,23 @@ interface SearchPanelProps {
 export function SearchPanel({ onClose }: SearchPanelProps) {
   const [search, setSearch] = useState('');
   const [highlighted, setHighlighted] = useState('');
-  const [highlightedFirst, setHighlightedFirst] = useState('');
   const [startError, setStartError] = useState<Error | null>(null);
   const navigate = useNavigate();
   const trimmedSearch = search.trim();
   const runsSearch = useDebouncedValue(trimmedSearch, RUNS_SEARCH_DELAY_MS);
-  const routines = useRoutines();
-  const runs = useRunsSearch(runsSearch);
 
   function openPage(path: string) {
     onClose();
     void navigate(path);
   }
 
-  const isSearching = trimmedSearch !== '';
-  const isLoadingRuns = runs.isFetching || runsSearch !== trimmedSearch;
-  const allRoutines = routines.data ?? [];
-  const foundRoutines = allRoutines.filter(routine =>
-    checkRoutineMatchesSearch(routine, trimmedSearch),
-  );
-  const runNowRoutines = isSearching
-    ? allRoutines.filter(routine => checkMatchesSearch(trimmedSearch, ['Run now', routine.name]))
-    : [];
-  const foundRuns =
-    runs.data?.runs.slice(0, isSearching ? FOUND_RUNS_COUNT : RECENT_RUNS_COUNT) ?? [];
-  const pages = navItems.filter(item => checkMatchesSearch(trimmedSearch, [item.label]));
-  const error = routines.error ?? runs.error ?? startError;
-  const routineAndRunValues = isSearching
-    ? [...foundRoutines.map(toRoutineValue), ...foundRuns.map(toRunValue)]
-    : [...foundRuns.map(toRunValue), ...foundRoutines.map(toRoutineValue)];
-  const firstValue =
-    [...routineAndRunValues, ...runNowRoutines.map(toRunNowValue), ...pages.map(toPageValue)][0] ??
-    '';
-  // Runs load after routines, so the first result can change after cmdk has highlighted one.
-  if (firstValue !== highlightedFirst) {
-    setHighlightedFirst(firstValue);
-    setHighlighted(firstValue);
-  }
+  const base: SearchResultsBase = {
+    search: trimmedSearch,
+    startError,
+    onOpen: openPage,
+    onStartError: setStartError,
+    onFirstValueChange: setHighlighted,
+  };
   return (
     <Command.Root
       label="Search"
@@ -90,73 +136,30 @@ export function SearchPanel({ onClose }: SearchPanelProps) {
         onValueChange={setSearch}
         placeholder="Search routines, runs and pages"
       />
-      {error && (
-        <Text role="alert" as="p" variant="body" tone="negative" className="m-1.5 px-2.5 py-2">
-          {error.message}
-        </Text>
-      )}
-      {isLoadingRuns ? (
-        foundRuns.length === 0 && <Command.Loading>Searching runs…</Command.Loading>
-      ) : (
-        <Command.Empty>No results for “{trimmedSearch}”</Command.Empty>
-      )}
-      <Command.List>
-        {!isSearching && (
-          <RunsGroup
-            runs={foundRuns}
-            heading="Recent runs"
-            search={runsSearch}
-            onOpen={run => openPage(getRunPath(run.routine, run.id))}
+      <QueryBoundary
+        fallback={
+          <SearchResults
+            {...base}
+            routines={[]}
+            runs={[]}
+            runsSearch={runsSearch}
+            isLoadingRuns
+            error={null}
+          />
+        }
+        renderError={error => (
+          <SearchResults
+            {...base}
+            routines={[]}
+            runs={[]}
+            runsSearch={runsSearch}
+            isLoadingRuns={false}
+            error={error}
           />
         )}
-        {foundRoutines.length > 0 && (
-          <Command.Group heading="Routines">
-            {foundRoutines.map(routine => (
-              <RoutineCommandItem
-                key={routine.name}
-                routine={routine}
-                value={toRoutineValue(routine)}
-                onSelect={() => openPage(getRoutinePath(routine.name))}
-              />
-            ))}
-          </Command.Group>
-        )}
-        {isSearching && (
-          <RunsGroup
-            runs={foundRuns}
-            heading="Runs"
-            search={runsSearch}
-            onOpen={run => openPage(getRunPath(run.routine, run.id))}
-          />
-        )}
-        {runNowRoutines.length > 0 && (
-          <Command.Group heading="Actions">
-            {runNowRoutines.map(routine => (
-              <RunNowCommandItem
-                key={routine.name}
-                routine={routine}
-                value={toRunNowValue(routine)}
-                onStarted={() => openPage(getRoutinePath(routine.name))}
-                onStartError={setStartError}
-              />
-            ))}
-          </Command.Group>
-        )}
-        {pages.length > 0 && (
-          <Command.Group heading="Pages">
-            {pages.map(item => (
-              <Command.Item
-                key={item.to}
-                value={toPageValue(item)}
-                onSelect={() => openPage(item.to)}
-              >
-                <item.icon aria-hidden="true" />
-                <Text tone="fg">{item.label}</Text>
-              </Command.Item>
-            ))}
-          </Command.Group>
-        )}
-      </Command.List>
+      >
+        <RoutineSearchResults {...base} runsSearch={runsSearch} />
+      </QueryBoundary>
     </Command.Root>
   );
 }
