@@ -4,9 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { routineNameSchema } from 'domains/routine/ids';
+import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import { runIdSchema } from 'domains/run/ids';
-import type { RunRecord } from 'domains/run/types';
+import type { QueuedRun, RunRecord, RunTrigger } from 'domains/run/types';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kombinat-test-'));
 const routinesDir = path.join(tmp, 'routines');
@@ -28,9 +28,10 @@ const { readOneTimeRuns, readSchedulerState, writeOneTimeRuns, writeSchedulerSta
   await import('./storage');
 const { listRuns, writeRunRecord } = await import('../run/storage');
 const { checkIsRunning, startDetachedRun } = await import('../run/launcher');
-const { countQueuedWebhooks, enqueueWebhook } = await import('../webhook/queue');
-const { makeWebhook } = await import('../webhook/mocks');
-const { readQueuedRuns, writeQueuedRuns } = await import('../run/queued-runs');
+const { makeQueuedWebhook } = await import('../webhook/mocks');
+const { listRoutineQueuedRuns, queueRuns, readQueuedRuns, writeQueuedRuns } =
+  await import('../run/queued-runs');
+const { writePayload } = await import('../run/payload');
 const { writePlanUsage } = await import('../agent/storage');
 const { makeRunRecord } = await import('domains/run/mocks');
 const { accountNameSchema, sessionIdSchema } = await import('domains/agent/ids');
@@ -43,6 +44,19 @@ function readLog(file: string): unknown[] {
     .filter(Boolean)
     .map((line): unknown => JSON.parse(line));
 }
+
+function queueWebhook(
+  routine: RoutineName,
+  id: string,
+  payload: string,
+  conversation: string | null = null,
+  trigger: RunTrigger = 'webhook',
+): void {
+  if (payload !== '') writePayload(routine, runIdSchema.parse(id), payload);
+  queueRuns([makeQueuedWebhook(routine, id, conversation, trigger)]);
+}
+
+const countQueued = (routine: RoutineName) => listRoutineQueuedRuns(routine).length;
 
 function writeRoutine(name: string, frontmatter: string): void {
   fs.writeFileSync(
@@ -67,7 +81,7 @@ test('disabled routines are skipped with a reason', () => {
   assert.equal(skips.at(-1)?.scheduledFor, new Date('2026-09-30T10:01:00').toISOString());
 });
 
-test('a routine that is still running is skipped and not started twice', () => {
+test('a routine that is still running is not started twice, and its time waits in the queue', () => {
   writeRoutine('every-minute', 'schedule: "* * * * *"');
   writeRunRecord({
     id: runIdSchema.parse('r1'),
@@ -104,11 +118,22 @@ test('a routine that is still running is skipped and not started twice', () => {
   });
   const result = tick(new Date('2026-09-30T10:02:30'));
   assert.deepEqual(result.started, []);
-  assert.deepEqual(result.skipped, ['every-minute (already running)']);
-  assert.equal(
-    readSchedulerState()?.routines[everyMinute]?.skips.at(-1)?.reason,
-    'already_running',
+  assert.deepEqual(result.skipped, []);
+  assert.deepEqual(
+    readQueuedRuns().map(({ routine, trigger, scheduledFor }) => ({
+      routine,
+      trigger,
+      scheduledFor,
+    })),
+    [
+      {
+        routine: everyMinute,
+        trigger: 'schedule',
+        scheduledFor: new Date('2026-09-30T10:02:00').toISOString(),
+      },
+    ],
   );
+  writeQueuedRuns([]);
 });
 
 test('runs past their usage limit reset continue, oldest first, only into slots that no run takes', () => {
@@ -248,7 +273,9 @@ test('a run that waits for a usage limit keeps its routine busy but takes no slo
 
   const result = tick(new Date('2026-09-30T10:03:30'));
   assert.deepEqual(result.started, ['free']);
-  for (const name of waitingNames) assert.ok(result.skipped.includes(`${name} (already running)`));
+  const queuedNames = readQueuedRuns().map(({ routine }) => routine);
+  for (const name of waitingNames) assert.ok(queuedNames.includes(routineNameSchema.parse(name)));
+  writeQueuedRuns([]);
   for (const name of [...waitingNames, 'free']) fs.rmSync(path.join(routinesDir, `${name}.md`));
 });
 
@@ -337,8 +364,8 @@ test('after a sleep, the due one-time runs of a routine run once, within the cat
 
 test('queued webhooks start one at a time once their routine is idle', () => {
   writeRoutine('triage', 'webhook: true\nagent: command\ncommand: "true"');
-  enqueueWebhook(triage, makeWebhook('20261109T120000Z-aaaa', '{"n":1}'));
-  enqueueWebhook(triage, makeWebhook('20261109T120000Z-bbbb', '{"n":2}'));
+  queueWebhook(triage, '20261109T120000Z-aaaa', '{"n":1}');
+  queueWebhook(triage, '20261109T120000Z-bbbb', '{"n":2}');
   const running = makeRunRecord({
     id: runIdSchema.parse('r2'),
     routine: triage,
@@ -347,20 +374,21 @@ test('queued webhooks start one at a time once their routine is idle', () => {
   });
   writeRunRecord(running);
   assert.deepEqual(tick(new Date('2026-10-02T10:01:00')).started, []);
-  assert.equal(countQueuedWebhooks(triage), 2);
+  assert.equal(countQueued(triage), 2);
 
   writeRunRecord({ ...running, status: 'succeeded' });
   assert.deepEqual(tick(new Date('2026-10-02T10:02:00')).started, ['triage']);
-  assert.equal(countQueuedWebhooks(triage), 1);
+  assert.equal(countQueued(triage), 1);
   assert.deepEqual(tick(new Date('2026-10-02T10:03:00')).started, []);
-  assert.equal(countQueuedWebhooks(triage), 1);
+  assert.equal(countQueued(triage), 1);
 });
 
 test('a disabled routine keeps its queued webhooks', () => {
   writeRoutine('paused', 'webhook: true\nenabled: false\nagent: command\ncommand: "true"');
-  enqueueWebhook(paused, makeWebhook('20261109T120000Z-cccc', ''));
+  queueWebhook(paused, '20261109T120000Z-cccc', '');
   assert.deepEqual(tick(new Date('2026-10-02T10:04:00')).started, []);
-  assert.equal(countQueuedWebhooks(paused), 1);
+  assert.equal(countQueued(paused), 1);
+  writeQueuedRuns([]);
 });
 
 test('a queued webhook of a conversation continues the run that has it', () => {
@@ -382,10 +410,10 @@ test('a queued webhook of a conversation continues the run that has it', () => {
   const newer = makeChatRun('c2', '2026-10-02T09:30:00Z', 'issue-1');
   const other = makeChatRun('c3', '2026-10-02T09:45:00Z', 'issue-2');
   for (const run of [older, newer, other]) writeRunRecord(run);
-  enqueueWebhook(chat, makeWebhook('20261118T120000Z-aaaa', 'Fix the test too', 'issue-1'));
+  queueWebhook(chat, '20261118T120000Z-aaaa', 'Fix the test too', 'issue-1');
 
   assert.ok(tick(new Date('2026-10-02T10:05:00')).started.includes(chat));
-  assert.equal(countQueuedWebhooks(chat), 0);
+  assert.equal(countQueued(chat), 0);
   assert.deepEqual(readLog(newer.logFile)[0], {
     type: 'message',
     text: 'Fix the test too',
@@ -409,10 +437,10 @@ test('a queued webhook of a conversation whose run cannot continue starts a run 
     conversation: 'issue-1',
   });
   writeRunRecord(failed);
-  enqueueWebhook(fresh, makeWebhook('20261118T120000Z-bbbb', 'Fix the test', 'issue-1'));
+  queueWebhook(fresh, '20261118T120000Z-bbbb', 'Fix the test', 'issue-1');
 
   assert.ok(tick(new Date('2026-10-02T10:06:00')).started.includes(fresh));
-  assert.equal(countQueuedWebhooks(fresh), 0);
+  assert.equal(countQueued(fresh), 0);
   assert.deepEqual(readLog(failed.logFile), []);
   assert.equal(
     fs.readFileSync(path.join(runsDir, '20261118T120000Z-bbbb.payload'), 'utf8'),
@@ -484,15 +512,21 @@ test('a check that finds work, or fails, starts the run with the check first in 
   fs.rmSync(path.join(routinesDir, 'watcher.md'));
 });
 
-const makeQueuedRun = (routine: string, id: string, maxParallel: number) => ({
+const makeQueuedRun = (
+  routine: string,
+  id: string,
+  maxParallel: number,
+  trigger: RunTrigger = 'manual',
+): QueuedRun => ({
   routine: routineNameSchema.parse(routine),
   id: runIdSchema.parse(id),
-  trigger: 'manual' as const,
+  trigger,
   scheduledFor: null,
   maxParallel,
   queuedAt: '2026-10-02T10:10:00Z',
   startedAfter: null,
   flowRun: null,
+  conversation: null,
 });
 
 test('a scheduled time of a routine with runs starts the runs it allows at once and queues the rest', async () => {
@@ -564,7 +598,7 @@ test('a queued run starts once its routine has fewer runs at work than its start
   writeQueuedRuns([]);
 });
 
-test('a scheduled time of a routine with queued runs is skipped, as the routine is still running', async () => {
+test('a scheduled time is skipped while an earlier time of its routine waits in the queue', async () => {
   writeRoutine('drain', 'schedule: "13 10 * * *"\nagent: command\ncommand: "true"');
   const drain = routineNameSchema.parse('drain');
   await waitUntilIdle();
@@ -576,16 +610,71 @@ test('a scheduled time of a routine with queued runs is skipped, as the routine 
       pid: process.pid,
     }),
   );
-  writeQueuedRuns([makeQueuedRun('drain', '20261002T101000Z-dr03', 1)]);
+  writeQueuedRuns([makeQueuedRun('drain', '20261002T101000Z-dr03', 1, 'schedule')]);
 
   const result = tick(new Date('2026-10-02T10:13:30'));
   assert.deepEqual(result.started, []);
   assert.ok(result.skipped.includes('drain (already running)'));
+  assert.equal(countQueued(drain), 1);
   writeRunRecord(
     makeRunRecord({ id: runIdSchema.parse('d1'), routine: drain, status: 'succeeded' }),
   );
   writeQueuedRuns([]);
   fs.rmSync(path.join(routinesDir, 'drain.md'));
+});
+
+test('a scheduled time that comes while its routine runs starts its runs once the routine is free', async () => {
+  writeRoutine(
+    'busy-time',
+    'schedule: "14 10 * * *"\nagent: command\ncommand: "true"\nruns: 2\nmaxParallel: 2',
+  );
+  const busyTime = routineNameSchema.parse('busy-time');
+  await waitUntilIdle();
+  const working = makeRunRecord({
+    id: runIdSchema.parse('bt0'),
+    routine: busyTime,
+    status: 'running',
+    pid: process.pid,
+  });
+  writeRunRecord(working);
+
+  assert.deepEqual(tick(new Date('2026-10-02T10:14:30')).started, []);
+  assert.deepEqual(
+    readQueuedRuns().map(({ trigger, maxParallel }) => [trigger, maxParallel]),
+    [
+      ['schedule', 1],
+      ['schedule', 2],
+    ],
+  );
+  writeRunRecord({ ...working, status: 'succeeded' });
+  assert.deepEqual(tick(new Date('2026-10-02T10:15:30')).started, [busyTime, busyTime]);
+  assert.deepEqual(readQueuedRuns(), []);
+  fs.rmSync(path.join(routinesDir, 'busy-time.md'));
+});
+
+test('a queued run that cannot start holds back the later runs of its routine', async () => {
+  writeRoutine('ordered', 'webhook: true\nagent: command\ncommand: "true"');
+  const ordered = routineNameSchema.parse('ordered');
+  await waitUntilIdle();
+  const working = makeRunRecord({
+    id: runIdSchema.parse('o0'),
+    routine: ordered,
+    status: 'running',
+    pid: process.pid,
+  });
+  writeRunRecord(working);
+  queueWebhook(ordered, '20261002T101600Z-or01', '{"n":1}');
+  queueRuns([makeQueuedRun('ordered', '20261002T101600Z-or02', 2)]);
+
+  assert.deepEqual(tick(new Date('2026-10-02T10:16:30')).started, []);
+  writeRunRecord({ ...working, status: 'succeeded' });
+  assert.deepEqual(tick(new Date('2026-10-02T10:16:40')).started, [ordered]);
+  assert.deepEqual(
+    readQueuedRuns().map(({ id }) => id),
+    ['20261002T101600Z-or02'],
+  );
+  writeQueuedRuns([]);
+  fs.rmSync(path.join(routinesDir, 'ordered.md'));
 });
 
 test('queued Claude runs wait while the plan is at a usage limit and start after its reset', async () => {
@@ -817,12 +906,12 @@ test('a routine with a poll is polled each time its minutes have passed, unless 
 test('the queue of a routine that only polls starts its items, as that of a webhook does', async () => {
   writeRoutine('polled-queue', 'poll: "true"\nagent: command\ncommand: "true"');
   const polledQueue = routineNameSchema.parse('polled-queue');
-  enqueueWebhook(polledQueue, makeWebhook('20261204T040000Z-aaaa', '{"n":1}'));
+  queueWebhook(polledQueue, '20261204T040000Z-aaaa', '{"n":1}');
   await waitUntilIdle();
   const result = tick(new Date('2026-10-04T04:03:30'));
   await Promise.all(result.polls);
   assert.ok(result.started.includes(polledQueue));
-  assert.equal(countQueuedWebhooks(polledQueue), 0);
+  assert.equal(countQueued(polledQueue), 0);
 });
 
 test('a new item of a poll starts a run with the trigger poll, and the item follows the prompt', async () => {
@@ -872,7 +961,7 @@ test('a queued item of a poll continues the run of its conversation as a message
     conversation: 'pr-7',
   });
   writeRunRecord(earlier);
-  enqueueWebhook(polledChat, makeWebhook('20261204T041300Z-aaaa', 'A new comment', 'pr-7', 'poll'));
+  queueWebhook(polledChat, '20261204T041300Z-aaaa', 'A new comment', 'pr-7', 'poll');
   await waitUntilIdle();
   const result = tick(new Date('2026-10-04T04:13:30'));
   await Promise.all(result.polls);

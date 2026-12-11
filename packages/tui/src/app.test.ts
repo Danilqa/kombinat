@@ -71,7 +71,7 @@ function makeRoutine(name: string, overrides: Partial<RoutineSummary> = {}): Rou
     poll: null,
     pollMinutes: null,
     check: null,
-    queuedWebhooks: 0,
+    queueLength: 0,
     agent: 'claude',
     account: null,
     model: 'claude-opus-5-5',
@@ -179,7 +179,6 @@ interface FakeOptions {
   transcript?: Transcript;
   webhookCalls?: RoutineDetail['webhookCalls'];
   memoryNotes?: RoutineDetail['memoryNotes'];
-  queuedRuns?: RoutineDetail['queuedRuns'];
   chain?: RoutineDetail['chain'];
 }
 
@@ -201,9 +200,16 @@ function makeClient(overview: Overview, options: FakeOptions) {
         ...summary,
         prompt: '# Steps\n\n- look at the queue',
         skips: [],
-        queue: Array.from({ length: summary.queuedWebhooks }, (_, index) => ({
-          runId: runIdSchema.parse(`20261006T11${String(50 + index)}00Z-q${index}`),
+        queue: Array.from({ length: summary.queueLength }, (_, index) => ({
+          routine: summary.name,
+          id: runIdSchema.parse(`20261006T11${String(50 + index)}00Z-q${index}`),
+          trigger: 'webhook' as const,
+          scheduledFor: null,
+          maxParallel: 1,
           queuedAt: `2026-10-06T11:${String(50 + index)}:00Z`,
+          startedAfter: null,
+          flowRun: null,
+          conversation: null,
           bytes: 26,
           preview:
             ['{"alert":"api is slow"}\n', '', `{\n  "issue": "${'a long title '.repeat(40)}"\n}`][
@@ -215,7 +221,6 @@ function makeClient(overview: Overview, options: FakeOptions) {
           const [routine, at] = entry.split(' ');
           return routine === name && at !== undefined ? [{ routine: name, at }] : [];
         }),
-        queuedRuns: options.queuedRuns ?? [],
         memoryNotes: options.memoryNotes ?? null,
         chain: options.chain ?? [],
       };
@@ -722,10 +727,10 @@ test('the routine page and its runs show the tokens they used', async () => {
   assert.match(await press('enter'), /tokens {4}25\.9M/);
 });
 
-test('the routines list and the queue tab show the webhooks that wait', async () => {
+test('the routines list and the queue tab show the runs that wait', async () => {
   const overview = makeOverview();
   overview.routines = overview.routines.map(routine =>
-    routine.name === 'smoke-test' ? { ...routine, webhook: true, queuedWebhooks: 3 } : routine,
+    routine.name === 'smoke-test' ? { ...routine, webhook: true, queueLength: 3 } : routine,
   );
   const { app, screen, press } = await makeApp({ overview });
   assert.match(screen(), /smoke-test {2}3 in queue/);
@@ -733,11 +738,11 @@ test('the routines list and the queue tab show the webhooks that wait', async ()
   assert.match(screen(), /smoke-test {2}· 3 in queue/);
   const queueTab = await press(']', ']', ']');
   assert.match(queueTab, /Queue 3/);
-  assert.match(queueTab, /Next\s+10m ago\s+26 B\s+\{"alert":"api is slow"\}/);
-  assert.match(queueTab, /#2\s+9m ago\s+26 B\s+empty body/);
+  assert.match(queueTab, /Next\s+Webhook\s+10m ago\s+26 B\s+\{"alert":"api is slow"\}/);
+  assert.match(queueTab, /#2\s+Webhook\s+9m ago\s+26 B\s+empty body/);
   const longBody = queueTab.split('\n').filter(line => line.includes('a long title'));
   assert.equal(longBody.length, 3);
-  assert.match(longBody[0] ?? '', /#3\s+8m ago\s+26 B\s+\{ "issue": "a long title/);
+  assert.match(longBody[0] ?? '', /#3\s+Webhook\s+8m ago\s+26 B\s+\{ "issue": "a long title/);
   assert.match(longBody[2] ?? '', /…\s*$/);
   for (const [width, height] of [
     [60, 16],
@@ -751,23 +756,15 @@ test('the routines list and the queue tab show the webhooks that wait', async ()
 
 test('the routine page shows how many runs each start makes and the ones that wait', async () => {
   const overview = makeOverview();
-  overview.routines = overview.routines.map(routine => ({ ...routine, runs: 3, maxParallel: 2 }));
-  const queuedRun = (id: string) => ({
-    routine: routineNameSchema.parse('on-call-monitoring'),
-    id: runIdSchema.parse(id),
-    trigger: 'manual' as const,
-    scheduledFor: null,
+  overview.routines = overview.routines.map(routine => ({
+    ...routine,
+    runs: 3,
     maxParallel: 2,
-    queuedAt: '2026-10-06T11:58:00Z',
-    startedAfter: null,
-    flowRun: null,
-  });
-  const { app, press } = await makeApp({
-    overview,
-    queuedRuns: [queuedRun('20261006T115800Z-q001'), queuedRun('20261006T115800Z-q002')],
-  });
+    queueLength: 2,
+  }));
+  const { app, press } = await makeApp({ overview });
   const routineScreen = await press('enter');
-  assert.match(routineScreen, /· 2 runs queued/);
+  assert.match(routineScreen, /· 2 in queue/);
   assert.match(routineScreen, /runs\s+3 each time, 2 at once/);
   for (const line of app.render(60, 16)) assert.equal(lineWidth(line), 60);
 });
@@ -905,10 +902,10 @@ test('the memory tab shows the notes of a routine and the run that changed them'
   assert.match(tab, /Edit them in the dashboard or in \/state\/memory\/smoke-test\.md/);
 });
 
-test('routines without a webhook have no queue tab', async () => {
+test('a routine without a webhook has a queue tab too, for its scheduled times', async () => {
   const { press } = await makeApp();
   await press('enter');
-  assert.doesNotMatch(await press(']', ']', ']'), /Queue/);
+  assert.match(await press(']', ']', ']'), /Queue 0[\s\S]*Nothing in the queue\./);
 });
 
 test('asks for a bigger terminal when it is too small', async () => {

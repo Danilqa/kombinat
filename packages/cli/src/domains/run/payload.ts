@@ -34,6 +34,11 @@ export function writePayload(routine: RoutineName, runId: RunId, payload: string
   writeInput(routine, runId, 'payload', payload);
 }
 
+export function readPayload(routine: RoutineName, runId: RunId): string | null {
+  const file = getInputFile(routine, runId, 'payload');
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+}
+
 export function takePayload(routine: RoutineName, runId: RunId): string | null {
   return takeInput(routine, runId, 'payload');
 }

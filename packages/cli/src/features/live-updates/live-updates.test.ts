@@ -13,12 +13,9 @@ fs.mkdirSync(routinesDir);
 const { checkIsWatchedStateFile, trackSchedule } = await import('./live-updates');
 const { tick } = await import('../../domains/scheduler/tick');
 
-test('run records, queued webhooks, webhook calls, read runs, approvals, one-time runs and the scheduler state are changes clients see', () => {
+test('run records, queued runs, webhook calls, read runs, approvals, one-time runs and the scheduler state are changes clients see', () => {
   assert.equal(checkIsWatchedStateFile('runs/triage/20261006T115000Z-ab12.json'), true);
-  assert.equal(
-    checkIsWatchedStateFile('queue/triage/000001791000000-20261006T115000Z-ab12.payload'),
-    true,
-  );
+  assert.equal(checkIsWatchedStateFile('queued-runs.json'), true);
   assert.equal(checkIsWatchedStateFile('webhooks/triage/001791000000000.json'), true);
   assert.equal(checkIsWatchedStateFile('inbox.json'), true);
   assert.equal(checkIsWatchedStateFile('approvals.json'), true);

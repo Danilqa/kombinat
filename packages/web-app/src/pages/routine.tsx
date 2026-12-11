@@ -16,11 +16,10 @@ import {
   ChangePromptMenuItem,
   MemoryPanel,
   OneTimeRunsSection,
-  QueuedRunsSection,
   RoutineDetailList,
   RoutineHeader,
+  RoutineQueue,
   RunNowButton,
-  WebhookQueueButton,
 } from '@web-app/domains/routine/components';
 import { useRoutine } from '@web-app/domains/routine/queries';
 import { RunsList, RunsTotal, TokenUsageSection } from '@web-app/domains/run/components';
@@ -43,6 +42,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
   const hasWebhookOrPoll = checkHasWebhookOrPoll(routine);
   const [tab, setTab] = useTabSearchParam([
     'runs',
+    'queue',
     'prompt',
     ...(memory === null ? [] : ['memory' as const]),
     ...(hasWebhookOrPoll ? ['webhooks' as const] : []),
@@ -62,11 +62,17 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
       {routine.chain.length > 0 && <ChainSection routine={routine.name} chain={routine.chain} />}
       {routine.tokenUsage && <TokenUsageSection usage={routine.tokenUsage} />}
       <Tabs.Root value={tab} onValueChange={setTab} className="gap-4">
-        {/* Four tabs with long counts are wider than a phone, so the last one wraps. */}
+        {/* Five tabs with long counts are wider than a phone, so the last ones wrap. */}
         <Tabs.List className="flex-wrap">
           <Tabs.Trigger value="runs">
             Runs
             <RunsTotal routine={routine.name} look="count" />
+          </Tabs.Trigger>
+          <Tabs.Trigger value="queue">
+            Queue
+            <Text tone="secondary" isNumeric>
+              {routine.queue.length}
+            </Text>
           </Tabs.Trigger>
           <Tabs.Trigger value="prompt">Prompt</Tabs.Trigger>
           {memory !== null && <Tabs.Trigger value="memory">Memory</Tabs.Trigger>}
@@ -80,11 +86,6 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
           )}
         </Tabs.List>
         <Tabs.Content value="runs" className="space-y-10">
-          <QueuedRunsSection
-            routine={routine.name}
-            queuedRuns={routine.queuedRuns}
-            runNowRef={runNowRef}
-          />
           <OneTimeRunsSection
             routine={routine.name}
             oneTimeRuns={routine.oneTimeRuns}
@@ -92,6 +93,9 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
           />
           <RunsList routine={routine.name} latestRun={routine.lastRun} hasRoutineColumn={false} />
           <SkipsSection skips={routine.skips} />
+        </Tabs.Content>
+        <Tabs.Content value="queue">
+          <RoutineQueue routine={routine.name} queue={routine.queue} runNowRef={runNowRef} />
         </Tabs.Content>
         <Tabs.Content value="prompt">
           <Card.Root padding="large">
@@ -156,7 +160,6 @@ function RoutineContent({ name, addedFile }: RoutineContentProps) {
       addedFile={addedFile}
       aside={
         <HStack align="center" gap="2" className="min-w-0">
-          <WebhookQueueButton routine={data.name} count={data.queuedWebhooks} />
           <NotifyMenu routine={data.name} />
           <RunNowButton
             ref={runNowRef}

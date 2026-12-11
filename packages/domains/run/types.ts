@@ -6,6 +6,7 @@ import type {
   blockedActionSchema,
   changedFileSchema,
   queuedRunSchema,
+  queueEntrySchema,
   runMessageSchema,
   runKeySchema,
   runMetricsSchema,
@@ -25,6 +26,7 @@ import type {
 
 export type BlockedAction = z.infer<typeof blockedActionSchema>;
 export type QueuedRun = z.infer<typeof queuedRunSchema>;
+export type QueueEntry = z.infer<typeof queueEntrySchema>;
 export type RunStatus = z.infer<typeof runStatusSchema>;
 export type RunTrigger = z.infer<typeof runTriggerSchema>;
 export type RunMessage = z.infer<typeof runMessageSchema>;

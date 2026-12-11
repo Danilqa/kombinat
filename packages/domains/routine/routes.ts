@@ -45,6 +45,12 @@ export const ROUTINE_ROUTES = {
     body: null,
     response: okSchema,
   }),
+  cancelQueuedRun: defineRoute({
+    method: 'POST',
+    path: '/api/routines/:name/queued-runs/:id/cancel',
+    body: null,
+    response: okSchema,
+  }),
   scheduleOneTimeRun: defineRoute({
     method: 'POST',
     path: '/api/routines/:name/one-time-runs',

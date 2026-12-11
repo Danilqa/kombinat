@@ -1,7 +1,6 @@
 import { match } from 'ts-pattern';
 
 import { describeCron, parseCron } from 'utils/cron';
-import { formatCount } from 'utils/number-format';
 import { toApiError, type ApiError } from 'utils/response';
 import { getRoutePath } from 'utils/route';
 
@@ -17,7 +16,7 @@ import type { RoutineSummary } from './types';
 
 type WebhookSettings = Pick<RoutineSummary, 'webhook' | 'poll'>;
 
-// A routine that polls has a queue and a call log too, though no request reaches it.
+// A routine that polls has a call log too, though no request reaches it.
 export function checkHasWebhookOrPoll(routine: WebhookSettings): boolean {
   return routine.webhook || routine.poll !== null;
 }
@@ -109,14 +108,10 @@ export function getRunCountLabel(runs: number, maxParallel: number): string {
   return `${runs} each time, ${pace}`;
 }
 
-export function getQueuedRunsLabel(count: number): string {
-  return `${formatCount(count, 'run')} queued`;
-}
-
-export function getQueuedRunsPaceLabel(maxParallel: number): string {
-  return maxParallel === 1
-    ? 'They start one after another, as each run ends.'
-    : `They start as runs end, up to ${maxParallel} at once.`;
+export function getQueuePaceLabel(count: number): string {
+  return count === 1
+    ? 'It starts once the routine is free.'
+    : 'They start in order, oldest first, once the routine is free.';
 }
 
 export function getBudgetLabel(

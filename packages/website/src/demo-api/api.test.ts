@@ -15,7 +15,7 @@ import { checkCanContinueRun } from 'domains/run/messages';
 import { checkHasFindings } from 'domains/run/outcome';
 import { checkIsRunActive, checkIsRunWaiting } from 'domains/run/status';
 import { formatRunKey, toRunKey } from 'domains/run/run-key';
-import type { RunKey, RunRecord } from 'domains/run/types';
+import type { QueueEntry, RunKey, RunRecord } from 'domains/run/types';
 import type { OneTimeRun } from 'domains/scheduler/types';
 import { DAY_MS, MINUTE_MS } from 'utils/date-time';
 import type { ApiResponse } from 'utils/response';
@@ -42,6 +42,7 @@ interface Samples {
   waitingRun: RunRecord;
   worktreeRun: RunRecord;
   oneTimeRun: OneTimeRun;
+  queueEntry: QueueEntry;
   approval: Approval;
 }
 
@@ -151,10 +152,12 @@ function findSamples(): Samples {
       isMatching({ worktree: { state: 'present' } }, candidate) && !checkIsRunActive(candidate),
   );
   const [oneTimeRun] = routines.flatMap(candidate => getRoutineDetail(candidate).oneTimeRuns);
+  const [queueEntry] = routines.flatMap(candidate => getRoutineDetail(candidate).queue);
   const approval = findWaitingApproval(createDemoApi(NOW));
   assert.ok(routine !== undefined && idleRoutine !== undefined && memoryRoutine !== undefined);
   assert.ok(run !== undefined && messageRun !== undefined && blockedRun !== undefined);
   assert.ok(waitingRun !== undefined && worktreeRun !== undefined && oneTimeRun !== undefined);
+  assert.ok(queueEntry !== undefined);
   return {
     routine,
     idleRoutine,
@@ -165,6 +168,7 @@ function findSamples(): Samples {
     waitingRun,
     worktreeRun,
     oneTimeRun,
+    queueEntry,
     approval,
   };
 }
@@ -220,6 +224,12 @@ const REQUESTS: Record<RouteKey, (samples: Samples) => ContractRequest> = {
   }),
   cancelQueuedRuns: ({ routine }) => ({
     path: getRoutePath(API_ROUTES.cancelQueuedRuns, { name: routine.name }),
+  }),
+  cancelQueuedRun: ({ queueEntry }) => ({
+    path: getRoutePath(API_ROUTES.cancelQueuedRun, {
+      name: queueEntry.routine,
+      id: queueEntry.id,
+    }),
   }),
   scheduleOneTimeRun: ({ routine }) => ({
     path: getRoutePath(API_ROUTES.scheduleOneTimeRun, { name: routine.name }),

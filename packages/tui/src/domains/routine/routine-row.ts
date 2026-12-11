@@ -25,8 +25,8 @@ export function routineRow(routine: RoutineSummary, width: number, now: number):
       {
         line: [
           text(routine.name, routine.running ? S.boldYellow : routine.enabled ? undefined : S.dim),
-          ...(routine.queuedWebhooks > 0
-            ? [text(`  ${formatQueueLabel(routine.queuedWebhooks)}`, S.yellow)]
+          ...(routine.queueLength > 0
+            ? [text(`  ${formatQueueLabel(routine.queueLength)}`, S.yellow)]
             : []),
         ],
         width: Math.max(4, width - 13),

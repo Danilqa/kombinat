@@ -4,13 +4,14 @@ import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
 import { checkCanContinueRun } from 'domains/run/messages';
 import { checkIsRunActive } from 'domains/run/status';
-import type { RunRecord } from 'domains/run/types';
+import type { QueuedRun, RunRecord } from 'domains/run/types';
 
-import { writePayload } from '../run/payload';
+import { takePayload } from '../run/payload';
 import { findStartingConversationRun, startDetachedReply, startDetachedRun } from '../run/launcher';
+import { listRoutineQueuedRuns } from '../run/queued-runs';
 import { listRuns } from '../run/storage';
-import { findQueuedConversation } from './queue';
-import type { WebhookRun } from './queue';
+
+type WebhookRun = Pick<QueuedRun, 'id' | 'trigger' | 'conversation'>;
 
 function findNewestConversationRun(routine: RoutineName, conversation: string): RunRecord | null {
   return listRuns(routine).find(candidate => candidate.conversation === conversation) ?? null;
@@ -24,32 +25,31 @@ function findConversationRun(routine: RoutineName, conversation: string): RunRec
 // A run still at work may not have reported its session yet, so it counts as the conversation's run.
 export function getQueuedWebhookRunId(routine: RoutineName, webhook: WebhookRun): RunId {
   const { conversation } = webhook;
-  if (conversation === null) return webhook.runId;
+  if (conversation === null) return webhook.id;
   const run = findNewestConversationRun(routine, conversation);
   if (run !== null && (checkIsRunActive(run) || checkCanContinueRun(run))) return run.id;
   return (
     findStartingConversationRun(routine, conversation) ??
-    findQueuedConversation(routine, conversation) ??
-    webhook.runId
+    listRoutineQueuedRuns(routine).find(queued => queued.conversation === conversation)?.id ??
+    webhook.id
   );
 }
 
+// Its payload is in the run's payload file, which a new run reads and a reply takes as its message.
 export function startWebhook(routine: RoutineName, webhook: WebhookRun): RunId {
   const run =
     webhook.conversation === null ? null : findConversationRun(routine, webhook.conversation);
-  const origin = match(webhook.source)
-    .with('request', () => 'webhook' as const)
+  const origin = match(webhook.trigger)
     .with('poll', () => 'poll' as const)
-    .exhaustive();
+    .otherwise(() => 'webhook' as const);
   if (run !== null) {
-    startDetachedReply(run, { text: webhook.payload, source: origin });
+    startDetachedReply(run, { text: takePayload(routine, webhook.id) ?? '', source: origin });
     return run.id;
   }
-  if (webhook.payload !== '') writePayload(routine, webhook.runId, webhook.payload);
   startDetachedRun(routine, {
     trigger: origin,
-    runId: webhook.runId,
+    runId: webhook.id,
     conversation: webhook.conversation,
   });
-  return webhook.runId;
+  return webhook.id;
 }

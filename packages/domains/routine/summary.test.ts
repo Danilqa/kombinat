@@ -57,10 +57,9 @@ const INPUT: RoutineSummaryInput = {
   runs: [ENDED_RUN],
   oneTimeRuns: [],
   lastSkip: SKIP,
-  queuedWebhooks: 2,
+  queueLength: 0,
   tokenUsage: null,
   isStarting: false,
-  hasQueuedRuns: false,
   file: 'routines/pr-review.md',
   now: new Date('2026-12-09T14:00:00'),
 };
@@ -71,7 +70,7 @@ test('a summary has the settings of the routine and what its state says of it', 
     ...SETTINGS,
     scheduleHuman: 'Daily at 09:00',
     nextRunAt: new Date('2026-12-10T09:00:00').toISOString(),
-    queuedWebhooks: 2,
+    queueLength: 0,
     file: 'routines/pr-review.md',
     running: false,
     lastRun: ENDED_RUN,
@@ -104,7 +103,7 @@ test('the next run is the earliest of the schedule and the one-time runs, and no
 
 test('a routine runs while a run starts, waits in the queue or is active', () => {
   assert.equal(buildRoutineSummary({ ...INPUT, isStarting: true }).running, true);
-  assert.equal(buildRoutineSummary({ ...INPUT, hasQueuedRuns: true }).running, true);
+  assert.equal(buildRoutineSummary({ ...INPUT, queueLength: 2 }).running, true);
   assert.equal(buildRoutineSummary({ ...INPUT, runs: [makeRunRecord()] }).running, true);
 });
 

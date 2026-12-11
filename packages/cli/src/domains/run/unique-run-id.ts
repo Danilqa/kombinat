@@ -6,7 +6,7 @@ import { createRunId } from 'domains/run/run-id';
 import { MINUTE_MS } from 'utils/date-time';
 
 import { listRoutineQueuedRuns } from './queued-runs';
-import { getQueuedWebhookRunId, getRunsDir, getWebhookQueueDir } from './storage';
+import { getRunsDir } from './storage';
 
 let issuedMinute: number | null = null;
 const issuedIds = new Set<RunId>();
@@ -21,11 +21,8 @@ function toStem(name: string): string {
 
 function collectTakenRunIds(routine: RoutineName): Set<string> {
   const runFiles = readEntries(getRunsDir(routine)).map(toStem);
-  const queuedWebhooks = readEntries(getWebhookQueueDir(routine))
-    .filter(entry => entry.endsWith('.payload'))
-    .map(getQueuedWebhookRunId);
   const queuedRuns = listRoutineQueuedRuns(routine).map(run => run.id);
-  return new Set([...runFiles, ...queuedWebhooks, ...queuedRuns]);
+  return new Set([...runFiles, ...queuedRuns]);
 }
 
 export function createUniqueRunId(routine: RoutineName, now = new Date()): RunId {

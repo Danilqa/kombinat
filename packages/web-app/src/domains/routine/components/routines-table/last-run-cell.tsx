@@ -1,11 +1,10 @@
 import { Link } from 'react-router';
-import { RelativeTime } from 'design-system';
+import { Badge, RelativeTime } from 'design-system';
 import { Text, Box, HStack } from 'design-system/primitives';
 import type { RoutineSummary } from 'domains/routine/types';
 import { getSkipReasonLabel } from 'domains/scheduler/utils';
 import { RunStatusBadge } from '@web-app/domains/run/components';
-import { getRunPath } from '@web-app/paths';
-import { WebhookQueueButton } from '../webhook-queue-button';
+import { getRoutineQueuePath, getRunPath } from '@web-app/paths';
 
 interface LastRunCellProps {
   routine: RoutineSummary;
@@ -29,7 +28,21 @@ export function LastRunCell({ routine }: LastRunCellProps) {
         ) : (
           <Text tone="muted">Never run</Text>
         )}
-        <WebhookQueueButton routine={routine.name} count={routine.queuedWebhooks} look="chip" />
+        {routine.queueLength > 0 && (
+          <Badge asChild size="medium">
+            <Box
+              asChild
+              hoverTone="fg"
+              hoverEffect="brighten"
+              className="transition-[color,filter]"
+            >
+              <Link to={getRoutineQueuePath(routine.name)}>
+                {routine.queueLength} queued
+                <Text className="sr-only"> for {routine.name}</Text>
+              </Link>
+            </Box>
+          </Badge>
+        )}
       </HStack>
       {lastSkip && (
         <Text as="div" variant="body-sm" tone="muted">

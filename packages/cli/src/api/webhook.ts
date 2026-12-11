@@ -8,8 +8,7 @@ import { fail, failWith, ok, type ApiResponse } from 'utils/response';
 import type { Routine } from '../domains/routine/types';
 import { logWebhookCall } from '../domains/webhook/call-log';
 import { WEBHOOK_GATE_TIMEOUT_MS } from '../domains/webhook/gate';
-import { WEBHOOK_QUEUE_LIMIT } from '../domains/webhook/queue';
-import { receiveWebhook } from '../domains/webhook/receive';
+import { receiveWebhook, WEBHOOK_QUEUE_LIMIT } from '../domains/webhook/receive';
 import type { WebhookOutcome } from '../domains/webhook/receive';
 import type { ApiContext } from './response';
 

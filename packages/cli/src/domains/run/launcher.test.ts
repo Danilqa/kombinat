@@ -14,7 +14,7 @@ process.env['KOMBINAT_STATE_DIR'] = path.join(tmp, 'state');
 const { config } = await import('../../config');
 const { checkIsRunning, checkIsStarting, startDetachedRun, startDetachedRuns } =
   await import('./launcher');
-const { cancelQueuedRuns, readQueuedRuns } = await import('./queued-runs');
+const { cancelQueuedRuns, listRoutineQueuedRuns, readQueuedRuns } = await import('./queued-runs');
 const { listRuns, writeRunRecord } = await import('./storage');
 const { makeRunRecord } = await import('domains/run/mocks');
 
@@ -44,7 +44,7 @@ test('a start of several runs gives each the prompt, and its queued runs keep th
 
   writeRunRecord(makeRunRecord({ id: firstId, routine, status: 'succeeded' }));
   assert.equal(checkIsRunning(routine), true);
-  cancelQueuedRuns(routine);
+  cancelQueuedRuns(listRoutineQueuedRuns(routine));
   assert.equal(checkIsRunning(routine), false);
   assert.deepEqual(readQueuedRuns(), []);
   for (const id of queuedIds) assert.throws(() => readPrompt(id), { code: 'ENOENT' });

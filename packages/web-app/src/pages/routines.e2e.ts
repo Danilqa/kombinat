@@ -299,7 +299,10 @@ test('runs a routine only for the webhooks its gate lets through', async ({ page
   `);
 });
 
-test('shows the webhooks that wait in the queue of a routine', async ({ page, kombinat }) => {
+test('opens the queue of a routine from the count of the runs that wait', async ({
+  page,
+  kombinat,
+}) => {
   kombinat.addRoutine({ name: 'triage-issue', webhook: true });
   kombinat.addQueuedWebhook({
     routine: 'triage-issue',
@@ -309,15 +312,11 @@ test('shows the webhooks that wait in the queue of a routine', async ({ page, ko
   kombinat.addQueuedWebhook({ routine: 'triage-issue', payload: '', minutesAgo: 1 });
   await page.goto('/');
 
-  await page.getByRole('button', { name: '2 queued for triage-issue' }).click();
+  await page.getByRole('link', { name: '2 queued for triage-issue' }).click();
 
-  const queue = page.getByRole('dialog', { name: 'Webhook queue of triage-issue' });
-  await expect(queue).toContainText('2 webhooks in queue');
-  const webhooks = queue.getByRole('listitem');
-  await expect(webhooks.first()).toContainText(/^Next · queued .*17 B\{"issue":"ENG-1"\}$/);
-  await expect(webhooks.last()).toContainText(/^#2 · queued .*Empty body$/);
-  await webhooks.first().click();
-  await page.keyboard.press('Escape');
-  await expect(queue).toBeHidden();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/routines\/triage-issue\?tab=queue$/);
+  await expect(page.getByRole('tab', { name: 'Queue 2' })).toHaveAttribute('aria-selected', 'true');
+  const runs = page.getByRole('tabpanel').getByRole('listitem');
+  await expect(runs.first()).toContainText(/^Next.*Webhook.*queued .*17 B\{"issue":"ENG-1"\}$/);
+  await expect(runs.last()).toContainText(/^#2.*Webhook.*queued .*Empty body$/);
 });

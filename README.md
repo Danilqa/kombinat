@@ -171,7 +171,7 @@ The run's page shows the error and when the next attempt starts, with Retry now 
 
 With `runs: 3`, each scheduled time, Run now and one-time run starts 3 runs. By default they run one after another: the next one starts when the one before it ends. With `maxParallel: 3`, all three start at once. Give such a routine `worktree: true`, so the runs don't change the same checkout.
 
-The runs that wait show under Queued on the routine's page, with Cancel. They also wait while the Claude plan of their account is at its usage limit, and start after the reset. A scheduled time is skipped while runs of the last start still wait. Webhooks start one run each.
+The runs that wait show in the Queue tab of the routine's page, with the webhooks, polled items and scheduled times that wait, oldest first. Remove one with its ✕, or all of them with Cancel all. They also wait while the Claude plan of their account is at its usage limit, and start after the reset. Webhooks start one run each.
 
 To start a routine several times just once, open the menu next to Run now and pick Run several times.
 
@@ -282,7 +282,7 @@ A setting the agent does not support fails validation.
 
 - On macOS, the installed daemon keeps the Mac awake while it is on power. On battery the Mac sleeps as usual, and a laptop with a closed lid can still sleep. macOS has a system-wide switch that turns sleep off, `sudo pmset -a disablesleep 1`, which Kombinat does not touch.
 - If the Mac was asleep, each routine runs once for its latest missed time, up to 7 days back.
-- A routine never runs twice at the same time, unless its `maxParallel` allows it. If it is still running at its next time, that run is skipped. A run that waits for a usage limit to reset or for its next attempt counts as running, and so do the queued runs of a start with `runs`.
+- A routine never runs twice at the same time, unless its `maxParallel` allows it. If it is still running at its next time, that time waits in its queue and starts once the routine is free. One time waits at most: a later time while one waits is skipped, and so is a time of a routine with a [`check`](docs/hooks.md#check), whose next time checks again. A run that waits for a usage limit to reset or for its next attempt counts as running, and so do the runs that wait in its queue.
 - The scheduler starts a run only while fewer than 3 runs work. Run now, New run and a message to a run start at once, so more can work for a while. A run that waits for a usage limit or for its next attempt does not count toward this.
 - To run a routine once at another time, such as tonight, open the menu next to Run now and pick a time, or press `L` in the terminal. The time is kept on this machine, not in the routine file. The run waits while the routine is still running, and the routine's page lists it with Cancel. After a sleep, missed one-time runs count as missed times: the routine runs once.
 - To run a one-off task, press New run on the Runs page of the dashboard, write the prompt and pick a routine. The prompt runs once in that routine's folder, with its agent and settings, and the routine file stays as it is.

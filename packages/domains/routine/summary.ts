@@ -8,7 +8,7 @@ import { getScheduleLabel } from './utils';
 type RoutineStateField =
   | 'scheduleHuman'
   | 'nextRunAt'
-  | 'queuedWebhooks'
+  | 'queueLength'
   | 'file'
   | 'running'
   | 'lastRun'
@@ -24,10 +24,9 @@ export interface RoutineSummaryInput {
   runs: RunRecord[];
   oneTimeRuns: OneTimeRun[];
   lastSkip: Skip | null;
-  queuedWebhooks: number;
+  queueLength: number;
   tokenUsage: TokenUsage | null;
   isStarting: boolean;
-  hasQueuedRuns: boolean;
   file: string;
   now: Date;
 }
@@ -37,10 +36,9 @@ export function buildRoutineSummary({
   runs,
   oneTimeRuns,
   lastSkip,
-  queuedWebhooks,
+  queueLength,
   tokenUsage,
   isStarting,
-  hasQueuedRuns,
   file,
   now,
 }: RoutineSummaryInput): RoutineSummary {
@@ -57,7 +55,7 @@ export function buildRoutineSummary({
     poll: settings.poll,
     pollMinutes: settings.pollMinutes,
     check: settings.check,
-    queuedWebhooks,
+    queueLength,
     agent: settings.agent,
     account: settings.account,
     model: settings.model,
@@ -74,7 +72,7 @@ export function buildRoutineSummary({
     maxBudgetUsd: settings.maxBudgetUsd,
     maxBudgetTokens: settings.maxBudgetTokens,
     file,
-    running: isStarting || hasQueuedRuns || runs.some(checkIsRunActive),
+    running: isStarting || queueLength > 0 || runs.some(checkIsRunActive),
     lastRun: runs[0] ?? null,
     lastSkip,
     tokenUsage,

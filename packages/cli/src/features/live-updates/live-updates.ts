@@ -12,7 +12,6 @@ const NOTIFY_DELAY_MS = 300;
 const SCHEDULER_FILE = 'scheduler.json';
 const STATE_ENTRIES = [
   'runs',
-  'queue',
   'webhooks',
   'memory',
   'inbox.json',

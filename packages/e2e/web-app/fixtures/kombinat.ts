@@ -14,7 +14,7 @@ import { routineNameSchema } from 'domains/routine/ids';
 import type { MemoryChange } from 'domains/routine/types';
 import { makeRunRecord } from 'domains/run/mocks';
 import { createRunId } from 'domains/run/run-id';
-import { runRecordSchema } from 'domains/run/schemas';
+import { queuedRunsFileSchema, runRecordSchema } from 'domains/run/schemas';
 import { checkIsRunActive, checkIsRunAtWork } from 'domains/run/status';
 import type { RunRecord, RunWorktree } from 'domains/run/types';
 import type { SchedulerState, SkipReason } from 'domains/scheduler/types';
@@ -212,14 +212,26 @@ export function createKombinat(root: string, daemonUrl: string): Kombinat {
     },
     addQueuedWebhook: ({ routine, payload, minutesAgo: minutes }) => {
       const queuedAt = new Date(minutesAgo(minutes));
-      const queueDir = path.join(stateDir, 'queue', routine);
-      fs.mkdirSync(queueDir, { recursive: true });
-      const queued = fs.readdirSync(queueDir);
-      const id = createRunId(queuedAt, candidate =>
-        queued.some(entry => entry.endsWith(`-${candidate}.payload`)),
-      );
-      const file = `${String(queuedAt.getTime()).padStart(15, '0')}-${id}.payload`;
-      fs.writeFileSync(path.join(queueDir, file), payload);
+      const file = path.join(stateDir, 'queued-runs.json');
+      const { runs } = fs.existsSync(file)
+        ? queuedRunsFileSchema.parse(JSON.parse(fs.readFileSync(file, 'utf8')))
+        : { runs: [] };
+      const id = createRunId(queuedAt, candidate => runs.some(run => run.id === candidate));
+      const runDir = path.join(stateDir, 'runs', routine);
+      fs.mkdirSync(runDir, { recursive: true });
+      if (payload !== '') fs.writeFileSync(path.join(runDir, `${id}.payload`), payload);
+      runs.push({
+        routine: routineNameSchema.parse(routine),
+        id,
+        trigger: 'webhook',
+        scheduledFor: null,
+        maxParallel: 1,
+        queuedAt: queuedAt.toISOString(),
+        startedAfter: null,
+        flowRun: null,
+        conversation: null,
+      });
+      fs.writeFileSync(file, JSON.stringify({ runs }));
     },
     addApproval: ({ nextRoutine, reviewedRun, ...approval }) => {
       const [record] = approvalsFileSchema.parse({

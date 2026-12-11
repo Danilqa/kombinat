@@ -62,12 +62,13 @@ test('runs a routine several times, one after another, and cancels the runs that
   await page.getByRole('button', { name: 'Start 4 runs' }).click();
   await expect(count).toBeHidden();
 
-  await expect(page.getByRole('heading', { name: 'Queued' })).toBeVisible();
-  await expect(page.getByText('3 runs', { exact: true })).toBeVisible();
-  await expect(page.getByText('They start one after another, as each run ends.')).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Runs 1' })).toBeVisible();
-  await page.getByRole('button', { name: 'Cancel the queued runs' }).click();
-  await expect(page.getByRole('heading', { name: 'Queued' })).toBeHidden();
+  await page.getByRole('tab', { name: 'Queue 3' }).click();
+  await expect(
+    page.getByText('They start in order, oldest first, once the routine is free.'),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel all the queued runs' }).click();
+  await expect(page.getByRole('tab', { name: 'Queue 0' })).toBeVisible();
   await expect(
     page.getByRole('button', { name: /^(Run now|Running) bug-fix-pickup$/ }),
   ).toBeFocused();
@@ -91,7 +92,7 @@ test('starts all the runs at once when they may run in parallel', async ({ page,
   await page.getByRole('button', { name: 'Start 2 runs' }).click();
 
   await expect(page.getByRole('tab', { name: 'Runs 2' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Queued' })).toBeHidden();
+  await expect(page.getByRole('tab', { name: 'Queue 0' })).toBeVisible();
 });
 
 test('starts one run when Run now is clicked twice before the page draws again', async ({

@@ -41,7 +41,8 @@ export const runTriggerSchema = z.enum([
 
 export const runKeySchema = z.object({ routine: routineNameSchema, id: runIdSchema });
 
-// A run of a start that makes several, waiting for a slot of its own.
+// A run that waits for its routine to be free or for a slot: a webhook, a polled item, a scheduled
+// time or a run of a start that makes several.
 export const queuedRunSchema = z.object({
   routine: routineNameSchema,
   id: runIdSchema,
@@ -52,9 +53,17 @@ export const queuedRunSchema = z.object({
   queuedAt: z.string(),
   startedAfter: runKeySchema.nullable().default(null),
   flowRun: runKeySchema.nullable().default(null),
+  // The key of the conversation that a webhook or polled item continues.
+  conversation: z.string().nullable(),
 });
 
 export const queuedRunsFileSchema = z.object({ runs: z.array(queuedRunSchema) });
+
+// A queued run as clients see it, with the start of the body or item it waits with.
+export const queueEntrySchema = queuedRunSchema.extend({
+  bytes: z.number().nullable(),
+  preview: z.string().nullable(),
+});
 
 // removed: the folder is gone and the branch stays. discarded: nothing changed, so both are gone.
 const worktreeStateSchema = z.enum(['present', 'removed', 'discarded']);
