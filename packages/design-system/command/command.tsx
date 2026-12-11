@@ -9,6 +9,7 @@ interface CommandDialogProps extends React.ComponentProps<typeof DialogPrimitive
 }
 
 function CommandDialog({ title, children, ...props }: CommandDialogProps) {
+  const returnFocusRef = React.useRef<HTMLElement | null>(null);
   return (
     <DialogPrimitive.Root {...props}>
       <DialogPrimitive.Portal>
@@ -19,6 +20,14 @@ function CommandDialog({ title, children, ...props }: CommandDialogProps) {
         <DialogPrimitive.Content
           data-slot="command-dialog"
           aria-describedby={undefined}
+          onOpenAutoFocus={() => {
+            const { activeElement } = document;
+            returnFocusRef.current = activeElement instanceof HTMLElement ? activeElement : null;
+          }}
+          onCloseAutoFocus={event => {
+            event.preventDefault();
+            if (document.activeElement === document.body) returnFocusRef.current?.focus();
+          }}
           className="fixed top-[15vh] left-1/2 z-overlay w-[min(40rem,calc(100%-1.5rem))] -translate-x-1/2 overflow-hidden rounded-xl border border-line bg-surface text-fg shadow-popover ease-out-quint data-[state=closed]:animate-out data-[state=closed]:duration-xs data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 max-sm:top-[calc(--spacing(3)+env(safe-area-inset-top))]"
         >
           <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>

@@ -104,3 +104,30 @@ test('shows why a routine that is already running did not start, and leaves the 
   await expect(changelog).toHaveAttribute('aria-disabled', 'false');
   await expect(search).toBeVisible();
 });
+
+test('gives the focus back to what had it once the search closes', async ({ page }) => {
+  await page.goto('/runs');
+  await expect(page.getByRole('heading', { name: 'Runs', level: 1 })).toBeVisible();
+  const search = page.getByRole('dialog', { name: 'Search' });
+  const searchButton = page.getByRole('button', { name: 'Search', exact: true });
+  const flows = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Flows' });
+
+  await searchButton.click();
+  await expect(search).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(search).toBeHidden();
+  await expect(searchButton).toBeFocused();
+
+  await flows.focus();
+  await page.keyboard.press('ControlOrMeta+K');
+  await expect(search).toBeVisible();
+  await page.keyboard.press('ControlOrMeta+K');
+  await expect(search).toBeHidden();
+  await expect(flows).toBeFocused();
+
+  await page.keyboard.press('ControlOrMeta+K');
+  await search.getByRole('combobox').fill('calendar');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Calendar');
+  await expect(page.getByRole('main')).toBeFocused();
+});
