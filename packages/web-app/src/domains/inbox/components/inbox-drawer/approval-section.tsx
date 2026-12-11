@@ -8,6 +8,7 @@ import { getRunSummary } from 'domains/run/outcome';
 import { findFlowOfRoutine, listFlows } from 'domains/routine/flows';
 import type { Flow, FlowRoutine } from 'domains/routine/types';
 import { FLOWS_PATH, getFlowRunPath } from '@web-app/paths';
+import { QueryBoundary } from '@web-app/query-boundary';
 import { useInboxRoutines } from '../../queries';
 import { InboxSectionHeader } from './inbox-section-header';
 
@@ -67,14 +68,13 @@ function ApprovalRow({ approval, flows, onClick }: ApprovalRowProps) {
   );
 }
 
-interface ApprovalSectionProps {
+interface ApprovalListProps {
   approvals: Approval[];
+  flows: Flow<FlowRoutine>[];
   onApprovalClick: () => void;
 }
 
-export function ApprovalSection({ approvals, onApprovalClick }: ApprovalSectionProps) {
-  const { data: routines } = useInboxRoutines();
-  const flows = listFlows(routines ?? []);
+function ApprovalList({ approvals, flows, onApprovalClick }: ApprovalListProps) {
   return (
     <Box as="section" aria-label={LABEL}>
       <InboxSectionHeader label={LABEL} count={approvals.length} />
@@ -89,5 +89,25 @@ export function ApprovalSection({ approvals, onApprovalClick }: ApprovalSectionP
         ))}
       </Box>
     </Box>
+  );
+}
+
+interface FlowApprovalListProps extends Omit<ApprovalListProps, 'flows'> {}
+
+function FlowApprovalList(props: FlowApprovalListProps) {
+  const { data: routines } = useInboxRoutines();
+  return <ApprovalList {...props} flows={listFlows(routines)} />;
+}
+
+interface ApprovalSectionProps extends FlowApprovalListProps {}
+
+export function ApprovalSection(props: ApprovalSectionProps) {
+  return (
+    <QueryBoundary
+      fallback={<ApprovalList {...props} flows={[]} />}
+      renderError={() => <ApprovalList {...props} flows={[]} />}
+    >
+      <FlowApprovalList {...props} />
+    </QueryBoundary>
   );
 }

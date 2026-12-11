@@ -2,19 +2,19 @@ import { SectionHeader } from 'design-system';
 import { Box, Grid } from 'design-system/primitives';
 import { formatInsightsChange } from 'domains/insights/utils';
 import type { RoutineName } from 'domains/routine/ids';
+import { QueryBoundary } from '@web-app/query-boundary';
 import { MetricCard } from '../metric-card';
 import { useInsights } from '../../queries';
 
-interface RoutineMetricsSectionProps {
+interface LoadedRoutineMetricsProps {
   routine: RoutineName;
   names: string[];
 }
 
 const DAYS = 7;
 
-export function RoutineMetricsSection({ routine, names }: RoutineMetricsSectionProps) {
+function LoadedRoutineMetrics({ routine, names }: LoadedRoutineMetricsProps) {
   const { data: insights } = useInsights(DAYS, { isPolling: true });
-  if (insights === undefined) return null;
   const emptyDays = insights.daily.map(day => ({ date: day.date, total: 0 }));
   return (
     <Box as="section">
@@ -43,5 +43,15 @@ export function RoutineMetricsSection({ routine, names }: RoutineMetricsSectionP
         })}
       </Grid>
     </Box>
+  );
+}
+
+interface RoutineMetricsSectionProps extends LoadedRoutineMetricsProps {}
+
+export function RoutineMetricsSection(props: RoutineMetricsSectionProps) {
+  return (
+    <QueryBoundary fallback={null} renderError={() => null}>
+      <LoadedRoutineMetrics {...props} />
+    </QueryBoundary>
   );
 }

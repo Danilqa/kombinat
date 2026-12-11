@@ -1,10 +1,11 @@
 import { Fragment } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { Button, Card, ErrorState, Icon, LoadingState, cn } from 'design-system';
+import { Button, Card, ErrorState, Icon, cn } from 'design-system';
 import { Box, Text } from 'design-system/primitives';
 import { getAccountLabel } from 'domains/agent/utils';
 import { checkHasWeeklyLimit } from 'domains/daemon/utils';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
+import { QueryBoundary } from '@web-app/query-boundary';
 import { usePlanForecasts } from '../../queries';
 import { AccountForecast } from './account-forecast';
 
@@ -47,8 +48,7 @@ interface ForecastListProps {
 }
 
 function ForecastList({ isPolling }: ForecastListProps) {
-  const { data: forecasts, error, isPending } = usePlanForecasts({ isPolling });
-  if (isPending) return <LoadingState />;
+  const { data: forecasts, error } = usePlanForecasts({ isPolling });
   if (error) return <ErrorState message={error.message} />;
   if (forecasts.length === 0) {
     return (
@@ -85,7 +85,9 @@ function PlanForecastPanel({ isOpen }: PlanForecastPanelProps) {
       className="mb-4 animate-in duration-md fade-in"
     >
       <Card.Root>
-        <ForecastList isPolling={isOpen} />
+        <QueryBoundary>
+          <ForecastList isPolling={isOpen} />
+        </QueryBoundary>
       </Card.Root>
     </Box>
   );

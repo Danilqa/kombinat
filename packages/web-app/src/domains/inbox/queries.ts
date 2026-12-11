@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { isMatching } from 'ts-pattern';
 
 import { getInbox, markRunsRead, setNotifyLevel } from 'domains/inbox/requests';
@@ -48,5 +48,5 @@ export function useSetNotifyLevel(routine: RoutineName) {
 }
 
 export function useInboxRoutines() {
-  return useQuery({ queryKey: ROUTINES_QUERY_KEY, queryFn: () => getRoutines(api) });
+  return useSuspenseQuery({ queryKey: ROUTINES_QUERY_KEY, queryFn: () => getRoutines(api) });
 }

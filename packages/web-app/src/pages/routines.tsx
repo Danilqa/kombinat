@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Button, Card, ErrorState, LoadingState, PageHeader } from 'design-system';
+import { Button, Card, ErrorState, PageHeader } from 'design-system';
 import { Text, HStack, Box } from 'design-system/primitives';
 import { ALL_GROUPS, NO_GROUP } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
@@ -12,11 +12,12 @@ import { GroupFilter, RoutinesTable } from '@web-app/domains/routine/components'
 import { useTabSearchParam } from '@web-app/hooks';
 import { DocumentTitle } from '@web-app/layout';
 import { TEMPLATES_PATH } from '@web-app/paths';
+import { QueryErrorBoundary } from '@web-app/query-boundary';
 
 interface RoutinesHeaderProps {
   title: string;
-  count: number | undefined;
-  filter: ReactNode;
+  count?: number;
+  filter?: ReactNode;
 }
 
 function RoutinesHeader({ title, count, filter }: RoutinesHeaderProps) {
@@ -58,11 +59,12 @@ function RoutinesCard({ routines }: RoutinesCardProps) {
   );
 }
 
-export function RoutinesPage() {
-  const { pages } = useCustomization();
-  const title = pages?.routines?.title ?? 'Routines';
-  const { data, error, isPending } = useRoutines({ isPolling: true });
-  const routines = data ?? [];
+interface RoutinesContentProps {
+  title: string;
+}
+
+function RoutinesContent({ title }: RoutinesContentProps) {
+  const { data: routines, error } = useRoutines({ isPolling: true });
   const groups = listGroups(routines);
   const hasUngroupedRoutines = listGroupRoutines(routines, NO_GROUP).length > 0;
   const [group, setGroup] = useTabSearchParam(
@@ -72,11 +74,10 @@ export function RoutinesPage() {
   const shownRoutines = listGroupRoutines(routines, group);
 
   return (
-    <Box>
-      <DocumentTitle title="Routines" />
+    <>
       <RoutinesHeader
         title={title}
-        count={data && shownRoutines.length}
+        count={shownRoutines.length}
         filter={
           groups.length > 0 && (
             <GroupFilter
@@ -89,8 +90,28 @@ export function RoutinesPage() {
         }
       />
       {error && <ErrorState message={error.message} />}
-      {isPending && <LoadingState />}
-      {data && <RoutinesCard routines={shownRoutines} />}
+      <RoutinesCard routines={shownRoutines} />
+    </>
+  );
+}
+
+export function RoutinesPage() {
+  const { pages } = useCustomization();
+  const title = pages?.routines?.title ?? 'Routines';
+
+  return (
+    <Box>
+      <DocumentTitle title="Routines" />
+      <QueryErrorBoundary
+        renderError={error => (
+          <>
+            <RoutinesHeader title={title} />
+            <ErrorState message={error.message} />
+          </>
+        )}
+      >
+        <RoutinesContent title={title} />
+      </QueryErrorBoundary>
     </Box>
   );
 }

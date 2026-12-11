@@ -1,9 +1,8 @@
 import {
-  keepPreviousData,
-  useInfiniteQuery,
   useMutation,
-  useQuery,
   useQueryClient,
+  useSuspenseInfiniteQuery,
+  useSuspenseQuery,
 } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import type { InfiniteData, QueryKey } from '@tanstack/react-query';
@@ -51,9 +50,8 @@ interface LoadedRuns {
 }
 
 export interface RunsQuery {
-  data: LoadedRuns | undefined;
+  data: LoadedRuns;
   error: Error | null;
-  isPending: boolean;
   isFetchingNextPage: boolean;
   loadNextPage: () => void;
 }
@@ -81,8 +79,8 @@ export function useRuns(
   { latestRun = null, isPolling = false }: RunsQueryOptions = {},
 ): RunsQuery {
   const [endReachedAt, setEndReachedAt] = useState<number | null>(null);
-  const { data, error, isPending, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
-    useInfiniteQuery<RunsPage, Error, LoadedRuns, QueryKey, RunsCursor | null>({
+  const { data, error, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
+    useSuspenseInfiniteQuery<RunsPage, Error, LoadedRuns, QueryKey, RunsCursor | null>({
       queryKey: routine === null ? RUNS_QUERY_KEY : [...RUNS_QUERY_KEY, { routine }],
       queryFn: ({ pageParam }) => getRunsPage(api, routine, pageParam),
       initialPageParam: null,
@@ -93,11 +91,11 @@ export function useRuns(
         : false,
     });
   // The routine query can see a new run, or the end of one, before these pages do.
-  const isBehind = data !== undefined && checkIsBehind(data.runs[0], latestRun);
+  const isBehind = checkIsBehind(data.runs[0], latestRun);
   useEffect(() => {
     if (isBehind) void refetch();
   }, [isBehind, refetch]);
-  const loadedCount = data?.runs.length ?? null;
+  const loadedCount = data.runs.length;
   const isNextPageDue =
     hasNextPage && !isFetchingNextPage && error === null && endReachedAt === loadedCount;
   // The table reports its end once, and a refetch can drop the page on its way between two renders.
@@ -107,14 +105,13 @@ export function useRuns(
   return {
     data,
     error,
-    isPending,
     isFetchingNextPage,
     loadNextPage: () => setEndReachedAt(loadedCount),
   };
 }
 
 export function useFlowRunRuns(flowRun: RunKey, { isPolling = false }: PollingOptions = {}) {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: [...RUNS_QUERY_KEY, { flowRun: formatRunKey(flowRun) }],
     queryFn: () => getFlowRunRuns(api, flowRun),
     refetchInterval: isPolling
@@ -124,10 +121,9 @@ export function useFlowRunRuns(flowRun: RunKey, { isPolling = false }: PollingOp
 }
 
 export function useRunsSearch(search: string) {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: [...RUNS_QUERY_KEY, { search }],
     queryFn: () => searchRuns(api, search),
-    placeholderData: keepPreviousData,
   });
 }
 
@@ -140,7 +136,7 @@ export function useRun(
   id: RunId,
   { isStarting, isPolling = false }: RunQueryOptions,
 ) {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: [...RUNS_QUERY_KEY, routine, id],
     queryFn: () => getRunWithTranscript(api, routine, id),
     refetchInterval: isPolling

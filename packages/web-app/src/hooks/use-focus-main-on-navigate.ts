@@ -8,6 +8,8 @@ export function useFocusMainOnNavigate(mainId: string) {
     if (previousPathname.current === pathname) return;
     previousPathname.current = pathname;
     window.scrollTo(0, 0);
-    document.getElementById(mainId)?.focus({ preventScroll: true });
+    const main = document.getElementById(mainId);
+    const isFocusInMain = main?.contains(document.activeElement) === true;
+    if (!isFocusInMain) main?.focus({ preventScroll: true });
   }, [pathname, mainId]);
 }

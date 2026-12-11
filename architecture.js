@@ -144,7 +144,14 @@ export const PACKAGE_LAYERS = [
       },
       {
         name: 'the app-wide layer',
-        files: ['api.ts', 'paths.ts', 'polling.ts', 'query-keys.ts', 'customization.ts'],
+        files: [
+          'api.ts',
+          'paths.ts',
+          'polling.ts',
+          'query-keys.ts',
+          'query-boundary.tsx',
+          'customization.ts',
+        ],
         neverImports: [],
         isUnderTheRest: true,
       },

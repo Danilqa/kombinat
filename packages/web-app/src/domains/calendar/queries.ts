@@ -1,4 +1,9 @@
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import {
+  useQuery,
+  useSuspenseQuery,
+  type UseQueryResult,
+  type UseSuspenseQueryResult,
+} from '@tanstack/react-query';
 import { getCalendar, getPlanForecasts } from 'domains/calendar/requests';
 import type { CalendarEntry, PlanForecast } from 'domains/calendar/types';
 import { addDays } from 'utils/date-time';
@@ -17,10 +22,10 @@ export function useCalendarWeek(
   });
 }
 
-export function usePlanForecasts({ isPolling = false }: PollingOptions = {}): UseQueryResult<
-  PlanForecast[]
-> {
-  return useQuery({
+export function usePlanForecasts({
+  isPolling = false,
+}: PollingOptions = {}): UseSuspenseQueryResult<PlanForecast[]> {
+  return useSuspenseQuery({
     queryKey: [...CALENDAR_QUERY_KEY, 'forecast'],
     queryFn: () => getPlanForecasts(api),
     refetchInterval: isPolling ? CALENDAR_POLL_MS : false,

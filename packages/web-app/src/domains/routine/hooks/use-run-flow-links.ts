@@ -5,9 +5,8 @@ import type { RunDetailLink } from '@web-app/domains/run/components';
 import { getFlowRunPath, getRunPath } from '@web-app/paths';
 import { useRoutines } from '../queries';
 
-export function useRunFlowLinks(run: RunRecord | undefined): RunDetailLink[] {
+export function useRunFlowLinks(run: RunRecord): RunDetailLink[] {
   const { data: routines } = useRoutines();
-  if (run === undefined || routines === undefined) return [];
   const flow = findFlowOfRoutine(listFlows(routines), run.routine);
   const flowRun = findFlowRunKeyOfRun(run);
   const { startedAfter } = run;

@@ -1,7 +1,8 @@
-import { ErrorState, LoadingState, PageHeader, Tabs } from 'design-system';
+import { startTransition, useOptimistic } from 'react';
+import { ErrorState, PageHeader, Tabs } from 'design-system';
 import { Box } from 'design-system/primitives';
 import { insightsPeriodSchema } from 'domains/insights/schemas';
-import type { Insights } from 'domains/insights/types';
+import type { Insights, InsightsPeriod } from 'domains/insights/types';
 import {
   InsightsDayCharts,
   InsightsMetricsSection,
@@ -11,6 +12,7 @@ import {
 import { useInsights } from '@web-app/domains/insights/queries';
 import { useTabSearchParam } from '@web-app/hooks';
 import { DocumentTitle } from '@web-app/layout';
+import { QueryErrorBoundary } from '@web-app/query-boundary';
 
 const PERIOD_TABS = ['7', '30'] as const;
 
@@ -29,13 +31,34 @@ function InsightsView({ insights }: InsightsViewProps) {
   );
 }
 
+interface InsightsContentProps {
+  days: InsightsPeriod;
+}
+
+function InsightsContent({ days }: InsightsContentProps) {
+  const { data, error } = useInsights(days, { isPolling: true });
+  return (
+    <>
+      {error && <ErrorState message={error.message} />}
+      <InsightsView insights={data} />
+    </>
+  );
+}
+
 export function InsightsPage() {
   const [tab, setTab] = useTabSearchParam(PERIOD_TABS, 'days');
+  const [shownTab, setShownTab] = useOptimistic<string>(tab);
   const days = insightsPeriodSchema.parse(Number(tab));
-  const { data, error, isPending } = useInsights(days, { isPolling: true });
+
+  function changeTab(next: string) {
+    startTransition(() => {
+      setShownTab(next);
+      setTab(next);
+    });
+  }
 
   return (
-    <Tabs.Root value={tab} onValueChange={setTab} className="gap-0">
+    <Tabs.Root value={shownTab} onValueChange={changeTab} className="gap-0">
       <DocumentTitle title="Insights" />
       <PageHeader.Root
         title="Insights"
@@ -49,10 +72,10 @@ export function InsightsPage() {
           </Tabs.List>
         }
       />
-      <Tabs.Content value={tab}>
-        {error && <ErrorState message={error.message} />}
-        {isPending && <LoadingState />}
-        {data && <InsightsView insights={data} />}
+      <Tabs.Content value={shownTab}>
+        <QueryErrorBoundary resetKeys={[days]}>
+          <InsightsContent days={days} />
+        </QueryErrorBoundary>
       </Tabs.Content>
     </Tabs.Root>
   );

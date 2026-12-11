@@ -1,30 +1,46 @@
 import { Card, ErrorState, LoadingState } from 'design-system';
 import { Box } from 'design-system/primitives';
-import type { RunsQuery } from '../../queries';
+import type { RoutineName } from 'domains/routine/ids';
+import type { RunRecord } from 'domains/run/types';
+import { QueryErrorBoundary } from '@web-app/query-boundary';
+import { useRuns } from '../../queries';
 import { RunsTable } from './runs-table';
 
-interface RunsListProps {
-  runs: RunsQuery;
+interface LoadedRunsProps {
+  routine: RoutineName | null;
+  latestRun: RunRecord | null;
   hasRoutineColumn: boolean;
 }
 
-export function RunsList({ runs, hasRoutineColumn }: RunsListProps) {
-  const { data, error, isPending, isFetchingNextPage, loadNextPage } = runs;
+function LoadedRuns({ routine, latestRun, hasRoutineColumn }: LoadedRunsProps) {
+  const { data, error, isFetchingNextPage, loadNextPage } = useRuns(routine, {
+    latestRun,
+    isPolling: true,
+  });
+  return (
+    <>
+      {error && <ErrorState message={error.message} />}
+      <Card.Root className="overflow-visible">
+        <RunsTable
+          runs={data.runs}
+          total={data.total}
+          hasRoutineColumn={hasRoutineColumn}
+          onEndReached={loadNextPage}
+        />
+      </Card.Root>
+      {isFetchingNextPage && <LoadingState />}
+    </>
+  );
+}
+
+interface RunsListProps extends LoadedRunsProps {}
+
+export function RunsList(props: RunsListProps) {
   return (
     <Box>
-      {error && <ErrorState message={error.message} />}
-      {isPending && <LoadingState />}
-      {data && (
-        <Card.Root className="overflow-visible">
-          <RunsTable
-            runs={data.runs}
-            total={data.total}
-            hasRoutineColumn={hasRoutineColumn}
-            onEndReached={loadNextPage}
-          />
-        </Card.Root>
-      )}
-      {isFetchingNextPage && <LoadingState />}
+      <QueryErrorBoundary>
+        <LoadedRuns {...props} />
+      </QueryErrorBoundary>
     </Box>
   );
 }

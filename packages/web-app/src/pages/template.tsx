@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Badge, Card, ErrorState, LoadingState, PageHeader } from 'design-system';
+import { Badge, Card, ErrorState, PageHeader } from 'design-system';
 import { Text, Box, HStack } from 'design-system/primitives';
 import type { AgentName } from 'domains/agent/types';
 import { getAgentLabel } from 'domains/agent/utils';
@@ -18,15 +18,18 @@ import {
 import { useTransitionMutation } from '@web-app/hooks';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH, TEMPLATES_PATH, getRoutinePath } from '@web-app/paths';
+import { QueryErrorBoundary } from '@web-app/query-boundary';
 
-interface TemplateViewProps {
+interface TemplateFormProps {
   template: RoutineTemplate;
+  agent: AgentName;
+  model: string | null;
+  onAgentChange: (agent: AgentName) => void;
+  onModelChange: (model: string | null) => void;
 }
 
-function TemplateView({ template }: TemplateViewProps) {
+function TemplateForm({ template, agent, model, onAgentChange, onModelChange }: TemplateFormProps) {
   const navigate = useNavigate();
-  const [agent, setAgent] = useState(template.agent);
-  const [model, setModel] = useState(template.model);
   const routines = useRoutines();
   const agents = useAgents();
   const add = useTransitionMutation(
@@ -35,6 +38,32 @@ function TemplateView({ template }: TemplateViewProps) {
     ),
   );
   const error = routines.error ?? agents.error;
+  return (
+    <>
+      {error && <ErrorState message={error.message} />}
+      <AddRoutineForm
+        template={template}
+        routines={routines.data}
+        agents={agents.data}
+        agent={agent}
+        model={model}
+        isPending={add.isPending}
+        error={add.error?.message ?? null}
+        onAgentChange={onAgentChange}
+        onModelChange={onModelChange}
+        onSubmit={add.mutate}
+      />
+    </>
+  );
+}
+
+interface TemplateViewProps {
+  template: RoutineTemplate;
+}
+
+function TemplateView({ template }: TemplateViewProps) {
+  const [agent, setAgent] = useState(template.agent);
+  const [model, setModel] = useState(template.model);
 
   function changeAgent(next: AgentName) {
     setAgent(next);
@@ -71,22 +100,15 @@ function TemplateView({ template }: TemplateViewProps) {
         <Card.Root>
           <TemplateSettings template={template} isTemplateAgent={agent === template.agent} />
         </Card.Root>
-        {error && <ErrorState message={error.message} />}
-        {!error && (routines.isPending || agents.isPending) && <LoadingState />}
-        {routines.data && agents.data && (
-          <AddRoutineForm
+        <QueryErrorBoundary>
+          <TemplateForm
             template={template}
-            routines={routines.data}
-            agents={agents.data}
             agent={agent}
             model={model}
-            isPending={add.isPending}
-            error={add.error?.message ?? null}
             onAgentChange={changeAgent}
             onModelChange={setModel}
-            onSubmit={add.mutate}
           />
-        )}
+        </QueryErrorBoundary>
       </Box>
     </>
   );

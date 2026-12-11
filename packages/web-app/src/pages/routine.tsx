@@ -1,10 +1,10 @@
-import { useRef, type RefObject } from 'react';
+import { useRef, type ReactNode, type RefObject } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { isMatching, P } from 'ts-pattern';
-import { Card, ErrorState, LoadingState, Markdown, Tabs } from 'design-system';
+import { Card, ErrorState, Markdown, Tabs } from 'design-system';
 import { Text, Box, HStack } from 'design-system/primitives';
 import { listNextRoutines } from 'domains/routine/chain';
-import { routineNameSchema } from 'domains/routine/ids';
+import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import type { RoutineDetail } from 'domains/routine/types';
 import { checkHasWebhookOrPoll, checkShowsAccount } from 'domains/routine/utils';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
@@ -23,13 +23,13 @@ import {
   WebhookQueueButton,
 } from '@web-app/domains/routine/components';
 import { useRoutine } from '@web-app/domains/routine/queries';
-import { useRuns } from '@web-app/domains/run/queries';
-import { RunsList, TokenUsageSection } from '@web-app/domains/run/components';
+import { RunsList, RunsTotal, TokenUsageSection } from '@web-app/domains/run/components';
 import { SkipsSection } from '@web-app/domains/scheduler/components';
 import { WebhookCallsList } from '@web-app/domains/webhook/components';
 import { useTabSearchParam } from '@web-app/hooks';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH } from '@web-app/paths';
+import { QueryErrorBoundary } from '@web-app/query-boundary';
 
 interface RoutineViewProps {
   routine: RoutineDetail;
@@ -37,7 +37,6 @@ interface RoutineViewProps {
 }
 
 function RoutineView({ routine, runNowRef }: RoutineViewProps) {
-  const runs = useRuns(routine.name, { latestRun: routine.lastRun, isPolling: true });
   const { data: status } = useDaemonStatus();
   const hasAccount = checkShowsAccount(routine, status);
   const memory = routine.memoryNotes;
@@ -67,11 +66,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
         <Tabs.List className="flex-wrap">
           <Tabs.Trigger value="runs">
             Runs
-            {runs.data && (
-              <Text tone="secondary" isNumeric>
-                {runs.data.total}
-              </Text>
-            )}
+            <RunsTotal routine={routine.name} look="count" />
           </Tabs.Trigger>
           <Tabs.Trigger value="prompt">Prompt</Tabs.Trigger>
           {memory !== null && <Tabs.Trigger value="memory">Memory</Tabs.Trigger>}
@@ -95,7 +90,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
             oneTimeRuns={routine.oneTimeRuns}
             runNowRef={runNowRef}
           />
-          <RunsList runs={runs} hasRoutineColumn={false} />
+          <RunsList routine={routine.name} latestRun={routine.lastRun} hasRoutineColumn={false} />
           <SkipsSection skips={routine.skips} />
         </Tabs.Content>
         <Tabs.Content value="prompt">
@@ -130,39 +125,71 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
   );
 }
 
+interface RoutineFrameProps {
+  name: RoutineName;
+  routine?: RoutineDetail;
+  addedFile: string | null;
+  aside?: ReactNode;
+  children: ReactNode;
+}
+
+function RoutineFrame({ name, routine, addedFile, aside, children }: RoutineFrameProps) {
+  return (
+    <>
+      <Breadcrumbs crumbs={[{ label: 'Routines', to: ROUTINES_PATH }]} aside={aside} />
+      <RoutineHeader name={name} routine={routine} />
+      {addedFile !== null && <AddedRoutineNotice file={addedFile} />}
+      {children}
+    </>
+  );
+}
+
+interface RoutineContentProps extends Pick<RoutineFrameProps, 'name' | 'addedFile'> {}
+
+function RoutineContent({ name, addedFile }: RoutineContentProps) {
+  const runNowRef = useRef<HTMLButtonElement>(null);
+  const { data, error } = useRoutine(name, { isPolling: true });
+  return (
+    <RoutineFrame
+      name={name}
+      routine={data}
+      addedFile={addedFile}
+      aside={
+        <HStack align="center" gap="2" className="min-w-0">
+          <WebhookQueueButton routine={data.name} count={data.queuedWebhooks} />
+          <NotifyMenu routine={data.name} />
+          <RunNowButton
+            ref={runNowRef}
+            routine={data.name}
+            runs={data.runs}
+            isRunning={data.running}
+            menu={<ChangePromptMenuItem routine={data.name} />}
+          />
+        </HStack>
+      }
+    >
+      {error && <ErrorState message={error.message} />}
+      <RoutineView routine={data} runNowRef={runNowRef} />
+    </RoutineFrame>
+  );
+}
+
 export function RoutinePage() {
   const name = routineNameSchema.parse(useParams<'name'>().name ?? '');
-  const runNowRef = useRef<HTMLButtonElement>(null);
   const state: unknown = useLocation().state;
   const addedFile = isMatching({ addedFile: P.string }, state) ? state.addedFile : null;
-  const { data, error, isPending } = useRoutine(name, { isPolling: true });
-
   return (
     <Box>
       <DocumentTitle title={name} />
-      <Breadcrumbs
-        crumbs={[{ label: 'Routines', to: ROUTINES_PATH }]}
-        aside={
-          data && (
-            <HStack align="center" gap="2" className="min-w-0">
-              <WebhookQueueButton routine={data.name} count={data.queuedWebhooks} />
-              <NotifyMenu routine={data.name} />
-              <RunNowButton
-                ref={runNowRef}
-                routine={data.name}
-                runs={data.runs}
-                isRunning={data.running}
-                menu={<ChangePromptMenuItem routine={data.name} />}
-              />
-            </HStack>
-          )
-        }
-      />
-      <RoutineHeader name={name} routine={data} />
-      {addedFile !== null && <AddedRoutineNotice file={addedFile} />}
-      {error && <ErrorState message={error.message} />}
-      {isPending && <LoadingState />}
-      {data && <RoutineView routine={data} runNowRef={runNowRef} />}
+      <QueryErrorBoundary
+        renderError={error => (
+          <RoutineFrame name={name} addedFile={addedFile}>
+            <ErrorState message={error.message} />
+          </RoutineFrame>
+        )}
+      >
+        <RoutineContent name={name} addedFile={addedFile} />
+      </QueryErrorBoundary>
     </Box>
   );
 }

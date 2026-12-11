@@ -7,6 +7,7 @@
     "./app": "./src/app.tsx",
     "./layout": "./src/layout/index.ts",
     "./paths": "./src/paths.ts",
+    "./query-boundary": "./src/query-boundary.tsx",
     "./index.css": "./src/index.css"
   },
   "scripts": {
@@ -24,6 +25,7 @@
     "micromark-extension-gfm": "3.0.0",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-error-boundary": "6.1.7",
     "react-router": "catalog:",
     "ts-pattern": "catalog:",
     "utils": "workspace:*"

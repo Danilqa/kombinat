@@ -1,12 +1,11 @@
-import { Search } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { isMatching } from 'ts-pattern';
-import { Button, Card, ErrorState, LoadingState, PageHeader, Separator, Tabs } from 'design-system';
-import { Text, HStack, Box } from 'design-system/primitives';
-import { routineNameSchema } from 'domains/routine/ids';
-import { runIdSchema } from 'domains/run/ids';
-import type { RunWithTranscript } from 'domains/run/types';
+import { ErrorState, LoadingState, PageHeader } from 'design-system';
+import { Box, HStack } from 'design-system/primitives';
+import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
+import { runIdSchema, type RunId } from 'domains/run/ids';
+import type { RunRecord } from 'domains/run/types';
 import { getCheckoutCwd } from 'domains/run/worktree';
 import { getAgentCwd } from 'domains/transcript/utils';
 import { useMarkRunRead } from '@web-app/domains/inbox/hooks';
@@ -14,13 +13,12 @@ import {
   BlockedActionsCard,
   BlockedBadge,
   RetryCard,
-  RunChat,
+  RUN_TABS,
   RunDetailList,
-  RunMetricsSection,
-  RunOutput,
   RunShareMenu,
   RunSharePanel,
   RunStatusBadge,
+  RunTabs,
   UsageLimitCard,
   WorktreeCard,
 } from '@web-app/domains/run/components';
@@ -29,92 +27,55 @@ import { useRunFlowLinks } from '@web-app/domains/routine/hooks';
 import { useTabSearchParam } from '@web-app/hooks';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { RUNS_PATH, getRoutinePath } from '@web-app/paths';
+import { QueryBoundary, QueryErrorBoundary } from '@web-app/query-boundary';
 
-const TABS = ['information', 'transcript'] as const;
+interface LinkedRunDetailListProps {
+  run: RunRecord;
+}
 
-interface RunViewProps extends RunWithTranscript {}
+function LinkedRunDetailList({ run }: LinkedRunDetailListProps) {
+  const links = useRunFlowLinks(run);
+  return <RunDetailList run={run} links={links} />;
+}
 
-function RunView({ run, transcript }: RunViewProps) {
-  const flowLinks = useRunFlowLinks(run);
-  const hasOutput = Boolean(run.error) || Boolean(run.resultText);
-  const [tab, setTab] = useTabSearchParam(TABS);
-  const [searchValue, setSearchValue] = useState<string | null>(null);
-  const isSearchOpen = searchValue !== null;
-  const searchButtonRef = useRef<HTMLButtonElement>(null);
-  const canSearch = isMatching('transcript', tab) && transcript.items.length > 0;
+interface RunFrameProps {
+  routine: RoutineName;
+  id: RunId;
+  run?: RunRecord;
+  aside?: ReactNode;
+  children: ReactNode;
+}
 
-  function handleTabChange(value: string) {
-    setTab(value);
-    setSearchValue(null);
-  }
-
-  function handleSearchClose() {
-    setSearchValue(null);
-    searchButtonRef.current?.focus();
-  }
-
+function RunFrame({ routine, id, run, aside, children }: RunFrameProps) {
   return (
-    <Tabs.Root value={tab} onValueChange={handleTabChange} className="gap-4">
-      <HStack align="center" justify="between" gap="2">
-        <Tabs.List>
-          <Tabs.Trigger value="information">Information</Tabs.Trigger>
-          <Tabs.Trigger value="transcript">
-            Transcript & chat
-            <Text tone="secondary" isNumeric>
-              {transcript.eventCount}
-            </Text>
-          </Tabs.Trigger>
-        </Tabs.List>
-        {canSearch && (
-          <Button
-            ref={searchButtonRef}
-            variant="tertiary"
-            size="icon-small"
-            phoneSize="large"
-            className="max-sm:-my-0.5"
-            isActive={isSearchOpen}
-            aria-expanded={isSearchOpen}
-            onClick={() => (isSearchOpen ? handleSearchClose() : setSearchValue(''))}
-          >
-            <Search aria-hidden="true" />
-            <Text className="sr-only">Search the transcript</Text>
-          </Button>
-        )}
+    <>
+      <Breadcrumbs
+        crumbs={[
+          { label: 'Runs', to: RUNS_PATH },
+          { label: routine, to: getRoutinePath(routine) },
+        ]}
+        aside={aside}
+      />
+      <HStack as="header" isWrapping align="center" gap="3" className="mb-6 max-w-full">
+        <PageHeader.Title isMono className="max-w-full">
+          {id}
+        </PageHeader.Title>
+        {run && <RunStatusBadge run={run} />}
+        {run && run.blockedActions.length > 0 && <BlockedBadge count={run.blockedActions.length} />}
       </HStack>
-      <Tabs.Content value="information" className="space-y-10">
-        <Card.Root>
-          <RunDetailList run={run} links={flowLinks} />
-          {hasOutput && (
-            <>
-              <Separator />
-              <RunOutput run={run} />
-            </>
-          )}
-        </Card.Root>
-        {run.metrics !== null && <RunMetricsSection metrics={run.metrics} />}
-      </Tabs.Content>
-      {/* A long transcript freezes the page while it fades in, so it shows at once. */}
-      <Tabs.Content value="transcript" isKeptMounted className="data-[state=active]:animate-none">
-        <RunChat
-          run={run}
-          transcript={transcript}
-          searchValue={searchValue}
-          onSearchValueChange={setSearchValue}
-          onSearchClose={handleSearchClose}
-        />
-      </Tabs.Content>
-    </Tabs.Root>
+      {children}
+    </>
   );
 }
 
-export function RunPage() {
-  const params = useParams<'routine' | 'id'>();
-  const routine = routineNameSchema.parse(params.routine ?? '');
-  const id = runIdSchema.parse(params.id ?? '');
-  const isStarting = isMatching({ isStarting: true }, useLocation().state);
-  const [, setTab] = useTabSearchParam(TABS);
-  const { data, error, isPending } = useRun(routine, id, { isStarting, isPolling: true });
-  useMarkRunRead(data?.run);
+interface RunContentProps extends Pick<RunFrameProps, 'routine' | 'id'> {
+  isStarting: boolean;
+}
+
+function RunContent({ routine, id, isStarting }: RunContentProps) {
+  const [, setTab] = useTabSearchParam(RUN_TABS);
+  const { data, error } = useRun(routine, id, { isStarting, isPolling: true });
+  useMarkRunRead(data.run);
   const [isSharing, setIsSharing] = useState(false);
   const shareButtonRef = useRef<HTMLButtonElement>(null);
   const sharePanelRef = useRef<HTMLElement>(null);
@@ -133,28 +94,13 @@ export function RunPage() {
   }
 
   return (
-    <Box>
-      <DocumentTitle title={`${routine} run ${id}`} />
-      <Breadcrumbs
-        crumbs={[
-          { label: 'Runs', to: RUNS_PATH },
-          { label: routine, to: getRoutinePath(routine) },
-        ]}
-        aside={
-          data && <RunShareMenu ref={shareButtonRef} run={data.run} onExport={openSharePanel} />
-        }
-      />
-      {/* The title comes from the route, so the page has its heading while loading and on errors too. */}
-      <HStack as="header" isWrapping align="center" gap="3" className="mb-6 max-w-full">
-        <PageHeader.Title isMono className="max-w-full">
-          {id}
-        </PageHeader.Title>
-        {data && <RunStatusBadge run={data.run} />}
-        {data && data.run.blockedActions.length > 0 && (
-          <BlockedBadge count={data.run.blockedActions.length} />
-        )}
-      </HStack>
-      {data && isSharing && (
+    <RunFrame
+      routine={routine}
+      id={id}
+      run={data.run}
+      aside={<RunShareMenu ref={shareButtonRef} run={data.run} onExport={openSharePanel} />}
+    >
+      {isSharing && (
         <RunSharePanel
           ref={sharePanelRef}
           run={data.run}
@@ -163,18 +109,17 @@ export function RunPage() {
         />
       )}
       {error && <ErrorState message={error.message} />}
-      {isPending && <LoadingState />}
-      {data && data.run.usageLimit !== null && (
+      {data.run.usageLimit !== null && (
         <UsageLimitCard
           key={data.run.usageLimit.stoppedAt}
           run={data.run}
           wait={data.run.usageLimit}
         />
       )}
-      {data && data.run.retry !== null && (
+      {data.run.retry !== null && (
         <RetryCard key={data.run.retry.stoppedAt} run={data.run} retry={data.run.retry} />
       )}
-      {data && data.run.blockedActions.length > 0 && (
+      {data.run.blockedActions.length > 0 && (
         <BlockedActionsCard
           run={data.run}
           cwd={
@@ -185,10 +130,52 @@ export function RunPage() {
           onAllowed={() => setTab('transcript')}
         />
       )}
-      {data && data.run.worktree !== null && (
-        <WorktreeCard run={data.run} worktree={data.run.worktree} />
-      )}
-      {data && <RunView run={data.run} transcript={data.transcript} />}
+      {data.run.worktree !== null && <WorktreeCard run={data.run} worktree={data.run.worktree} />}
+      <RunTabs
+        run={data.run}
+        transcript={data.transcript}
+        details={
+          <QueryBoundary
+            fallback={<RunDetailList run={data.run} links={[]} />}
+            renderError={() => <RunDetailList run={data.run} links={[]} />}
+          >
+            <LinkedRunDetailList run={data.run} />
+          </QueryBoundary>
+        }
+      />
+    </RunFrame>
+  );
+}
+
+export function RunPage() {
+  const params = useParams<'routine' | 'id'>();
+  const routine = routineNameSchema.parse(params.routine ?? '');
+  const id = runIdSchema.parse(params.id ?? '');
+  const isStarting = isMatching({ isStarting: true }, useLocation().state);
+  return (
+    <Box>
+      <DocumentTitle title={`${routine} run ${id}`} />
+      <QueryErrorBoundary
+        renderError={error => (
+          <RunFrame routine={routine} id={id}>
+            <ErrorState message={error.message} />
+          </RunFrame>
+        )}
+      >
+        {isStarting ? (
+          <Suspense
+            fallback={
+              <RunFrame routine={routine} id={id}>
+                <LoadingState />
+              </RunFrame>
+            }
+          >
+            <RunContent routine={routine} id={id} isStarting />
+          </Suspense>
+        ) : (
+          <RunContent routine={routine} id={id} isStarting={false} />
+        )}
+      </QueryErrorBoundary>
     </Box>
   );
 }
