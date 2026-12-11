@@ -306,6 +306,16 @@ test('fills the terminal exactly, with the status, routines, runs and detail pan
   assert.match(text, /Hourly at :10, 07:00-22:59/);
 });
 
+test('the status panel counts the runs past the limit that Run now and replies started', async () => {
+  const overview = makeOverview();
+  overview.status.running = 2;
+  const within = (await makeApp({ overview })).app.render(WIDTH, HEIGHT).map(plain).join('\n');
+  assert.match(within, /2\/3 running/);
+  overview.status.running = 4;
+  const past = (await makeApp({ overview })).app.render(WIDTH, HEIGHT).map(plain).join('\n');
+  assert.match(past, / 4 running · Europe\/London/);
+});
+
 test('the status panel grows a line with how much of the Claude plan is left', async () => {
   const overview = makeOverview();
   overview.status.claudeUsage = {

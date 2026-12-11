@@ -460,7 +460,7 @@ The Insights page's read model, `GET /api/insights?days`, for a period of 7 days
 
 The running kombinat service as its clients see it through `GET /api/status`: version, pid, start time, last scheduler tick, routines and state folders, agent binaries, concurrency limit, running count, time zone and now.
 
-`running` counts the runs at work, so a run that waits for a usage limit or a retry is left out.
+`running` counts the runs at work, so a run that waits for a usage limit or a retry is left out. It can pass `maxConcurrentRuns`, since Run now, New run and a message to a run start at once, and the dashboard and the TUI then show the count alone.
 
 `claudeUsage` is how much of the Claude subscription the newest run used, or `null` before any run reported it:
 

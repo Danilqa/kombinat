@@ -12,6 +12,7 @@ import { Text, Grid } from 'design-system/primitives';
 import type { DaemonHealth, DaemonStatus } from 'domains/daemon/types';
 import {
   checkIsDiskLow,
+  checkIsOverRunLimit,
   formatCpuLoad,
   formatDiskSpace,
   getDaemonHealth,
@@ -56,12 +57,18 @@ interface DaemonStatusSummaryProps {
 function DaemonStatusSummary({ health, status }: DaemonStatusSummaryProps) {
   return match({ health, status })
     .with({ health: 'stale' }, () => <Text tone="warning">Scheduler stalled</Text>)
-    .with({ health: 'healthy', status: P.nonNullable }, ({ status: healthy }) => (
-      <Text>
-        <Text tone="secondary">{healthy.running}</Text> of{' '}
-        <Text tone="secondary">{healthy.maxConcurrentRuns}</Text> running
-      </Text>
-    ))
+    .with({ health: 'healthy', status: P.nonNullable }, ({ status: healthy }) =>
+      checkIsOverRunLimit(healthy) ? (
+        <Text>
+          <Text tone="secondary">{healthy.running}</Text> running
+        </Text>
+      ) : (
+        <Text>
+          <Text tone="secondary">{healthy.running}</Text> of{' '}
+          <Text tone="secondary">{healthy.maxConcurrentRuns}</Text> running
+        </Text>
+      ),
+    )
     .otherwise(() => <Text>Offline</Text>);
 }
 
@@ -76,7 +83,9 @@ function DaemonStatusDetails({ status }: DaemonStatusDetailsProps) {
         Running
       </Text>
       <Text as="dd" isNumeric>
-        {status.running} of {status.maxConcurrentRuns}
+        {status.running}
+        {checkIsOverRunLimit(status) ? ', over the limit of ' : ' of '}
+        {status.maxConcurrentRuns}
       </Text>
       <Text as="dt" tone="muted">
         Daemon PID

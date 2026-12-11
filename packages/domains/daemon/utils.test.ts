@@ -9,6 +9,7 @@ import {
   checkHasSeveralAccounts,
   checkHasWeeklyLimit,
   checkIsDiskLow,
+  checkIsOverRunLimit,
   formatCpuLoad,
   formatDiskSpace,
   getAccountLimits,
@@ -46,6 +47,11 @@ const makeStatus = (overrides: Partial<DaemonStatus>): DaemonStatus => ({
   now: '2026-10-06T12:00:00Z',
   accounts: [],
   ...overrides,
+});
+
+test('runs that Run now and replies started can take the count past the limit', () => {
+  assert.equal(checkIsOverRunLimit(makeStatus({ running: 3 })), false);
+  assert.equal(checkIsOverRunLimit(makeStatus({ running: 4 })), true);
 });
 
 const makeUsage = (usedRatio: number, resetsAt: string): PlanUsage => ({

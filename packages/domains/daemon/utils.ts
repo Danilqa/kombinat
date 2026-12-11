@@ -15,6 +15,10 @@ export function getDaemonHealth(status: DaemonStatus | undefined, hasError: bool
   return checkIsTickStale(status) ? 'stale' : 'healthy';
 }
 
+export function checkIsOverRunLimit(status: DaemonStatus): boolean {
+  return status.running > status.maxConcurrentRuns;
+}
+
 export function checkIsDiskLow(disk: DiskSpace): boolean {
   return disk.freeBytes < LOW_DISK_BYTES;
 }
