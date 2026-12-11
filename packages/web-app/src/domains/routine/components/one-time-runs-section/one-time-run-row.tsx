@@ -18,38 +18,32 @@ export function OneTimeRunRow({ routine, at, cancelButtonRef, onCancelled }: One
   const cancel = useTransitionMutation(useCancelOneTimeRun(routine, onCancelled));
   const time = formatDayTime(at);
   return (
-    <>
-      <Table.Row>
-        <Table.Cell>
-          <RelativeTime iso={at} isFocusable />
-        </Table.Cell>
-        <Table.Cell tone="secondary" className="w-full">
-          {time}
-        </Table.Cell>
-        <Table.Cell align="end">
-          <Button
-            ref={cancelButtonRef}
-            variant="tertiary"
-            size="small"
-            phoneSize="large"
-            aria-disabled={cancel.isPending || undefined}
-            onClick={() => cancel.mutate(at)}
-          >
-            <X aria-hidden="true" />
-            Cancel
-            <Text className="sr-only"> the run at {time}</Text>
-          </Button>
-        </Table.Cell>
-      </Table.Row>
-      {cancel.error && (
-        <Table.Row>
-          <Table.Cell colSpan={3} tone="negative" className="whitespace-normal">
-            <Text role="alert" variant="body-sm">
-              {cancel.error.message}
-            </Text>
-          </Table.Cell>
-        </Table.Row>
-      )}
-    </>
+    <Table.Row>
+      <Table.Cell>
+        <RelativeTime iso={at} isFocusable />
+      </Table.Cell>
+      <Table.Cell tone="secondary" className="w-full">
+        {time}
+        {cancel.error && (
+          <Text as="p" role="alert" variant="body-sm" tone="negative" className="whitespace-normal">
+            {cancel.error.message}
+          </Text>
+        )}
+      </Table.Cell>
+      <Table.Cell align="end">
+        <Button
+          ref={cancelButtonRef}
+          variant="tertiary"
+          size="small"
+          phoneSize="large"
+          aria-disabled={cancel.isPending || undefined}
+          onClick={() => cancel.mutate(at)}
+        >
+          <X aria-hidden="true" />
+          Cancel
+          <Text className="sr-only"> the run at {time}</Text>
+        </Button>
+      </Table.Cell>
+    </Table.Row>
   );
 }
