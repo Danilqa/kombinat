@@ -3,6 +3,7 @@ import { match } from 'ts-pattern';
 import { Text, VStack } from 'design-system/primitives';
 import { checkIsOpenApproval } from 'domains/approval/labels';
 import type { Approval, ApprovalDecision } from 'domains/approval/types';
+import { useTransitionMutation } from '@web-app/hooks';
 import { useDecideApproval } from '../../queries';
 import { ApprovalOpen } from './approval-open';
 import { ApprovalOutcome } from './approval-outcome';
@@ -24,15 +25,12 @@ interface ApprovalItemProps {
 
 export function ApprovalItem({ approval, isNextRoutineEnabled, hasSiblings }: ApprovalItemProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const isSendingRef = useRef(false);
   const [note, setNote] = useState('');
   const [announcement, setAnnouncement] = useState('');
-  const { mutate, isPending, error, variables } = useDecideApproval();
+  const { mutate, error, pendingVariables } = useTransitionMutation(useDecideApproval());
   const title = getApprovalTitle(approval);
 
   function decide(decision: ApprovalDecision) {
-    if (isSendingRef.current) return;
-    isSendingRef.current = true;
     mutate(
       { id: approval.id, decision, note },
       {
@@ -40,9 +38,6 @@ export function ApprovalItem({ approval, isNextRoutineEnabled, hasSiblings }: Ap
           setNote('');
           setAnnouncement(getDecisionAnnouncement(decision, approval));
           ref.current?.focus();
-        },
-        onSettled: () => {
-          isSendingRef.current = false;
         },
       },
     );
@@ -62,7 +57,7 @@ export function ApprovalItem({ approval, isNextRoutineEnabled, hasSiblings }: Ap
           hasSiblings={hasSiblings}
           isNextRoutineEnabled={isNextRoutineEnabled}
           note={note}
-          pendingDecision={isPending ? variables.decision : null}
+          pendingDecision={pendingVariables?.decision ?? null}
           onNoteChange={setNote}
           onDecide={decide}
         />

@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { isMatching } from 'ts-pattern';
 
 export type NotificationAccess = NotificationPermission | 'insecure' | 'unsupported';
+
+const accessListeners = new Set<() => void>();
 
 // Browsers show notifications only to pages on localhost or HTTPS, and iOS only to installed apps.
 export function readNotificationAccess(): NotificationAccess {
@@ -9,34 +11,35 @@ export function readNotificationAccess(): NotificationAccess {
   return 'Notification' in window ? Notification.permission : 'unsupported';
 }
 
-export function useNotificationPermission(): [NotificationAccess, () => Promise<void>] {
-  const [access, setAccess] = useState(readNotificationAccess);
-
-  // The browser's site settings can change it while the page is open.
-  useEffect(() => {
-    if (!('permissions' in navigator)) return;
-    let status: PermissionStatus | null = null;
-    let isMounted = true;
-    const update = () => setAccess(readNotificationAccess());
+// The browser's site settings can change it while the page is open.
+function subscribeToNotificationAccess(onChange: () => void): () => void {
+  accessListeners.add(onChange);
+  let status: PermissionStatus | null = null;
+  let isSubscribed = true;
+  if ('permissions' in navigator) {
     navigator.permissions
       .query({ name: 'notifications' })
       .then(result => {
-        if (!isMounted) return;
+        if (!isSubscribed) return;
         status = result;
-        status.addEventListener('change', update);
+        status.addEventListener('change', onChange);
       })
       .catch(() => undefined);
-    return () => {
-      isMounted = false;
-      status?.removeEventListener('change', update);
-    };
-  }, []);
-
-  async function request() {
-    if (!isMatching('default', readNotificationAccess())) return;
-    await Notification.requestPermission();
-    setAccess(readNotificationAccess());
   }
+  return () => {
+    isSubscribed = false;
+    accessListeners.delete(onChange);
+    status?.removeEventListener('change', onChange);
+  };
+}
 
-  return [access, request];
+async function requestNotificationPermission() {
+  if (!isMatching('default', readNotificationAccess())) return;
+  await Notification.requestPermission();
+  for (const listener of accessListeners) listener();
+}
+
+export function useNotificationPermission(): [NotificationAccess, () => Promise<void>] {
+  const access = useSyncExternalStore(subscribeToNotificationAccess, readNotificationAccess);
+  return [access, requestNotificationPermission];
 }

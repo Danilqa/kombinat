@@ -13,7 +13,7 @@ import { Text, Box, HStack } from 'design-system/primitives';
 import { routineNameSchema } from 'domains/routine/ids';
 import { RunButton } from '@web-app/domains/routine/components';
 import { useRoutine, useStartRoutineRunWithPrompt } from '@web-app/domains/routine/queries';
-import { useNavigateBack } from '@web-app/hooks';
+import { useNavigateBack, useTransitionMutation } from '@web-app/hooks';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH, getRoutinePath, getRunPath } from '@web-app/paths';
 
@@ -24,8 +24,11 @@ export function ChangePromptPage() {
   const navigate = useNavigate();
   const [changedPrompt, setChangedPrompt] = useState<string | null>(null);
   const { data, error, isPending } = useRoutine(name, { isPolling: true });
-  const startRun = useStartRoutineRunWithPrompt(
-    (runId, routine) => void navigate(getRunPath(routine, runId), { state: { isStarting: true } }),
+  const startRun = useTransitionMutation(
+    useStartRoutineRunWithPrompt(
+      (runId, routine) =>
+        void navigate(getRunPath(routine, runId), { state: { isStarting: true } }),
+    ),
   );
   const prompt = changedPrompt ?? data?.prompt ?? '';
   const isChanged = changedPrompt !== null && changedPrompt !== data?.prompt;

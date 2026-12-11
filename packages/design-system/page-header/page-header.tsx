@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useHeightProperty } from '../hooks/use-height-property';
 import { tv } from '../utils';
 
@@ -27,8 +27,7 @@ interface PageHeaderBarProps {
 }
 
 function PageHeaderBar({ children }: PageHeaderBarProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  useHeightProperty(ref, '--page-header-height');
+  const ref = useHeightProperty('--page-header-height');
   return (
     <>
       <div aria-hidden="true" className="scroll-fade top-below-page-header" />

@@ -6,6 +6,7 @@ import type { RoutineName } from 'domains/routine/ids';
 import { getQueuedRunsPaceLabel } from 'domains/routine/utils';
 import type { QueuedRun } from 'domains/run/types';
 import { formatCount } from 'utils/number-format';
+import { useTransitionMutation } from '@web-app/hooks';
 import { useCancelQueuedRuns } from '../../queries';
 
 interface QueuedRunsSectionProps {
@@ -16,7 +17,9 @@ interface QueuedRunsSectionProps {
 
 export function QueuedRunsSection({ routine, queuedRuns, runNowRef }: QueuedRunsSectionProps) {
   // The section unmounts, so the focus moves on before it would drop to the page.
-  const cancel = useCancelQueuedRuns(routine, () => runNowRef.current?.focus());
+  const cancel = useTransitionMutation(
+    useCancelQueuedRuns(routine, () => runNowRef.current?.focus()),
+  );
   const [first] = queuedRuns;
   if (first === undefined) return null;
   const count = queuedRuns.length;

@@ -1,10 +1,11 @@
 import { FolderGit2, GitBranch, Loader, Trash2 } from 'lucide-react';
-import { useId, useRef } from 'react';
+import { useId } from 'react';
 import { isMatching, match } from 'ts-pattern';
 import { Button, Callout, Icon } from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
 import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord, RunWorktree } from 'domains/run/types';
+import { useTransitionMutation } from '@web-app/hooks';
 import { useRemoveRunWorktree } from '../../queries';
 import { ChangedFiles } from './changed-files';
 import { CopyCommandButton } from './copy-command-button';
@@ -18,9 +19,9 @@ interface WorktreeCardProps {
 
 export function WorktreeCard({ run, worktree }: WorktreeCardProps) {
   const titleId = useId();
-  const { mutate, isPending, error } = useRemoveRunWorktree(run.routine, run.id);
-  // isPending updates after a render, so a double click would send the request twice.
-  const isRemovingRef = useRef(false);
+  const { mutate, isPending, error } = useTransitionMutation(
+    useRemoveRunWorktree(run.routine, run.id),
+  );
   const isActive = checkIsRunActive(run);
   const { state, changes } = worktree;
   const isPresent = isMatching('present', state);
@@ -28,13 +29,7 @@ export function WorktreeCard({ run, worktree }: WorktreeCardProps) {
   const isDiscarded = isMatching('discarded', state);
 
   function remove() {
-    if (isRemovingRef.current) return;
-    isRemovingRef.current = true;
-    mutate(undefined, {
-      onSettled: () => {
-        isRemovingRef.current = false;
-      },
-    });
+    mutate();
   }
 
   return (

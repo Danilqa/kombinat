@@ -15,6 +15,7 @@ import {
   TemplateNeedBadge,
   TemplateSettings,
 } from '@web-app/domains/template/components';
+import { useTransitionMutation } from '@web-app/hooks';
 import { Breadcrumbs, DocumentTitle } from '@web-app/layout';
 import { ROUTINES_PATH, TEMPLATES_PATH, getRoutinePath } from '@web-app/paths';
 
@@ -28,8 +29,10 @@ function TemplateView({ template }: TemplateViewProps) {
   const [model, setModel] = useState(template.model);
   const routines = useRoutines();
   const agents = useAgents();
-  const add = useAddRoutine(
-    ({ name, file }) => void navigate(getRoutinePath(name), { state: { addedFile: file } }),
+  const add = useTransitionMutation(
+    useAddRoutine(
+      ({ name, file }) => void navigate(getRoutinePath(name), { state: { addedFile: file } }),
+    ),
   );
   const error = routines.error ?? agents.error;
 

@@ -30,8 +30,7 @@ interface DockProps {
 }
 
 function Dock({ children }: DockProps) {
-  const rowRef = React.useRef<HTMLDivElement>(null);
-  useHeightProperty(rowRef, '--dock-height');
+  const rowRef = useHeightProperty('--dock-height');
   const { root, row } = dockVariants();
   return (
     <div data-slot="dock" className={root()}>

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { match } from 'ts-pattern';
+import { isMatching, match } from 'ts-pattern';
 import { EmptyState, Markdown, cn } from 'design-system';
 import { Box } from 'design-system/primitives';
-import type { TextItem, TranscriptItem } from 'domains/transcript/types';
+import type { MessageItem, TextItem, TranscriptItem } from 'domains/transcript/types';
 import { checkIsSubagent, getTranscriptEmptyLabel } from 'domains/transcript/utils';
 import { FailedRow } from './failed-row';
 import { FinishedRow } from './finished-row';
@@ -13,6 +13,12 @@ import { ModelFallbackRow } from './model-fallback-row';
 import { RetryRow } from './retry-row';
 import { ToolRow } from './tool-row';
 import { UsageLimitRow } from './usage-limit-row';
+
+const ENTER_CLASS_NAME = 'animate-in duration-lg ease-out-quint fade-in slide-in-from-bottom-1';
+
+function checkShowsOnSend(item: TranscriptItem): boolean {
+  return isMatching({ kind: 'message', source: 'dashboard' }, item);
+}
 
 interface TextRowProps {
   item: TextItem;
@@ -39,15 +45,18 @@ function renderItem(item: TranscriptItem, isRunning: boolean, search: string) {
 
 interface TranscriptListProps {
   items: TranscriptItem[];
+  sentMessage: MessageItem | null;
   isRunning: boolean;
   // Counts the matches inside closed tool calls, so the search can find them there too.
   search: string;
 }
 
-export function TranscriptList({ items, isRunning, search }: TranscriptListProps) {
+export function TranscriptList({ items, sentMessage, isRunning, search }: TranscriptListProps) {
   // Only events that arrive after the page opens animate in, not the whole transcript.
   const [initialKeys] = useState(() => new Set(items.map(item => item.key)));
-  if (items.length === 0) return <EmptyState>{getTranscriptEmptyLabel(isRunning)}</EmptyState>;
+  if (items.length === 0 && sentMessage === null) {
+    return <EmptyState>{getTranscriptEmptyLabel(isRunning)}</EmptyState>;
+  }
   return (
     <Box className="space-y-2">
       {items.map(item => (
@@ -56,14 +65,18 @@ export function TranscriptList({ items, isRunning, search }: TranscriptListProps
           borderSide={checkIsSubagent(item) ? 'left' : undefined}
           border={checkIsSubagent(item) ? 'strong' : undefined}
           className={cn(
-            !initialKeys.has(item.key) &&
-              'animate-in duration-lg ease-out-quint fade-in slide-in-from-bottom-1',
+            !initialKeys.has(item.key) && !checkShowsOnSend(item) && ENTER_CLASS_NAME,
             checkIsSubagent(item) && 'ml-5 pl-3',
           )}
         >
           {renderItem(item, isRunning, search)}
         </Box>
       ))}
+      {sentMessage && (
+        <Box key={sentMessage.key} className={ENTER_CLASS_NAME}>
+          <MessageRow item={sentMessage} />
+        </Box>
+      )}
     </Box>
   );
 }

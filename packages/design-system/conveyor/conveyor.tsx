@@ -1,4 +1,3 @@
-import { useLayoutEffect, useRef } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { Icon } from '../icon';
 import { cn } from '../utils';
@@ -38,24 +37,19 @@ function Roller() {
 }
 
 export function Conveyor({ label, items, className }: ConveyorProps) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const copyRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    const copy = copyRef.current;
-    if (!root || !copy) return;
+  function observeCopyWidth(copy: HTMLDivElement) {
+    const root = copy.closest<HTMLElement>('[data-slot="conveyor"]');
+    if (!root) return;
     const update = () =>
       root.style.setProperty('--conveyor-duration', `${copy.offsetWidth / SPEED_PX_PER_S}s`);
     update();
     const observer = new ResizeObserver(update);
     observer.observe(copy);
     return () => observer.disconnect();
-  }, []);
+  }
 
   return (
     <div
-      ref={rootRef}
       data-slot="conveyor"
       className={cn('group overflow-hidden mask-x-from-90% mask-x-to-100%', className)}
     >
@@ -63,7 +57,7 @@ export function Conveyor({ label, items, className }: ConveyorProps) {
         {COPIES.map(copy => (
           <div
             key={copy}
-            ref={copy === 0 ? copyRef : undefined}
+            ref={copy === 0 ? observeCopyWidth : undefined}
             aria-hidden={copy > 0 || undefined}
             className="flex shrink-0 flex-col"
           >

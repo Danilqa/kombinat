@@ -93,3 +93,28 @@ test('starts all the runs at once when they may run in parallel', async ({ page,
   await expect(page.getByRole('tab', { name: 'Runs 2' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Queued' })).toBeHidden();
 });
+
+test('starts one run when Run now is clicked twice before the page draws again', async ({
+  page,
+  kombinat,
+}) => {
+  kombinat.addRoutine({ name: 'say-hello', agent: 'command', command: 'echo Hello' });
+  const starts: string[] = [];
+  page.on('request', request => {
+    if (request.method() === 'POST' && request.url().endsWith('/api/routines/say-hello/run')) {
+      starts.push(request.url());
+    }
+  });
+  await page.goto('/routines/say-hello');
+
+  await page
+    .getByRole('button', { name: 'Run now say-hello' })
+    .evaluate(async (button: HTMLElement) => {
+      button.click();
+      await Promise.resolve();
+      button.click();
+    });
+
+  await expect(page.getByText('Started a run of say-hello')).toBeAttached();
+  expect(starts).toHaveLength(1);
+});

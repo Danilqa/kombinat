@@ -10,6 +10,7 @@ import type { RunRecord, UsageLimitWaitAction } from 'domains/run/types';
 import type { RunRetry } from 'domains/transcript/types';
 import { toPreview } from 'domains/transcript/utils';
 import { formatClockOrDayTime } from 'utils/date-time';
+import { useTransitionMutation } from '@web-app/hooks';
 import { useSendWaitAction } from '../../queries';
 import { useWaitCountdown } from '../../hooks/use-wait-countdown';
 
@@ -21,7 +22,9 @@ interface RetryActionsProps {
 function RetryActions({ run, retry }: RetryActionsProps) {
   // The runner takes the action within a second, and the run leaves this state once it has.
   const [requested, setRequested] = useState<UsageLimitWaitAction | null>(null);
-  const { mutate, isPending, error } = useSendWaitAction(run.routine, run.id, setRequested);
+  const { mutate, isPending, error } = useTransitionMutation(
+    useSendWaitAction(run.routine, run.id, setRequested),
+  );
   const isBusy = isPending || requested !== null;
   const isRetrying = isMatching('continue', requested);
   const isStopping = isMatching('stop', requested);

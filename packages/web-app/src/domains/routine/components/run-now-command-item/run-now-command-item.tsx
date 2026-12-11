@@ -2,6 +2,7 @@ import { Play } from 'lucide-react';
 import { Command, Icon } from 'design-system';
 import { Text } from 'design-system/primitives';
 import type { RoutineSummary } from 'domains/routine/types';
+import { useTransitionMutation } from '@web-app/hooks';
 import { useStartRoutineRun } from '../../queries';
 
 interface RunNowCommandItemProps {
@@ -17,7 +18,7 @@ export function RunNowCommandItem({
   onStarted,
   onStartError,
 }: RunNowCommandItemProps) {
-  const startRun = useStartRoutineRun(routine.name, onStarted);
+  const startRun = useTransitionMutation(useStartRoutineRun(routine.name, onStarted));
 
   function start() {
     onStartError(null);

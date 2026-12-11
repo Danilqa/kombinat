@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import { Link } from 'react-router';
 import { BrandMark, useHeightProperty } from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
@@ -7,8 +6,7 @@ import { InboxDrawer } from '@web-app/domains/inbox/components';
 import { ROUTINES_PATH } from '@web-app/paths';
 
 export function AppHeader() {
-  const headerRef = useRef<HTMLElement>(null);
-  useHeightProperty(headerRef, '--app-header-height');
+  const headerRef = useHeightProperty('--app-header-height');
   return (
     <>
       <Box aria-hidden="true" className="scroll-fade top-below-app-header" />

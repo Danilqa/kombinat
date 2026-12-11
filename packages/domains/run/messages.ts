@@ -1,14 +1,14 @@
-import { match } from 'ts-pattern';
+import { isMatching, match } from 'ts-pattern';
 
 import { parseJson } from 'utils/json';
 import { toApiError, type ApiError } from 'utils/response';
 
 import type { AgentName } from '../agent/types';
 import type { RoutineName } from '../routine/ids';
-import type { MessageTiming } from '../transcript/types';
+import type { MessageItem, MessageTiming, TranscriptItem } from '../transcript/types';
 import { RUN_ROUTES } from './routes';
 import { checkIsRunActive } from './status';
-import type { RunRecord } from './types';
+import type { RunMessage, RunRecord } from './types';
 
 export interface RunMessageFacts {
   routine: RoutineName;
@@ -74,4 +74,41 @@ export function decideRunMessage(body: string, facts: RunMessageFacts): ApiError
     return toApiError(409, `${facts.routine} is running, send the message once it is done`);
   }
   return { delivery: 'reply', text: message.data.text };
+}
+
+export interface SentMessage {
+  item: MessageItem;
+  earlierCount: number;
+}
+
+function countDashboardMessages(items: TranscriptItem[], text: string): number {
+  return items.filter(item => isMatching({ kind: 'message', source: 'dashboard', text }, item))
+    .length;
+}
+
+export function buildSentMessage(
+  run: Pick<RunRecord, 'status' | 'replyPid'>,
+  { text, timing }: RunMessage,
+  items: TranscriptItem[],
+): SentMessage {
+  const isQueued = checkIsRunActive(run);
+  const trimmedText = text.trim();
+  return {
+    item: {
+      kind: 'message',
+      key: 'sent',
+      text: trimmedText,
+      source: 'dashboard',
+      timing: isQueued ? timing : 'after_run',
+      isQueued,
+    },
+    earlierCount: countDashboardMessages(items, trimmedText),
+  };
+}
+
+export function checkHasSentMessageArrived(
+  items: TranscriptItem[],
+  { item, earlierCount }: SentMessage,
+): boolean {
+  return countDashboardMessages(items, item.text) > earlierCount;
 }

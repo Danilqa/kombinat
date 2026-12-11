@@ -1,19 +1,28 @@
 import * as React from 'react';
-import { cn } from '../utils';
+import { cn, tv } from '../utils';
 import { SlidingPill } from '../sliding-pill';
 import { Tabs as TabsPrimitive } from 'radix-ui';
+
+const TabsValueContext = React.createContext<string | undefined>(undefined);
 
 interface TabsProps extends React.ComponentProps<typeof TabsPrimitive.Root> {}
 
 function Tabs({ className, orientation = 'horizontal', ...props }: TabsProps) {
+  const [uncontrolledValue, setUncontrolledValue] = React.useState(props.defaultValue);
   return (
-    <TabsPrimitive.Root
-      data-slot="tabs"
-      data-orientation={orientation}
-      orientation={orientation}
-      className={cn('group/tabs flex gap-3 data-[orientation=horizontal]:flex-col', className)}
-      {...props}
-    />
+    <TabsValueContext value={props.value ?? uncontrolledValue}>
+      <TabsPrimitive.Root
+        data-slot="tabs"
+        data-orientation={orientation}
+        orientation={orientation}
+        className={cn('group/tabs flex gap-3 data-[orientation=horizontal]:flex-col', className)}
+        {...props}
+        onValueChange={value => {
+          setUncontrolledValue(value);
+          props.onValueChange?.(value);
+        }}
+      />
+    </TabsValueContext>
   );
 }
 
@@ -50,18 +59,35 @@ function TabsTrigger({ className, ...props }: TabsTriggerProps) {
   );
 }
 
-interface TabsContentProps extends React.ComponentProps<typeof TabsPrimitive.Content> {}
+const tabsContentVariants = tv({
+  base: 'flex-1 duration-md data-[state=active]:animate-in data-[state=active]:fade-in',
+  variants: {
+    isKeptMounted: {
+      true: 'data-[state=inactive]:hidden',
+      false: '',
+    },
+  },
+});
 
-function TabsContent({ className, ...props }: TabsContentProps) {
+interface TabsContentProps extends React.ComponentProps<typeof TabsPrimitive.Content> {
+  isKeptMounted?: boolean;
+}
+
+function TabsContent({ className, isKeptMounted = false, children, ...props }: TabsContentProps) {
+  const isSelected = React.use(TabsValueContext) === props.value;
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn(
-        'flex-1 duration-md data-[state=active]:animate-in data-[state=active]:fade-in',
-        className,
-      )}
+      className={tabsContentVariants({ isKeptMounted, className })}
+      {...(isKeptMounted && { forceMount: true })}
       {...props}
-    />
+    >
+      {isKeptMounted ? (
+        <React.Activity mode={isSelected ? 'visible' : 'hidden'}>{children}</React.Activity>
+      ) : (
+        children
+      )}
+    </TabsPrimitive.Content>
   );
 }
 

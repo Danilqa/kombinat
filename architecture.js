@@ -124,7 +124,7 @@ export const PACKAGE_LAYERS = [
     enteredThrough: {
       'hooks/': ['index.ts'],
       'layout/': ['index.ts'],
-      'pages/': ['index.ts'],
+      'pages/': ['*.ts'],
       'domains/*/': ['components/index.ts', 'hooks/index.ts', 'queries.ts'],
     },
     layers: [

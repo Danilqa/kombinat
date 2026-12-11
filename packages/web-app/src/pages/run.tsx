@@ -94,7 +94,7 @@ function RunView({ run, transcript }: RunViewProps) {
         {run.metrics !== null && <RunMetricsSection metrics={run.metrics} />}
       </Tabs.Content>
       {/* A long transcript freezes the page while it fades in, so it shows at once. */}
-      <Tabs.Content value="transcript" className="data-[state=active]:animate-none">
+      <Tabs.Content value="transcript" isKeptMounted className="data-[state=active]:animate-none">
         <RunChat
           run={run}
           transcript={transcript}

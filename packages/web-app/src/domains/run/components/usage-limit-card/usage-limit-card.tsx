@@ -9,6 +9,7 @@ import { getAgentLabel } from 'domains/agent/utils';
 import type { RunRecord, UsageLimitWaitAction } from 'domains/run/types';
 import type { UsageLimitWait } from 'domains/transcript/types';
 import { formatClockOrDayTime } from 'utils/date-time';
+import { useTransitionMutation } from '@web-app/hooks';
 import { useSendWaitAction } from '../../queries';
 import { useWaitCountdown } from '../../hooks/use-wait-countdown';
 
@@ -21,7 +22,9 @@ export function UsageLimitCard({ run, wait }: UsageLimitCardProps) {
   const titleId = useId();
   // The runner takes the action within a second, and this card goes away once it has.
   const [requested, setRequested] = useState<UsageLimitWaitAction | null>(null);
-  const { mutate, isPending, error } = useSendWaitAction(run.routine, run.id, setRequested);
+  const { mutate, isPending, error } = useTransitionMutation(
+    useSendWaitAction(run.routine, run.id, setRequested),
+  );
   const { countdown, isWaitingForSlot } = useWaitCountdown(wait);
   const isBusy = isPending || requested !== null;
   const isContinuing = isMatching('continue', requested);

@@ -5,6 +5,7 @@ import { Text, HStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { StartRunRequest } from 'domains/routine/types';
 import { formatDayTime } from 'utils/date-time';
+import { useTransitionMutation } from '@web-app/hooks';
 import { useScheduleOneTimeRun, useStartRoutineRun } from '../../queries';
 import { RunButton } from '../run-button';
 import { RunLaterForm } from './run-later-form';
@@ -34,8 +35,10 @@ export function RunNowButton({
   // Kept while the popover closes, so its content does not change under the fade.
   const [shownForm, setShownForm] = useState<RunNowForm>('later');
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
-  const startRun = useStartRoutineRun(routine, () => setOpenForm(null));
-  const scheduleRun = useScheduleOneTimeRun(routine, () => setOpenForm(null));
+  const startRun = useTransitionMutation(useStartRoutineRun(routine, () => setOpenForm(null)));
+  const scheduleRun = useTransitionMutation(
+    useScheduleOneTimeRun(routine, () => setOpenForm(null)),
+  );
   // aria-disabled instead of disabled keeps keyboard focus on the button after it is pressed.
   const isUnavailable = isRunning || startRun.isPending;
   const error = openForm === null ? (startRun.error ?? scheduleRun.error) : null;
