@@ -11,12 +11,12 @@ export function AppHeader() {
   useHeightProperty(headerRef, '--app-header-height');
   return (
     <>
-      <Box aria-hidden="true" className="scroll-fade top-below-app-header" />
+      <Box aria-hidden="true" className="scroll-fade top-below-app-header max-sm:after:h-2" />
       <Box
         as="header"
         ref={headerRef}
         surface="frosted"
-        className="sticky top-0 z-overlay mb-6 pt-safe"
+        className="sticky top-0 z-overlay mb-6 pt-safe max-sm:mb-2"
       >
         <HStack
           align="center"
