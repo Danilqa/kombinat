@@ -1,5 +1,5 @@
 import { DocumentTitle } from 'web-app/layout';
-import { FeaturesConveyor, GetStarted, HomeHero, WelcomeStack } from '../layout';
+import { GetStarted, HomeHero, WelcomeStack } from '../layout';
 
 export function HomePage() {
   return (
@@ -8,7 +8,6 @@ export function HomePage() {
       <HomeHero />
       <WelcomeStack />
       <GetStarted />
-      <FeaturesConveyor />
     </>
   );
 }
