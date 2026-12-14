@@ -11,6 +11,10 @@
 @theme {
   --animate-title-flow: title-flow 3.5s linear infinite;
   --animate-backdrop-drift: backdrop-drift 60s ease-in-out infinite;
+  --animate-beam: beam 4.8s infinite;
+  --animate-flash: flash 4.8s ease-out infinite;
+  --animate-orbit: spin 60s linear infinite;
+  --animate-orbit-reverse: spin 60s linear infinite reverse;
 
   @keyframes worker-peek-up {
     0% {
@@ -67,6 +71,28 @@
       translate: 2% -4%;
       rotate: -1.5deg;
       scale: 1.1;
+    }
+  }
+
+  /* A dash of 16 in a path of 100 sweeps from before its start to past its end, then waits. */
+  @keyframes beam {
+    0% {
+      stroke-dashoffset: 16;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+    }
+    40%,
+    100% {
+      stroke-dashoffset: -100;
+    }
+  }
+
+  @keyframes flash {
+    0% {
+      opacity: 1;
+    }
+    30%,
+    100% {
+      opacity: 0;
     }
   }
 }

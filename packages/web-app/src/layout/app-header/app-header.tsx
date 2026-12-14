@@ -3,7 +3,7 @@ import { BrandMark, useHeightProperty } from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
 import { DaemonStatusIndicator, PlanUsageIndicator } from '@web-app/domains/daemon/components';
 import { InboxDrawer } from '@web-app/domains/inbox/components';
-import { ROUTINES_PATH } from '@web-app/paths';
+import { HOME_PATH } from '@web-app/paths';
 
 export function AppHeader() {
   const headerRef = useHeightProperty('--app-header-height');
@@ -30,7 +30,7 @@ export function AppHeader() {
             gap="2"
             className="mr-auto shrink-0"
           >
-            <Link to={ROUTINES_PATH}>
+            <Link to={HOME_PATH}>
               <BrandMark />
               Kombinat
             </Link>

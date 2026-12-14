@@ -124,7 +124,7 @@ test('a succeeded run that was blocked from an action needs a look', async ({
 
   await page.goto('/inbox');
 
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/routines$/);
   await expect(page.getByRole('heading', { name: 'Routines', level: 1 })).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'Inbox' }).getByRole('region'))
     .toMatchAriaSnapshot(`

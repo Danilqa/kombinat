@@ -15,6 +15,7 @@ interface PagesCustomization {
 }
 
 export interface Customization {
+  home?: ReactNode;
   announcement?: ReactNode;
   footer?: ReactNode;
   routes?: CustomRoute[];

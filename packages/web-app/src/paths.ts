@@ -3,7 +3,8 @@ import type { RunId } from 'domains/run/ids';
 import type { RunKey } from 'domains/run/types';
 import type { RoutineTemplateId } from 'domains/template/ids';
 
-export const ROUTINES_PATH = '/';
+export const HOME_PATH = '/';
+export const ROUTINES_PATH = '/routines';
 export const ROUTINE_PATH = '/routines/:name';
 export const ROUTINE_PATH_PREFIX = '/routines/';
 export const CHANGE_PROMPT_PATH = '/routines/:name/run';
