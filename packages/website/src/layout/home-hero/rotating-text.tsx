@@ -8,7 +8,7 @@ type ItemState = 'shown' | 'left' | 'next';
 
 const ITEM_CLASSES: Record<ItemState, string> = {
   shown: '',
-  left: 'motion-safe:animate-text-out',
+  left: 'motion-safe:animate-text-out motion-reduce:opacity-0',
   next: 'opacity-0',
 };
 
@@ -28,9 +28,9 @@ const GRADIENT_STYLE: CSSProperties = {
   backgroundPositionX: 'calc(var(--flow-x) - var(--piece-x, 0px))',
 };
 
-function getItemState(index: number, shown: number, count: number): ItemState {
-  if (index === shown) return 'shown';
-  if (index === (shown - 1 + count) % count) return 'left';
+function getItemState(index: number, turn: number, count: number): ItemState {
+  if (index === turn % count) return 'shown';
+  if (turn > 0 && index === (turn - 1) % count) return 'left';
   return 'next';
 }
 
@@ -84,20 +84,20 @@ interface RotatingTextProps {
 
 export function RotatingText({ items, motion, isGradient = false, className }: RotatingTextProps) {
   const ref = useGradientLayout(isGradient);
-  const [shown, setShown] = useState(0);
+  const [turn, setTurn] = useState(0);
   useEffect(() => {
     if (checkPrefersReducedMotion()) return;
     const timer = setInterval(() => {
-      setShown(index => (index + 1) % items.length);
+      setTurn(previous => previous + 1);
     }, motion.holdMs);
     return () => {
       clearInterval(timer);
     };
-  }, [items.length, motion.holdMs]);
+  }, [motion.holdMs]);
   return (
     <Box ref={ref} as="span" aria-hidden="true" className="grid" style={motion.style}>
       {items.map((item, index) => {
-        const state = getItemState(index, shown, items.length);
+        const state = getItemState(index, turn, items.length);
         return (
           <Box
             as="span"
