@@ -1,6 +1,6 @@
 import { Icon } from 'design-system';
-import { Text } from 'design-system/primitives';
-import { HUB_NOTE, TRIGGERS } from './data';
+import { Text, VStack } from 'design-system/primitives';
+import { HUB_NOTES_LEFT, HUB_NOTES_RIGHT, TRIGGERS, type HubNote } from './data';
 import { HorizonGlow } from './horizon-glow';
 import { ModelOrbit } from './model-orbit';
 import { AppIcon, Chip } from './parts';
@@ -55,9 +55,43 @@ const PHONE: DiagramLayout = {
   orbit: 76,
   orbitNode: 34,
   triggers: spread(4, 40, 288).map(x => ({ x, y: 20 })),
-  outlets: spread(OUTLETS, 62, 266).map(x => ({ x, y: 376 })),
+  outlets: spread(OUTLETS, 104, 224).map(x => ({ x, y: 376 })),
   isCompact: true,
 };
+
+type HubSide = 'left' | 'right';
+
+// Each side lines its notes up against the ring.
+const SIDE_CLASSES: Record<HubSide, string> = {
+  left: 'items-end text-right',
+  right: 'items-start',
+};
+
+interface HubNotesProps {
+  notes: HubNote[];
+  side: HubSide;
+  isCompact: boolean;
+}
+
+// The notes on one side of the hub, facing it. On a phone each breaks after "Your" to fit beside the ring.
+function HubNotes({ notes, side, isCompact }: HubNotesProps) {
+  return (
+    <VStack gap={isCompact ? '3' : '4'} className={SIDE_CLASSES[side]}>
+      {notes.map(note => (
+        <Text
+          key={note.word}
+          variant={isCompact ? 'caption' : 'body-sm'}
+          tone="secondary"
+          className="whitespace-nowrap"
+        >
+          {note.lead}
+          {isCompact ? <br /> : ' '}
+          {note.word}
+        </Text>
+      ))}
+    </VStack>
+  );
+}
 
 interface DiagramStageLayoutProps {
   layout: DiagramLayout;
@@ -65,7 +99,7 @@ interface DiagramStageLayoutProps {
 
 function DiagramStageLayout({ layout }: DiagramStageLayoutProps) {
   const { width, height, hub, center, orbit, orbitNode, triggers, outlets, isCompact } = layout;
-  const noteY = center.y + orbit + 22;
+  const noteX = orbit + orbitNode / 2 + (isCompact ? 8 : 20);
   return (
     <Stage width={width} height={height}>
       <HorizonGlow width={width} top={pick(outlets, 0).y} />
@@ -74,7 +108,7 @@ function DiagramStageLayout({ layout }: DiagramStageLayoutProps) {
           <Wire
             key={point.x}
             d={curveY(
-              { x: point.x, y: point.y + (isCompact ? 46 : 20) },
+              { x: point.x, y: point.y + (isCompact ? 70 : 20) },
               { x: center.x, y: center.y - hub / 2 - 8 },
             )}
             delay={index * STAGGER}
@@ -84,7 +118,7 @@ function DiagramStageLayout({ layout }: DiagramStageLayoutProps) {
         {outlets.map((point, index) => (
           <Wire
             key={point.x}
-            d={curveY({ x: center.x, y: noteY + 16 }, point)}
+            d={curveY({ x: center.x, y: center.y + orbit + 8 }, point)}
             delay={OUT_START + index * STAGGER}
             length={22}
           />
@@ -104,10 +138,11 @@ function DiagramStageLayout({ layout }: DiagramStageLayoutProps) {
       <Place at={center}>
         <AppIcon size={hub} delay={TRAVEL_S - 0.1} />
       </Place>
-      <Place at={{ x: center.x, y: noteY }}>
-        <Text variant="body-sm" tone="secondary" className="whitespace-nowrap">
-          {HUB_NOTE}
-        </Text>
+      <Place at={{ x: center.x - noteX, y: center.y }} anchor="right">
+        <HubNotes notes={HUB_NOTES_LEFT} side="left" isCompact={isCompact} />
+      </Place>
+      <Place at={{ x: center.x + noteX, y: center.y }} anchor="left">
+        <HubNotes notes={HUB_NOTES_RIGHT} side="right" isCompact={isCompact} />
       </Place>
     </Stage>
   );

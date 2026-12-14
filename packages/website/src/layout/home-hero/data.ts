@@ -24,4 +24,14 @@ export const ROUTINE_FILES = [
 ];
 
 export const HUB_TITLE = 'Kombinat';
-export const HUB_NOTE = 'Your machine, environment and subscription';
+export interface HubNote {
+  lead: string;
+  word: string;
+}
+
+// What stays the user's own, on either side of the hub: one on the left, two on the right.
+export const HUB_NOTES_LEFT: HubNote[] = [{ lead: 'Your', word: 'machine' }];
+export const HUB_NOTES_RIGHT: HubNote[] = [
+  { lead: 'Your', word: 'environment' },
+  { lead: 'Your', word: 'subscription' },
+];

@@ -11,7 +11,6 @@ export function HomeDiagram() {
       role="img"
       aria-label="Schedules, polls, webhooks and workflows start routines that Kombinat runs with Claude or Codex on your machine, in your environment and on your subscription"
       data-active={isInView || undefined}
-      gap="3"
       className="group/diagram relative w-full overflow-x-clip"
     >
       <Box className="w-full">

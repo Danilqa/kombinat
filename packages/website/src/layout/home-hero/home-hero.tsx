@@ -1,32 +1,24 @@
-import { ArrowRight } from 'lucide-react';
-import type { ComponentProps } from 'react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
+import type { MouseEvent } from 'react';
 import { Link } from 'react-router';
-import { Button, Icon } from 'design-system';
+import { Button, Icon, checkPrefersReducedMotion } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import { ROUTINES_PATH } from 'web-app/paths';
-import { REPO_URL } from '../../constants';
+import { GET_STARTED_ID } from '../welcome-banner/get-started';
 import { HomeDiagram } from './home-diagram';
 import { RotatingTitle } from './rotating-title';
 
-interface ExternalLinkProps extends ComponentProps<'a'> {
-  href: string;
-}
-
-function ExternalLink({ href, children, ...props }: ExternalLinkProps) {
-  return (
-    <a href={href} target="_blank" rel="noreferrer" {...props}>
-      {children}
-    </a>
-  );
+function scrollToGetStarted(event: MouseEvent<HTMLAnchorElement>) {
+  const section = document.getElementById(GET_STARTED_ID);
+  if (section === null) return;
+  event.preventDefault();
+  section.scrollIntoView({ behavior: checkPrefersReducedMotion() ? 'auto' : 'smooth' });
 }
 
 export function HomeHero() {
   return (
     <VStack align="center" gap="10" className="pt-6 pb-10 sm:pt-12">
       <VStack align="center" gap="4" className="max-w-5xl text-center">
-        <Text variant="eyebrow" tone="muted">
-          Routines for AI agents
-        </Text>
         <RotatingTitle />
         <Text variant="body" tone="secondary" className="max-w-xl text-balance">
           Kombinat runs markdown routines with Claude Code, Codex or any CLI on your own machine: at
@@ -34,13 +26,16 @@ export function HomeHero() {
         </Text>
         <HStack align="center" gap="2" isWrapping className="mt-2 justify-center">
           <Button asChild>
-            <Link to={ROUTINES_PATH}>
-              Open the demo
-              <Icon icon={ArrowRight} size="sm" nudge="right" />
-            </Link>
+            <a href={`#${GET_STARTED_ID}`} onClick={scrollToGetStarted}>
+              Get started
+              <Icon icon={ArrowDown} size="sm" />
+            </a>
           </Button>
           <Button asChild variant="secondary" isGlass>
-            <ExternalLink href={REPO_URL}>View on GitHub</ExternalLink>
+            <Link to={ROUTINES_PATH}>
+              Play with demo
+              <Icon icon={ArrowRight} size="sm" nudge="right" />
+            </Link>
           </Button>
         </HStack>
       </VStack>
