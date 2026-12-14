@@ -6,6 +6,16 @@
   --animate-worker-peek-left: worker-peek-left 0.55s var(--ease-out-quint) both;
   --animate-worker-peek-right: worker-peek-right 0.55s var(--ease-out-quint) both;
   --animate-worker-pop: worker-pop 0.3s var(--ease-out-quint) both;
+  --animate-text-in: text-in var(--text-in-duration) var(--text-in-ease)
+    calc(var(--text-index, 0) * var(--text-stagger)) both;
+  --animate-text-out: text-out var(--text-out-duration) var(--text-out-ease) both;
+  --animate-line-flow: line-flow 3.5s linear infinite;
+}
+
+@property --flow-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
 }
 
 @theme {
@@ -52,6 +62,26 @@
     0% {
       opacity: 0;
       scale: 0.6;
+    }
+  }
+
+  @keyframes line-flow {
+    to {
+      --flow-x: calc(var(--line-w, 0px) * -2);
+    }
+  }
+
+  @keyframes text-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--text-in-y);
+    }
+  }
+
+  @keyframes text-out {
+    to {
+      opacity: 0;
+      translate: 0 var(--text-out-y);
     }
   }
 

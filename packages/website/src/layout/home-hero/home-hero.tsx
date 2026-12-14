@@ -6,6 +6,7 @@ import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import { ROUTINES_PATH } from 'web-app/paths';
 import { REPO_URL } from '../../constants';
 import { HomeDiagram } from './home-diagram';
+import { RotatingTitle } from './rotating-title';
 
 interface ExternalLinkProps extends ComponentProps<'a'> {
   href: string;
@@ -22,16 +23,11 @@ function ExternalLink({ href, children, ...props }: ExternalLinkProps) {
 export function HomeHero() {
   return (
     <VStack align="center" gap="10" className="pt-6 pb-10 sm:pt-12">
-      <VStack align="center" gap="4" className="max-w-4xl text-center">
+      <VStack align="center" gap="4" className="max-w-5xl text-center">
         <Text variant="eyebrow" tone="muted">
           Routines for AI agents
         </Text>
-        <Text
-          as="h1"
-          className="animate-title-flow bg-brand-flow bg-size-[200%_100%] bg-clip-text pb-1 text-hero text-transparent"
-        >
-          Your agents, on a schedule
-        </Text>
+        <RotatingTitle />
         <Text variant="body" tone="secondary" className="max-w-xl text-balance">
           Kombinat runs markdown routines with Claude Code, Codex or any CLI on your own machine: at
           a time, when something new appears, or when another app calls.

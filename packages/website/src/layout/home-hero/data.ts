@@ -24,4 +24,4 @@ export const ROUTINE_FILES = [
 ];
 
 export const HUB_TITLE = 'Kombinat';
-export const HUB_NOTE = 'Your machine, your environment';
+export const HUB_NOTE = 'Your machine, environment and subscription';

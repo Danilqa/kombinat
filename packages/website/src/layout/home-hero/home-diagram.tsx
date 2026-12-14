@@ -9,7 +9,7 @@ export function HomeDiagram() {
     <VStack
       ref={ref}
       role="img"
-      aria-label="Schedules, polls, webhooks and workflows start routines on your machine, where Kombinat runs them with Claude Code, Codex or any CLI"
+      aria-label="Schedules, polls, webhooks and workflows start routines that Kombinat runs with Claude or Codex on your machine, in your environment and on your subscription"
       data-active={isInView || undefined}
       gap="3"
       className="group/diagram relative w-full overflow-x-clip"
