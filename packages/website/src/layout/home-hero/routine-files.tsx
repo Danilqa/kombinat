@@ -1,6 +1,6 @@
 import { Box, HStack, Text } from 'design-system/primitives';
 import { ROUTINE_FILES } from './data';
-import { Flash } from './stage';
+import { Flash } from './flash';
 
 const STAGGER = 0.12;
 
@@ -8,7 +8,6 @@ interface RoutineFilesProps {
   delay: number;
 }
 
-// The routines the agents run, each lighting up in turn once the beams reach the agents.
 export function RoutineFiles({ delay }: RoutineFilesProps) {
   return (
     <HStack isWrapping gap="2" className="justify-center px-4 lg:px-0">

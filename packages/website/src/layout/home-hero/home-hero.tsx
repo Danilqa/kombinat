@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { Button, Icon, checkPrefersReducedMotion } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import { ROUTINES_PATH } from 'web-app/paths';
-import { GET_STARTED_ID } from '../welcome-banner/get-started';
+import { GET_STARTED_ID } from '../get-started';
 import { HomeDiagram } from './home-diagram';
 import { RotatingTitle } from './rotating-title';
 

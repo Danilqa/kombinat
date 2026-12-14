@@ -14,7 +14,6 @@ export const TRIGGERS: DiagramTrigger[] = [
   { title: 'Workflows', icon: Workflow },
 ];
 
-// Routines from far-apart jobs, so a reader sees that a routine can be anything an agent can do.
 export const ROUTINE_FILES = [
   'prod-incident-resolver.md',
   'gtm-lead-researcher.md',
@@ -29,7 +28,6 @@ export interface HubNote {
   word: string;
 }
 
-// What stays the user's own, on either side of the hub: one on the left, two on the right.
 export const HUB_NOTES_LEFT: HubNote[] = [{ lead: 'Your', word: 'machine' }];
 export const HUB_NOTES_RIGHT: HubNote[] = [
   { lead: 'Your', word: 'environment' },

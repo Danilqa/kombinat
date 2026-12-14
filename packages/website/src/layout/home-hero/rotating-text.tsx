@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { checkPrefersReducedMotion, cn } from 'design-system';
 import { Box } from 'design-system/primitives';
 import type { TextMotion } from './text-motions';
+import { useGradientLayout } from './use-gradient-layout';
 
 type ItemState = 'shown' | 'left' | 'next';
 
@@ -21,8 +22,7 @@ interface IndexStyle extends CSSProperties {
   '--text-index': number;
 }
 
-// Each piece carries its own copy of the gradient, sized to the whole line and shifted by where the
-// piece sits in it, so the pieces read as one flowing gradient while each moves on its own.
+// Each piece is shifted by its place in the line, so the pieces read as one flowing gradient.
 const GRADIENT_STYLE: CSSProperties = {
   backgroundSize: 'calc(var(--line-w, 0px) * 2) 100%',
   backgroundPositionX: 'calc(var(--flow-x) - var(--piece-x, 0px))',
@@ -65,7 +65,6 @@ interface SplitTextProps {
   isGradient: boolean;
 }
 
-// The words of the line, each animated on its own with a stagger.
 function SplitText({ text, state, isGradient }: SplitTextProps) {
   const words = text.split(' ');
   return words.map((word, index) => (
@@ -76,29 +75,6 @@ function SplitText({ text, state, isGradient }: SplitTextProps) {
   ));
 }
 
-// Writes the width of each line and the place of each piece in it, for the gradient of the pieces.
-function useGradientLayout(isGradient: boolean) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    const grid = ref.current;
-    if (!isGradient || !grid) return;
-    const measure = () => {
-      for (const line of grid.children) {
-        if (!(line instanceof HTMLElement)) continue;
-        line.style.setProperty('--line-w', `${line.offsetWidth}px`);
-        for (const piece of line.querySelectorAll<HTMLElement>('[data-piece]')) {
-          piece.style.setProperty('--piece-x', `${piece.offsetLeft}px`);
-        }
-      }
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(grid);
-    return () => observer.disconnect();
-  }, [isGradient]);
-  return ref;
-}
-
 interface RotatingTextProps {
   items: string[];
   motion: TextMotion;
@@ -106,15 +82,17 @@ interface RotatingTextProps {
   className?: string;
 }
 
-// Lines that take turns in one place. The place is as big as the longest line, so nothing around
-// it moves. A reader who asked for less motion sees the first.
 export function RotatingText({ items, motion, isGradient = false, className }: RotatingTextProps) {
   const ref = useGradientLayout(isGradient);
   const [shown, setShown] = useState(0);
   useEffect(() => {
     if (checkPrefersReducedMotion()) return;
-    const timer = setInterval(() => setShown(index => (index + 1) % items.length), motion.holdMs);
-    return () => clearInterval(timer);
+    const timer = setInterval(() => {
+      setShown(index => (index + 1) % items.length);
+    }, motion.holdMs);
+    return () => {
+      clearInterval(timer);
+    };
   }, [items.length, motion.holdMs]);
   return (
     <Box ref={ref} as="span" aria-hidden="true" className="grid" style={motion.style}>

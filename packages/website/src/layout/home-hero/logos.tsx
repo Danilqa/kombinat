@@ -28,7 +28,6 @@ interface AgentLogoProps extends LogoProps {
   kind: AgentLogoKind;
 }
 
-// The marks of Anthropic's and OpenAI's models, from Simple Icons.
 export function AgentLogo({ kind, size }: AgentLogoProps) {
   return match(kind)
     .with('claude', () => <PathLogo path={CLAUDE_PATH} size={size} color="#d97757" />)

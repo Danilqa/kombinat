@@ -1,15 +1,13 @@
-import type { ReactNode } from 'react';
 import { BrandMark, cn } from 'design-system';
-import { Box, HStack, Text, VStack } from 'design-system/primitives';
+import { Box } from 'design-system/primitives';
 import { HUB_TITLE } from './data';
-import { Flash } from './stage';
+import { Flash } from './flash';
 
 interface MarkProps {
   size: number;
   className?: string;
 }
 
-// The brand mark at any size, still: it fills its box.
 function Mark({ size, className }: MarkProps) {
   return (
     <Box
@@ -27,14 +25,11 @@ interface AppIconProps {
   size: number;
 }
 
-// The mirror-polished steel of the frame, as a studio reflection across it from corner to corner.
 const MIRROR_STEEL =
   'linear-gradient(135deg, #f6f9f8 0%, #c3cbc8 10%, #3a413e 20%, #1a1e1c 30%, #b8c1bd 40%, #fbfdfc 45%, #6c7571 52%, #121514 64%, #4d5552 76%, #dfe6e3 86%, #9aa39f 92%, #2a2f2d 100%)';
-// The frame is lighter at the top and darker underneath, as if lit from above.
 const FRAME_SHADING =
   'linear-gradient(165deg, rgb(255 255 255 / 0.06), transparent 45%, transparent 60%, rgb(0 0 0 / 0.28))';
 
-// The squircle of an app icon in a polished steel frame, lit from above, with the mark in the middle.
 export function AppIcon({ delay, size }: AppIconProps) {
   const frame = Math.round(size * 0.055);
   return (
@@ -77,42 +72,5 @@ export function AppIcon({ delay, size }: AppIconProps) {
       </Box>
       <Box className="sr-only">{HUB_TITLE}</Box>
     </Box>
-  );
-}
-
-interface ChipProps {
-  icon: ReactNode;
-  label: string;
-  delay: number;
-  isIconOnly?: boolean;
-}
-
-// A pill of glass with an icon and a name, or a round one with the name below it.
-export function Chip({ icon, label, delay, isIconOnly = false }: ChipProps) {
-  if (isIconOnly) {
-    return (
-      <VStack align="center" gap="1.5">
-        <Box className="relative grid size-10 place-items-center overflow-hidden rounded-full border border-line-strong bg-glass backdrop-blur-md">
-          <Flash delay={delay} className="rounded-full bg-hover" />
-          {icon}
-        </Box>
-        <Text variant="caption" tone="secondary" className="whitespace-nowrap">
-          {label}
-        </Text>
-      </VStack>
-    );
-  }
-  return (
-    <HStack
-      align="center"
-      gap="2"
-      className="relative h-9 overflow-hidden rounded-full border border-line-strong bg-glass px-3.5 whitespace-nowrap backdrop-blur-md"
-    >
-      <Flash delay={delay} className="rounded-full bg-hover" />
-      {icon}
-      <Text variant="body" tone="fg" className="relative">
-        {label}
-      </Text>
-    </HStack>
   );
 }

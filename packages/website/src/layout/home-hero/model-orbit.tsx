@@ -2,7 +2,9 @@ import { cn } from 'design-system';
 import { Box } from 'design-system/primitives';
 import type { AgentLogoKind } from './data';
 import { AgentLogo } from './logos';
-import { PLAY_CLASS, Place, type Point } from './stage';
+import type { Point } from './geometry';
+import { Place } from './place';
+import { PLAY_CLASS } from './timing';
 
 const ORBITING: AgentLogoKind[] = ['claude', 'openai'];
 
@@ -12,7 +14,6 @@ interface ModelOrbitProps {
   node: number;
 }
 
-// A ring round the hub on which the marks of the models circle slowly and stay upright.
 export function ModelOrbit({ center, radius, node }: ModelOrbitProps) {
   const diameter = radius * 2;
   return (

@@ -5,7 +5,6 @@ interface HorizonGlowProps {
   top: number;
 }
 
-// A warm glow that rises behind the agents and the arc of a horizon over them.
 export function HorizonGlow({ width, top }: HorizonGlowProps) {
   return (
     <>

@@ -1,26 +1,20 @@
 import { Icon } from 'design-system';
-import { Text, VStack } from 'design-system/primitives';
-import { HUB_NOTES_LEFT, HUB_NOTES_RIGHT, TRIGGERS, type HubNote } from './data';
+import { AppIcon } from './app-icon';
+import { Chip } from './chip';
+import { HUB_NOTES_LEFT, HUB_NOTES_RIGHT, TRIGGERS } from './data';
+import { curveY, pick, spread, type Point } from './geometry';
 import { HorizonGlow } from './horizon-glow';
+import { HubNotes } from './hub-notes';
 import { ModelOrbit } from './model-orbit';
-import { AppIcon, Chip } from './parts';
-import {
-  Place,
-  ResponsiveStage,
-  Stage,
-  TRAVEL_S,
-  Wire,
-  Wires,
-  curveY,
-  pick,
-  spread,
-  type Point,
-} from './stage';
+import { Place } from './place';
+import { ResponsiveStage } from './responsive-stage';
+import { Stage } from './stage';
+import { TRAVEL_S } from './timing';
+import { Wire, Wires } from './wires';
 
 const STAGGER = 0.22;
 const OUT_START = TRAVEL_S + 0.15;
 const OUTLETS = 3;
-// When the beams out of the hub reach the routine files below the stage.
 export const OUTLETS_REACHED_S = OUT_START + TRAVEL_S;
 
 interface DiagramLayout {
@@ -58,40 +52,6 @@ const PHONE: DiagramLayout = {
   outlets: spread(OUTLETS, 104, 224).map(x => ({ x, y: 376 })),
   isCompact: true,
 };
-
-type HubSide = 'left' | 'right';
-
-// Each side lines its notes up against the ring.
-const SIDE_CLASSES: Record<HubSide, string> = {
-  left: 'items-end text-right',
-  right: 'items-start',
-};
-
-interface HubNotesProps {
-  notes: HubNote[];
-  side: HubSide;
-  isCompact: boolean;
-}
-
-// The notes on one side of the hub, facing it. On a phone each breaks after "Your" to fit beside the ring.
-function HubNotes({ notes, side, isCompact }: HubNotesProps) {
-  return (
-    <VStack gap={isCompact ? '3' : '4'} className={SIDE_CLASSES[side]}>
-      {notes.map(note => (
-        <Text
-          key={note.word}
-          variant={isCompact ? 'caption' : 'body-sm'}
-          tone="secondary"
-          className="whitespace-nowrap"
-        >
-          {note.lead}
-          {isCompact ? <br /> : ' '}
-          {note.word}
-        </Text>
-      ))}
-    </VStack>
-  );
-}
 
 interface DiagramStageLayoutProps {
   layout: DiagramLayout;

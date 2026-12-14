@@ -8,7 +8,6 @@ interface BrandMarkProps {
   className?: string;
 }
 
-// A still mark draws its smoke once, where it starts, with no drift.
 export function BrandMark({ isStill = false, className }: BrandMarkProps) {
   return (
     <svg

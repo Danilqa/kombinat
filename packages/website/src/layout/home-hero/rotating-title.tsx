@@ -1,6 +1,6 @@
 import { Box, Text } from 'design-system/primitives';
 import { RotatingText } from './rotating-text';
-import { pick } from './stage';
+import { pick } from './geometry';
 import { WORDS_MOTION } from './text-motions';
 
 const TITLES = [
@@ -9,7 +9,7 @@ const TITLES = [
   'Agentic routines at any scale',
 ];
 
-// The headline: one promise at a time. Screen readers and search engines get the first.
+// Screen readers and search engines read only the first title.
 export function RotatingTitle() {
   return (
     <Text as="h1" className="text-hero">
