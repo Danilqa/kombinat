@@ -2,7 +2,14 @@ import { Copy, FileText, Share2 } from 'lucide-react';
 import { useRef, type Ref } from 'react';
 import { match } from 'ts-pattern';
 
-import { Button, DropdownMenu, Tooltip, useCopyToClipboard, type CopyState } from 'design-system';
+import {
+  Button,
+  DropdownMenu,
+  Tooltip,
+  useCopyToClipboard,
+  type CopyState,
+  Icon,
+} from 'design-system';
 import { Text } from 'design-system/primitives';
 import { buildRunResultExport } from 'domains/run/export';
 import { getHiddenSecretsLabel } from 'domains/run/secrets';
@@ -62,7 +69,7 @@ export function RunShareMenu({ run, onExport, ref }: RunShareMenuProps) {
         <DropdownMenu.Trigger asChild>
           <Tooltip.Trigger asChild>
             <Button ref={ref} variant="secondary" size="small" tapArea="around">
-              <Share2 aria-hidden="true" />
+              <Icon icon={Share2} size="sm" />
               Share
             </Button>
           </Tooltip.Trigger>
@@ -78,7 +85,7 @@ export function RunShareMenu({ run, onExport, ref }: RunShareMenuProps) {
         >
           {hasResult && (
             <DropdownMenu.Item onSelect={copyResult}>
-              <Copy aria-hidden="true" />
+              <Icon icon={Copy} size="sm" />
               Copy result as Markdown
             </DropdownMenu.Item>
           )}
@@ -88,7 +95,7 @@ export function RunShareMenu({ run, onExport, ref }: RunShareMenuProps) {
               reset();
             }}
           >
-            <FileText aria-hidden="true" />
+            <Icon icon={FileText} size="sm" />
             Export the whole run…
           </DropdownMenu.Item>
         </DropdownMenu.Content>

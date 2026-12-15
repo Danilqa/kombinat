@@ -66,6 +66,7 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
             </>
           )}
           <Icon
+            size="sm"
             icon={ChevronDown}
             tone="muted"
             className="transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180"

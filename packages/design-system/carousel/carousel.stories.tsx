@@ -1,3 +1,4 @@
+import { Icon } from '../icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '../button';
@@ -12,13 +13,13 @@ function Controls() {
   return (
     <HStack align="center" justify="end" gap="1" className="mt-3">
       <Button variant="tertiary" size="icon-small" aria-label="Previous slide" onClick={scrollPrev}>
-        <ChevronLeft aria-hidden="true" />
+        <Icon icon={ChevronLeft} size="sm" />
       </Button>
       <Text variant="body-sm" tone="muted" isNumeric className="min-w-9 text-center">
         {selectedIndex + 1} / {SLIDES.length}
       </Text>
       <Button variant="tertiary" size="icon-small" aria-label="Next slide" onClick={scrollNext}>
-        <ChevronRight aria-hidden="true" />
+        <Icon icon={ChevronRight} size="sm" />
       </Button>
     </HStack>
   );

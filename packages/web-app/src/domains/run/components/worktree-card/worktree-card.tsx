@@ -107,7 +107,11 @@ export function WorktreeCard({ run, worktree }: WorktreeCardProps) {
                 aria-disabled={isPending || undefined}
                 onClick={remove}
               >
-                {isPending ? <Icon icon={Loader} spin="regular" /> : <Trash2 aria-hidden="true" />}
+                {isPending ? (
+                  <Icon size="sm" icon={Loader} spin="regular" />
+                ) : (
+                  <Icon icon={Trash2} size="sm" />
+                )}
                 {match({ isPending, isRemoved })
                   .with({ isPending: true }, () => 'Removing…')
                   .with({ isRemoved: true }, () => 'Worktree removed')

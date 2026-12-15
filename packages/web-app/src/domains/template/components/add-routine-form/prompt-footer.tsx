@@ -1,6 +1,6 @@
 import { RotateCcw } from 'lucide-react';
 import { match } from 'ts-pattern';
-import { Button } from 'design-system';
+import { Button, Icon } from 'design-system';
 import { HStack, Text } from 'design-system/primitives';
 import type { RoutineTemplate } from 'domains/template/types';
 
@@ -35,7 +35,7 @@ export function PromptFooter({
       )}
       {isPromptChanged && (
         <Button type="button" variant="tertiary" size="small" onClick={onReset}>
-          <RotateCcw aria-hidden="true" />
+          <Icon icon={RotateCcw} size="sm" />
           Reset
         </Button>
       )}

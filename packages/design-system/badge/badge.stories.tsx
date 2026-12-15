@@ -1,3 +1,4 @@
+import { Icon } from '../icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from './badge';
 import { Webhook } from 'lucide-react';
@@ -57,7 +58,7 @@ export const WithIcon: Story = {
     variant: 'neutral',
     children: (
       <>
-        <Webhook aria-hidden="true" />
+        <Icon icon={Webhook} size="xs" />
         Webhook
       </>
     ),
@@ -84,7 +85,7 @@ export const AllVariants: Story = {
             0 9 * * 1
           </Badge>
           <Badge variant="info" size={size}>
-            <Webhook aria-hidden="true" />
+            <Icon icon={Webhook} size="xs" />
             Webhook
           </Badge>
         </HStack>

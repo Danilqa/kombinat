@@ -1,6 +1,6 @@
 import { Check, Copy } from 'lucide-react';
 import { isMatching } from 'ts-pattern';
-import { Button, useCopyToClipboard } from 'design-system';
+import { Button, useCopyToClipboard, Icon } from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
 
 interface AllowRuleProps {
@@ -32,7 +32,7 @@ export function AllowRule({ rule }: AllowRuleProps) {
         title="Copy rule"
         onClick={() => copy(rule)}
       >
-        {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        {isCopied ? <Icon icon={Check} size="sm" /> : <Icon icon={Copy} size="sm" />}
       </Button>
     </HStack>
   );

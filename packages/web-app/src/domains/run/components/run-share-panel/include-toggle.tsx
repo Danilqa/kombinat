@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { Button } from 'design-system';
+import { Button, Icon } from 'design-system';
 
 interface IncludeToggleProps {
   label: string;
@@ -16,7 +16,7 @@ export function IncludeToggle({ label, isOn, onToggle }: IncludeToggleProps) {
       phoneSize="large"
       onClick={onToggle}
     >
-      {isOn && <Check aria-hidden="true" />}
+      {isOn && <Icon icon={Check} size="sm" />}
       {label}
     </Button>
   );

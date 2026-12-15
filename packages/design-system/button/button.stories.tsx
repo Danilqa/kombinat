@@ -1,3 +1,4 @@
+import { Icon } from '../icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button, ButtonGroup } from './button';
 import { ChevronDown, MoreHorizontal, Play } from 'lucide-react';
@@ -59,7 +60,7 @@ export const WithIcon: Story = {
   args: {
     children: (
       <>
-        <Play aria-hidden="true" />
+        <Icon icon={Play} size="sm" />
         Run now
       </>
     ),
@@ -71,7 +72,7 @@ export const IconOnly: Story = {
     variant: 'tertiary',
     size: 'icon-small',
     'aria-label': 'More actions',
-    children: <MoreHorizontal aria-hidden="true" />,
+    children: <Icon icon={MoreHorizontal} size="sm" />,
   },
 };
 
@@ -98,20 +99,20 @@ export const Segments: Story = {
     <HStack isWrapping align="center" gap="3">
       <ButtonGroup>
         <Button size="small" segment="first">
-          <Play aria-hidden="true" />
+          <Icon icon={Play} size="sm" />
           Run now
         </Button>
         <Button size="small" segment="last" aria-label="More ways to run">
-          <ChevronDown aria-hidden="true" />
+          <Icon icon={ChevronDown} size="sm" />
         </Button>
       </ButtonGroup>
       <ButtonGroup>
         <Button variant="secondary" size="small" segment="first">
-          <Play aria-hidden="true" />
+          <Icon icon={Play} size="sm" />
           Run now
         </Button>
         <Button variant="secondary" size="small" segment="last" aria-label="More ways to run">
-          <ChevronDown aria-hidden="true" />
+          <Icon icon={ChevronDown} size="sm" />
         </Button>
       </ButtonGroup>
     </HStack>
@@ -128,10 +129,10 @@ export const PhoneSizes: Story = {
         Field height on a phone
       </Button>
       <Button variant="tertiary" size="icon-small" phoneSize="large" aria-label="More actions">
-        <MoreHorizontal aria-hidden="true" />
+        <Icon icon={MoreHorizontal} size="sm" />
       </Button>
       <Button size="small" isIconOnPhone tapArea="around">
-        <Play aria-hidden="true" />
+        <Icon icon={Play} size="sm" />
         <Text className="max-sm:sr-only">Icon only on a phone</Text>
       </Button>
     </HStack>
@@ -171,7 +172,7 @@ export const AllVariants: Story = {
             {TEXT_SIZES.map(size => (
               <td key={size}>
                 <Button variant={variant} size={size}>
-                  <Play aria-hidden="true" />
+                  <Icon icon={Play} size="sm" />
                   Run now
                 </Button>
               </td>
@@ -179,7 +180,7 @@ export const AllVariants: Story = {
             {ICON_SIZES.map(size => (
               <td key={size}>
                 <Button variant={variant} size={size} aria-label="More actions">
-                  <MoreHorizontal aria-hidden="true" />
+                  <Icon icon={MoreHorizontal} size="sm" />
                 </Button>
               </td>
             ))}

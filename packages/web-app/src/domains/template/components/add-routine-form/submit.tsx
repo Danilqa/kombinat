@@ -17,7 +17,11 @@ export function Submit({ isPending, error, className }: SubmitProps) {
         className="w-full"
         aria-disabled={isPending || undefined}
       >
-        {isPending ? <Icon icon={Loader} size="sm" spin="regular" /> : <Plus aria-hidden="true" />}
+        {isPending ? (
+          <Icon icon={Loader} size="sm" spin="regular" />
+        ) : (
+          <Icon icon={Plus} size="sm" />
+        )}
         Add routine
       </Button>
       {error !== null && (

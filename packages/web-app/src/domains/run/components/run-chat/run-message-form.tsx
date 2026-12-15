@@ -141,7 +141,7 @@ export function RunMessageForm({ run, onSend, onSent }: RunMessageFormProps) {
               onClick={() => setIsAfterRun(value => !value)}
               tapArea="around"
             >
-              <Clock aria-hidden="true" />
+              <Icon icon={Clock} size="sm" />
               After this run ends
             </Button>
           )}

@@ -1,5 +1,5 @@
 import { UserRound } from 'lucide-react';
-import { Badge } from 'design-system';
+import { Badge, Icon } from 'design-system';
 import { Text } from 'design-system/primitives';
 import { checkHasAccount, getAccountLabel } from 'domains/agent/utils';
 import type { RoutineSummary } from 'domains/routine/types';
@@ -35,7 +35,7 @@ export function AgentCell({ routine, hasSeveralAccounts }: AgentCellProps) {
           className="mt-1 max-w-44"
           title={`Runs on the ${account} account`}
         >
-          <UserRound aria-hidden="true" />
+          <Icon icon={UserRound} size="xs" />
           <Text className="sr-only">Account </Text>
           <Text className="truncate">{account}</Text>
         </Badge>

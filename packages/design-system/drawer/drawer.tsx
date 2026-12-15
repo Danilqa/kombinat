@@ -1,3 +1,4 @@
+import { Icon } from '../icon';
 import * as React from 'react';
 import { PanelRightClose, X } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
@@ -131,11 +132,11 @@ function DrawerClose({ label = 'Close' }: DrawerCloseProps) {
     <DialogPrimitive.Close asChild>
       <Button variant="tertiary" size="icon-small" tapArea="around" aria-label={label}>
         <span className={cn('contents', isPush && 'drawer-pushed:hidden')}>
-          <X aria-hidden="true" />
+          <Icon icon={X} size="sm" />
         </span>
         {isPush && (
           <span className="hidden drawer-pushed:contents">
-            <PanelRightClose aria-hidden="true" />
+            <Icon icon={PanelRightClose} size="sm" />
           </span>
         )}
       </Button>

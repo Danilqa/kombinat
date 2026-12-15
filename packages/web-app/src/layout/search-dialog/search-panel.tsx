@@ -1,7 +1,7 @@
 import { Search } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Badge, Command, Kbd, useDebouncedValue } from 'design-system';
+import { Badge, Command, Kbd, useDebouncedValue, Icon } from 'design-system';
 import { HStack } from 'design-system/primitives';
 import type { RoutineSummary } from 'domains/routine/types';
 import { useRoutines } from '@web-app/domains/routine/queries';
@@ -117,7 +117,7 @@ export function SearchPanel({ onClose }: SearchPanelProps) {
     >
       <Command.Header>
         <Badge size="small">
-          <Search aria-hidden="true" />
+          <Icon icon={Search} size="xs" />
           Search
         </Badge>
         <HStack

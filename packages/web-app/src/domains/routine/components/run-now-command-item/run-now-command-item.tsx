@@ -27,7 +27,7 @@ export function RunNowCommandItem({
 
   return (
     <Command.Item value={value} disabled={startRun.isPending || routine.running} onSelect={start}>
-      <Icon icon={Play} isFilled isPending={startRun.isPending} />
+      <Icon size="md" icon={Play} isFilled isPending={startRun.isPending} />
       <Text tone="fg" className="min-w-0 flex-1 truncate">
         Run <Text weight="medium">{routine.name}</Text> now
       </Text>

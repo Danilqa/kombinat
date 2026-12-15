@@ -18,6 +18,7 @@ export function CalendarOptions({
       <DropdownMenu.Trigger asChild>
         <Button variant="tertiary" size="icon-small" aria-label="Calendar options">
           <Icon
+            size="sm"
             icon={Ellipsis}
             className="transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-90"
           />

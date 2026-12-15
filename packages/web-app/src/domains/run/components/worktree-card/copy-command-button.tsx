@@ -1,6 +1,6 @@
 import { Check, Copy } from 'lucide-react';
 import { isMatching } from 'ts-pattern';
-import { Button, useCopyToClipboard } from 'design-system';
+import { Button, useCopyToClipboard, Icon } from 'design-system';
 import { Text } from 'design-system/primitives';
 
 interface CopyCommandButtonProps {
@@ -22,7 +22,7 @@ export function CopyCommandButton({ label, command }: CopyCommandButtonProps) {
         title={command}
         onClick={() => copy(command)}
       >
-        {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        {isCopied ? <Icon icon={Check} size="sm" /> : <Icon icon={Copy} size="sm" />}
         {label}
       </Button>
       <Text role="status" className="sr-only">

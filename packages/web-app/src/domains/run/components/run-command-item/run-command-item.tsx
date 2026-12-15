@@ -1,5 +1,5 @@
 import { History } from 'lucide-react';
-import { Command, useLiveText } from 'design-system';
+import { Command, useLiveText, Icon } from 'design-system';
 import { HStack, Text } from 'design-system/primitives';
 import type { RunRecord } from 'domains/run/types';
 import { formatRelativeCompact } from 'utils/date-time';
@@ -16,7 +16,7 @@ export function RunCommandItem({ run, value, excerpt, onSelect }: RunCommandItem
   const startedAgo = useLiveText(now => formatRelativeCompact(run.startedAt, now));
   return (
     <Command.Item value={value} onSelect={onSelect}>
-      <History aria-hidden="true" />
+      <Icon icon={History} size="md" />
       <Text className="min-w-0 flex-1">
         <HStack as="span" align="baseline" gap="2">
           <Text weight="medium" tone="fg" className="max-w-3/5 shrink-0 truncate">

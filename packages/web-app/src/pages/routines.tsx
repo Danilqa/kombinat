@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Button, Card, ErrorState, PageHeader } from 'design-system';
+import { Button, Card, ErrorState, PageHeader, Icon } from 'design-system';
 import { Text, HStack, Box } from 'design-system/primitives';
 import { ALL_GROUPS, NO_GROUP } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
@@ -37,7 +37,7 @@ function RoutinesHeader({ title, count, filter }: RoutinesHeaderProps) {
           {filter && <Box className="min-w-0 max-sm:order-last max-sm:w-full">{filter}</Box>}
           <Button asChild size="small" isIconOnPhone tapArea="around">
             <Link to={TEMPLATES_PATH}>
-              <Plus aria-hidden="true" />
+              <Icon icon={Plus} size="sm" />
               <Text className="max-sm:sr-only">New routine</Text>
             </Link>
           </Button>
