@@ -31,7 +31,6 @@ interface WireProps {
 }
 
 const BEAM_COLOR = 'var(--color-fg)';
-// Out of the path by more than its round cap, so a beam at rest leaves no dot at either end.
 const BEAM_PARK = 4;
 
 interface BeamStyle extends CSSProperties {

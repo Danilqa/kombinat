@@ -28,7 +28,6 @@ export interface HubNote {
   word: string;
 }
 
-// The angle runs clockwise from three o'clock, as on screen: 90 is below the hub, 270 above it.
 export interface HubNotePlacement {
   note: HubNote;
   angle: number;

@@ -53,7 +53,6 @@ const PHONE: DiagramLayout = {
   isCompact: true,
 };
 
-// Past this share of the radius in a direction, a note leans that way instead of centring on its point.
 const LEAN = 0.3;
 
 interface NoteSpot {
