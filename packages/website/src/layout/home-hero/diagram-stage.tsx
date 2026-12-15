@@ -1,10 +1,10 @@
 import { Icon } from 'design-system';
 import { AppIcon } from './app-icon';
 import { Chip } from './chip';
-import { HUB_NOTES_LEFT, HUB_NOTES_RIGHT, TRIGGERS } from './data';
+import { HUB_NOTE_PLACEMENTS, TRIGGERS, type HubNotePlacement } from './data';
 import { curveY, pick, spread, type Point } from './geometry';
 import { HorizonGlow } from './horizon-glow';
-import { HubNotes } from './hub-notes';
+import { HubNotes, type HubNoteAlign } from './hub-notes';
 import { ModelOrbit } from './model-orbit';
 import { Place } from './place';
 import { ResponsiveStage } from './responsive-stage';
@@ -53,13 +53,52 @@ const PHONE: DiagramLayout = {
   isCompact: true,
 };
 
+const LEAN = 0.3;
+
+interface NoteSpot {
+  at: Point;
+  translate: string;
+  align: HubNoteAlign;
+}
+
+function getNoteSpot(center: Point, distance: number, angle: number): NoteSpot {
+  const radians = (angle * Math.PI) / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const isLeft = cos < -LEAN;
+  const isRight = cos > LEAN;
+  const x = isLeft ? '-100%' : isRight ? '0' : '-50%';
+  const y = sin < -LEAN ? '-100%' : sin > LEAN ? '0' : '-50%';
+  return {
+    at: { x: center.x + cos * distance, y: center.y + sin * distance },
+    translate: `${x} ${y}`,
+    align: isLeft ? 'end' : isRight ? 'start' : 'center',
+  };
+}
+
+interface HubNotePlaceProps {
+  center: Point;
+  distance: number;
+  placement: HubNotePlacement;
+  isCompact: boolean;
+}
+
+function HubNotePlace({ center, distance, placement, isCompact }: HubNotePlaceProps) {
+  const spot = getNoteSpot(center, distance, placement.angle);
+  return (
+    <Place at={spot.at} style={{ translate: spot.translate }}>
+      <HubNotes notes={[placement.note]} align={spot.align} isCompact={isCompact} />
+    </Place>
+  );
+}
+
 interface DiagramStageLayoutProps {
   layout: DiagramLayout;
 }
 
 function DiagramStageLayout({ layout }: DiagramStageLayoutProps) {
   const { width, height, hub, center, orbit, orbitNode, triggers, outlets, isCompact } = layout;
-  const noteX = orbit + orbitNode / 2 + (isCompact ? 8 : 20);
+  const noteDistance = orbit + orbitNode / 2 + (isCompact ? 8 : 20);
   return (
     <Stage width={width} height={height}>
       <HorizonGlow width={width} top={pick(outlets, 0).y} />
@@ -98,12 +137,15 @@ function DiagramStageLayout({ layout }: DiagramStageLayoutProps) {
       <Place at={center}>
         <AppIcon size={hub} delay={TRAVEL_S - 0.1} />
       </Place>
-      <Place at={{ x: center.x - noteX, y: center.y }} anchor="right">
-        <HubNotes notes={HUB_NOTES_LEFT} side="left" isCompact={isCompact} />
-      </Place>
-      <Place at={{ x: center.x + noteX, y: center.y }} anchor="left">
-        <HubNotes notes={HUB_NOTES_RIGHT} side="right" isCompact={isCompact} />
-      </Place>
+      {HUB_NOTE_PLACEMENTS.map(placement => (
+        <HubNotePlace
+          key={placement.note.word}
+          center={center}
+          distance={noteDistance}
+          placement={placement}
+          isCompact={isCompact}
+        />
+      ))}
     </Stage>
   );
 }

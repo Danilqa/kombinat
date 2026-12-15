@@ -22,7 +22,7 @@ export function GetStarted() {
               Get started
             </Text>
             <Text variant="body" tone="secondary" className="max-w-sm text-pretty">
-              Free and open source. You need Node 24 and Claude Code or Codex, logged in.
+              Free and open source. You need Node&nbsp;24 and Claude Code or Codex, logged in.
             </Text>
           </VStack>
           <SegmentedControl.Root aria-label="How to set it up">

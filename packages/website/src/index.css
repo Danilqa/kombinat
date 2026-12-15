@@ -64,13 +64,13 @@
   /* A dash of 16 in a path of 100 sweeps from before its start to past its end, then waits. */
   @keyframes beam {
     0% {
-      stroke-dashoffset: 16;
+      stroke-dashoffset: var(--beam-start);
       animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
     }
 
     40%,
     100% {
-      stroke-dashoffset: -100;
+      stroke-dashoffset: -104;
     }
   }
 
