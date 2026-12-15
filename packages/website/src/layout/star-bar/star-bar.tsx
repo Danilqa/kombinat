@@ -36,7 +36,7 @@ export function StarBar() {
       )}
     >
       <Box className="overflow-hidden sm:mx-auto sm:w-full sm:max-w-page sm:px-6">
-        <Box className="relative bg-fg text-page sm:mt-6 sm:rounded-xl">
+        <Box className="relative bg-white text-page sm:mt-6 sm:rounded-xl">
           <a
             href={REPO_URL}
             target="_blank"
