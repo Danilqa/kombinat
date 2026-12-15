@@ -48,7 +48,7 @@ function UpdateCommand({ command }: UpdateCommandProps) {
         aria-label={isCopied ? 'Copied' : 'Copy the command'}
         onClick={() => copy(command)}
       >
-        {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        {isCopied ? <Icon icon={Check} size="sm" /> : <Icon icon={Copy} size="sm" />}
       </Button>
     </HStack>
   );

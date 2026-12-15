@@ -50,6 +50,7 @@ export function RunNowMenu({
               segment="last"
             >
               <Icon
+                size="sm"
                 icon={ChevronDown}
                 className="transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180"
               />
@@ -75,7 +76,7 @@ export function RunNowMenu({
               requestedForm.current = 'several';
             }}
           >
-            <Repeat aria-hidden="true" />
+            <Icon icon={Repeat} size="sm" />
             Run several times…
           </DropdownMenu.Item>
           <DropdownMenu.Separator />

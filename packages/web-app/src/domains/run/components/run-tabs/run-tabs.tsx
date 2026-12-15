@@ -1,7 +1,7 @@
 import { Search } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import { isMatching } from 'ts-pattern';
-import { Button, Card, Separator, Tabs, useHeightProperty } from 'design-system';
+import { Button, Card, Separator, Tabs, useHeightProperty, Icon } from 'design-system';
 import { HStack, Text } from 'design-system/primitives';
 import type { RunWithTranscript } from 'domains/run/types';
 import { useTabSearchParam } from '@web-app/hooks';
@@ -74,7 +74,7 @@ export function RunTabs({ run, transcript, details }: RunTabsProps) {
             aria-expanded={isSearchOpen}
             onClick={() => (isSearchOpen ? handleSearchClose() : setSearchValue(''))}
           >
-            <Search aria-hidden="true" />
+            <Icon icon={Search} size="sm" />
             <Text className="sr-only">Search the transcript</Text>
           </Button>
         )}

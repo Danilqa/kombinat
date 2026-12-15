@@ -1,3 +1,4 @@
+import { Icon } from '../icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '../button';
 import * as Command from './command';
@@ -17,7 +18,7 @@ function CommandContent() {
         <Command.Group heading="Routines">
           {ROUTINES.map(routine => (
             <Command.Item key={routine}>
-              <FileText aria-hidden="true" />
+              <Icon icon={FileText} size="md" />
               {routine}
             </Command.Item>
           ))}
@@ -25,7 +26,7 @@ function CommandContent() {
         <Command.Group heading="Runs">
           {RUNS.map(run => (
             <Command.Item key={run}>
-              <Play aria-hidden="true" />
+              <Icon icon={Play} size="md" />
               {run}
             </Command.Item>
           ))}

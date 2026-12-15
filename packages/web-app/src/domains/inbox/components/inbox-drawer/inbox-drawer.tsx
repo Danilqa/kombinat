@@ -9,6 +9,7 @@ import {
   ErrorState,
   LoadingState,
   useIsPhone,
+  Icon,
 } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import { checkNeedsDecision } from 'domains/approval/labels';
@@ -54,7 +55,7 @@ export function InboxDrawer() {
     <Drawer.Root variant="push" open={isOpen} onOpenChange={setIsOpen} modal={isPhone}>
       <Drawer.Trigger asChild>
         <Button variant="tertiary" size="icon-medium" isActive={isOpen} className="relative mr-2">
-          <Inbox aria-hidden="true" />
+          <Icon icon={Inbox} size="sm" />
           <Text className="sr-only">Inbox</Text>
           {count > 0 && (
             <UnreadBadge count={count} label={countLabel} className="absolute -top-1 left-4" />
@@ -74,7 +75,7 @@ export function InboxDrawer() {
           </HStack>
           {runs.length > 0 && (
             <Button variant="secondary" size="small" tapArea="around" onClick={markAllRead}>
-              <CheckCheck aria-hidden="true" />
+              <Icon icon={CheckCheck} size="sm" />
               Mark all as read
             </Button>
           )}

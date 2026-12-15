@@ -67,7 +67,7 @@ export function CalendarToolbar({
           aria-keyshortcuts="K"
           onClick={() => onStep(-1)}
         >
-          <Icon icon={ChevronLeft} nudge="left" />
+          <Icon size="sm" icon={ChevronLeft} nudge="left" />
         </Button>
         <Button
           variant="tertiary"
@@ -85,7 +85,7 @@ export function CalendarToolbar({
           aria-keyshortcuts="J"
           onClick={() => onStep(1)}
         >
-          <Icon icon={ChevronRight} nudge="right" />
+          <Icon size="sm" icon={ChevronRight} nudge="right" />
         </Button>
         <CalendarOptions
           isHighlightingOverlaps={isHighlightingOverlaps}

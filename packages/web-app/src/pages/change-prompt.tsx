@@ -1,7 +1,7 @@
 import { useState, type ReactNode, type SubmitEvent } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router';
-import { Button, ErrorState, InlineError, PageHeader, PromptEditor } from 'design-system';
+import { Button, ErrorState, InlineError, PageHeader, PromptEditor, Icon } from 'design-system';
 import { Text, Box, HStack } from 'design-system/primitives';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import { RunButton } from '@web-app/domains/routine/components';
@@ -77,7 +77,7 @@ function ChangePromptForm({ name }: ChangePromptFormProps) {
               size="small"
               onClick={() => setChangedPrompt(null)}
             >
-              <RotateCcw aria-hidden="true" />
+              <Icon icon={RotateCcw} size="sm" />
               Reset
             </Button>
           )}

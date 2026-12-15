@@ -9,7 +9,7 @@ Storybook shows every token and component: https://kombinat.tech/design-system/.
 1. **A class uses a token.** Colours, text styles, radii, shadows, layers, durations and icon sizes come from `styles/index.css`. Tailwind's own palette and scales do not exist here: `bg-red-500`, `text-sm` and `font-bold` are not classes.
 2. **A look comes from props.** Pick a variant of a component, such as `<Button size="small" phoneSize="large">`. Build the rest from the primitives `Box`, `Text`, `HStack`, `VStack` and `Grid`, such as `<Text variant="body-sm" tone="muted">`. A `className` in the apps only lays things out.
 3. **A missing look is a new variant.** When no variant fits, add one to the component, with a story. Never patch a component from the outside.
-4. **An icon is an `Icon`.** Its size, colour and stroke come from props.
+4. **An icon is an `Icon` with a `size`.** Its size, colour and stroke come from props, never from its parent.
 5. **Lint and the story tests check these rules.** `pnpm validate` and CI fail on a broken rule. ESLint ignores `eslint-disable` comments.
 
 ## Tokens
@@ -150,6 +150,6 @@ An agent without a local Storybook reads the same component list at https://komb
   - in the apps, an arbitrary value or an arbitrary breakpoint or container size.
 - **`kombinat/design-system-class-name`** fails on a `className` that changes how a design-system component looks. It skips the primitives, which the look check of `eslint-plugin-better-tailwindcss` already covers.
 - **`kombinat/plain-element`** fails on a `div`, `span`, `p`, list, heading or other container or text element in the apps and the stories.
-- **`kombinat/lucide-icon`** fails on a lucide icon that takes a `className`, `strokeWidth`, `size` or `color`. An icon inside a Button, a menu item or a command item can stay bare: its parent sizes it.
+- **`kombinat/lucide-icon`** fails on a lucide icon rendered as an element instead of through `Icon`, and the type checker on an `Icon` without its `size`.
 - **`pnpm --filter design-system test:stories`** renders every story in Chromium and fails on any accessibility violation that axe finds. CI runs it in the website build job.
 - **`pnpm test:visual`** compares every story and the main website pages with their screenshots in Playwright's Docker image, and fails on one pixel of difference. After you change a look, run `pnpm test:visual --update-snapshots` and commit the new screenshots in the same PR.

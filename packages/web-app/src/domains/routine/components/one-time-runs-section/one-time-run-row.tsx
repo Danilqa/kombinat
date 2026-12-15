@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 import { X } from 'lucide-react';
-import { Button, RelativeTime, Table } from 'design-system';
+import { Button, RelativeTime, Table, Icon } from 'design-system';
 import { Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import { formatDayTime } from 'utils/date-time';
@@ -39,7 +39,7 @@ export function OneTimeRunRow({ routine, at, cancelButtonRef, onCancelled }: One
           aria-disabled={cancel.isPending || undefined}
           onClick={() => cancel.mutate(at)}
         >
-          <X aria-hidden="true" />
+          <Icon icon={X} size="sm" />
           Cancel
           <Text className="sr-only"> the run at {time}</Text>
         </Button>

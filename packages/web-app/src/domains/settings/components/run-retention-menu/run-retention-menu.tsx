@@ -24,6 +24,7 @@ export function RunRetentionMenu() {
         <DropdownMenu.Trigger asChild>
           <Button variant="tertiary" size="icon-small" tapArea="around" aria-label="Settings">
             <Icon
+              size="sm"
               icon={Settings}
               className="transition-transform duration-lg ease-out-quint group-data-[state=open]/button:rotate-45"
             />

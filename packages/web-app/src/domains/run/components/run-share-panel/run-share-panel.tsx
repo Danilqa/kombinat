@@ -130,7 +130,11 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
           aria-disabled={isBuildingHtml || undefined}
           onClick={downloadHtml}
         >
-          {isBuildingHtml ? <Icon icon={Loader} spin="regular" /> : <FileCode aria-hidden="true" />}
+          {isBuildingHtml ? (
+            <Icon size="sm" icon={Loader} spin="regular" />
+          ) : (
+            <Icon icon={FileCode} size="sm" />
+          )}
           Download HTML
         </Button>
         <Button
@@ -141,7 +145,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
             downloadFile(getRunExportFileName(run, 'md'), markdown, 'text/markdown;charset=utf-8')
           }
         >
-          <Download aria-hidden="true" />
+          <Icon icon={Download} size="sm" />
           Download .md
         </Button>
         <Button
@@ -151,7 +155,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
           className="max-sm:col-span-2"
           onClick={() => copy(markdown)}
         >
-          {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          {isCopied ? <Icon icon={Check} size="sm" /> : <Icon icon={Copy} size="sm" />}
           Copy Markdown
         </Button>
       </Grid>

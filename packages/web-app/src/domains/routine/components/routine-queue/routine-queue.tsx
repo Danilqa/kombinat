@@ -1,6 +1,6 @@
 import { useRef, type RefObject } from 'react';
 import { X } from 'lucide-react';
-import { Button, Card, EmptyState } from 'design-system';
+import { Button, Card, EmptyState, Icon } from 'design-system';
 import { Box, Text, HStack } from 'design-system/primitives';
 import type { RoutineDetail } from 'domains/routine/types';
 import { getQueuePaceLabel } from 'domains/routine/utils';
@@ -64,7 +64,7 @@ export function RoutineQueue({ routine, runNowRef }: RoutineQueueProps) {
             if (!cancel.isPending) cancel.mutate();
           }}
         >
-          <X aria-hidden="true" />
+          <Icon icon={X} size="sm" />
           Cancel all
           <Text className="sr-only"> the queued runs</Text>
         </Button>

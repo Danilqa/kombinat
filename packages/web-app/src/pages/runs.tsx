@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
-import { Button, PageHeader } from 'design-system';
+import { Button, PageHeader, Icon } from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
 import { RunsList, RunsTotal } from '@web-app/domains/run/components';
 import { RunRetentionMenu } from '@web-app/domains/settings/components';
@@ -19,7 +19,7 @@ export function RunsPage() {
             <RunRetentionMenu />
             <Button asChild size="small" tapArea="vertical">
               <Link to={NEW_RUN_PATH}>
-                <Plus aria-hidden="true" />
+                <Icon icon={Plus} size="sm" />
                 New run
               </Link>
             </Button>

@@ -26,6 +26,7 @@ export const Default: Story = {
         <Button variant="tertiary" size="small" className="group">
           Show the steps
           <Icon
+            size="sm"
             icon={ChevronDown}
             className="transition-transform group-data-[state=open]:rotate-180"
           />

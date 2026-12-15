@@ -106,7 +106,7 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
             </Button>
           )}
           <Button variant="tertiary" size="small" phoneSize="large" onClick={copyAll}>
-            {isCopied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+            {isCopied ? <Icon icon={Check} size="sm" /> : <Icon icon={Copy} size="sm" />}
             {isCopied ? 'Copied' : hasOneRule ? 'Copy the rule' : 'Copy all rules'}
           </Button>
         </HStack>

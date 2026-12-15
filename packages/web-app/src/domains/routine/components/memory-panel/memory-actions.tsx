@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 import { Eraser, Pencil, Undo2 } from 'lucide-react';
-import { Button } from 'design-system';
+import { Button, Icon } from 'design-system';
 import { HStack } from 'design-system/primitives';
 
 interface MemoryActionsProps {
@@ -33,7 +33,7 @@ export function MemoryActions({
         phoneSize="large"
         onClick={onEdit}
       >
-        <Pencil aria-hidden="true" />
+        <Icon icon={Pencil} size="sm" />
         {isEmpty ? 'Write notes' : 'Edit'}
       </Button>
       {hasClearedText && isEmpty ? (
@@ -45,7 +45,7 @@ export function MemoryActions({
           aria-disabled={isPending || undefined}
           onClick={onUndo}
         >
-          <Undo2 aria-hidden="true" />
+          <Icon icon={Undo2} size="sm" />
           Undo
         </Button>
       ) : (
@@ -57,7 +57,7 @@ export function MemoryActions({
             aria-disabled={isPending || undefined}
             onClick={onClear}
           >
-            <Eraser aria-hidden="true" />
+            <Icon icon={Eraser} size="sm" />
             Clear
           </Button>
         )

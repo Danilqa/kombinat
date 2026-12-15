@@ -45,11 +45,12 @@ export function RoutinePicker({
           tapArea="around"
           className="max-w-full min-w-0 shrink-0"
         >
-          <Icon icon={Workflow} tone="muted" />
+          <Icon size="sm" icon={Workflow} tone="muted" />
           <Text tone={value === null ? 'secondary' : undefined} className="truncate">
             {value ?? 'Choose a routine'}
           </Text>
           <Icon
+            size="sm"
             icon={ChevronDown}
             tone="muted"
             className="transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180"
@@ -104,7 +105,11 @@ export function RoutinePicker({
                     Running
                   </Text>
                 )}
-                <Icon icon={Check} className={cn(routine.name !== value && 'invisible')} />
+                <Icon
+                  size="md"
+                  icon={Check}
+                  className={cn(routine.name !== value && 'invisible')}
+                />
               </Command.Item>
             ))}
           </Command.List>

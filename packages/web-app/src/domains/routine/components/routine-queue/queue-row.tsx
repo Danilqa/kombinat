@@ -1,7 +1,7 @@
 import type { Ref } from 'react';
 import { X } from 'lucide-react';
 import { match } from 'ts-pattern';
-import { Badge, Button, RelativeTime } from 'design-system';
+import { Badge, Button, RelativeTime, Icon } from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RunId } from 'domains/run/ids';
@@ -57,7 +57,7 @@ export function QueueRow({ routine, entry, index, removeButtonRef, onRemoved }: 
             aria-disabled={remove.isPending || undefined}
             onClick={() => remove.mutate(entry.id)}
           >
-            <X aria-hidden="true" />
+            <Icon icon={X} size="sm" />
           </Button>
         </HStack>
       </HStack>

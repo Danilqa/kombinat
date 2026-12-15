@@ -36,6 +36,7 @@ function PlanForecastToggle({ isOpen, onOpenChange }: PlanForecastToggleProps) {
     >
       Plan forecast
       <Icon
+        size="sm"
         icon={ChevronDown}
         className={cn('transition-transform duration-md ease-out-quint', isOpen && 'rotate-180')}
       />

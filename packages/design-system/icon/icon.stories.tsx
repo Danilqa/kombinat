@@ -109,10 +109,10 @@ export const Nudge: Story = {
   render: () => (
     <HStack align="center" gap="1">
       <Button variant="tertiary" size="icon-small" aria-label="Previous week">
-        <Icon icon={ChevronLeft} nudge="left" />
+        <Icon size="sm" icon={ChevronLeft} nudge="left" />
       </Button>
       <Button variant="tertiary" size="icon-small" aria-label="Next week">
-        <Icon icon={ChevronRight} nudge="right" />
+        <Icon size="sm" icon={ChevronRight} nudge="right" />
       </Button>
       <Button size="small">
         <Icon icon={Play} size="sm" isFilled nudge="right" />

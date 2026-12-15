@@ -1,6 +1,6 @@
 import { GitBranch, Laptop, SquareTerminal } from 'lucide-react';
 import { match } from 'ts-pattern';
-import { Badge } from 'design-system';
+import { Badge, Icon } from 'design-system';
 import type { RoutineTemplateNeed } from 'domains/template/types';
 import { getTemplateNeedLabel } from 'domains/template/utils';
 
@@ -12,9 +12,9 @@ export function TemplateNeedBadge({ need }: TemplateNeedBadgeProps) {
   return (
     <Badge size="small" variant="info">
       {match(need)
-        .with('git-repository', () => <GitBranch aria-hidden="true" />)
-        .with('github-cli', () => <SquareTerminal aria-hidden="true" />)
-        .with('macos', () => <Laptop aria-hidden="true" />)
+        .with('git-repository', () => <Icon icon={GitBranch} size="xs" />)
+        .with('github-cli', () => <Icon icon={SquareTerminal} size="xs" />)
+        .with('macos', () => <Icon icon={Laptop} size="xs" />)
         .exhaustive()}
       {getTemplateNeedLabel(need)}
     </Badge>

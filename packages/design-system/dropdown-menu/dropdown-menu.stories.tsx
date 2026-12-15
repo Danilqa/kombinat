@@ -1,3 +1,4 @@
+import { Icon } from '../icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '../button';
 import * as DropdownMenu from './dropdown-menu';
@@ -33,21 +34,21 @@ export const Actions: Story = {
     <DropdownMenu.Root {...args}>
       <DropdownMenu.Trigger asChild>
         <Button variant="tertiary" size="icon-small" aria-label="Routine actions">
-          <MoreHorizontal aria-hidden="true" />
+          <Icon icon={MoreHorizontal} size="sm" />
         </Button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Content>
         <DropdownMenu.Item>
-          <Pause aria-hidden="true" />
+          <Icon icon={Pause} size="sm" />
           Pause
         </DropdownMenu.Item>
         <DropdownMenu.Item>
-          <Copy aria-hidden="true" />
+          <Icon icon={Copy} size="sm" />
           Copy the file path
         </DropdownMenu.Item>
         <DropdownMenu.Separator />
         <DropdownMenu.Item disabled>
-          <Trash2 aria-hidden="true" />
+          <Icon icon={Trash2} size="sm" />
           Delete
         </DropdownMenu.Item>
       </DropdownMenu.Content>

@@ -73,7 +73,7 @@ const STROKE_WIDTHS: Record<IconSize, Record<IconWeight, number>> = {
 
 interface IconProps {
   icon: LucideIcon;
-  size?: IconSize;
+  size: IconSize;
   tone?: IconTone;
   weight?: IconWeight;
   hoverTone?: IconStateTone;
@@ -109,7 +109,7 @@ export function Icon({
       role={label === undefined ? undefined : 'img'}
       aria-label={label}
       aria-hidden={label === undefined ? true : undefined}
-      strokeWidth={STROKE_WIDTHS[size ?? 'md'][weight]}
+      strokeWidth={STROKE_WIDTHS[size][weight]}
       className={iconVariants({
         size,
         tone,

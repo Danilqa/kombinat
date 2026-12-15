@@ -1,6 +1,6 @@
 import { ShieldAlert } from 'lucide-react';
 
-import { Badge } from 'design-system';
+import { Badge, Icon } from 'design-system';
 import { getBlockedLabel } from 'domains/run/blocked-actions';
 
 interface BlockedBadgeProps {
@@ -16,7 +16,7 @@ export function BlockedBadge({ count, className }: BlockedBadgeProps) {
       title="Actions that nobody was there to approve"
       className={className}
     >
-      <ShieldAlert aria-hidden="true" />
+      <Icon icon={ShieldAlert} size="xs" />
       {getBlockedLabel(count)}
     </Badge>
   );

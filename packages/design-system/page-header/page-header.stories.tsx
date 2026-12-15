@@ -1,3 +1,4 @@
+import { Icon } from '../icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '../button';
 import * as PageHeader from './page-header';
@@ -25,7 +26,7 @@ export const WithAside: Story = {
   args: {
     aside: (
       <Button size="small">
-        <Plus aria-hidden="true" />
+        <Icon icon={Plus} size="sm" />
         New routine
       </Button>
     ),

@@ -75,7 +75,7 @@ const lucideIcon = {
   meta: {
     type: 'suggestion',
     messages: {
-      icon: 'Render the icon as <Icon icon={{{name}}} size tone />, so its size, colour and stroke come from the design system.',
+      icon: 'Render the icon as <Icon icon={{{name}}} size />, so its size, colour and stroke come from the design system.',
     },
     schema: [],
   },
@@ -88,14 +88,7 @@ const lucideIcon = {
       },
       JSXOpeningElement: node => {
         if (node.name.type !== 'JSXIdentifier' || !icons.has(node.name.name)) return;
-        const styling = node.attributes.find(
-          item =>
-            item.type === 'JSXAttribute' &&
-            ['className', 'strokeWidth', 'size', 'color'].includes(item.name.name),
-        );
-        if (styling !== undefined) {
-          context.report({ node: styling, messageId: 'icon', data: { name: node.name.name } });
-        }
+        context.report({ node, messageId: 'icon', data: { name: node.name.name } });
       },
     };
   },

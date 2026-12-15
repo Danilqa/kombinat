@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CalendarClock, Clock } from 'lucide-react';
 
-import { DropdownMenu } from 'design-system';
+import { DropdownMenu, Icon } from 'design-system';
 import { Text } from 'design-system/primitives';
 import { getRunLaterPresets } from 'domains/scheduler/utils';
 import { formatDayTime } from 'utils/date-time';
@@ -19,7 +19,7 @@ export function RunLaterMenuItems({ onSchedule, onPickTime }: RunLaterMenuItemsP
       <DropdownMenu.Label>Run once later</DropdownMenu.Label>
       {presets.map(({ label, at }) => (
         <DropdownMenu.Item key={label} onSelect={() => onSchedule(at)}>
-          <Clock aria-hidden="true" />
+          <Icon icon={Clock} size="sm" />
           {label}
           <Text tone="muted" isNumeric className="ml-auto pl-4">
             {formatDayTime(at.toISOString())}
@@ -27,7 +27,7 @@ export function RunLaterMenuItems({ onSchedule, onPickTime }: RunLaterMenuItemsP
         </DropdownMenu.Item>
       ))}
       <DropdownMenu.Item onSelect={onPickTime}>
-        <CalendarClock aria-hidden="true" />
+        <Icon icon={CalendarClock} size="sm" />
         Pick a time…
       </DropdownMenu.Item>
     </DropdownMenu.Group>
