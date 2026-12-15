@@ -1,22 +1,23 @@
 import { Text, VStack } from 'design-system/primitives';
 import type { HubNote } from './data';
 
-type HubSide = 'left' | 'right';
+export type HubNoteAlign = 'start' | 'center' | 'end';
 
-const SIDE_CLASSES: Record<HubSide, string> = {
-  left: 'items-end text-right',
-  right: 'items-start',
+const ALIGN_CLASSES: Record<HubNoteAlign, string> = {
+  start: 'items-start',
+  center: 'items-center text-center',
+  end: 'items-end text-right',
 };
 
 interface HubNotesProps {
   notes: HubNote[];
-  side: HubSide;
+  align: HubNoteAlign;
   isCompact: boolean;
 }
 
-export function HubNotes({ notes, side, isCompact }: HubNotesProps) {
+export function HubNotes({ notes, align, isCompact }: HubNotesProps) {
   return (
-    <VStack gap={isCompact ? '3' : '4'} className={SIDE_CLASSES[side]}>
+    <VStack gap={isCompact ? '2' : '4'} className={ALIGN_CLASSES[align]}>
       {notes.map(note => (
         <Text
           key={note.word}

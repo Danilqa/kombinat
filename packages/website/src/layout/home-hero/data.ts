@@ -28,8 +28,14 @@ export interface HubNote {
   word: string;
 }
 
-export const HUB_NOTES_LEFT: HubNote[] = [{ lead: 'Your', word: 'machine' }];
-export const HUB_NOTES_RIGHT: HubNote[] = [
-  { lead: 'Your', word: 'environment' },
-  { lead: 'Your', word: 'subscription' },
+// The angle runs clockwise from three o'clock, as on screen: 90 is below the hub, 270 above it.
+export interface HubNotePlacement {
+  note: HubNote;
+  angle: number;
+}
+
+export const HUB_NOTE_PLACEMENTS: HubNotePlacement[] = [
+  { note: { lead: 'Your', word: 'machine' }, angle: 180 },
+  { note: { lead: 'Your', word: 'environment' }, angle: 335 },
+  { note: { lead: 'Your', word: 'subscription' }, angle: 35 },
 ];

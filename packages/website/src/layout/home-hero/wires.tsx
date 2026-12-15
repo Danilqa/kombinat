@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { cn } from 'design-system';
 import { PLAY_CLASS } from './timing';
 
@@ -31,8 +31,19 @@ interface WireProps {
 }
 
 const BEAM_COLOR = 'var(--color-fg)';
+// Out of the path by more than its round cap, so a beam at rest leaves no dot at either end.
+const BEAM_PARK = 4;
+
+interface BeamStyle extends CSSProperties {
+  '--beam-start': number;
+}
 
 export function Wire({ d, delay, length = 16 }: WireProps) {
+  const style: BeamStyle = {
+    '--beam-start': length + BEAM_PARK,
+    animationDelay: `${delay}s`,
+    filter: `drop-shadow(0 0 4px ${BEAM_COLOR})`,
+  };
   return (
     <g>
       <path d={d} stroke="var(--color-line)" strokeWidth={1} />
@@ -43,12 +54,9 @@ export function Wire({ d, delay, length = 16 }: WireProps) {
         strokeWidth={1.5}
         strokeLinecap="round"
         strokeDasharray={`${length} ${200 - length}`}
-        strokeDashoffset={length}
+        strokeDashoffset={length + BEAM_PARK}
         className={cn('motion-safe:animate-beam motion-reduce:hidden', PLAY_CLASS)}
-        style={{
-          animationDelay: `${delay}s`,
-          filter: `drop-shadow(0 0 4px ${BEAM_COLOR})`,
-        }}
+        style={style}
       />
     </g>
   );
