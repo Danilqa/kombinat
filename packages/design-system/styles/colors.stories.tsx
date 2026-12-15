@@ -69,6 +69,7 @@ const GROUPS: SwatchGroup[] = [
       { name: 'brand-pink', className: 'bg-brand-pink' },
       { name: 'brand-peach', className: 'bg-brand-peach' },
       { name: 'brand-flow', className: 'bg-brand-flow' },
+      { name: 'white', className: 'bg-white' },
     ],
   },
 ];
