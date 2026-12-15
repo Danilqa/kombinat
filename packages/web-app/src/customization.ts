@@ -16,6 +16,8 @@ interface PagesCustomization {
 
 export interface Customization {
   home?: ReactNode;
+  // Takes the place of the inbox and daemon status in the header of the home page.
+  homeHeaderActions?: ReactNode;
   announcement?: ReactNode;
   footer?: ReactNode;
   routes?: CustomRoute[];

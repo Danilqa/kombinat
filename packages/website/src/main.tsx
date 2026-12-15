@@ -5,7 +5,7 @@ import { CHANGELOG_URL, GITHUB_REPO_URL } from 'domains/release/constants';
 import { AppFooter } from 'web-app/layout';
 import { CHANGELOG_PATH, DESIGN_SYSTEM_URL } from './constants';
 import { installDemoApi } from './demo-api/install';
-import { StarBar } from './layout';
+import { GithubLink, StarBar } from './layout';
 import { ChangelogPage } from './pages/changelog';
 import { HomePage } from './pages/home';
 import './index.css';
@@ -22,6 +22,7 @@ createRoot(rootElement).render(
       customization={{
         announcement: <StarBar />,
         home: <HomePage />,
+        homeHeaderActions: <GithubLink />,
         footer: (
           <AppFooter
             owner="Daniil Sitdikov"

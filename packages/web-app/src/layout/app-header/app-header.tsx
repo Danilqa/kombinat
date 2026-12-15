@@ -1,12 +1,16 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { BrandMark, useHeightProperty } from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
+import { useCustomization } from '@web-app/customization';
 import { DaemonStatusIndicator, PlanUsageIndicator } from '@web-app/domains/daemon/components';
 import { InboxDrawer } from '@web-app/domains/inbox/components';
 import { HOME_PATH } from '@web-app/paths';
 
 export function AppHeader() {
   const headerRef = useHeightProperty('--app-header-height');
+  const { homeHeaderActions } = useCustomization();
+  const { pathname } = useLocation();
+  const isHomeActions = pathname === HOME_PATH && homeHeaderActions !== undefined;
   return (
     <>
       <Box aria-hidden="true" className="scroll-fade top-below-app-header max-sm:after:h-2" />
@@ -35,9 +39,15 @@ export function AppHeader() {
               Kombinat
             </Link>
           </HStack>
-          <InboxDrawer />
-          <DaemonStatusIndicator />
-          <PlanUsageIndicator />
+          {isHomeActions ? (
+            homeHeaderActions
+          ) : (
+            <>
+              <InboxDrawer />
+              <DaemonStatusIndicator />
+              <PlanUsageIndicator />
+            </>
+          )}
         </HStack>
       </Box>
     </>
