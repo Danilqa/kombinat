@@ -1,1 +1,1 @@
-export * from './welcome-banner';
+export * from './welcome-stack';

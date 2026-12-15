@@ -5,8 +5,9 @@ import { CHANGELOG_URL, GITHUB_REPO_URL } from 'domains/release/constants';
 import { AppFooter } from 'web-app/layout';
 import { CHANGELOG_PATH, DESIGN_SYSTEM_URL } from './constants';
 import { installDemoApi } from './demo-api/install';
-import { StarBar, WelcomeBanner } from './layout';
+import { StarBar } from './layout';
 import { ChangelogPage } from './pages/changelog';
+import { HomePage } from './pages/home';
 import './index.css';
 
 installDemoApi();
@@ -20,6 +21,7 @@ createRoot(rootElement).render(
     <App
       customization={{
         announcement: <StarBar />,
+        home: <HomePage />,
         footer: (
           <AppFooter
             owner="Daniil Sitdikov"
@@ -31,7 +33,7 @@ createRoot(rootElement).render(
           />
         ),
         routes: [{ path: CHANGELOG_PATH, element: <ChangelogPage /> }],
-        pages: { routines: { title: 'Demo routines', banner: <WelcomeBanner /> } },
+        pages: { routines: { title: 'Demo routines' } },
       }}
     />
   </StrictMode>,

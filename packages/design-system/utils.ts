@@ -67,6 +67,7 @@ const twMergeConfig = {
         'nav-sm',
         'nav-xs',
         'display',
+        'hero',
       ],
     },
     // The @utility classes of the stylesheet and of tw-animate-css.

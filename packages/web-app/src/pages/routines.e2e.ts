@@ -214,7 +214,7 @@ test('schedules a run once later from the list without opening the routine', asy
 
   await expect(row).toContainText('in 1 hr.');
   await expect(page.getByRole('tooltip')).toHaveText(/^Runs once at .+/);
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/routines$/);
 });
 
 test('runs a routine on demand and shows its output', async ({ page, kombinat }) => {

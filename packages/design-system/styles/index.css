@@ -77,6 +77,8 @@
   --line-height-caption: 14px;
   --font-size-display: 28px;
   --line-height-display: 34px;
+  --font-size-hero: 56px;
+  --line-height-hero: 60px;
 }
 
 @media (width < 40rem) {
@@ -95,6 +97,8 @@
     --line-height-caption: 16px;
     --font-size-display: 24px;
     --line-height-display: 30px;
+    --font-size-hero: 40px;
+    --line-height-hero: 44px;
   }
 }
 
@@ -315,6 +319,10 @@
   --text-display--line-height: var(--line-height-display);
   --text-display--font-weight: 600;
   --text-display--letter-spacing: -0.02em;
+  --text-hero: var(--font-size-hero);
+  --text-hero--line-height: var(--line-height-hero);
+  --text-hero--font-weight: 600;
+  --text-hero--letter-spacing: -0.035em;
 
   --animate-status-pop: status-pop 0.45s var(--ease-out-quint);
   --animate-conveyor-belt: conveyor-belt var(--conveyor-duration, 60s) linear infinite;

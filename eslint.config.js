@@ -856,7 +856,7 @@ export default defineConfig(
   lintTailwindClasses('web-app', TAILWIND_APP_TOKENS),
   lintTailwindClasses('website', TAILWIND_APP_TOKENS),
   {
-    files: ['packages/website/src/layout/{welcome-banner,star-bar}/**/*.{ts,tsx}'],
+    files: ['packages/website/src/layout/{welcome-banner,star-bar,home-hero}/**/*.{ts,tsx}'],
     rules: TAILWIND_ART_TOKENS,
   },
   lintTailwindClasses('promo', TAILWIND_CORRECTNESS),

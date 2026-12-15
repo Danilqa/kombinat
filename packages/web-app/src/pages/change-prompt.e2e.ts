@@ -44,7 +44,7 @@ test('closes the prompt editor back to the page it was opened from', async ({ pa
   await page.getByRole('menuitem', { name: 'Change prompt and run' }).click();
   await expect(page).toHaveURL(/\/routines\/echo-prompt\/run$/);
   await page.getByRole('button', { name: 'Cancel' }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/routines$/);
 
   await page.goto('/routines/echo-prompt/run');
   await page.getByRole('button', { name: 'Cancel' }).click();

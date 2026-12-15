@@ -183,7 +183,7 @@ export async function captureTour(
   fs.mkdirSync(folder, { recursive: true });
   await context.addInitScript(TOUR_OVERLAY);
   const page = await context.newPage();
-  await page.goto(`${WEBSITE_SITE.origin}${WEBSITE_SITE.base}`);
+  await page.goto(`${WEBSITE_SITE.origin}${WEBSITE_SITE.base}routines`);
   await page.getByRole('table').waitFor();
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(1500);

@@ -24,10 +24,12 @@ const IMAGES = import.meta.glob<string>('./backdrops/*.webp', {
   query: '?no-inline',
 });
 
+// The wide pieces follow the width of the card, not of the screen, so a card in a column of two on
+// a laptop takes the pieces made for a narrow one and keeps its text clear.
 const SCREEN_CLASSES: Record<string, string> = {
-  lg: 'max-lg:hidden',
-  'max-lg': 'lg:hidden',
-  'sm-to-lg': 'max-sm:hidden lg:hidden',
+  lg: '@max-4xl:hidden',
+  'max-lg': '@4xl:hidden',
+  'sm-to-lg': 'max-sm:hidden @4xl:hidden',
   'max-sm': 'sm:hidden',
 };
 
