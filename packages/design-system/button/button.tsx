@@ -15,6 +15,7 @@ const buttonVariants = tv({
         'border border-line bg-raised text-fg aria-disabled:text-fg/40 aria-[pressed=false]:text-fg-muted interactive:hover:bg-overlay',
       tertiary:
         'text-fg-secondary aria-disabled:text-fg-secondary/40 interactive:hover:bg-hover interactive:hover:text-fg interactive:active:bg-pressed',
+      soft: 'rounded-lg bg-raised text-fg-secondary aria-disabled:text-fg-secondary/40 data-[state=open]:bg-overlay data-[state=open]:text-fg interactive:hover:bg-overlay interactive:hover:text-fg',
     },
     size: {
       small: 'h-7 gap-1.5 px-3 text-body-sm',

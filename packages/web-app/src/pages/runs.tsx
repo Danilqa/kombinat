@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Button, ErrorState, PageHeader, Icon } from 'design-system';
+import { Button, ErrorState, PageHeader, Icon, Tooltip } from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
 import { ALL_ROUTINES } from 'domains/routine/constants';
 import { routineNameSchema } from 'domains/routine/ids';
@@ -27,12 +27,16 @@ function RunsHeader({ filter }: RunsHeaderProps) {
           {filter && <Box className="min-w-0 max-sm:order-last max-sm:w-full">{filter}</Box>}
           <HStack align="center" gap="2">
             <RunRetentionMenu />
-            <Button asChild size="small" tapArea="vertical">
-              <Link to={NEW_RUN_PATH}>
-                <Icon icon={Plus} size="sm" />
-                New run
-              </Link>
-            </Button>
+            <Tooltip.Root>
+              <Tooltip.Trigger asChild>
+                <Button asChild variant="soft" size="icon-medium" tapArea="around">
+                  <Link to={NEW_RUN_PATH} aria-label="New run">
+                    <Icon icon={Plus} size="sm" />
+                  </Link>
+                </Button>
+              </Tooltip.Trigger>
+              <Tooltip.Content>New run</Tooltip.Content>
+            </Tooltip.Root>
           </HStack>
         </HStack>
       }

@@ -56,7 +56,7 @@ export function FilterMenu({
       }}
     >
       <DropdownMenu.Trigger asChild>
-        <Button variant="secondary" size="small" className="max-w-full">
+        <Button variant="soft" size="medium" className="max-w-full">
           {selectedLabel === null ? (
             label
           ) : (

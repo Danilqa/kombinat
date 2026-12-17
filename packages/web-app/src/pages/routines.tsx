@@ -1,7 +1,15 @@
 import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Button, Card, ErrorState, PageHeader, Icon, useStoredBoolean } from 'design-system';
+import {
+  Button,
+  Card,
+  ErrorState,
+  PageHeader,
+  Icon,
+  Tooltip,
+  useStoredBoolean,
+} from 'design-system';
 import { Text, HStack, Box } from 'design-system/primitives';
 import { ALL_GROUPS, NO_GROUP } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
@@ -36,16 +44,20 @@ function RoutinesHeader({ title, count, filter, viewMenu }: RoutinesHeaderProps)
         )
       }
       aside={
-        <HStack align="center" gap="3" className="min-w-0 max-sm:contents">
+        <HStack align="center" gap="2" className="min-w-0 max-sm:contents">
           {filter && <Box className="min-w-0 max-sm:order-last max-sm:w-full">{filter}</Box>}
-          <HStack align="center" gap="3">
+          <HStack align="center" gap="2">
             {viewMenu}
-            <Button asChild size="small" isIconOnPhone tapArea="around">
-              <Link to={TEMPLATES_PATH}>
-                <Icon icon={Plus} size="sm" />
-                <Text className="max-sm:sr-only">New routine</Text>
-              </Link>
-            </Button>
+            <Tooltip.Root>
+              <Tooltip.Trigger asChild>
+                <Button asChild variant="soft" size="icon-medium" tapArea="around">
+                  <Link to={TEMPLATES_PATH} aria-label="New routine">
+                    <Icon icon={Plus} size="sm" />
+                  </Link>
+                </Button>
+              </Tooltip.Trigger>
+              <Tooltip.Content>New routine</Tooltip.Content>
+            </Tooltip.Root>
           </HStack>
         </HStack>
       }

@@ -13,7 +13,7 @@ export function RoutinesViewMenu({
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
-        <Button variant="secondary" size="icon-small" tapArea="around" aria-label="View options">
+        <Button variant="soft" size="icon-medium" tapArea="around" aria-label="View options">
           <Icon icon={SlidersHorizontal} size="sm" />
         </Button>
       </DropdownMenu.Trigger>

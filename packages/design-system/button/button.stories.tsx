@@ -16,7 +16,7 @@ const meta = {
     disabled: false,
   },
   argTypes: {
-    variant: { control: 'inline-radio', options: ['primary', 'secondary', 'tertiary'] },
+    variant: { control: 'inline-radio', options: ['primary', 'secondary', 'tertiary', 'soft'] },
     size: {
       control: 'inline-radio',
       options: ['small', 'medium', 'nav', 'icon-small', 'icon-medium'],
@@ -43,6 +43,9 @@ export const Variants: Story = {
       </Button>
       <Button {...args} variant="secondary">
         Secondary
+      </Button>
+      <Button {...args} variant="soft">
+        Soft
       </Button>
       <Button {...args} variant="tertiary">
         Tertiary
@@ -139,7 +142,7 @@ export const PhoneSizes: Story = {
   ),
 };
 
-const BUTTON_VARIANTS = ['primary', 'secondary', 'tertiary'] as const;
+const BUTTON_VARIANTS = ['primary', 'secondary', 'tertiary', 'soft'] as const;
 
 const TEXT_SIZES = ['small', 'medium', 'nav'] as const;
 

@@ -22,7 +22,7 @@ export function RunRetentionMenu() {
       {error && <InlineError message={error.message} />}
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
-          <Button variant="tertiary" size="icon-small" tapArea="around" aria-label="Settings">
+          <Button variant="soft" size="icon-medium" tapArea="around" aria-label="Settings">
             <Icon
               size="sm"
               icon={Settings}
