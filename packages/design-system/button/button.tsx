@@ -53,6 +53,10 @@ const buttonVariants = tv({
       true: '',
       false: '',
     },
+    isTextFixed: {
+      true: 'text-nav',
+      false: '',
+    },
   },
   compoundVariants: [
     {
@@ -86,6 +90,7 @@ const buttonVariants = tv({
     segment: 'alone',
     isActive: false,
     isGlass: false,
+    isTextFixed: false,
   },
 });
 
@@ -103,6 +108,7 @@ function Button({
   segment = 'alone',
   isActive = false,
   isGlass = false,
+  isTextFixed = false,
   asChild = false,
   ...props
 }: ButtonProps) {
@@ -124,6 +130,7 @@ function Button({
           segment,
           isActive,
           isGlass,
+          isTextFixed,
           className,
         }),
       )}
