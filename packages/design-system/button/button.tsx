@@ -20,6 +20,7 @@ const buttonVariants = tv({
     size: {
       small: 'h-7 gap-1.5 px-3 text-body-sm',
       medium: 'h-8 gap-1.5 px-4 text-body',
+      large: 'h-10 gap-2 px-5 text-body max-sm:h-11 max-sm:px-6',
       nav: 'h-7 gap-1.5 px-3 text-nav-sm',
       'icon-small': 'size-7',
       'icon-medium': 'size-8',

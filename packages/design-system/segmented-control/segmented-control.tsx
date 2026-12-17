@@ -13,14 +13,14 @@ function SegmentedControl({ className, children, ...props }: SegmentedControlPro
       className={cn('relative flex items-center gap-1', className)}
       {...props}
     >
-      <SlidingPill activeSelector="[data-active]" />
+      <SlidingPill activeSelector="[data-active]" shape="square" />
       {children}
     </div>
   );
 }
 
 const segmentedControlItemVariants = tv({
-  base: 'relative forced-colors:underline-offset-4',
+  base: 'relative rounded-lg forced-colors:underline-offset-4',
   variants: {
     isSelected: {
       true: 'text-fg forced-colors:underline interactive:hover:bg-transparent interactive:active:bg-transparent',
