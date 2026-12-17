@@ -75,7 +75,7 @@ function TableFrame({ header, tableClassName, children }: TableFrameProps) {
         >
           <div
             ref={copyScrollerRef}
-            className="relative h-full overflow-hidden rounded-t-xl border border-line bg-sunken"
+            className="relative h-full overflow-hidden rounded-t-xl border-x border-t border-line bg-sunken"
           >
             <table className={cn(tableClassName, 'table-fixed')}>{header}</table>
           </div>
@@ -303,7 +303,7 @@ const tableRowVariants = tv({
 });
 
 const tableHeadVariants = tv({
-  base: 'h-9 px-2 text-left align-middle text-body-sm font-normal whitespace-nowrap text-fg-muted first:pl-4 last:pr-4',
+  base: 'h-9 px-2 text-left align-middle text-body-sm font-normal whitespace-nowrap text-fg-muted first:pl-4 last:pr-4 sm:h-11 sm:first:pl-6 sm:last:pr-6',
   variants: {
     align: {
       start: '',
@@ -377,7 +377,7 @@ function TableHead({
 }
 
 const tableCellVariants = tv({
-  base: 'h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[box-shadow,border-color] duration-sm group-hover/row:border-b-transparent group-hover/row:shadow-row group-has-aria-expanded/row:border-b-transparent group-has-aria-expanded/row:shadow-row first:pl-4 group-hover/row:first:rounded-l-lg group-hover/row:first:shadow-row-start group-has-aria-expanded/row:first:rounded-l-lg group-has-aria-expanded/row:first:shadow-row-start last:pr-4 group-hover/row:last:rounded-r-lg group-hover/row:last:shadow-row-end group-has-aria-expanded/row:last:rounded-r-lg group-has-aria-expanded/row:last:shadow-row-end',
+  base: 'h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[box-shadow,border-color] duration-sm group-hover/row:border-b-transparent group-hover/row:shadow-row group-has-aria-expanded/row:border-b-transparent group-has-aria-expanded/row:shadow-row first:pl-4 group-hover/row:first:rounded-l-lg group-hover/row:first:shadow-row-start group-has-aria-expanded/row:first:rounded-l-lg group-has-aria-expanded/row:first:shadow-row-start last:pr-4 group-hover/row:last:rounded-r-lg group-hover/row:last:shadow-row-end group-has-aria-expanded/row:last:rounded-r-lg group-has-aria-expanded/row:last:shadow-row-end sm:first:pl-6 sm:last:pr-6',
   variants: {
     align: {
       start: '',
