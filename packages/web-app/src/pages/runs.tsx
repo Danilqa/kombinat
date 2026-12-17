@@ -42,9 +42,15 @@ function RunsHeader({ filter }: RunsHeaderProps) {
       aside={
         <HStack align="center" gap="2" className="min-w-0 max-sm:contents">
           {filter && (
-            <HStack align="center" gap="2" className="min-w-0 max-sm:order-last max-sm:w-full">
-              {filter}
-            </HStack>
+            <Box className="min-w-0 max-sm:order-last max-sm:w-full">
+              <HStack
+                align="center"
+                gap="2"
+                className="-my-1 scrollbar-hidden overflow-x-auto py-1 max-sm:-mx-4 max-sm:px-4"
+              >
+                {filter}
+              </HStack>
+            </Box>
           )}
           <HStack align="center" gap="2">
             <RunRetentionMenu />
