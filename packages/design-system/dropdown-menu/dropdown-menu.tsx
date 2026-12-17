@@ -35,7 +35,7 @@ function DropdownMenuContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-overlay min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) rounded-lg border border-line bg-raised p-1 text-body-sm text-fg shadow-popover ease-out-quint data-[state=closed]:animate-out data-[state=closed]:duration-xs data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:duration-md data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+          'z-overlay min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) rounded-xl bg-overlay p-1.5 text-body text-fg shadow-popover ease-out-quint data-[state=closed]:animate-out data-[state=closed]:duration-xs data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:duration-md data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           className,
         )}
         {...props}
@@ -58,7 +58,7 @@ function DropdownMenuSeparator({ className, ...props }: DropdownMenuSeparatorPro
   return (
     <DropdownMenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
-      className={cn('-mx-1 my-1 h-px bg-line', className)}
+      className={cn('-mx-1.5 my-1.5 h-px bg-line', className)}
       {...props}
     />
   );
@@ -71,7 +71,7 @@ function DropdownMenuItem({ className, ...props }: DropdownMenuItemProps) {
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        'flex h-8 cursor-pointer items-center gap-2 rounded-md px-2.5 select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-hover max-sm:h-11 [&_svg]:icon-sm [&_svg]:shrink-0 [&_svg]:text-fg-muted',
+        'flex h-7 cursor-pointer items-center gap-2 rounded-md px-2.5 select-none focus-visible:shadow-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-selected max-sm:h-11 [&_svg]:icon-sm [&_svg]:shrink-0 [&_svg]:text-fg-muted',
         className,
       )}
       {...props}
@@ -92,7 +92,7 @@ function DropdownMenuCheckboxItem({
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       className={cn(
-        'relative flex h-8 cursor-pointer items-center rounded-md pr-3 pl-8 select-none data-highlighted:bg-hover max-sm:h-11',
+        'relative flex h-7 cursor-pointer items-center rounded-md pr-3 pl-8 select-none focus-visible:shadow-none data-highlighted:bg-selected max-sm:h-11',
         className,
       )}
       {...props}
@@ -140,7 +140,7 @@ function DropdownMenuRadioItem({ className, children, ...props }: DropdownMenuRa
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       className={cn(
-        'relative flex h-8 cursor-pointer items-center rounded-md pr-3 pl-8 select-none data-highlighted:bg-hover max-sm:h-11',
+        'relative flex h-7 cursor-pointer items-center rounded-md pr-3 pl-8 select-none focus-visible:shadow-none data-highlighted:bg-selected max-sm:h-11',
         className,
       )}
       {...props}
@@ -199,14 +199,14 @@ function DropdownMenuScrollArea({ className, ...props }: DropdownMenuScrollAreaP
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-x-0 top-0 h-6 bg-linear-to-b from-raised transition-opacity max-sm:h-10',
+          'pointer-events-none absolute inset-x-0 top-0 h-6 bg-linear-to-b from-overlay transition-opacity max-sm:h-10',
           !hasMoreAbove && 'opacity-0',
         )}
       />
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-linear-to-t from-raised transition-opacity max-sm:h-10',
+          'pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-linear-to-t from-overlay transition-opacity max-sm:h-10',
           !hasMoreBelow && 'opacity-0',
         )}
       />
@@ -246,7 +246,7 @@ function DropdownMenuSearch({ className, onKeyDown, ...props }: DropdownMenuSear
   return (
     <div
       data-slot="dropdown-menu-search"
-      className="-mx-1 -mt-1 mb-1 flex h-9 items-center gap-2 border-b border-line px-3.5 max-sm:h-11"
+      className="-mx-1.5 -mt-1.5 mb-0.5 flex h-9 items-center gap-2 px-4 max-sm:h-11"
     >
       <Icon icon={Search} size="sm" tone="muted" className="shrink-0" />
       <input
