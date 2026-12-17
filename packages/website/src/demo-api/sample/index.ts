@@ -5,9 +5,7 @@ import { onCallEngineer } from './routines/on-call-engineer';
 import { writeReleaseNotes } from './routines/write-release-notes';
 import { flakyE2eFixer } from './routines/flaky-e2e-fixer';
 import { bugFixPickup } from './routines/bug-fix-pickup';
-import { prReviewSweep } from './routines/pr-review-sweep';
 import { deadCodeCleanup } from './routines/dead-code-cleanup';
-import { supportSignals } from './routines/support-signals';
 import { notesBackup } from './routines/notes-backup';
 import { umbrellaCheck } from './routines/umbrella-check';
 import { productDiscovery } from './routines/product-discovery';
@@ -21,9 +19,7 @@ export const demoRoutines: DemoRoutine[] = [
   writeReleaseNotes,
   flakyE2eFixer,
   bugFixPickup,
-  prReviewSweep,
   deadCodeCleanup,
-  supportSignals,
   notesBackup,
   umbrellaCheck,
   productDiscovery,

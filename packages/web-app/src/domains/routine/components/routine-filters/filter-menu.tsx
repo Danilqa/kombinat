@@ -2,49 +2,49 @@ import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Button, DropdownMenu, Icon } from 'design-system';
 import { Text } from 'design-system/primitives';
-import { ALL_GROUPS, NO_GROUP } from 'domains/routine/constants';
-import type { RoutineSummary } from 'domains/routine/types';
-import { getGroupLabel, listGroupRoutines } from 'domains/routine/utils';
 import { checkMatchesSearch } from 'utils/search';
 
 const MAX_OPTIONS_WITHOUT_SEARCH = 10;
 
-interface GroupOptionProps {
+export interface FilterOption {
   value: string;
   label: string;
-  count: number;
+  count?: number;
 }
 
-function GroupOption({ value, label, count }: GroupOptionProps) {
+interface FilterMenuOptionProps extends FilterOption {}
+
+function FilterMenuOption({ value, label, count }: FilterMenuOptionProps) {
   return (
     <DropdownMenu.RadioItem value={value} className="gap-6">
       <Text className="min-w-0 truncate">{label}</Text>
-      <Text tone="muted" isNumeric className="ml-auto">
-        {count}
-      </Text>
+      {count !== undefined && (
+        <Text tone="muted" isNumeric className="ml-auto">
+          {count}
+        </Text>
+      )}
     </DropdownMenu.RadioItem>
   );
 }
 
-interface GroupFilterProps {
-  routines: RoutineSummary[];
-  groups: string[];
-  group: string;
-  onGroupChange: (group: string) => void;
+interface FilterMenuProps {
+  label: string;
+  pluralLabel: string;
+  options: FilterOption[];
+  value: string;
+  selectedLabel: string | null;
+  onValueChange: (value: string) => void;
 }
 
-export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFilterProps) {
+export function FilterMenu({
+  label,
+  pluralLabel,
+  options,
+  value,
+  selectedLabel,
+  onValueChange,
+}: FilterMenuProps) {
   const [search, setSearch] = useState('');
-  const ungroupedCount = listGroupRoutines(routines, NO_GROUP).length;
-  const options: GroupOptionProps[] = [
-    { value: ALL_GROUPS, label: 'All routines', count: routines.length },
-    ...groups.map(name => ({
-      value: name,
-      label: getGroupLabel(name),
-      count: listGroupRoutines(routines, name).length,
-    })),
-    ...(ungroupedCount > 0 ? [{ value: NO_GROUP, label: 'No group', count: ungroupedCount }] : []),
-  ];
   const hasSearch = options.length > MAX_OPTIONS_WITHOUT_SEARCH;
   const foundOptions = options.filter(option =>
     checkMatchesSearch(search, [option.label, option.value]),
@@ -57,12 +57,12 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
     >
       <DropdownMenu.Trigger asChild>
         <Button variant="secondary" size="small" className="max-w-full">
-          {group === ALL_GROUPS ? (
-            'Group'
+          {selectedLabel === null ? (
+            label
           ) : (
             <>
-              <Text tone="muted">Group: </Text>
-              <Text className="truncate">{group === NO_GROUP ? 'None' : getGroupLabel(group)}</Text>
+              <Text tone="muted">{label}: </Text>
+              <Text className="truncate">{selectedLabel}</Text>
             </>
           )}
           <Icon
@@ -76,21 +76,21 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
       <DropdownMenu.Content align="start" collisionPadding={16} className="max-w-screen-inset">
         {hasSearch ? (
           <DropdownMenu.Search
-            aria-label="Search groups"
-            placeholder="Search groups"
+            aria-label={`Search ${pluralLabel.toLowerCase()}`}
+            placeholder={`Search ${pluralLabel.toLowerCase()}`}
             value={search}
             onChange={event => setSearch(event.target.value)}
           />
         ) : (
-          <DropdownMenu.Label>Groups</DropdownMenu.Label>
+          <DropdownMenu.Label>{pluralLabel}</DropdownMenu.Label>
         )}
         {foundOptions.length === 0 ? (
-          <DropdownMenu.Empty>No groups match</DropdownMenu.Empty>
+          <DropdownMenu.Empty>No {pluralLabel.toLowerCase()} match</DropdownMenu.Empty>
         ) : (
           <DropdownMenu.ScrollArea>
-            <DropdownMenu.RadioGroup value={group} onValueChange={onGroupChange}>
+            <DropdownMenu.RadioGroup value={value} onValueChange={onValueChange}>
               {foundOptions.map(option => (
-                <GroupOption key={option.value} {...option} />
+                <FilterMenuOption key={option.value} {...option} />
               ))}
             </DropdownMenu.RadioGroup>
           </DropdownMenu.ScrollArea>

@@ -1,6 +1,10 @@
 import { expect, test } from 'e2e/web-app';
 
-test('shows the tokens each routine used in the last 7 days', async ({ page, kombinat, time }) => {
+test('shows the tokens each routine used in the last 7 days once the view options turn them on', async ({
+  page,
+  kombinat,
+  time,
+}) => {
   const tokens = (scale: number) => ({
     input: 1000 * scale,
     output: 9000 * scale,
@@ -29,6 +33,10 @@ test('shows the tokens each routine used in the last 7 days', async ({ page, kom
   kombinat.addRun({ routine: 'disk-cleanup', startedAt: time.minutesAgo(30) });
   await page.goto('/');
 
+  await expect(page.getByRole('row', { name: /release-notes/ })).not.toContainText('tokens');
+  await page.getByRole('button', { name: 'View options' }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Token usage' }).click();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('row', { name: /release-notes/ })).toContainText(
     '1M tokens in 7 days',
   );

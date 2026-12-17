@@ -354,14 +354,13 @@ test('the pass of the approved idea goes through every routine of its flow', () 
     [
       ['product-discovery'],
       ['night-agent-tasks'],
-      ['pr-review-sweep'],
       ['write-release-notes'],
       ['post-release-monitoring'],
     ],
   );
   const approvals = listApprovals(api);
   const flowRun = listFlowRuns(flow, listAllRuns(), approvals).find(
-    candidate => candidate.approval === null && candidate.runs.length === 5,
+    candidate => candidate.approval === null && candidate.runs.length === 4,
   );
   assert.ok(flowRun !== undefined);
   assert.equal(flowRun.state, 'done');

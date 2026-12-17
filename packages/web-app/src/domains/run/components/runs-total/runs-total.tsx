@@ -1,28 +1,19 @@
-import { match } from 'ts-pattern';
-import { PageHeader } from 'design-system';
 import { Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
-import { formatCount } from 'utils/number-format';
 import { QueryErrorBoundary } from '@web-app/query-boundary';
 import { useRuns } from '../../queries';
 
-type RunsTotalLook = 'count' | 'label';
-
 interface LoadedRunsTotalProps {
-  routine: RoutineName | null;
-  look: RunsTotalLook;
+  routine: RoutineName;
 }
 
-function LoadedRunsTotal({ routine, look }: LoadedRunsTotalProps) {
+function LoadedRunsTotal({ routine }: LoadedRunsTotalProps) {
   const { data } = useRuns(routine);
-  return match(look)
-    .with('count', () => (
-      <Text tone="secondary" isNumeric>
-        {data.total}
-      </Text>
-    ))
-    .with('label', () => <PageHeader.Aside>{formatCount(data.total, 'run')}</PageHeader.Aside>)
-    .exhaustive();
+  return (
+    <Text tone="secondary" isNumeric>
+      {data.total}
+    </Text>
+  );
 }
 
 interface RunsTotalProps extends LoadedRunsTotalProps {}
