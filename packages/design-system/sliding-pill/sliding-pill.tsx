@@ -42,19 +42,19 @@ type SlidingPillShape = 'round' | 'square';
 interface SlidingPillShapeStyle {
   startClassName: string;
   endClassName: string;
-  getRadius: (height: number) => number;
+  maxRadius: number;
 }
 
 const SHAPE_STYLES: Record<SlidingPillShape, SlidingPillShapeStyle> = {
   round: {
     startClassName: 'rounded-l-full',
     endClassName: 'rounded-r-full',
-    getRadius: height => height / 2,
+    maxRadius: Infinity,
   },
   square: {
     startClassName: 'rounded-l-lg',
     endClassName: 'rounded-r-lg',
-    getRadius: height => Math.min(8, height / 2),
+    maxRadius: 8,
   },
 };
 
@@ -121,7 +121,7 @@ export function SlidingPill({
   }, [activeSelector]);
 
   const shapeStyle = SHAPE_STYLES[shape];
-  const radius = shapeStyle.getRadius(box.height);
+  const radius = Math.min(shapeStyle.maxRadius, box.height / 2);
   const toneClassName = TONE_CLASS_NAMES[tone];
   const movingPartClassName = cn(
     'absolute inset-y-0 left-0 will-change-transform',
