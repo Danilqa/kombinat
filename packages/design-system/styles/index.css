@@ -27,6 +27,7 @@
 
   --page: #09090a;
   --surface: #040405;
+  --showcase: #111113;
   --raised: #18181b;
   --overlay: #222226;
   --selected: #303035;
@@ -247,6 +248,7 @@
 @theme inline {
   --color-page: var(--page);
   --color-surface: var(--surface);
+  --color-showcase: var(--showcase);
   --color-raised: var(--raised);
   --color-overlay: var(--overlay);
   --color-selected: var(--selected);

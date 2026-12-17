@@ -70,7 +70,7 @@ declare global {
   }
 }
 
-// The --surface token: where no shape reaches, the ramp gives the card's own colour.
+// The --showcase token: where no shape reaches, the ramp gives the card's own colour.
 const SURFACE = '#111113';
 
 const STROKE = 'fill="none" stroke="#fff" stroke-linecap="round"';

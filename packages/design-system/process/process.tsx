@@ -11,7 +11,7 @@ const processVariants = tv({
     connector: 'relative flex items-end',
     line: 'absolute inset-y-0 left-1/2 w-px -translate-x-1/2',
     steps: 'flex flex-col',
-    card: 'divide-y divide-line-faint rounded-xl border border-line-faint bg-raised',
+    card: 'divide-y divide-line-faint rounded-xl border border-line-faint bg-page',
     row: 'grid grid-cols-[--spacing(5)_minmax(0,1fr)] gap-x-3 px-4 py-3',
     marker:
       'flex h-lh items-center justify-center text-body font-medium text-fg-muted tabular-nums',

@@ -15,7 +15,7 @@ interface WelcomeCardProps {
 
 export function WelcomeCard({ backdrop, title, children, details, aside }: WelcomeCardProps) {
   return (
-    <Box className="@container relative h-full overflow-hidden rounded-2xl border border-line bg-surface shadow-highlight">
+    <Box className="@container relative h-full overflow-hidden rounded-2xl border border-line bg-showcase shadow-highlight">
       <WelcomeBackdrop kind={backdrop} />
       <Grid
         gap="6"
