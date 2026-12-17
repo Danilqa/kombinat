@@ -26,8 +26,7 @@
   color-scheme: dark;
 
   --page: #09090a;
-  --sunken: #040405;
-  --surface: #111113;
+  --surface: #040405;
   --raised: #18181b;
   --overlay: #222226;
   --selected: #303035;
@@ -247,7 +246,6 @@
 /* Tokens that point at another variable. Inline puts that variable into the utility itself. */
 @theme inline {
   --color-page: var(--page);
-  --color-sunken: var(--sunken);
   --color-surface: var(--surface);
   --color-raised: var(--raised);
   --color-overlay: var(--overlay);

@@ -72,7 +72,7 @@ export function InsightsRoutinesSection({ insights }: InsightsRoutinesSectionPro
   return (
     <Box as="section">
       <SectionHeader.Root>Routines by tokens</SectionHeader.Root>
-      <Card.Root surface="sunken" className="overflow-visible">
+      <Card.Root className="overflow-visible">
         {routines.length === 0 ? (
           <EmptyState>
             No runs in the last {days} days. Run a routine with Run now to see it here.

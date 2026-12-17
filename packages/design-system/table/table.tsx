@@ -75,7 +75,7 @@ function TableFrame({ header, tableClassName, children }: TableFrameProps) {
         >
           <div
             ref={copyScrollerRef}
-            className="relative h-full overflow-hidden rounded-t-xl border-x border-t border-line bg-sunken"
+            className="relative h-full overflow-hidden rounded-t-xl border-x border-t border-line bg-surface"
           >
             <table className={cn(tableClassName, 'table-fixed')}>{header}</table>
           </div>
