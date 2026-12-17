@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { Button, DropdownMenu, Icon } from 'design-system';
-import { Text } from 'design-system/primitives';
 import { checkMatchesSearch } from 'utils/search';
+import { Button } from '../button';
+import { DropdownMenu } from '../dropdown-menu';
+import { Icon } from '../icon';
 
 const MAX_OPTIONS_WITHOUT_SEARCH = 10;
 
@@ -17,12 +18,8 @@ interface FilterMenuOptionProps extends FilterOption {}
 function FilterMenuOption({ value, label, count }: FilterMenuOptionProps) {
   return (
     <DropdownMenu.RadioItem value={value} className="gap-6">
-      <Text className="min-w-0 truncate">{label}</Text>
-      {count !== undefined && (
-        <Text tone="muted" isNumeric className="ml-auto">
-          {count}
-        </Text>
-      )}
+      <span className="min-w-0 truncate">{label}</span>
+      {count !== undefined && <span className="ml-auto text-fg-muted tabular-nums">{count}</span>}
     </DropdownMenu.RadioItem>
   );
 }
@@ -61,8 +58,8 @@ export function FilterMenu({
             label
           ) : (
             <>
-              <Text tone="muted">{label}: </Text>
-              <Text className="truncate">{selectedLabel}</Text>
+              <span className="text-fg-muted">{label}: </span>
+              <span className="truncate">{selectedLabel}</span>
             </>
           )}
           <Icon

@@ -1,7 +1,7 @@
 import { ALL_GROUPS, NO_GROUP } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
 import { getGroupLabel, listGroupRoutines } from 'domains/routine/utils';
-import { FilterMenu, type FilterOption } from './filter-menu';
+import { FilterMenu, type FilterOption } from 'design-system';
 
 interface GroupFilterProps {
   routines: RoutineSummary[];

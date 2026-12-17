@@ -58,6 +58,31 @@ test('shows the runs of one routine, picked from the routine filter', async ({
   await expect(page.getByRole('row', { name: /^fix-e2e-tests/ })).toBeVisible();
 });
 
+test('shows the runs with one status, picked from the status filter', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  const failed = kombinat.addRun({
+    routine: 'triage-sentry',
+    status: 'failed',
+    startedAt: time.minutesAgo(120),
+  });
+  kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(30) });
+  await page.goto('/runs');
+
+  await page.getByRole('button', { name: 'Status', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: 'Failed' }).click();
+
+  await expect(page).toHaveURL(/\?status=failed$/);
+  await expect(page.getByRole('row', { name: failed.id })).toBeVisible();
+  await expect(page.getByRole('row')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Status: Failed' }).click();
+  await page.getByRole('menuitemradio', { name: 'Timed out' }).click();
+  await expect(page.getByText('No runs match these filters.')).toBeVisible();
+});
+
 test('shows the date and time a run started next to how long ago it was', async ({
   page,
   kombinat,

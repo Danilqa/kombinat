@@ -1,20 +1,29 @@
 import { Card, ErrorState, LoadingState } from 'design-system';
 import { Box } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
-import type { RunRecord } from 'domains/run/types';
+import type { RunRecord, RunStatus } from 'domains/run/types';
 import { QueryErrorBoundary } from '@web-app/query-boundary';
 import { useRuns } from '../../queries';
 import { RunsTable } from './runs-table';
 
 interface LoadedRunsProps {
   routine: RoutineName | null;
+  status?: RunStatus | null;
   latestRun: RunRecord | null;
   hasRoutineColumn: boolean;
+  isFiltered?: boolean;
 }
 
-function LoadedRuns({ routine, latestRun, hasRoutineColumn }: LoadedRunsProps) {
+function LoadedRuns({
+  routine,
+  status = null,
+  latestRun,
+  hasRoutineColumn,
+  isFiltered = false,
+}: LoadedRunsProps) {
   const { data, error, nextPageError, isFetchingNextPage, loadNextPage } = useRuns(routine, {
     latestRun,
+    status,
     isPolling: true,
   });
   return (
@@ -25,6 +34,7 @@ function LoadedRuns({ routine, latestRun, hasRoutineColumn }: LoadedRunsProps) {
           runs={data.runs}
           total={data.total}
           hasRoutineColumn={hasRoutineColumn}
+          isFiltered={isFiltered}
           onEndReached={loadNextPage}
         />
       </Card.Root>

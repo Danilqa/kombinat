@@ -1,6 +1,6 @@
 import { ALL_ROUTINES } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
-import { FilterMenu, type FilterOption } from './filter-menu';
+import { FilterMenu, type FilterOption } from 'design-system';
 
 interface RoutineFilterProps {
   routines: RoutineSummary[];

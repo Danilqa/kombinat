@@ -48,6 +48,7 @@ export type RunOutcome = 'needs_look' | 'findings' | 'quiet';
 
 export interface RunsPageQuery {
   routine: RoutineName | null;
+  status: RunStatus | null;
   cursor: RunsCursorKey | null;
   search: string | null;
   flowRun: RunKey | null;

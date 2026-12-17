@@ -1,10 +1,20 @@
 import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Button, ErrorState, PageHeader, Icon, Tooltip } from 'design-system';
+import {
+  Button,
+  ErrorState,
+  FilterMenu,
+  PageHeader,
+  Icon,
+  Tooltip,
+  type FilterOption,
+} from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
 import { ALL_ROUTINES } from 'domains/routine/constants';
 import { routineNameSchema } from 'domains/routine/ids';
+import { runStatusSchema } from 'domains/run/schemas';
+import { getRunStatusLabel } from 'domains/run/status';
 import { RoutineFilter } from '@web-app/domains/routine/components';
 import { useRoutines } from '@web-app/domains/routine/queries';
 import { RunsList } from '@web-app/domains/run/components';
@@ -13,6 +23,13 @@ import { useTabSearchParam } from '@web-app/hooks';
 import { DocumentTitle } from '@web-app/layout';
 import { NEW_RUN_PATH } from '@web-app/paths';
 import { QueryErrorBoundary } from '@web-app/query-boundary';
+
+const ALL_STATUSES = '';
+
+const STATUS_OPTIONS: FilterOption[] = [
+  { value: ALL_STATUSES, label: 'All statuses' },
+  ...runStatusSchema.options.map(status => ({ value: status, label: getRunStatusLabel(status) })),
+];
 
 interface RunsHeaderProps {
   filter?: ReactNode;
@@ -24,7 +41,11 @@ function RunsHeader({ filter }: RunsHeaderProps) {
       title="Runs"
       aside={
         <HStack align="center" gap="2" className="min-w-0 max-sm:contents">
-          {filter && <Box className="min-w-0 max-sm:order-last max-sm:w-full">{filter}</Box>}
+          {filter && (
+            <HStack align="center" gap="2" className="min-w-0 max-sm:order-last max-sm:w-full">
+              {filter}
+            </HStack>
+          )}
           <HStack align="center" gap="2">
             <RunRetentionMenu />
             <Tooltip.Root>
@@ -50,17 +71,34 @@ function RunsContent() {
     [ALL_ROUTINES, ...routines.map(({ name }) => name)],
     'routine',
   );
+  const [status, setStatus] = useTabSearchParam<string>(
+    [ALL_STATUSES, ...runStatusSchema.options],
+    'status',
+  );
+  const runStatus = runStatusSchema.safeParse(status);
   return (
     <>
       <RunsHeader
         filter={
-          <RoutineFilter routines={routines} routine={routine} onRoutineChange={setRoutine} />
+          <>
+            <RoutineFilter routines={routines} routine={routine} onRoutineChange={setRoutine} />
+            <FilterMenu
+              label="Status"
+              pluralLabel="Statuses"
+              options={STATUS_OPTIONS}
+              value={status}
+              selectedLabel={runStatus.success ? getRunStatusLabel(runStatus.data) : null}
+              onValueChange={setStatus}
+            />
+          </>
         }
       />
       <RunsList
         routine={routine === ALL_ROUTINES ? null : routineNameSchema.parse(routine)}
         latestRun={null}
+        status={runStatus.success ? runStatus.data : null}
         hasRoutineColumn={routine === ALL_ROUTINES}
+        isFiltered={routine !== ALL_ROUTINES || runStatus.success}
       />
     </>
   );
