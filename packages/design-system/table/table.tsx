@@ -331,6 +331,7 @@ interface TableHeadProps extends Omit<React.ComponentProps<'th'>, 'align'> {
   align?: TableAlign;
   width?: ColumnWidth;
   phoneWidth?: ColumnWidth;
+  count?: number | undefined;
 }
 
 function TableHead({
@@ -339,6 +340,8 @@ function TableHead({
   align = 'start',
   width,
   phoneWidth,
+  count,
+  children,
   ...props
 }: TableHeadProps) {
   const columnStyle: ColumnStyle = {
@@ -358,7 +361,18 @@ function TableHead({
       })}
       style={columnStyle}
       {...props}
-    />
+    >
+      {count === undefined ? (
+        children
+      ) : (
+        <span className="inline-flex items-center gap-1.5">
+          {children}{' '}
+          <span className="inline-flex h-4 items-center rounded-full bg-neutral-soft px-1.5 text-caption text-fg-secondary">
+            {count}
+          </span>
+        </span>
+      )}
+    </th>
   );
 }
 

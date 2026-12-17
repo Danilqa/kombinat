@@ -11,6 +11,7 @@ interface LoadedRunsProps {
   status?: RunStatus | null;
   latestRun: RunRecord | null;
   hasRoutineColumn: boolean;
+  hasCount?: boolean;
   isFiltered?: boolean;
 }
 
@@ -19,6 +20,7 @@ function LoadedRuns({
   status = null,
   latestRun,
   hasRoutineColumn,
+  hasCount = false,
   isFiltered = false,
 }: LoadedRunsProps) {
   const { data, error, nextPageError, isFetchingNextPage, loadNextPage } = useRuns(routine, {
@@ -34,6 +36,7 @@ function LoadedRuns({
           runs={data.runs}
           total={data.total}
           hasRoutineColumn={hasRoutineColumn}
+          hasCount={hasCount}
           isFiltered={isFiltered}
           onEndReached={loadNextPage}
         />

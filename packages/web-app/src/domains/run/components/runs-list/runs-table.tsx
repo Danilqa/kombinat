@@ -15,6 +15,7 @@ interface RunsTableProps {
   runs: RunRecord[];
   total: number;
   hasRoutineColumn: boolean;
+  hasCount: boolean;
   isFiltered: boolean;
   onEndReached: () => void;
 }
@@ -63,6 +64,7 @@ export function RunsTable({
   runs,
   total,
   hasRoutineColumn,
+  hasCount,
   isFiltered,
   onEndReached,
 }: RunsTableProps) {
@@ -82,7 +84,9 @@ export function RunsTable({
         <Table.Row>
           {hasRoutineColumn && <Table.Head {...widths.routine}>Routine</Table.Head>}
           <Table.Head {...widths.status}>Status</Table.Head>
-          <Table.Head {...widths.run}>Run</Table.Head>
+          <Table.Head {...widths.run} count={hasCount ? total : undefined}>
+            Run
+          </Table.Head>
           <Table.Head {...widths.trigger} className="max-sm:hidden">
             Trigger
           </Table.Head>

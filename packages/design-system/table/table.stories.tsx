@@ -80,7 +80,9 @@ export const Default: Story = {
       <Table.Root {...args}>
         <Table.Header>
           <Table.Row>
-            <Table.Head className="w-20">Run</Table.Head>
+            <Table.Head className="w-24" count={6}>
+              Run
+            </Table.Head>
             <Table.Head>Routine</Table.Head>
             <Table.Head>Status</Table.Head>
             <Table.Head align="end">Duration</Table.Head>
