@@ -50,7 +50,7 @@ test('shows the runs of one routine, picked from the routine filter', async ({
 
   await expect(page).toHaveURL(/\?routine=triage-sentry$/);
   await expect(page.getByRole('columnheader', { name: 'Routine' })).toHaveCount(0);
-  await expect(page.getByRole('row', { name: new RegExp(triage.id) })).toBeVisible();
+  await expect(page.getByRole('row', { name: triage.id })).toBeVisible();
   await expect(page.getByRole('row')).toHaveCount(2);
   await page.getByRole('button', { name: 'Routine: triage-sentry' }).click();
   await page.getByRole('menuitemradio', { name: 'All routines' }).click();
