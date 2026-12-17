@@ -53,7 +53,13 @@ export function FilterMenu({
       }}
     >
       <DropdownMenu.Trigger asChild>
-        <Button variant="soft" size="medium" isTextFixed className="max-w-full">
+        <Button
+          variant="soft"
+          size="medium"
+          phoneSize="medium"
+          isTextFixed
+          className="max-w-full max-sm:px-4"
+        >
           {selectedLabel === null ? (
             <span className="text-box-cap">{label}</span>
           ) : (
