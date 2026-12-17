@@ -634,6 +634,10 @@
   @apply relative max-sm:after:absolute max-sm:after:-inset-2;
 }
 
+@utility text-box-cap {
+  text-box: trim-both cap alphabetic;
+}
+
 @utility scrollbar-hidden {
   scrollbar-width: none;
 

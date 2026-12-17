@@ -55,11 +55,13 @@ export function FilterMenu({
       <DropdownMenu.Trigger asChild>
         <Button variant="soft" size="medium" className="max-w-full">
           {selectedLabel === null ? (
-            label
+            <span className="text-box-cap">{label}</span>
           ) : (
             <>
-              <span className="text-fg-muted">{label}: </span>
-              <span className="truncate">{selectedLabel}</span>
+              <span className="text-fg-muted text-box-cap">{label}: </span>
+              <span className="overflow-x-clip text-ellipsis whitespace-nowrap text-box-cap">
+                {selectedLabel}
+              </span>
             </>
           )}
           <Icon

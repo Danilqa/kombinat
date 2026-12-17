@@ -87,7 +87,7 @@ Each takes `as` to change its element, such as `<Text as="h2">` or `<HStack as="
 | `FindBar`                  | `label`, `matchCount` and `current`: a find in page with the count of matches and buttons to move between them                                                                                                                                                                                                                                                                                                      |
 | `WheelNav.Root`            | `current`, the bright row on the middle line, and `index` on each `WheelNav.Item`. Rows fade away from it, glide after the first click, tap, key or wheel, and take focus only near it                                                                                                                                                                                                                              |
 
-A phone tap target smaller than 44px takes `tapArea` on a Button and the `tap-area` class anywhere else. A row that scrolls sideways, such as the filters of a page header, takes `overflow-x-auto` with `scrollbar-hidden`.
+A phone tap target smaller than 44px takes `tapArea` on a Button and the `tap-area` class anywhere else. A row that scrolls sideways, such as the filters of a page header, takes `overflow-x-auto` with `scrollbar-hidden`. A label that must sit in the optical centre of a control, such as the text of a filter pill, takes `text-box-cap`, which trims its line box to the capitals and the baseline.
 
 `Command.Empty` and `Command.Loading` go next to `Command.List`, not inside it. The list hides while it has no items, and is never an empty listbox.
 
