@@ -1,11 +1,10 @@
 import { Link } from 'react-router';
 import type { ComponentProps } from 'react';
 import { EmptyState, RelativeTime, Table } from 'design-system';
-import { Text, VStack } from 'design-system/primitives';
+import { HStack, Text } from 'design-system/primitives';
 import { getTriggerLabel } from 'domains/run/status';
 import { formatTokens, getTokenTotal } from 'domains/run/tokens';
 import type { RunRecord } from 'domains/run/types';
-import { formatDayTime } from 'utils/date-time';
 import { useRowLink } from '@web-app/hooks';
 import { getRoutinePath, getRunPath } from '@web-app/paths';
 import { BlockedBadge } from '../blocked-badge';
@@ -115,10 +114,12 @@ export function RunsTable({
             </Table.Cell>
           )}
           <Table.Cell>
-            <VStack as="span" align="start" gap="1">
-              <RunStatusBadge run={run} />
-              {run.blockedActions.length > 0 && <BlockedBadge count={run.blockedActions.length} />}
-            </VStack>
+            <HStack as="span" align="center" gap="1.5" isWrapping>
+              <RunStatusBadge run={run} size="small" />
+              {run.blockedActions.length > 0 && (
+                <BlockedBadge count={run.blockedActions.length} size="small" />
+              )}
+            </HStack>
           </Table.Cell>
           <Table.Cell>
             <Text
@@ -137,10 +138,7 @@ export function RunsTable({
             {getTriggerLabel(run.trigger)}
           </Table.Cell>
           <Table.Cell tone="secondary">
-            <RelativeTime iso={run.startedAt} className="block w-fit" />
-            <Text aria-hidden="true" variant="body-sm" tone="muted" isNumeric className="block">
-              {formatDayTime(run.startedAt)}
-            </Text>
+            <RelativeTime iso={run.startedAt} />
           </Table.Cell>
           <Table.Cell align="end">
             <RunDuration run={run} />

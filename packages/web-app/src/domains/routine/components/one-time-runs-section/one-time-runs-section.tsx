@@ -33,7 +33,7 @@ export function OneTimeRunsSection({ routine, oneTimeRuns, runNowRef }: OneTimeR
       <SectionHeader.Root aside={<OneTimeRunsNote count={oneTimeRuns.length} />}>
         Scheduled once
       </SectionHeader.Root>
-      <Card.Root className="overflow-visible">
+      <Card.Root surface="sunken" className="overflow-visible">
         <OneTimeRunsTable routine={routine} oneTimeRuns={oneTimeRuns} runNowRef={runNowRef} />
       </Card.Root>
     </Box>

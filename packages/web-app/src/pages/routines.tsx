@@ -72,7 +72,7 @@ interface RoutinesCardProps {
 
 function RoutinesCard({ routines, isShowingTokens }: RoutinesCardProps) {
   return (
-    <Card.Root className="overflow-visible">
+    <Card.Root surface="sunken" className="overflow-visible">
       <RoutinesTable routines={routines} isShowingTokens={isShowingTokens} />
     </Card.Root>
   );

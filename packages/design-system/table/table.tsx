@@ -9,7 +9,8 @@ import type {
 import type { VariantProps } from 'tailwind-variants';
 import { cn, tv } from '../utils';
 
-const TABLE_CLASS_NAME = 'w-full caption-bottom text-body tabular-nums';
+const TABLE_CLASS_NAME =
+  'w-full caption-bottom border-separate border-spacing-0 text-body tabular-nums';
 const VIRTUAL_TABLE_OVERSCAN_PX = 600;
 const VIRTUAL_TABLE_ROW_HEIGHT_PX = 53;
 const VIRTUAL_TABLE_FIRST_INDEX = 1_000_000_000;
@@ -74,7 +75,7 @@ function TableFrame({ header, tableClassName, children }: TableFrameProps) {
         >
           <div
             ref={copyScrollerRef}
-            className="relative h-full overflow-hidden rounded-t-xl border border-line bg-surface"
+            className="relative h-full overflow-hidden rounded-t-xl border border-line bg-sunken"
           >
             <table className={cn(tableClassName, 'table-fixed')}>{header}</table>
           </div>
@@ -250,13 +251,7 @@ function VirtualTable<Item>({
 interface TableHeaderProps extends React.ComponentProps<'thead'> {}
 
 function TableHeader({ className, ...props }: TableHeaderProps) {
-  return (
-    <thead
-      data-slot="table-header"
-      className={cn('[&_tr]:border-b [&_tr]:border-line [&_tr]:hover:bg-transparent', className)}
-      {...props}
-    />
-  );
+  return <thead data-slot="table-header" className={className} {...props} />;
 }
 
 interface TableBodyProps extends React.ComponentProps<'tbody'> {}
@@ -265,7 +260,7 @@ function TableBody({ className, ...props }: TableBodyProps) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn('[&_tr:last-child]:border-0', className)}
+      className={cn('[&_tr:last-child>td]:border-b-0', className)}
       {...props}
     />
   );
@@ -298,7 +293,7 @@ function TableRow({ className, ...props }: TableRowProps) {
 type TableAlign = 'start' | 'end';
 
 const tableRowVariants = tv({
-  base: 'border-b border-line-faint transition-colors hover:bg-hover has-aria-expanded:bg-hover data-[state=selected]:bg-overlay',
+  base: 'group/row data-[state=selected]:bg-overlay [&:has(+tr:hover)>td]:border-b-transparent',
   variants: {
     isClickable: {
       true: 'cursor-pointer',
@@ -368,7 +363,7 @@ function TableHead({
 }
 
 const tableCellVariants = tv({
-  base: 'h-11 p-2 align-middle text-body whitespace-nowrap first:pl-4 last:pr-4',
+  base: 'h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[box-shadow,border-color] duration-sm group-hover/row:border-b-transparent group-hover/row:shadow-row group-has-aria-expanded/row:border-b-transparent group-has-aria-expanded/row:shadow-row first:pl-4 group-hover/row:first:rounded-l-lg group-hover/row:first:shadow-row-start group-has-aria-expanded/row:first:rounded-l-lg group-has-aria-expanded/row:first:shadow-row-start last:pr-4 group-hover/row:last:rounded-r-lg group-hover/row:last:shadow-row-end group-has-aria-expanded/row:last:rounded-r-lg group-has-aria-expanded/row:last:shadow-row-end',
   variants: {
     align: {
       start: '',

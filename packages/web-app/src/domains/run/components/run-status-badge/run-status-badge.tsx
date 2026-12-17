@@ -7,12 +7,15 @@ import { getRunStatusLabel, getShownRunStatus } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
 import { getRunStatusTone } from '../run-status-tone';
 
+type RunStatusBadgeSize = 'small' | 'medium';
+
 interface RunStatusBadgeProps {
   run: Pick<RunRecord, 'status' | 'replyPid'>;
   isSubtle?: boolean;
+  size?: RunStatusBadgeSize;
 }
 
-export function RunStatusBadge({ run, isSubtle = false }: RunStatusBadgeProps) {
+export function RunStatusBadge({ run, isSubtle = false, size = 'medium' }: RunStatusBadgeProps) {
   const status = getShownRunStatus(run);
   const tone = getRunStatusTone(status);
   const [initialStatus] = useState(status);
@@ -34,10 +37,12 @@ export function RunStatusBadge({ run, isSubtle = false }: RunStatusBadgeProps) {
     <Badge
       key={status}
       variant={tone}
-      size="medium"
+      size={size}
       className={cn(status !== initialStatus && 'motion-safe:animate-status-pop')}
     >
-      <PingingStatusDot tone={tone} isPinging={isMatching('running', status)} />
+      {isMatching('medium', size) && (
+        <PingingStatusDot tone={tone} isPinging={isMatching('running', status)} />
+      )}
       {getRunStatusLabel(status)}
     </Badge>
   );

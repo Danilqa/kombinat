@@ -7,8 +7,9 @@ import { HStack, Box, Text, VStack } from '../primitives';
 const meta = {
   title: 'Components/Card',
   component: Card.Root,
-  args: { padding: 'medium', hasFocusBorder: false },
+  args: { surface: 'default', padding: 'medium', hasFocusBorder: false },
   argTypes: {
+    surface: { control: 'inline-radio', options: ['default', 'sunken'] },
     padding: { control: 'inline-radio', options: ['none', 'small', 'medium', 'large'] },
     hasFocusBorder: { control: 'boolean' },
   },
@@ -52,6 +53,20 @@ export const Paddings: Story = {
         <Card.Root key={padding} padding={padding}>
           <Text as="p" variant="body" tone="prose">
             padding=&quot;{padding}&quot;
+          </Text>
+        </Card.Root>
+      ))}
+    </VStack>
+  ),
+};
+
+export const Surfaces: Story = {
+  render: () => (
+    <VStack gap="3" className="max-w-md">
+      {(['default', 'sunken'] as const).map(surface => (
+        <Card.Root key={surface} surface={surface} padding="small">
+          <Text as="p" variant="body" tone="prose">
+            surface=&quot;{surface}&quot;
           </Text>
         </Card.Root>
       ))}

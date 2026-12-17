@@ -14,7 +14,7 @@ export function SkipsSection({ skips }: SkipsSectionProps) {
       <SectionHeader.Root aside={<SectionHeader.Aside>{skips.length} skipped</SectionHeader.Aside>}>
         Skipped runs
       </SectionHeader.Root>
-      <Card.Root className="overflow-visible">
+      <Card.Root surface="sunken" className="overflow-visible">
         <SkipsTable skips={skips} />
       </Card.Root>
     </Box>

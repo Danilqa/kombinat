@@ -29,7 +29,7 @@ function LoadedRuns({
   return (
     <>
       {error && <ErrorState message={error.message} />}
-      <Card.Root className="overflow-visible">
+      <Card.Root surface="sunken" className="overflow-visible">
         <RunsTable
           runs={data.runs}
           total={data.total}
