@@ -208,7 +208,7 @@
 
   @keyframes smoke-drift {
     0% {
-      transform: translate(-1px, 2px) scale(0.2);
+      transform: translate(-1.5625%, 3.125%) scale(0.2);
       opacity: 0;
     }
     20% {
@@ -219,7 +219,7 @@
       opacity: 0.8;
     }
     100% {
-      transform: translate(12px, -14px) scale(1.08);
+      transform: translate(18.75%, -21.875%) scale(1.08);
       opacity: 0;
     }
   }

@@ -14,7 +14,7 @@ export function Flash({ delay, className, style }: FlashProps) {
     <Box
       aria-hidden="true"
       className={cn(
-        'pointer-events-none absolute inset-0 opacity-0 motion-safe:animate-flash',
+        'pointer-events-none absolute inset-0 animate-flash opacity-0 motion-reduce:animate-none',
         PLAY_CLASS,
         className,
       )}
