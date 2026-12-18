@@ -13,7 +13,7 @@ import { buildDaemonEnv, ensureInstallable } from './daemon-setup';
 
 const UNIT_NAME = 'kombinat.service';
 const RUNNING_STATES = ['active', 'activating', 'reloading', 'deactivating'];
-const LINUX_DOC = 'https://github.com/Danilqa/kombinat/blob/main/docs/linux.md';
+const LINUX_DOC = 'https://kombinat.tech/docs/linux';
 
 export function getUnitPath(source: NodeJS.ProcessEnv = process.env): string {
   const configHome = source['XDG_CONFIG_HOME'];

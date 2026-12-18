@@ -1,0 +1,123 @@
+---
+import { Check, Copy, X } from 'lucide-react';
+
+const PAGE_TITLE_ID = '_top';
+
+const { entry } = Astro.locals.starlightRoute;
+const markdownPath = `${Astro.url.pathname.replace(/\.html$/, '')}.md`;
+---
+
+<h1 id={PAGE_TITLE_ID}>{entry.data.title}</h1>
+<div class="page-actions not-content print:hidden">
+  <button type="button" class="page-action" data-copy-page={markdownPath} data-state="idle">
+    <Copy aria-hidden="true" className="state-icon idle" />
+    <Check aria-hidden="true" className="state-icon copied" />
+    <X aria-hidden="true" className="state-icon failed" />
+    <span aria-live="polite" data-copy-label>
+      Copy page
+    </span>
+  </button>
+  <a href={markdownPath} class="page-action">
+    View as Markdown
+  </a>
+</div>
+
+<script>
+  type CopyState = 'idle' | 'copied' | 'failed';
+
+  const COPY_LABELS: Record<CopyState, string> = {
+    idle: 'Copy page',
+    copied: 'Copied',
+    failed: 'Could not copy',
+  };
+  const COPY_STATE_MS: Record<CopyState, number> = { idle: 0, copied: 1500, failed: 2000 };
+
+  const fetchMarkdown = async (path: string) => {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`${path} answered ${response.status}`);
+    return new Blob([await response.text()], { type: 'text/plain' });
+  };
+
+  const copyMarkdown = (path: string) =>
+    navigator.clipboard.write([new ClipboardItem({ 'text/plain': fetchMarkdown(path) })]);
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-page]')) {
+    const label = button.querySelector('[data-copy-label]');
+    let resetTimeout: ReturnType<typeof setTimeout> | undefined;
+
+    const showState = (state: CopyState) => {
+      button.dataset.state = state;
+      if (label) label.textContent = COPY_LABELS[state];
+      clearTimeout(resetTimeout);
+      if (state !== 'idle')
+        resetTimeout = setTimeout(() => showState('idle'), COPY_STATE_MS[state]);
+    };
+
+    button.addEventListener('click', () => {
+      copyMarkdown(button.dataset.copyPage ?? '').then(
+        () => showState('copied'),
+        () => showState('failed'),
+      );
+    });
+  }
+</script>
+
+<style>
+  h1 {
+    margin-top: 1rem;
+    color: var(--fg);
+    font-size: var(--font-size-title-lg);
+    font-weight: 600;
+    line-height: var(--line-height-title-lg);
+    letter-spacing: -0.015em;
+  }
+
+  .page-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .page-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding-inline: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-full);
+    background-color: var(--raised);
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--font-size-body-sm);
+    font-weight: 500;
+    line-height: var(--line-height-body-sm);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition-property: color, background-color, border-color, scale;
+    transition-duration: var(--duration-sm);
+    transition-timing-function: var(--ease-out-quint);
+  }
+
+  .page-action:hover {
+    background-color: var(--overlay);
+  }
+
+  .page-action:active {
+    scale: 0.97;
+  }
+
+  .page-action :global(.state-icon) {
+    display: none;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .page-action[data-state='idle'] :global(.idle),
+  .page-action[data-state='copied'] :global(.copied),
+  .page-action[data-state='failed'] :global(.failed) {
+    display: block;
+  }
+</style>

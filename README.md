@@ -2,7 +2,7 @@
 
 > 🏃‍♀️ Run AI agents on a schedule or webhook, from markdown files in your repo. On your Mac or Linux machine, with the plan you already pay for.
 
-[Live demo](https://kombinat.tech/) · [80-second video](https://www.youtube.com/watch?v=P6f0QCEyr68) · [Quickstart](#-quickstart) · [Design system](https://kombinat.tech/design-system/) · ⭐ [Star on GitHub](https://github.com/Danilqa/kombinat)
+[Live demo](https://kombinat.tech/) · [Docs](https://kombinat.tech/docs) · [80-second video](https://www.youtube.com/watch?v=P6f0QCEyr68) · [Quickstart](#-quickstart) · [Design system](https://kombinat.tech/design-system/) · ⭐ [Star on GitHub](https://github.com/Danilqa/kombinat)
 
 ## ✨ Features
 
@@ -37,7 +37,7 @@ See example routines in the [live demo](https://kombinat.tech/).
 
 ## ⚡ Quickstart
 
-You need Node 24 and Claude Code or Codex, logged in. On Linux, see [docs/linux.md](docs/linux.md).
+You need Node 24 and Claude Code or Codex, logged in. On Linux, see [the Linux setup](https://kombinat.tech/docs/linux).
 
 1. Create a folder with example routines.
 
@@ -81,15 +81,15 @@ The daemon serves a dashboard at http://localhost:7433.
 
 ## 🗺️ Remote access
 
-To open the dashboard from your laptop or phone, connect over SSH with `npx kombinat connect`, or share it in your tailnet with Tailscale Serve. See [docs/remote-access.md](docs/remote-access.md).
+To open the dashboard from your laptop or phone, connect over SSH with `npx kombinat connect`, or share it in your tailnet with Tailscale Serve. See [Remote access](https://kombinat.tech/docs/remote-access).
 
 ## 🤓 How it works
 
-A small daemon starts the agents of due routines, serves the dashboard and keeps the run history. See [docs/how-it-works.md](docs/how-it-works.md).
+A small daemon starts the agents of due routines, serves the dashboard and keeps the run history. See [How it works](https://kombinat.tech/docs/how-it-works).
 
 ## 👮🏻 Security
 
-The dashboard has no login, and agents can do whatever their routine's permissions allow. Read [docs/security.md](docs/security.md) before you open the dashboard to other people or let a routine read issues, chats or webhooks.
+The dashboard has no login, and agents can do whatever their routine's permissions allow. Read [Security](https://kombinat.tech/docs/security) before you open the dashboard to other people or let a routine read issues, chats or webhooks.
 
 ## 🫵 Commands
 
@@ -138,22 +138,22 @@ To update them, see [packages/skills](packages/skills/README.md#install).
 - `name` must match the file name.
 - `schedule` is a 5-field cron in local time, or `manual` to run only on demand.
 - `cwd` is where the agent starts.
-- `worktree: true` gives each run a git worktree of its own, on a new branch, so the agent never touches your checkout in `cwd`, see [docs/worktrees.md](docs/worktrees.md).
+- `worktree: true` gives each run a git worktree of its own, on a new branch, so the agent never touches your checkout in `cwd`, see [Worktrees](https://kombinat.tech/docs/routines/worktrees).
 - `agent` is `claude` (default), `codex` or `command`.
 - `account` is the login the agent runs on, such as `personal`, so the routine uses that plan and its limits. Without it, the routine runs on the machine's own login, called `primary`. See [Accounts](#accounts).
 - `timeoutMinutes` stops the run after this time. Default 55.
 - `retries` is how many more attempts a run gets when it fails or times out, 5 minutes apart. Default 0, at most 10. See [Retries](#retries).
 - `runs` is how many runs each start makes, such as 3 to work on three issues. Default 1, at most 20. See [Several runs](#several-runs).
 - `maxParallel` is how many of those runs work at once. Default 1, one after another.
-- `check` is an optional shell command that runs before each scheduled run and skips it when there is nothing to do, so the agent spends no tokens then. Exit 0 starts the run and exit 78 skips it, see [docs/hooks.md](docs/hooks.md#check).
+- `check` is an optional shell command that runs before each scheduled run and skips it when there is nothing to do, so the agent spends no tokens then. Exit 0 starts the run and exit 78 skips it, see [Check](https://kombinat.tech/docs/hooks#check).
 - `before` is an optional shell command that runs first. If it fails or takes more than 3 minutes, the run fails.
-- `after` is an optional shell command that runs last, whatever the outcome, for example to post failures to Slack. It gets the finished run on stdin and cannot change it, see [docs/hooks.md](docs/hooks.md). `routines/defaults.yaml` can give every routine the same one, and `after: false` turns that off, see [Default after hook](docs/hooks.md#default-after-hook).
+- `after` is an optional shell command that runs last, whatever the outcome, for example to post failures to Slack. It gets the finished run on stdin and cannot change it, see [Hooks](https://kombinat.tech/docs/hooks). `routines/defaults.yaml` can give every routine the same one, and `after: false` turns that off, see [Default after hook](https://kombinat.tech/docs/hooks#default-after-hook).
 - `startsAfter` is another routine whose runs start this one, with their result, see [Chains](#chains).
 - `approval: true` makes a routine with `startsAfter` wait until you approve the result of the run before it, see [Approval](#approval).
 - `enabled: false` keeps the file but stops the schedule.
 - `group` is a name, such as `on-call`, that routines of one job share. The Routines page gets a Group filter that shows the routines of one group at a time, or the routines without a group under No group.
-- `webhook: true` lets other apps start the routine with a request, see [docs/webhook.md](docs/webhook.md).
-- `poll` is an optional shell command that lists items, such as the open pull requests, every `pollMinutes`, and each new item starts a run, for apps that cannot reach your machine with a request, see [docs/webhook.md](docs/webhook.md#polling).
+- `webhook: true` lets other apps start the routine with a request, see [Webhooks](https://kombinat.tech/docs/runs/webhooks).
+- `poll` is an optional shell command that lists items, such as the open pull requests, every `pollMinutes`, and each new item starts a run, for apps that cannot reach your machine with a request, see [Polling](https://kombinat.tech/docs/runs/polling).
 - `memory: true` keeps notes that carry over between runs, see below. Off by default.
 - `metrics` names the numbers each run reports, such as `pullRequests, issuesFiled`, which Insights adds up, see [Metrics](#metrics).
 
@@ -217,7 +217,7 @@ When a run of `pr-review-sweep` ends as `startsWhen` asks, `release-notes` does 
 
 You can approve once the run is done, and only while `release-notes` is enabled. A run that waits for your decision is kept, whatever the run retention says. If you remove `approval` or change `startsAfter` while a result waits, that result is dropped and starts nothing.
 
-Approval keeps a routine from starting by itself. It does not lock the routine: Run now, its schedule and its webhook still start it, and a program on the same machine can send the decision to the dashboard, see [Security](docs/security.md).
+Approval keeps a routine from starting by itself. It does not lock the routine: Run now, its schedule and its webhook still start it, and a program on the same machine can send the decision to the dashboard, see [Security](https://kombinat.tech/docs/security).
 
 ### Accounts
 
@@ -282,18 +282,18 @@ A setting the agent does not support fails validation.
 
 - On macOS, the installed daemon keeps the Mac awake while it is on power. On battery the Mac sleeps as usual, and a laptop with a closed lid can still sleep. macOS has a system-wide switch that turns sleep off, `sudo pmset -a disablesleep 1`, which Kombinat does not touch.
 - If the Mac was asleep, each routine runs once for its latest missed time, up to 7 days back.
-- A routine never runs twice at the same time, unless its `maxParallel` allows it. If it is still running at its next time, that time waits in its queue and starts once the routine is free. One time waits at most: a later time while one waits is skipped, and so is a time of a routine with a [`check`](docs/hooks.md#check), whose next time checks again. A run that waits for a usage limit to reset or for its next attempt counts as running, and so do the runs that wait in its queue.
+- A routine never runs twice at the same time, unless its `maxParallel` allows it. If it is still running at its next time, that time waits in its queue and starts once the routine is free. One time waits at most: a later time while one waits is skipped, and so is a time of a routine with a [`check`](https://kombinat.tech/docs/hooks#check), whose next time checks again. A run that waits for a usage limit to reset or for its next attempt counts as running, and so do the runs that wait in its queue.
 - The scheduler starts a run only while fewer than 3 runs work. Run now, New run and a message to a run start at once, so more can work for a while. A run that waits for a usage limit or for its next attempt does not count toward this.
 - To run a routine once at another time, such as tonight, open the menu next to Run now and pick a time, or press `L` in the terminal. The time is kept on this machine, not in the routine file. The run waits while the routine is still running, and the routine's page lists it with Cancel. After a sleep, missed one-time runs count as missed times: the routine runs once.
 - To run a one-off task, press New run on the Runs page of the dashboard, write the prompt and pick a routine. The prompt runs once in that routine's folder, with its agent and settings, and the routine file stays as it is.
 
 ## 🪝 Webhooks
 
-A routine with `webhook: true` also runs when another app, such as Linear or GitHub, sends it a request. The request body goes into the prompt, an optional `webhookGate` command checks and filters requests, and requests that arrive while the routine runs wait in a queue. The gate can also tie requests to a conversation, so that follow-ups, such as messages to a Linear agent, continue the run that the first request started. When the app cannot reach your machine, a `poll` command takes the webhook's place: it lists the app's items, and each new one starts a run. See [docs/webhook.md](docs/webhook.md).
+A routine with `webhook: true` also runs when another app, such as Linear or GitHub, sends it a request. The request body goes into the prompt, an optional `webhookGate` command checks and filters requests, and requests that arrive while the routine runs wait in a queue. The gate can also tie requests to a conversation, so that follow-ups, such as messages to a Linear agent, continue the run that the first request started. When the app cannot reach your machine, a `poll` command takes the webhook's place: it lists the app's items, and each new one starts a run. See [Webhooks](https://kombinat.tech/docs/runs/webhooks).
 
 ## 🎉 Updating
 
-Merged changes to your routines go live within 5 minutes. To update Kombinat, bump `kombinat` in `package.json`, and the daemon installs it and restarts. See [docs/updating.md](docs/updating.md).
+Merged changes to your routines go live within 5 minutes. To update Kombinat, bump `kombinat` in `package.json`, and the daemon installs it and restarts. See [Updating](https://kombinat.tech/docs/updating).
 
 ## 🔧 Configuration
 

@@ -26,6 +26,7 @@ const ARCHITECTURE = {
 
 const SKIPPED_FOLDERS = new Set([
   'node_modules',
+  '.astro',
   'dist',
   'out',
   'playwright-report',
