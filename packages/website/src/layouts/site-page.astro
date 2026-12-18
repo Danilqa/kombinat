@@ -3,7 +3,6 @@ import SiteDocument from './site-document.astro';
 import { SiteDock } from '../layout/site-dock';
 import { SiteFooter } from '../layout/site-footer';
 import { SiteHeader } from '../layout/site-header';
-import { StarBar } from '../layout/star-bar';
 
 interface Props {
   title: string;
@@ -19,7 +18,6 @@ const { title, description } = Astro.props;
       <a href="#main" class="skip-link">
         Skip to content
       </a>
-      <StarBar client:load />
       <SiteHeader client:load />
       <SiteDock client:load />
       <main
