@@ -2,23 +2,24 @@ import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { EmptyState, ErrorState, Icon, PageHeader, useScrollSpy } from 'design-system';
 import { Box, Text } from 'design-system/primitives';
-import { DocumentTitle } from 'web-app/layout';
-import { QueryErrorBoundary } from 'web-app/query-boundary';
+import type { ChangelogRelease } from 'domains/release/types';
 import { RELEASES_URL } from '../constants';
-import { useChangelog } from '../domains/release/queries';
 import { RELEASE_NOTES_SELECTOR, ReleaseEntry, ReleaseRail } from '../domains/release/components';
 
 // Each release renders its markdown, so a long history opens a page at a time to stay quick on phones.
 const PAGE_SIZE = 10;
 
-function ChangelogReleases() {
+interface ChangelogReleasesProps {
+  releases: ChangelogRelease[];
+}
+
+function ChangelogReleases({ releases }: ChangelogReleasesProps) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const lastReleaseRef = useRef<HTMLLIElement>(null);
-  const { data } = useChangelog();
   const { currentIndex, scrollToSection, containerRef, anchorRef } = useScrollSpy({
     sectionSelector: RELEASE_NOTES_SELECTOR,
   });
-  const hasOlderReleases = data.length > visibleCount;
+  const hasOlderReleases = releases.length > visibleCount;
 
   useEffect(() => {
     const lastRelease = lastReleaseRef.current;
@@ -40,19 +41,19 @@ function ChangelogReleases() {
     scrollToSection(index);
   };
 
-  if (data.length === 0) return <EmptyState>No releases yet.</EmptyState>;
+  if (releases.length === 0) return <EmptyState>No releases yet.</EmptyState>;
   return (
     <Box className="lg:grid lg:grid-cols-rail-main lg:gap-x-10">
       <Box className="sticky top-below-page-header hidden h-reading-rail self-start lg:block">
         <ReleaseRail
-          releases={data}
+          releases={releases}
           current={currentIndex}
           anchorRef={anchorRef}
           onSelect={showRelease}
         />
       </Box>
       <Box as="ol" ref={containerRef} divider="faint">
-        {data.slice(0, visibleCount).map((release, index) => (
+        {releases.slice(0, visibleCount).map((release, index) => (
           <Box
             as="li"
             key={release.version}
@@ -66,10 +67,13 @@ function ChangelogReleases() {
   );
 }
 
-export function ChangelogPage() {
+interface ChangelogIslandProps {
+  releases: ChangelogRelease[] | null;
+}
+
+export function ChangelogIsland({ releases }: ChangelogIslandProps) {
   return (
     <Box>
-      <DocumentTitle title="Changelog" />
       <PageHeader.Root
         title="Changelog"
         aside={
@@ -92,13 +96,11 @@ export function ChangelogPage() {
           </Text>
         }
       />
-      <QueryErrorBoundary
-        renderError={() => (
-          <ErrorState message="Can't load the changelog from GitHub. Reload the page or read the release notes there." />
-        )}
-      >
-        <ChangelogReleases />
-      </QueryErrorBoundary>
+      {releases === null ? (
+        <ErrorState message="Can't load the changelog from GitHub. Read the release notes there." />
+      ) : (
+        <ChangelogReleases releases={releases} />
+      )}
     </Box>
   );
 }

@@ -12,6 +12,10 @@ function checkIsPhone(): boolean {
   return window.matchMedia(PHONE_QUERY).matches;
 }
 
+function checkIsPhoneOnServer(): boolean {
+  return false;
+}
+
 export function useIsPhone(): boolean {
-  return useSyncExternalStore(subscribeToPhoneQuery, checkIsPhone);
+  return useSyncExternalStore(subscribeToPhoneQuery, checkIsPhone, checkIsPhoneOnServer);
 }

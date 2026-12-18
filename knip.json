@@ -21,7 +21,7 @@
       "entry": ["src/main.tsx", "public/sw.js", "src/**/*.test.ts", "src/**/*.e2e.ts"]
     },
     "packages/website": {
-      "entry": ["src/main.tsx", "src/**/*.test.ts"]
+      "entry": ["src/**/*.test.ts"]
     },
     "packages/domains": {
       "entry": ["*/*.test.ts"]

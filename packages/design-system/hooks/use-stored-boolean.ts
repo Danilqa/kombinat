@@ -37,8 +37,10 @@ export function useStoredBoolean(
   key: string,
   fallback: boolean,
 ): [boolean, (value: boolean) => void] {
-  const value = useSyncExternalStore(subscribeToStoredBooleans, () =>
-    readStoredBoolean(key, fallback),
+  const value = useSyncExternalStore(
+    subscribeToStoredBooleans,
+    () => readStoredBoolean(key, fallback),
+    () => fallback,
   );
   function update(next: boolean) {
     pageValues.set(key, next);

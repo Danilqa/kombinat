@@ -7,13 +7,20 @@ export interface Site {
   origin: string;
   base: string;
   dist: string;
+  fallback: string;
 }
 
-export const PROMO_SITE: Site = { origin: 'http://promo.test', base: '/', dist: PROMO_DIST };
+export const PROMO_SITE: Site = {
+  origin: 'http://promo.test',
+  base: '/',
+  dist: PROMO_DIST,
+  fallback: 'index.html',
+};
 export const WEBSITE_SITE: Site = {
   origin: 'http://kombinat.test',
   base: '/',
   dist: WEBSITE_DIST,
+  fallback: '404.html',
 };
 
 const FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com']);
@@ -29,11 +36,14 @@ const CONTENT_TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
 };
 
+function checkIsFile(file: string): boolean {
+  return fs.existsSync(file) && fs.statSync(file).isFile();
+}
+
 function findFile(site: Site, pathname: string): string {
-  const relative = pathname.slice(site.base.length);
-  const file = path.join(site.dist, relative);
-  const isFile = relative !== '' && fs.existsSync(file) && fs.statSync(file).isFile();
-  return isFile ? file : path.join(site.dist, 'index.html');
+  const file = path.join(site.dist, pathname.slice(site.base.length));
+  const candidates = [file, `${file}.html`, path.join(file, 'index.html')];
+  return candidates.find(checkIsFile) ?? path.join(site.dist, site.fallback);
 }
 
 // Serves the built sites from their dist folders, so recording needs no dev server or port.

@@ -3,7 +3,15 @@
   "printWidth": 100,
   "singleQuote": true,
   "trailingComma": "all",
-  "plugins": ["prettier-plugin-tailwindcss"],
+  "plugins": ["prettier-plugin-astro", "prettier-plugin-tailwindcss"],
   "tailwindStylesheet": "./packages/website/src/index.css",
-  "tailwindFunctions": ["cn", "tv"]
+  "tailwindFunctions": ["cn", "tv"],
+  "overrides": [
+    {
+      "files": "*.astro",
+      "options": {
+        "parser": "astro"
+      }
+    }
+  ]
 }

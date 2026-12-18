@@ -1,0 +1,12 @@
+---
+import SiteDocument from './site-document.astro';
+import { DemoIsland } from '../islands/demo';
+---
+
+<SiteDocument
+  title="Kombinat demo"
+  description="The Kombinat dashboard with sample routines, running in your browser."
+  isIndexed={false}
+>
+  <DemoIsland client:only="react" />
+</SiteDocument>
