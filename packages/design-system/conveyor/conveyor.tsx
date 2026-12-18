@@ -16,24 +16,37 @@ interface ConveyorProps {
 const SPEED_PX_PER_S = 36;
 const ROLLERS = Array.from({ length: 40 }, (_, index) => index);
 const COPIES = [0, 1];
-const PAUSABLE_ANIMATION_CLASS = 'group-hover:paused motion-reduce:animate-none';
+const PAUSABLE_ANIMATION_CLASS =
+  'group-hover:paused group-data-offscreen:paused motion-reduce:animate-none';
 
 function Roller() {
   return (
-    <svg
-      viewBox="0 0 12 12"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1"
+    <span
       className={cn(
-        'icon-sm shrink-0 animate-conveyor-roller text-line-strong',
+        'block shrink-0 animate-conveyor-roller text-line-strong',
         PAUSABLE_ANIMATION_CLASS,
       )}
     >
-      <circle cx="6" cy="6" r="5.25" />
-      <path d="M6 6V1.5M6 6l3.9 2.25M6 6 2.1 8.25" />
-    </svg>
+      <svg
+        viewBox="0 0 12 12"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1"
+        className="block icon-sm"
+      >
+        <circle cx="6" cy="6" r="5.25" />
+        <path d="M6 6V1.5M6 6l3.9 2.25M6 6 2.1 8.25" />
+      </svg>
+    </span>
   );
+}
+
+function pauseWhileOffscreen(root: HTMLDivElement) {
+  const observer = new IntersectionObserver(entries => {
+    root.toggleAttribute('data-offscreen', !entries.some(entry => entry.isIntersecting));
+  });
+  observer.observe(root);
+  return () => observer.disconnect();
 }
 
 export function Conveyor({ label, items, className }: ConveyorProps) {
@@ -50,6 +63,7 @@ export function Conveyor({ label, items, className }: ConveyorProps) {
 
   return (
     <div
+      ref={pauseWhileOffscreen}
       data-slot="conveyor"
       className={cn('group overflow-hidden mask-x-from-90% mask-x-to-100%', className)}
     >

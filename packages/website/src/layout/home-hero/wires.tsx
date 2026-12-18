@@ -54,7 +54,7 @@ export function Wire({ d, delay, length = 16 }: WireProps) {
         strokeLinecap="round"
         strokeDasharray={`${length} ${200 - length}`}
         strokeDashoffset={length + BEAM_PARK}
-        className={cn('motion-safe:animate-beam motion-reduce:hidden', PLAY_CLASS)}
+        className={cn('animate-beam motion-reduce:hidden', PLAY_CLASS)}
         style={style}
       />
     </g>

@@ -3,18 +3,25 @@ import { checkPrefersReducedMotion, cn } from 'design-system';
 import { Box } from 'design-system/primitives';
 import type { TextMotion } from './text-motions';
 import { useGradientLayout } from './use-gradient-layout';
+import { useInView } from './use-in-view';
 
 type ItemState = 'shown' | 'left' | 'next';
 
 const ITEM_CLASSES: Record<ItemState, string> = {
   shown: '',
-  left: 'motion-safe:animate-text-out motion-reduce:opacity-0',
+  left: 'animate-text-out motion-reduce:animate-none motion-reduce:opacity-0',
   next: 'opacity-0',
 };
 
 const PIECE_CLASSES: Record<ItemState, string> = {
-  shown: 'motion-safe:animate-text-in',
+  shown: 'animate-text-in motion-reduce:animate-none',
   left: '',
+  next: '',
+};
+
+const GRADIENT_PIECE_CLASSES: Record<ItemState, string> = {
+  shown: 'animate-text-in-flow motion-reduce:animate-none',
+  left: 'animate-piece-flow motion-reduce:animate-none',
   next: '',
 };
 
@@ -25,7 +32,7 @@ interface IndexStyle extends CSSProperties {
 // Each piece is shifted by its place in the line, so the pieces read as one flowing gradient.
 const GRADIENT_STYLE: CSSProperties = {
   backgroundSize: 'calc(var(--line-w, 0px) * 2) 100%',
-  backgroundPositionX: 'calc(var(--flow-x) - var(--piece-x, 0px))',
+  backgroundPositionX: 'calc(0px - var(--piece-x, 0px))',
 };
 
 function getItemState(index: number, turn: number, count: number): ItemState {
@@ -39,9 +46,10 @@ interface PieceProps {
   index: number;
   state: ItemState;
   isGradient: boolean;
+  isInView: boolean;
 }
 
-function Piece({ text, index, state, isGradient }: PieceProps) {
+function Piece({ text, index, state, isGradient, isInView }: PieceProps) {
   const style: IndexStyle = { '--text-index': index, ...(isGradient ? GRADIENT_STYLE : {}) };
   return (
     <Box
@@ -50,7 +58,8 @@ function Piece({ text, index, state, isGradient }: PieceProps) {
       className={cn(
         'inline-block',
         isGradient && 'bg-brand-flow bg-clip-text pb-1 text-transparent',
-        PIECE_CLASSES[state],
+        isGradient ? GRADIENT_PIECE_CLASSES[state] : PIECE_CLASSES[state],
+        !isInView && 'paused',
       )}
       style={style}
     >
@@ -63,13 +72,14 @@ interface SplitTextProps {
   text: string;
   state: ItemState;
   isGradient: boolean;
+  isInView: boolean;
 }
 
-function SplitText({ text, state, isGradient }: SplitTextProps) {
+function SplitText({ text, state, isGradient, isInView }: SplitTextProps) {
   const words = text.split(' ');
   return words.map((word, index) => (
     <Box as="span" key={`${word}-${index}`}>
-      <Piece text={word} index={index} state={state} isGradient={isGradient} />
+      <Piece text={word} index={index} state={state} isGradient={isGradient} isInView={isInView} />
       {index < words.length - 1 && ' '}
     </Box>
   ));
@@ -83,19 +93,29 @@ interface RotatingTextProps {
 }
 
 export function RotatingText({ items, motion, isGradient = false, className }: RotatingTextProps) {
-  const ref = useGradientLayout(isGradient);
+  const gradientRef = useGradientLayout(isGradient);
+  const { ref: viewRef, isInView } = useInView<HTMLSpanElement>();
   const [turn, setTurn] = useState(0);
   useEffect(() => {
-    if (checkPrefersReducedMotion()) return;
+    if (checkPrefersReducedMotion() || !isInView) return;
     const timer = setInterval(() => {
       setTurn(previous => previous + 1);
     }, motion.holdMs);
     return () => {
       clearInterval(timer);
     };
-  }, [motion.holdMs]);
+  }, [motion.holdMs, isInView]);
   return (
-    <Box ref={ref} as="span" aria-hidden="true" className="grid" style={motion.style}>
+    <Box
+      ref={element => {
+        gradientRef.current = element;
+        viewRef.current = element;
+      }}
+      as="span"
+      aria-hidden="true"
+      className="grid"
+      style={motion.style}
+    >
       {items.map((item, index) => {
         const state = getItemState(index, turn, items.length);
         return (
@@ -104,12 +124,12 @@ export function RotatingText({ items, motion, isGradient = false, className }: R
             key={item}
             className={cn(
               'relative col-start-1 row-start-1 self-center',
-              isGradient && 'motion-safe:animate-line-flow',
               ITEM_CLASSES[state],
+              !isInView && 'paused',
               className,
             )}
           >
-            <SplitText text={item} state={state} isGradient={isGradient} />
+            <SplitText text={item} state={state} isGradient={isGradient} isInView={isInView} />
           </Box>
         );
       })}

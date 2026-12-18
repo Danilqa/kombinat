@@ -5,13 +5,11 @@
   --animate-text-in: text-in var(--text-in-duration) var(--text-in-ease)
     calc(var(--text-index, 0) * var(--text-stagger)) both;
   --animate-text-out: text-out var(--text-out-duration) var(--text-out-ease) both;
-  --animate-line-flow: line-flow 3.5s linear infinite;
-}
-
-@property --flow-x {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0;
+  --animate-piece-flow: piece-flow 3.5s linear infinite;
+  --animate-text-in-flow:
+    text-in var(--text-in-duration) var(--text-in-ease)
+      calc(var(--text-index, 0) * var(--text-stagger)) both,
+    piece-flow 3.5s linear infinite;
 }
 
 @theme {
@@ -22,9 +20,13 @@
   --animate-orbit: spin 60s linear infinite;
   --animate-orbit-reverse: spin 60s linear infinite reverse;
 
-  @keyframes line-flow {
+  /* Each piece moves its own background, so no inherited value changes on every frame. */
+  @keyframes piece-flow {
+    from {
+      background-position-x: calc(0px - var(--piece-x, 0px));
+    }
     to {
-      --flow-x: calc(var(--line-w, 0px) * -2);
+      background-position-x: calc(var(--line-w, 0px) * -2 - var(--piece-x, 0px));
     }
   }
 
