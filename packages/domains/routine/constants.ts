@@ -5,4 +5,6 @@ export const ROUTINE_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
 export const ALL_GROUPS = 'all';
 
+export const ALL_ROUTINES = '';
+
 export const NO_GROUP = 'none';

@@ -54,11 +54,11 @@ export function InboxDrawer() {
   return (
     <Drawer.Root variant="push" open={isOpen} onOpenChange={setIsOpen} modal={isPhone}>
       <Drawer.Trigger asChild>
-        <Button variant="tertiary" size="icon-medium" isActive={isOpen} className="relative mr-2">
+        <Button variant="tertiary" size="icon-medium" isActive={isOpen} className="relative">
           <Icon icon={Inbox} size="sm" />
           <Text className="sr-only">Inbox</Text>
           {count > 0 && (
-            <UnreadBadge count={count} label={countLabel} className="absolute -top-1 left-4" />
+            <UnreadBadge count={count} label={countLabel} className="absolute -top-1 left-3" />
           )}
         </Button>
       </Drawer.Trigger>

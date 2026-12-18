@@ -19,6 +19,7 @@ test("shows a routine's settings, runs, skipped runs and prompt", async ({ page,
   await page
     .getByRole('row', { name: /triage-sentry/ })
     .getByText('Triages new Sentry issues')
+    .filter({ visible: true })
     .click();
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('triage-sentry');

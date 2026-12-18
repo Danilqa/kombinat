@@ -10,6 +10,7 @@ import type {
   RunRecord,
   RunsCursor,
   RunsPage,
+  RunStatus,
   RunWithTranscript,
   UsageLimitWaitAction,
 } from './types';
@@ -18,13 +19,20 @@ export async function getRunsPage(
   api: Api,
   routine: RoutineName | null,
   cursor: RunsCursor | null,
+  status: RunStatus | null = null,
 ): Promise<RunsPage> {
   const route = RUN_ROUTES.getRunsPage;
   return requestRoute(
     api,
     route,
     {},
-    { searchParams: { routine: routine ?? undefined, cursor: cursor ?? undefined } },
+    {
+      searchParams: {
+        routine: routine ?? undefined,
+        status: status ?? undefined,
+        cursor: cursor ?? undefined,
+      },
+    },
   ).json(route.response);
 }
 

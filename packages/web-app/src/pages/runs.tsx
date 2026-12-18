@@ -1,32 +1,129 @@
 import { Plus } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Button, PageHeader, Icon } from 'design-system';
+import {
+  Button,
+  ErrorState,
+  FilterMenu,
+  PageHeader,
+  Icon,
+  Tooltip,
+  type FilterOption,
+} from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
-import { RunsList, RunsTotal } from '@web-app/domains/run/components';
+import { ALL_ROUTINES } from 'domains/routine/constants';
+import { routineNameSchema } from 'domains/routine/ids';
+import { runStatusSchema } from 'domains/run/schemas';
+import { getRunStatusLabel } from 'domains/run/status';
+import { RoutineFilter } from '@web-app/domains/routine/components';
+import { useRoutines } from '@web-app/domains/routine/queries';
+import { RunsList } from '@web-app/domains/run/components';
 import { RunRetentionMenu } from '@web-app/domains/settings/components';
+import { useTabSearchParam } from '@web-app/hooks';
 import { DocumentTitle } from '@web-app/layout';
 import { NEW_RUN_PATH } from '@web-app/paths';
+import { QueryErrorBoundary } from '@web-app/query-boundary';
+
+const ALL_STATUSES = '';
+
+const STATUS_OPTIONS: FilterOption[] = [
+  { value: ALL_STATUSES, label: 'All statuses' },
+  ...runStatusSchema.options.map(status => ({ value: status, label: getRunStatusLabel(status) })),
+];
+
+interface RunsHeaderProps {
+  filter?: ReactNode;
+}
+
+function RunsHeader({ filter }: RunsHeaderProps) {
+  return (
+    <PageHeader.Root
+      title="Runs"
+      aside={
+        <HStack align="center" gap="2" className="min-w-0 max-sm:contents">
+          {filter && (
+            <Box className="min-w-0 max-sm:order-last max-sm:w-full">
+              <HStack
+                align="center"
+                gap="2"
+                className="-my-1 scrollbar-hidden overflow-x-auto py-1 max-sm:-mx-4 max-sm:px-4"
+              >
+                {filter}
+              </HStack>
+            </Box>
+          )}
+          <HStack align="center" gap="2">
+            <RunRetentionMenu />
+            <Tooltip.Root>
+              <Tooltip.Trigger asChild>
+                <Button asChild variant="soft" size="icon-medium" tapArea="around">
+                  <Link to={NEW_RUN_PATH} aria-label="New run">
+                    <Icon icon={Plus} size="sm" />
+                  </Link>
+                </Button>
+              </Tooltip.Trigger>
+              <Tooltip.Content>New run</Tooltip.Content>
+            </Tooltip.Root>
+          </HStack>
+        </HStack>
+      }
+    />
+  );
+}
+
+function RunsContent() {
+  const { data: routines } = useRoutines();
+  const [routine, setRoutine] = useTabSearchParam<string>(
+    [ALL_ROUTINES, ...routines.map(({ name }) => name)],
+    'routine',
+  );
+  const [status, setStatus] = useTabSearchParam<string>(
+    [ALL_STATUSES, ...runStatusSchema.options],
+    'status',
+  );
+  const runStatus = runStatusSchema.safeParse(status);
+  return (
+    <>
+      <RunsHeader
+        filter={
+          <>
+            <RoutineFilter routines={routines} routine={routine} onRoutineChange={setRoutine} />
+            <FilterMenu
+              label="Status"
+              pluralLabel="Statuses"
+              options={STATUS_OPTIONS}
+              value={status}
+              selectedLabel={runStatus.success ? getRunStatusLabel(runStatus.data) : null}
+              onValueChange={setStatus}
+            />
+          </>
+        }
+      />
+      <RunsList
+        routine={routine === ALL_ROUTINES ? null : routineNameSchema.parse(routine)}
+        latestRun={null}
+        status={runStatus.success ? runStatus.data : null}
+        hasRoutineColumn={routine === ALL_ROUTINES}
+        isFiltered={routine !== ALL_ROUTINES || runStatus.success}
+      />
+    </>
+  );
+}
 
 export function RunsPage() {
   return (
     <Box>
       <DocumentTitle title="Runs" />
-      <PageHeader.Root
-        title="Runs"
-        aside={
-          <HStack align="center" gap="2">
-            <RunsTotal routine={null} look="label" />
-            <RunRetentionMenu />
-            <Button asChild size="small" tapArea="vertical">
-              <Link to={NEW_RUN_PATH}>
-                <Icon icon={Plus} size="sm" />
-                New run
-              </Link>
-            </Button>
-          </HStack>
-        }
-      />
-      <RunsList routine={null} latestRun={null} hasRoutineColumn />
+      <QueryErrorBoundary
+        renderError={error => (
+          <>
+            <RunsHeader />
+            <ErrorState message={error.message} />
+          </>
+        )}
+      >
+        <RunsContent />
+      </QueryErrorBoundary>
     </Box>
   );
 }

@@ -17,7 +17,6 @@ test('lists the latest runs of all routines and opens one', async ({ page, kombi
 
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Runs' }).click();
 
-  await expect(page.getByText('2 runs')).toBeVisible();
   await expect(page.getByRole('table')).toMatchAriaSnapshot(`
     - rowgroup:
       - row /^fix-e2e-tests Succeeded ${newer.id} Manual/
@@ -33,6 +32,55 @@ test('lists the latest runs of all routines and opens one', async ({ page, kombi
     .getByRole('link', { name: 'triage-sentry' })
     .click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('triage-sentry');
+});
+
+test('shows the runs of one routine, picked from the routine filter', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  kombinat.addRoutine({ name: 'fix-e2e-tests' });
+  const triage = kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(120) });
+  kombinat.addRun({ routine: 'fix-e2e-tests', startedAt: time.minutesAgo(30) });
+  await page.goto('/runs');
+
+  await page.getByRole('button', { name: 'Routine', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: 'triage-sentry' }).click();
+
+  await expect(page).toHaveURL(/\?routine=triage-sentry$/);
+  await expect(page.getByRole('columnheader', { name: 'Routine' })).toHaveCount(0);
+  await expect(page.getByRole('row', { name: triage.id })).toBeVisible();
+  await expect(page.getByRole('row')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Routine: triage-sentry' }).click();
+  await page.getByRole('menuitemradio', { name: 'All routines' }).click();
+  await expect(page).toHaveURL(/\/runs$/);
+  await expect(page.getByRole('row', { name: /^fix-e2e-tests/ })).toBeVisible();
+});
+
+test('shows the runs with one status, picked from the status filter', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  const failed = kombinat.addRun({
+    routine: 'triage-sentry',
+    status: 'failed',
+    startedAt: time.minutesAgo(120),
+  });
+  kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(30) });
+  await page.goto('/runs');
+
+  await page.getByRole('button', { name: 'Status', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: 'Failed' }).click();
+
+  await expect(page).toHaveURL(/\?status=failed$/);
+  await expect(page.getByRole('row', { name: failed.id })).toBeVisible();
+  await expect(page.getByRole('row')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Status: Failed' }).click();
+  await page.getByRole('menuitemradio', { name: 'Timed out' }).click();
+  await expect(page.getByText('No runs match these filters.')).toBeVisible();
 });
 
 test('shows the date and time a run started next to how long ago it was', async ({
@@ -82,13 +130,13 @@ test('keeps runs for the chosen time, and always the last run of each routine', 
     startedAt: time.minutesAgo(tenDays + 60),
   });
   await page.goto('/runs');
-  await expect(page.getByText('3 runs')).toBeVisible();
+  await expect(page.getByRole('row', { name: /^(triage-sentry|weekly-report)/ })).toHaveCount(3);
 
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByRole('menuitemradio', { name: 'Forever' })).toBeChecked();
   await page.getByRole('menuitemradio', { name: '1 week' }).click();
 
-  await expect(page.getByText('2 runs')).toBeVisible();
+  await expect(page.getByRole('row', { name: /^(triage-sentry|weekly-report)/ })).toHaveCount(2);
   await expect(page.getByRole('table')).toMatchAriaSnapshot(`
     - rowgroup:
       - row /^triage-sentry Succeeded ${recent.id}/
@@ -110,7 +158,7 @@ test('keeps the page header and the table header on top as the list scrolls', as
   }
   await page.goto('/runs');
   const title = page.getByRole('heading', { level: 1, name: 'Runs' });
-  await expect(page.getByText('40 runs')).toBeVisible();
+  await expect(page.getByRole('row', { name: /^triage-sentry/ }).first()).toBeVisible();
 
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 

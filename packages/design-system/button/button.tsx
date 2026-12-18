@@ -6,7 +6,7 @@ import { Slot } from 'radix-ui';
 // aria-disabled buttons keep focus, so they dim their colours instead of the whole element: element
 // opacity would dim the focus ring too.
 const buttonVariants = tv({
-  base: "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-sans font-medium whitespace-nowrap transition-[color,background-color,border-color,scale] duration-sm disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed interactive:active:scale-[0.97] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='icon-'])]:icon-sm",
+  base: "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-sans font-medium whitespace-nowrap transition-[color,background-color,border-color,scale] duration-sm disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed interactive:not-aria-[haspopup]:active:scale-[0.97] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='icon-'])]:icon-sm",
   variants: {
     variant: {
       primary:
@@ -15,6 +15,7 @@ const buttonVariants = tv({
         'border border-line bg-raised text-fg aria-disabled:text-fg/40 aria-[pressed=false]:text-fg-muted interactive:hover:bg-overlay',
       tertiary:
         'text-fg-secondary aria-disabled:text-fg-secondary/40 interactive:hover:bg-hover interactive:hover:text-fg interactive:active:bg-pressed',
+      soft: 'rounded-lg bg-raised text-fg-secondary aria-disabled:text-fg-secondary/40 data-[state=open]:bg-overlay data-[state=open]:text-fg interactive:hover:bg-overlay interactive:hover:text-fg',
     },
     size: {
       small: 'h-7 gap-1.5 px-3 text-body-sm',
@@ -52,6 +53,10 @@ const buttonVariants = tv({
       true: '',
       false: '',
     },
+    isTextFixed: {
+      true: 'text-nav',
+      false: '',
+    },
   },
   compoundVariants: [
     {
@@ -85,6 +90,7 @@ const buttonVariants = tv({
     segment: 'alone',
     isActive: false,
     isGlass: false,
+    isTextFixed: false,
   },
 });
 
@@ -102,6 +108,7 @@ function Button({
   segment = 'alone',
   isActive = false,
   isGlass = false,
+  isTextFixed = false,
   asChild = false,
   ...props
 }: ButtonProps) {
@@ -123,6 +130,7 @@ function Button({
           segment,
           isActive,
           isGlass,
+          isTextFixed,
           className,
         }),
       )}

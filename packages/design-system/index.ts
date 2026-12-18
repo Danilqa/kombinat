@@ -16,6 +16,7 @@ export * from './dropdown-menu';
 export * from './empty-state';
 export * from './environment';
 export * from './error-state';
+export * from './filter-menu';
 export * from './find-bar';
 export * from './help-tip';
 export * from './hooks';

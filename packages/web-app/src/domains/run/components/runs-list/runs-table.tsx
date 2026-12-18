@@ -16,6 +16,7 @@ interface RunsTableProps {
   runs: RunRecord[];
   total: number;
   hasRoutineColumn: boolean;
+  isFiltered: boolean;
   onEndReached: () => void;
 }
 
@@ -59,8 +60,15 @@ const ROUTINE_RUNS_WIDTHS: ColumnWidths = {
   tokens: { width: '15%', phoneWidth: '8%' },
 };
 
-export function RunsTable({ runs, total, hasRoutineColumn, onEndReached }: RunsTableProps) {
+export function RunsTable({
+  runs,
+  total,
+  hasRoutineColumn,
+  isFiltered,
+  onEndReached,
+}: RunsTableProps) {
   const getRowClickHandler = useRowLink();
+  if (runs.length === 0 && isFiltered) return <EmptyState>No runs match these filters.</EmptyState>;
   if (runs.length === 0) {
     return <EmptyState>No runs yet. They show up here as soon as they start.</EmptyState>;
   }

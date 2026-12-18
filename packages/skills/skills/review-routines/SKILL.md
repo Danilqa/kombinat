@@ -12,7 +12,7 @@ Start with the facts. Run `kombinat` from the folder with `routines/`, with its 
 - `kombinat validate` reports wrong and misspelled settings.
 - `kombinat list` shows how the last run of each routine ended.
 - `curl -s http://localhost:7433/api/routines` gives each routine's `tokenUsage` of the last 7 days, with its share of all routines. Start with the ones that use the most.
-- `curl -s 'http://localhost:7433/api/runs?routine=<name>'` gives a routine's last runs with their `resultText`.
+- `curl -s 'http://localhost:7433/api/runs?routine=<name>'` gives a routine's last runs with their `resultText`. Add `&status=failed` for its failed runs only.
 - `curl -s 'http://localhost:7433/api/insights?days=30'` gives the tokens, runs and failed runs of each routine and of each day, for 7 or 30 days.
 - `curl -s 'http://localhost:7433/api/calendar?from=<ISO date>&to=<ISO date>'` lists the runs and planned runs of up to 32 days. `overlaps` names the routines that run at the same time.
 - `curl -s http://localhost:7433/api/calendar/forecast` forecasts the weekly limit of each Claude account until its reset. `runsOutAt` is when the planned runs use it up, `waitingRunCount` how many then wait for the reset, and `routines` each routine's share, the largest first. `estimate` is `null` until the week's runs used 5% of the limit.

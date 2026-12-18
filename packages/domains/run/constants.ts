@@ -1,6 +1,7 @@
 import { toApiError } from 'utils/response';
 
 import { RUN_ROUTES } from './routes';
+import { runStatusSchema } from './schemas';
 
 export const RUNS_PAGE_SIZE = 50;
 export const TOKEN_USAGE_DAYS = 7;
@@ -16,6 +17,11 @@ export const RUNS_CURSOR_ERROR = toApiError(
   `cursor must be one that ${RUN_ROUTES.getRunsPage.path} returned`,
 );
 export const RUNS_FLOW_RUN_ERROR = toApiError(400, 'flowRun must be <routine>/<run id>');
+
+export const RUNS_STATUS_ERROR = toApiError(
+  400,
+  `status must be one of ${runStatusSchema.options.join(', ')}`,
+);
 
 export const RUN_ID_WORDS: readonly string[] = `
 acorn alpaca anchor anvil apple apricot apron atlas attic aurora avocado

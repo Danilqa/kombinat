@@ -1,26 +1,37 @@
 import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Button, Card, ErrorState, PageHeader, Icon } from 'design-system';
+import {
+  Button,
+  Card,
+  ErrorState,
+  PageHeader,
+  Icon,
+  Tooltip,
+  useStoredBoolean,
+} from 'design-system';
 import { Text, HStack, Box } from 'design-system/primitives';
 import { ALL_GROUPS, NO_GROUP } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
 import { listGroupRoutines, listGroups } from 'domains/routine/utils';
 import { useCustomization } from '@web-app/customization';
 import { useRoutines } from '@web-app/domains/routine/queries';
-import { GroupFilter, RoutinesTable } from '@web-app/domains/routine/components';
+import { GroupFilter, RoutinesTable, RoutinesViewMenu } from '@web-app/domains/routine/components';
 import { useTabSearchParam } from '@web-app/hooks';
 import { DocumentTitle } from '@web-app/layout';
 import { TEMPLATES_PATH } from '@web-app/paths';
 import { QueryErrorBoundary } from '@web-app/query-boundary';
 
+const SHOW_TOKENS_KEY = 'kombinat:routines:show-token-usage';
+
 interface RoutinesHeaderProps {
   title: string;
   count?: number;
   filter?: ReactNode;
+  viewMenu?: ReactNode;
 }
 
-function RoutinesHeader({ title, count, filter }: RoutinesHeaderProps) {
+function RoutinesHeader({ title, count, filter, viewMenu }: RoutinesHeaderProps) {
   return (
     <PageHeader.Root
       title={title}
@@ -33,14 +44,21 @@ function RoutinesHeader({ title, count, filter }: RoutinesHeaderProps) {
         )
       }
       aside={
-        <HStack align="center" gap="3" className="min-w-0 max-sm:contents">
+        <HStack align="center" gap="2" className="min-w-0 max-sm:contents">
           {filter && <Box className="min-w-0 max-sm:order-last max-sm:w-full">{filter}</Box>}
-          <Button asChild size="small" isIconOnPhone tapArea="around">
-            <Link to={TEMPLATES_PATH}>
-              <Icon icon={Plus} size="sm" />
-              <Text className="max-sm:sr-only">New routine</Text>
-            </Link>
-          </Button>
+          <HStack align="center" gap="2">
+            {viewMenu}
+            <Tooltip.Root>
+              <Tooltip.Trigger asChild>
+                <Button asChild variant="soft" size="icon-medium" tapArea="around">
+                  <Link to={TEMPLATES_PATH} aria-label="New routine">
+                    <Icon icon={Plus} size="sm" />
+                  </Link>
+                </Button>
+              </Tooltip.Trigger>
+              <Tooltip.Content>New routine</Tooltip.Content>
+            </Tooltip.Root>
+          </HStack>
         </HStack>
       }
     />
@@ -49,12 +67,13 @@ function RoutinesHeader({ title, count, filter }: RoutinesHeaderProps) {
 
 interface RoutinesCardProps {
   routines: RoutineSummary[];
+  isShowingTokens: boolean;
 }
 
-function RoutinesCard({ routines }: RoutinesCardProps) {
+function RoutinesCard({ routines, isShowingTokens }: RoutinesCardProps) {
   return (
     <Card.Root className="overflow-visible">
-      <RoutinesTable routines={routines} />
+      <RoutinesTable routines={routines} isShowingTokens={isShowingTokens} />
     </Card.Root>
   );
 }
@@ -72,6 +91,7 @@ function RoutinesContent({ title }: RoutinesContentProps) {
     'group',
   );
   const shownRoutines = listGroupRoutines(routines, group);
+  const [isShowingTokens, setIsShowingTokens] = useStoredBoolean(SHOW_TOKENS_KEY, false);
 
   return (
     <>
@@ -88,9 +108,15 @@ function RoutinesContent({ title }: RoutinesContentProps) {
             />
           )
         }
+        viewMenu={
+          <RoutinesViewMenu
+            isShowingTokens={isShowingTokens}
+            onShowingTokensChange={setIsShowingTokens}
+          />
+        }
       />
       {error && <ErrorState message={error.message} />}
-      <RoutinesCard routines={shownRoutines} />
+      <RoutinesCard routines={shownRoutines} isShowingTokens={isShowingTokens} />
     </>
   );
 }

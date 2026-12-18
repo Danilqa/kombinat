@@ -2,9 +2,14 @@ import type { ApiError } from 'utils/response';
 import { checkMatchesSearch, getSearchExcerpt } from 'utils/search';
 
 import { routineNameSchema } from '../routine/ids';
-import { RUNS_CURSOR_ERROR, RUNS_FLOW_RUN_ERROR, RUNS_PAGE_SIZE } from './constants';
+import {
+  RUNS_CURSOR_ERROR,
+  RUNS_FLOW_RUN_ERROR,
+  RUNS_PAGE_SIZE,
+  RUNS_STATUS_ERROR,
+} from './constants';
 import { checkIsSameRun, parseRunKey, toFlowRunKey } from './run-key';
-import { runsCursorKeySchema, runsCursorSchema } from './schemas';
+import { runStatusSchema, runsCursorKeySchema, runsCursorSchema } from './schemas';
 import { getRunStatusLabel, getTriggerLabel } from './status';
 import type {
   RunKey,
@@ -13,6 +18,7 @@ import type {
   RunsCursorKey,
   RunsPage,
   RunsPageQuery,
+  RunStatus,
 } from './types';
 
 function compareText(a: string, b: string): number {
@@ -45,6 +51,9 @@ export function parseRunsPageQuery(params: URLSearchParams): RunsPageQuery | Api
   const routine = params.get('routine');
   const cursor = params.get('cursor');
   const flowRun = params.get('flowRun');
+  const status = params.get('status');
+  const parsedStatus = runStatusSchema.safeParse(status);
+  if (status !== null && !parsedStatus.success) return RUNS_STATUS_ERROR;
   const search = params.get('q')?.trim() ?? '';
   const cursorKey = cursor === null ? null : decodeRunsCursor(cursor);
   if (cursor !== null && cursorKey === null) return RUNS_CURSOR_ERROR;
@@ -52,6 +61,7 @@ export function parseRunsPageQuery(params: URLSearchParams): RunsPageQuery | Api
   if (flowRun !== null && flowRunKey === null) return RUNS_FLOW_RUN_ERROR;
   return {
     routine: routine === null ? null : routineNameSchema.parse(routine),
+    status: parsedStatus.success ? parsedStatus.data : null,
     cursor: cursorKey,
     search: search === '' ? null : search,
     flowRun: flowRunKey,
@@ -73,11 +83,16 @@ function filterFlowRunRuns(runs: RunRecord[], flowRun: RunKey | null): RunRecord
   return runs.filter(run => checkIsSameRun(toFlowRunKey(run), flowRun));
 }
 
+function filterStatusRuns(runs: RunRecord[], status: RunStatus | null): RunRecord[] {
+  if (status === null) return runs;
+  return runs.filter(run => run.status === status);
+}
+
 export function filterRuns(
   runs: RunRecord[],
-  { search, flowRun }: Pick<RunsPageQuery, 'search' | 'flowRun'>,
+  { search, flowRun, status }: Pick<RunsPageQuery, 'search' | 'flowRun' | 'status'>,
 ): RunRecord[] {
-  const flowRunRuns = filterFlowRunRuns(runs, flowRun);
+  const flowRunRuns = filterStatusRuns(filterFlowRunRuns(runs, flowRun), status);
   if (search === null) return flowRunRuns;
   return flowRunRuns.filter(run =>
     checkMatchesSearch(search, [

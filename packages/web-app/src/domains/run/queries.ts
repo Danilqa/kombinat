@@ -28,6 +28,7 @@ import type {
   RunRecord,
   RunsCursor,
   RunsPage,
+  RunStatus,
   UsageLimitWaitAction,
 } from 'domains/run/types';
 import { api } from '@web-app/api';
@@ -73,16 +74,17 @@ function toLoadedRuns(data: InfiniteData<RunsPage>): LoadedRuns {
 
 interface RunsQueryOptions extends PollingOptions {
   latestRun?: RunRecord | null;
+  status?: RunStatus | null;
 }
 
 export function useRuns(
   routine: RoutineName | null,
-  { latestRun = null, isPolling = false }: RunsQueryOptions = {},
+  { latestRun = null, status = null, isPolling = false }: RunsQueryOptions = {},
 ): RunsQuery {
   const [endReachedAt, setEndReachedAt] = useState<number | null>(null);
   const query = useSuspenseInfiniteQuery<RunsPage, Error, LoadedRuns, QueryKey, RunsCursor | null>({
-    queryKey: routine === null ? RUNS_QUERY_KEY : [...RUNS_QUERY_KEY, { routine }],
-    queryFn: ({ pageParam }) => getRunsPage(api, routine, pageParam),
+    queryKey: [...RUNS_QUERY_KEY, { routine, status }],
+    queryFn: ({ pageParam }) => getRunsPage(api, routine, pageParam, status),
     initialPageParam: null,
     getNextPageParam: page => page.nextCursor,
     select: toLoadedRuns,

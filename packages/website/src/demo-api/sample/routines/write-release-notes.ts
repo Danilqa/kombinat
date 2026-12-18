@@ -9,7 +9,7 @@ export const writeReleaseNotes: DemoRoutine = {
   description: 'Drafts release notes from what was merged since the last tag',
   schedule: null,
   enabled: true,
-  startsAfter: routineNameSchema.parse('pr-review-sweep'),
+  startsAfter: routineNameSchema.parse('night-agent-tasks'),
   startsWhen: 'has-findings',
   agent: 'claude',
   model: OPUS,

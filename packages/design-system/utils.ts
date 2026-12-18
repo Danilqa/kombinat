@@ -95,6 +95,7 @@ const twMergeConfig = {
       'animation-duration': [{ 'animation-duration': DURATIONS }],
       'icon-size': [{ icon: ['2xs', 'xs', 'sm', 'md', 'lg'] }],
       'icon-lh': ['icon-lh'],
+      'text-box': ['text-box-cap'],
       'bg-image': [{ bg: ['brand-flow'] }],
     },
     conflictingClassGroups: {

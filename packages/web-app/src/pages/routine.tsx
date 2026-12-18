@@ -66,7 +66,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
         <Tabs.List className="flex-wrap">
           <Tabs.Trigger value="runs">
             Runs
-            <RunsTotal routine={routine.name} look="count" />
+            <RunsTotal routine={routine.name} />
           </Tabs.Trigger>
           <Tabs.Trigger value="queue">
             Queue

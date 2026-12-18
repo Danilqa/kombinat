@@ -29,9 +29,10 @@ function NoRoutinesState() {
 
 interface RoutinesTableProps {
   routines: RoutineSummary[];
+  isShowingTokens: boolean;
 }
 
-export function RoutinesTable({ routines }: RoutinesTableProps) {
+export function RoutinesTable({ routines, isShowingTokens }: RoutinesTableProps) {
   const getRowClickHandler = useRowLink();
   if (routines.length === 0) return <NoRoutinesState />;
   const hasSeveralAccounts = listAccounts(routines).length > 1;
@@ -74,7 +75,17 @@ export function RoutinesTable({ routines }: RoutinesTableProps) {
                   </Badge>
                 )}
               </HStack>
-              {routine.tokenUsage && (
+              {routine.description && (
+                <Text
+                  as="div"
+                  variant="body-sm"
+                  tone="secondary"
+                  className="line-clamp-2 md:hidden"
+                >
+                  {routine.description}
+                </Text>
+              )}
+              {isShowingTokens && routine.tokenUsage && (
                 <RoutineTokens usage={routine.tokenUsage} maxTotal={maxTokenTotal} />
               )}
             </Table.Cell>

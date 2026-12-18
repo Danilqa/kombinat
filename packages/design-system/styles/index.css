@@ -634,6 +634,18 @@
   @apply relative max-sm:after:absolute max-sm:after:-inset-2;
 }
 
+@utility text-box-cap {
+  text-box: trim-both cap alphabetic;
+}
+
+@utility scrollbar-hidden {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Turns the drawing inside the icon instead of the icon's box: a turning box that sits between
    pixels wobbles in Safari. */
 @utility spin-in-place {
