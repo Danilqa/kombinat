@@ -21,7 +21,9 @@ export function StarBar() {
       if (window.scrollY > SHOW_AFTER_SCROLL_PX) setIsShown(true);
     }
     window.addEventListener('scroll', showAfterScroll, { passive: true });
-    return () => window.removeEventListener('scroll', showAfterScroll);
+    return () => {
+      window.removeEventListener('scroll', showAfterScroll);
+    };
   }, [isClosed, isShown]);
 
   if (isClosed) return null;
