@@ -1,5 +1,6 @@
 import { BrandMark, useHeightProperty } from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
+import { DocsLink } from '../docs-link';
 import { GithubLink } from '../github-link';
 
 export function SiteHeader() {
@@ -32,6 +33,7 @@ export function SiteHeader() {
               Kombinat
             </a>
           </HStack>
+          <DocsLink />
           <GithubLink />
         </HStack>
       </Box>

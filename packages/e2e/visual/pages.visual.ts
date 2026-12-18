@@ -19,6 +19,7 @@ const PAGES = [
   '/inbox',
   '/templates',
   '/templates/on-call-engineer',
+  '/docs',
 ];
 
 async function getSettledHeight(page: Page): Promise<number> {

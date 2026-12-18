@@ -1,0 +1,7 @@
+<script is:inline>
+  document.documentElement.dataset.theme = 'dark';
+  if (location.pathname.endsWith('.html')) {
+    const address = location.pathname.replace(/(\/index)?\.html$/, '') || '/';
+    history.replaceState(history.state, '', address + location.search + location.hash);
+  }
+</script>
