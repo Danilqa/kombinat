@@ -1,6 +1,5 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import type { MouseEvent } from 'react';
-import { Link } from 'react-router';
 import { Button, Icon, checkPrefersReducedMotion } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import { ROUTINES_PATH } from 'web-app/paths';
@@ -32,10 +31,10 @@ export function HomeHero() {
             </a>
           </Button>
           <Button asChild size="large" variant="secondary" isGlass>
-            <Link to={ROUTINES_PATH}>
+            <a href={ROUTINES_PATH}>
               Play with demo
               <Icon icon={ArrowRight} size="sm" nudge="right" />
-            </Link>
+            </a>
           </Button>
         </HStack>
       </VStack>

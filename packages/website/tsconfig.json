@@ -1,10 +1,10 @@
 {
   "extends": "../../tsconfig.browser.json",
   "compilerOptions": {
-    "types": ["node", "vite/client"],
+    "types": ["node", "astro/client"],
     "paths": {
       "@web-app/*": ["../web-app/src/*"]
     }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "astro.config.ts", ".astro/types.d.ts"]
 }

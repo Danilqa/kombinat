@@ -1,0 +1,32 @@
+---
+import SiteDocument from './site-document.astro';
+import { SiteDock, SiteFooter, SiteHeader, StarBar } from '../layout';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<SiteDocument title={title} description={description} isIndexed>
+  <div class="flex min-h-dvh flex-col pr-safe-drawer pb-dock pl-safe">
+    <div class="flex-1 pb-20">
+      <a href="#main" class="skip-link">
+        Skip to content
+      </a>
+      <StarBar client:load />
+      <SiteHeader client:load />
+      <SiteDock client:load />
+      <main
+        id="main"
+        tabindex="-1"
+        class="mx-auto max-w-page px-4 outline-none focus-visible:shadow-none sm:px-6"
+      >
+        <slot />
+      </main>
+    </div>
+    <SiteFooter />
+  </div>
+</SiteDocument>

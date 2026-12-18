@@ -1,8 +1,8 @@
-import gears from './drawings/head-gears.svg';
-import hardhat from './drawings/head-hardhat.svg';
-import miner from './drawings/head-miner.svg';
-import muffs from './drawings/head-muffs.svg';
-import respirator from './drawings/head-respirator.svg';
+import gears from './drawings/head-gears.svg?url';
+import hardhat from './drawings/head-hardhat.svg?url';
+import miner from './drawings/head-miner.svg?url';
+import muffs from './drawings/head-muffs.svg?url';
+import respirator from './drawings/head-respirator.svg?url';
 import type { Reason } from './reason-list';
 
 export const ORCHESTRATION_REASONS: Reason[] = [

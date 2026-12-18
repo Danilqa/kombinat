@@ -334,7 +334,13 @@ const NO_UI_IN_TERMINAL = {
 
 const NO_ROUTER = {
   regex: '^react-router(/|$)',
-  message: 'Only web-app and website import react-router, so components that link stay there.',
+  message: 'Only web-app imports react-router, so components that link stay there.',
+};
+
+const NO_ROUTER_IN_WEBSITE = {
+  regex: '^react-router(/|$)',
+  message:
+    'Each page of the website is its own document, so a link is a plain <a>. The router lives inside the demo, in web-app.',
 };
 
 const NO_NODE = {
@@ -441,7 +447,7 @@ const OWN_PATTERNS_OF_FILES = {
   'packages/web-app/src/hooks/**': [noOwnWebAppBarrel('hooks')],
   'packages/web-app/src/layout/**': [noOwnWebAppBarrel('layout')],
   'packages/web-app/src/pages/**': [noOwnWebAppBarrel('pages')],
-  'packages/website/**': [ONLY_WEB_APP_EXPORTS_IN_WEBSITE],
+  'packages/website/**': [ONLY_WEB_APP_EXPORTS_IN_WEBSITE, NO_ROUTER_IN_WEBSITE],
   'packages/domains/**': [NO_ROUTER],
   'packages/design-system/**': [
     NO_ROUTER,
@@ -735,7 +741,7 @@ const restrictImportsOfKind = (files, ignores, ...patterns) => ({
 assertEveryFolderIsListed();
 
 export default defineConfig(
-  globalIgnores(['**/dist/', '**/playwright-report/', '**/test-results/']),
+  globalIgnores(['**/dist/', '**/.astro/', '**/playwright-report/', '**/test-results/']),
   {
     linterOptions: {
       noInlineConfig: true,
@@ -880,7 +886,7 @@ export default defineConfig(
   ),
   restrictImportsOfKind(
     ['packages/{web-app,website,design-system}/**/*.{ts,tsx}'],
-    ['packages/{web-app,website}/vite.config.ts'],
+    ['packages/web-app/vite.config.ts', 'packages/website/astro.config.ts'],
     NO_NODE,
     ...TEST_ONLY_IMPORTS,
     ONLY_UTILS_API_IMPORTS_KY,

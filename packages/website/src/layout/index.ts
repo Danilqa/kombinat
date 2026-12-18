@@ -3,3 +3,7 @@ export * from './welcome-banner';
 export * from './home-hero';
 export * from './get-started';
 export * from './github-link';
+export * from './site-header';
+export * from './site-dock';
+export * from './site-footer';
+export * from './leave-demo';

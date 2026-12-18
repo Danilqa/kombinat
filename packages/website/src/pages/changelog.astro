@@ -1,0 +1,27 @@
+---
+import { getChangelog } from 'domains/release/requests';
+import { createApi } from 'utils/api';
+import { getErrorMessage } from 'utils/error';
+import SitePage from '../layouts/site-page.astro';
+import { ChangelogIsland } from '../islands/changelog';
+
+const token = process.env['GITHUB_TOKEN'];
+const github = createApi({
+  baseUrl: 'https://api.github.com',
+  timeoutMs: 30_000,
+  headers: token === undefined ? {} : { authorization: `Bearer ${token}` },
+});
+const releases = await getChangelog(github).catch((error: unknown) => {
+  console.warn(
+    `The changelog shows an error, since its releases did not load: ${getErrorMessage(error)}`,
+  );
+  return null;
+});
+---
+
+<SitePage
+  title="Changelog · Kombinat"
+  description="Every Kombinat release with its notes, newest first."
+>
+  <ChangelogIsland client:load releases={releases} />
+</SitePage>

@@ -35,8 +35,12 @@ createServer((request, response) => {
   const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
   const requested = resolve(join(root, pathname));
   const isInside = requested === root || requested.startsWith(root + sep);
-  const file = isInside && checkIsFile(requested) ? requested : join(root, 'index.html');
-  response.writeHead(200, {
+  const candidates = isInside
+    ? [requested, `${requested}.html`, join(requested, 'index.html')]
+    : [];
+  const found = candidates.find(checkIsFile);
+  const file = found ?? join(root, '404.html');
+  response.writeHead(found === undefined ? 404 : 200, {
     'content-type': CONTENT_TYPES[extname(file)] ?? 'application/octet-stream',
   });
   createReadStream(file).pipe(response);

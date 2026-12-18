@@ -1,0 +1,26 @@
+---
+import {
+  CALENDAR_PATH,
+  FLOWS_PATH,
+  INBOX_PATH,
+  INSIGHTS_PATH,
+  ROUTINES_PATH,
+  RUNS_PATH,
+  TEMPLATES_PATH,
+} from 'web-app/paths';
+import DemoPage from '../layouts/demo-page.astro';
+
+export function getStaticPaths() {
+  return [
+    CALENDAR_PATH,
+    FLOWS_PATH,
+    INBOX_PATH,
+    INSIGHTS_PATH,
+    ROUTINES_PATH,
+    RUNS_PATH,
+    TEMPLATES_PATH,
+  ].map(path => ({ params: { section: path.slice(1) } }));
+}
+---
+
+<DemoPage />

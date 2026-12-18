@@ -1,13 +1,12 @@
-import { DocumentTitle } from 'web-app/layout';
+import { Tooltip } from 'design-system';
 import { GetStarted, HomeHero, WelcomeStack } from '../layout';
 
-export function HomePage() {
+export function HomeIsland() {
   return (
-    <>
-      <DocumentTitle title="" />
+    <Tooltip.Provider delayDuration={300}>
       <HomeHero />
       <WelcomeStack />
       <GetStarted />
-    </>
+    </Tooltip.Provider>
   );
 }

@@ -4,20 +4,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --configLoader runner",
-    "build": "vite build --configLoader runner && cp dist/index.html dist/404.html",
-    "preview": "vite preview --configLoader runner",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
     "test": "tsx --test 'src/**/*.test.ts'",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@astrojs/react": "7.1.10",
     "@tanstack/react-query": "catalog:",
+    "astro": "7.5.2",
     "design-system": "workspace:*",
     "domains": "workspace:*",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-router": "catalog:",
     "ts-pattern": "catalog:",
     "utils": "workspace:*",
     "web-app": "workspace:*"
@@ -27,7 +28,6 @@
     "@rolldown/plugin-babel": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "babel-plugin-react-compiler": "catalog:",
-    "vite": "catalog:"
+    "babel-plugin-react-compiler": "catalog:"
   }
 }

@@ -29,7 +29,8 @@ function getClockNow(): number {
 
 // The clock ticks every second, but a component re-renders only when its value changes.
 export function useLiveValue<T extends string | boolean>(read: (now: number) => T): T {
-  return useSyncExternalStore(subscribeToClock, () => read(getClockNow()));
+  const readNow = () => read(getClockNow());
+  return useSyncExternalStore(subscribeToClock, readNow, readNow);
 }
 
 export function useLiveText(format: (now: number) => string): string {
