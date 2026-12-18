@@ -8,7 +8,7 @@ import { HOME_PATH } from '@web-app/paths';
 
 export function AppHeader() {
   const headerRef = useHeightProperty('--app-header-height');
-  const { homeHeaderActions } = useCustomization();
+  const { announcement, homeHeaderActions } = useCustomization();
   const { pathname } = useLocation();
   const isHomeActions = pathname === HOME_PATH && homeHeaderActions !== undefined;
   return (
@@ -20,6 +20,7 @@ export function AppHeader() {
         surface="frosted"
         className="sticky top-0 z-overlay mb-6 pt-safe max-sm:mb-2"
       >
+        {announcement}
         <HStack
           align="center"
           gap="2"

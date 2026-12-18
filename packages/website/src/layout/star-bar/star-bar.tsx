@@ -1,18 +1,33 @@
 import { Star, X } from 'lucide-react';
-import { useRef, useState, type TransitionEvent } from 'react';
+import { useEffect, useRef, useState, type TransitionEvent } from 'react';
 import { Icon, checkPrefersReducedMotion, cn, useStoredBoolean } from 'design-system';
 import { Grid, Box, Text } from 'design-system/primitives';
 import { REPO_URL } from '../../constants';
 import { focusNextTabbable } from './focus-next-tabbable';
 
 const CLOSED_KEY = 'kombinat-website:star-bar-closed';
+const SHOW_AFTER_SCROLL_PX = 120;
 
 // The close button sits beside the link, not inside it, so the whole bar can be one link.
 export function StarBar() {
   const [isClosed, setIsClosed] = useStoredBoolean(CLOSED_KEY, false);
+  const [isShown, setIsShown] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isClosed || isShown) return;
+    function showAfterScroll() {
+      if (window.scrollY > SHOW_AFTER_SCROLL_PX) setIsShown(true);
+    }
+    window.addEventListener('scroll', showAfterScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', showAfterScroll);
+    };
+  }, [isClosed, isShown]);
+
   if (isClosed) return null;
+  const isOpen = isShown && !isClosing;
 
   function finishClosing(event: TransitionEvent<HTMLDivElement>) {
     if (event.target === event.currentTarget && isClosing) setIsClosed(true);
@@ -28,11 +43,11 @@ export function StarBar() {
   return (
     <Grid
       ref={barRef}
-      inert={isClosing}
+      inert={!isOpen}
       onTransitionEnd={finishClosing}
       className={cn(
-        'transition-[grid-template-rows] duration-lg ease-out-quint',
-        isClosing ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]',
+        'transition-[grid-template-rows] duration-lg ease-out-quint motion-reduce:transition-none',
+        isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
       )}
     >
       <Box className="overflow-hidden sm:mx-auto sm:w-full sm:max-w-page sm:px-6">

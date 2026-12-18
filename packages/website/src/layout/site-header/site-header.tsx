@@ -2,6 +2,7 @@ import { BrandMark, useHeightProperty } from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
 import { DocsLink } from '../docs-link';
 import { GithubLink } from '../github-link';
+import { StarBar } from '../star-bar';
 
 export function SiteHeader() {
   const headerRef = useHeightProperty('--app-header-height');
@@ -14,6 +15,7 @@ export function SiteHeader() {
         surface="frosted"
         className="sticky top-0 z-overlay mb-6 pt-safe max-sm:mb-2"
       >
+        <StarBar />
         <HStack
           align="center"
           gap="2"

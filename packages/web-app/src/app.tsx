@@ -16,7 +16,7 @@ import { ROUTINES_PATH } from '@web-app/paths';
 const MAIN_ID = 'main';
 
 function AppLayout() {
-  const { announcement, footer, pages } = useCustomization();
+  const { footer, pages } = useCustomization();
   useFocusMainOnNavigate(MAIN_ID);
   useLiveUpdates();
   useAppBadge(useInbox({ isPolling: true }).data?.runs.length);
@@ -28,7 +28,6 @@ function AppLayout() {
         <a href={`#${MAIN_ID}`} className="skip-link">
           Skip to content
         </a>
-        {announcement}
         <AppHeader />
         <AppDock />
         {pathname === ROUTINES_PATH && pages?.routines?.banner}
