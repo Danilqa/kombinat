@@ -12,10 +12,10 @@ function Mark({ size, className }: MarkProps) {
   return (
     <Box
       aria-hidden="true"
-      className={cn('grid place-items-center text-fg', className)}
+      className={cn('grid place-items-center text-fg *:size-full', className)}
       style={{ width: size, height: size }}
     >
-      <BrandMark isStill className="size-full" />
+      <BrandMark isStill />
     </Box>
   );
 }
