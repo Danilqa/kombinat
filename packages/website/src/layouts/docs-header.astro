@@ -47,10 +47,18 @@ import { DOCS_PATH, REPO_URL } from '../constants';
     white-space: nowrap;
   }
 
-  .brand :global(svg) {
+  .brand > :global(span) {
+    display: block;
     width: 18px;
     height: 18px;
     flex-shrink: 0;
+    fill: currentColor;
+  }
+
+  .brand :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
     overflow: visible;
   }
 
