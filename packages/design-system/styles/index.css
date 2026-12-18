@@ -25,12 +25,12 @@
 :root {
   color-scheme: dark;
 
-  --page: #09090a;
-  --surface: #040405;
+  --page: #141318;
+  --surface: #0c0b10;
   --showcase: #111113;
-  --raised: #18181b;
-  --overlay: #222226;
-  --selected: #303035;
+  --raised: #1d1c21;
+  --overlay: #29282d;
+  --selected: #37363b;
   --hover: rgba(255, 255, 255, 0.035);
   --pressed: rgba(255, 255, 255, 0.07);
 
