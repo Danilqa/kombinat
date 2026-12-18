@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "tsx --test 'src/**/*.test.ts'",
+    "sync": "astro sync",
     "typecheck": "astro sync && tsc -p tsconfig.json"
   },
   "dependencies": {
