@@ -38,7 +38,7 @@ function TabsList({ className, children, ...props }: TabsListProps) {
       )}
       {...props}
     >
-      <SlidingPill activeSelector="[data-state=active]" />
+      <SlidingPill activeSelector="[data-state=active]" shape="square" />
       {children}
     </TabsPrimitive.List>
   );
@@ -51,7 +51,7 @@ function TabsTrigger({ className, ...props }: TabsTriggerProps) {
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-nav font-medium whitespace-nowrap text-fg-muted transition-colors hover:text-fg focus-visible:text-fg disabled:pointer-events-none disabled:opacity-40 data-[state=active]:text-fg forced-colors:underline-offset-4 forced-colors:data-[state=active]:underline [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='icon-'])]:icon-sm",
+        "relative inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-nav font-medium whitespace-nowrap text-fg-muted transition-colors hover:text-fg focus-visible:text-fg disabled:pointer-events-none disabled:opacity-40 data-[state=active]:text-fg forced-colors:underline-offset-4 forced-colors:data-[state=active]:underline [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-']):not([class*='icon-'])]:icon-sm",
         className,
       )}
       {...props}

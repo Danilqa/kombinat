@@ -44,7 +44,7 @@ export function RoutinesTable({ routines, isShowingTokens }: RoutinesTableProps)
     <Table.Root>
       <Table.Header>
         <Table.Row>
-          <Table.Head>Routine</Table.Head>
+          <Table.Head count={routines.length}>Routine</Table.Head>
           <Table.Head className="max-md:hidden">Description</Table.Head>
           <Table.Head>Schedule</Table.Head>
           <Table.Head>Next run</Table.Head>
@@ -93,7 +93,7 @@ export function RoutinesTable({ routines, isShowingTokens }: RoutinesTableProps)
               tone="secondary"
               className="w-full min-w-48 whitespace-normal max-md:hidden"
             >
-              <Box className="line-clamp-2" title={routine.description}>
+              <Box className="line-clamp-1" title={routine.description}>
                 {routine.description}
               </Box>
             </Table.Cell>

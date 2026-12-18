@@ -81,7 +81,7 @@ export function InsightsRoutinesSection({ insights }: InsightsRoutinesSectionPro
           <Table.Root>
             <Table.Header>
               <Table.Row>
-                <Table.Head>Routine</Table.Head>
+                <Table.Head count={routines.length}>Routine</Table.Head>
                 <Table.Head align="end">Tokens</Table.Head>
                 <Table.Head align="end" className="max-sm:hidden">
                   Share

@@ -19,7 +19,7 @@ const meta = {
     variant: { control: 'inline-radio', options: ['primary', 'secondary', 'tertiary', 'soft'] },
     size: {
       control: 'inline-radio',
-      options: ['small', 'medium', 'nav', 'icon-small', 'icon-medium'],
+      options: ['small', 'medium', 'large', 'nav', 'icon-small', 'icon-medium'],
     },
     phoneSize: { control: 'inline-radio', options: ['same', 'small', 'medium', 'large', 'field'] },
     tapArea: { control: 'inline-radio', options: ['none', 'around', 'vertical'] },
@@ -144,7 +144,7 @@ export const PhoneSizes: Story = {
 
 const BUTTON_VARIANTS = ['primary', 'secondary', 'tertiary', 'soft'] as const;
 
-const TEXT_SIZES = ['small', 'medium', 'nav'] as const;
+const TEXT_SIZES = ['small', 'medium', 'large', 'nav'] as const;
 
 const ICON_SIZES = ['icon-small', 'icon-medium'] as const;
 

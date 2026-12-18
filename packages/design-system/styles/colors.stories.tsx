@@ -17,6 +17,7 @@ const GROUPS: SwatchGroup[] = [
     swatches: [
       { name: 'page', className: 'bg-page' },
       { name: 'surface', className: 'bg-surface' },
+      { name: 'showcase', className: 'bg-showcase' },
       { name: 'raised', className: 'bg-raised' },
       { name: 'overlay', className: 'bg-overlay' },
       { name: 'selected', className: 'bg-selected' },

@@ -37,12 +37,38 @@ const TONE_CLASS_NAMES: Record<SlidingPillTone, string> = {
   selected: 'bg-selected',
 };
 
+type SlidingPillShape = 'round' | 'square';
+
+interface SlidingPillShapeStyle {
+  startClassName: string;
+  endClassName: string;
+  maxRadius: number;
+}
+
+const SHAPE_STYLES: Record<SlidingPillShape, SlidingPillShapeStyle> = {
+  round: {
+    startClassName: 'rounded-l-full',
+    endClassName: 'rounded-r-full',
+    maxRadius: Infinity,
+  },
+  square: {
+    startClassName: 'rounded-l-lg',
+    endClassName: 'rounded-r-lg',
+    maxRadius: 8,
+  },
+};
+
 interface SlidingPillProps {
   activeSelector: string;
   tone?: SlidingPillTone;
+  shape?: SlidingPillShape;
 }
 
-export function SlidingPill({ activeSelector, tone = 'overlay' }: SlidingPillProps) {
+export function SlidingPill({
+  activeSelector,
+  tone = 'overlay',
+  shape = 'round',
+}: SlidingPillProps) {
   const pillRef = useRef<HTMLSpanElement>(null);
   const [box, setBox] = useState<PillBox>({ x: 0, y: 0, width: 0, height: 0, isVisible: false });
   const isAfterFirstPaint = useIsAfterFirstPaint();
@@ -94,7 +120,8 @@ export function SlidingPill({ activeSelector, tone = 'overlay' }: SlidingPillPro
     };
   }, [activeSelector]);
 
-  const radius = box.height / 2;
+  const shapeStyle = SHAPE_STYLES[shape];
+  const radius = Math.min(shapeStyle.maxRadius, box.height / 2);
   const toneClassName = TONE_CLASS_NAMES[tone];
   const movingPartClassName = cn(
     'absolute inset-y-0 left-0 will-change-transform',
@@ -117,17 +144,17 @@ export function SlidingPill({ activeSelector, tone = 'overlay' }: SlidingPillPro
       }}
     >
       <span
-        className={cn('absolute inset-y-0 left-0 rounded-l-full', toneClassName)}
+        className={cn('absolute inset-y-0 left-0', shapeStyle.startClassName, toneClassName)}
         style={{ width: radius + 1 }}
       />
       <span
         className={cn(movingPartClassName, 'w-px origin-left')}
         style={{
-          transform: `translateX(${radius}px) scaleX(${Math.max(box.width - box.height, 0)})`,
+          transform: `translateX(${radius}px) scaleX(${Math.max(box.width - radius * 2, 0)})`,
         }}
       />
       <span
-        className={cn(movingPartClassName, 'rounded-r-full')}
+        className={cn(movingPartClassName, shapeStyle.endClassName)}
         style={{ width: radius + 1, transform: `translateX(${box.width - radius - 1}px)` }}
       />
     </span>

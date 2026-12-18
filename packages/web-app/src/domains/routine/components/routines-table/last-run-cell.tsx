@@ -14,13 +14,10 @@ export function LastRunCell({ routine }: LastRunCellProps) {
   const { lastRun, lastSkip } = routine;
   return (
     <Box className="space-y-1">
-      <HStack align="start" gap="1.5">
+      <HStack align="center" gap="1.5">
         {lastRun ? (
-          <Link
-            to={getRunPath(lastRun.routine, lastRun.id)}
-            className="flex flex-col items-start gap-1"
-          >
-            <RunStatusBadge run={lastRun} />
+          <Link to={getRunPath(lastRun.routine, lastRun.id)} className="flex items-center gap-1.5">
+            <RunStatusBadge run={lastRun} size="small" />
             <Text variant="body-sm" tone="muted" isNumeric>
               <RelativeTime iso={lastRun.startedAt} />
             </Text>
@@ -29,7 +26,7 @@ export function LastRunCell({ routine }: LastRunCellProps) {
           <Text tone="muted">Never run</Text>
         )}
         {routine.queueLength > 0 && (
-          <Badge asChild size="medium">
+          <Badge asChild size="small">
             <Box
               asChild
               hoverTone="fg"

@@ -1,6 +1,6 @@
 import { UserRound } from 'lucide-react';
 import { Badge, Icon } from 'design-system';
-import { Text } from 'design-system/primitives';
+import { HStack, Text } from 'design-system/primitives';
 import { checkHasAccount, getAccountLabel } from 'domains/agent/utils';
 import type { RoutineSummary } from 'domains/routine/types';
 
@@ -11,28 +11,30 @@ interface AgentCellProps {
 
 export function AgentCell({ routine, hasSeveralAccounts }: AgentCellProps) {
   const account = getAccountLabel(routine.account);
+  const name = routine.model ?? routine.command ?? routine.agent;
   return (
-    <>
+    <HStack align="center" gap="1.5">
       <Text
-        as="div"
         font="mono"
         variant="body-sm"
         tone="fg"
         className="max-w-44 truncate"
-        title={routine.model ?? routine.command ?? routine.agent}
+        title={`${name} · ${routine.agent}${routine.effort === null ? '' : ` · effort ${routine.effort}`}`}
       >
-        {routine.model ?? routine.command ?? routine.agent}
+        {name}
       </Text>
-      <Text as="div" variant="body-sm" tone="muted">
-        {routine.agent}
-        {routine.effort !== null && ` · effort ${routine.effort}`}
-      </Text>
+      {routine.effort !== null && (
+        <Text variant="body-sm" tone="muted">
+          {routine.effort}
+          <Text className="sr-only"> effort</Text>
+        </Text>
+      )}
       {/* One login needs no label, so the account shows once routines run on more than one. */}
       {hasSeveralAccounts && checkHasAccount(routine.agent) && (
         <Badge
           size="small"
           variant="ghost"
-          className="mt-1 max-w-44"
+          className="max-w-32"
           title={`Runs on the ${account} account`}
         >
           <Icon icon={UserRound} size="xs" />
@@ -40,6 +42,6 @@ export function AgentCell({ routine, hasSeveralAccounts }: AgentCellProps) {
           <Text className="truncate">{account}</Text>
         </Badge>
       )}
-    </>
+    </HStack>
   );
 }

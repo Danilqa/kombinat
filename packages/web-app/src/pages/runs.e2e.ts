@@ -83,7 +83,7 @@ test('shows the runs with one status, picked from the status filter', async ({
   await expect(page.getByText('No runs match these filters.')).toBeVisible();
 });
 
-test('shows the date and time a run started next to how long ago it was', async ({
+test('shows how long ago a run started, with the date and time in its tooltip', async ({
   page,
   kombinat,
 }) => {
@@ -91,7 +91,11 @@ test('shows the date and time a run started next to how long ago it was', async 
   kombinat.addRun({ routine: 'triage-sentry', startedAt: '2026-03-04T06:05:09.000Z' });
   await page.goto('/runs');
 
-  await expect(page.getByRole('row', { name: /^triage-sentry/ })).toContainText('4 Mar, 06:05');
+  await page
+    .getByRole('row', { name: /^triage-sentry/ })
+    .locator('time')
+    .hover();
+  await expect(page.getByRole('tooltip')).toContainText('4 Mar 2026, 06:05');
 });
 
 const TOKENS = { input: 1000, output: 9000, cacheWrite: 90_000, cacheRead: 1_100_000 };

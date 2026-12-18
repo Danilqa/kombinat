@@ -19,7 +19,8 @@ const buttonVariants = tv({
     },
     size: {
       small: 'h-7 gap-1.5 px-3 text-body-sm',
-      medium: 'h-8 gap-1.5 px-4 text-body',
+      medium: 'h-8 gap-1.5 px-4 text-body max-sm:h-10 max-sm:px-5',
+      large: 'h-10 gap-2 px-5 text-body max-sm:h-11 max-sm:px-6',
       nav: 'h-7 gap-1.5 px-3 text-nav-sm',
       'icon-small': 'size-7',
       'icon-medium': 'size-8',
@@ -79,7 +80,7 @@ const buttonVariants = tv({
     { isIconOnPhone: true, phoneSize: 'medium', class: 'max-sm:w-8' },
     { isIconOnPhone: true, phoneSize: 'large', class: 'max-sm:w-9' },
     { isIconOnPhone: true, phoneSize: 'same', size: ['small', 'nav'], class: 'max-sm:w-7' },
-    { isIconOnPhone: true, phoneSize: 'same', size: 'medium', class: 'max-sm:w-8' },
+    { isIconOnPhone: true, phoneSize: 'same', size: 'medium', class: 'max-sm:w-10' },
   ],
   defaultVariants: {
     variant: 'primary',

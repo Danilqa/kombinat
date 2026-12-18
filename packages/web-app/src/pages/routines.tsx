@@ -10,7 +10,7 @@ import {
   Tooltip,
   useStoredBoolean,
 } from 'design-system';
-import { Text, HStack, Box } from 'design-system/primitives';
+import { HStack, Box } from 'design-system/primitives';
 import { ALL_GROUPS, NO_GROUP } from 'domains/routine/constants';
 import type { RoutineSummary } from 'domains/routine/types';
 import { listGroupRoutines, listGroups } from 'domains/routine/utils';
@@ -26,23 +26,14 @@ const SHOW_TOKENS_KEY = 'kombinat:routines:show-token-usage';
 
 interface RoutinesHeaderProps {
   title: string;
-  count?: number;
   filter?: ReactNode;
   viewMenu?: ReactNode;
 }
 
-function RoutinesHeader({ title, count, filter, viewMenu }: RoutinesHeaderProps) {
+function RoutinesHeader({ title, filter, viewMenu }: RoutinesHeaderProps) {
   return (
     <PageHeader.Root
       title={title}
-      count={
-        count === undefined ? undefined : (
-          <>
-            {count}
-            <Text className="sr-only"> {count === 1 ? 'routine' : 'routines'}</Text>
-          </>
-        )
-      }
       aside={
         <HStack align="center" gap="2" className="min-w-0 max-sm:contents">
           {filter && <Box className="min-w-0 max-sm:order-last max-sm:w-full">{filter}</Box>}
@@ -97,7 +88,6 @@ function RoutinesContent({ title }: RoutinesContentProps) {
     <>
       <RoutinesHeader
         title={title}
-        count={shownRoutines.length}
         filter={
           groups.length > 0 && (
             <GroupFilter

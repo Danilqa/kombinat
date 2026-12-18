@@ -65,7 +65,7 @@ export function Conveyor({ label, items, className }: ConveyorProps) {
               {items.map(({ icon, label: itemLabel }) => (
                 <li
                   key={itemLabel}
-                  className="flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1 text-body-sm whitespace-nowrap text-fg-muted"
+                  className="flex items-center gap-1.5 rounded-md border border-line bg-showcase px-2.5 py-1 text-body-sm whitespace-nowrap text-fg-muted"
                 >
                   <Icon icon={icon} size="sm" tone="faint" />
                   {itemLabel}

@@ -25,13 +25,13 @@ export function HomeHero() {
           a time, when something new appears, or when another app calls.
         </Text>
         <HStack align="center" gap="2" isWrapping className="mt-2 justify-center">
-          <Button asChild>
+          <Button asChild size="large">
             <a href={`#${GET_STARTED_ID}`} onClick={scrollToGetStarted}>
               Get started
               <Icon icon={ArrowDown} size="sm" />
             </a>
           </Button>
-          <Button asChild variant="secondary" isGlass>
+          <Button asChild size="large" variant="secondary" isGlass>
             <Link to={ROUTINES_PATH}>
               Play with demo
               <Icon icon={ArrowRight} size="sm" nudge="right" />

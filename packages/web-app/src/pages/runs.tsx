@@ -104,6 +104,7 @@ function RunsContent() {
         latestRun={null}
         status={runStatus.success ? runStatus.data : null}
         hasRoutineColumn={routine === ALL_ROUTINES}
+        hasCount
         isFiltered={routine !== ALL_ROUTINES || runStatus.success}
       />
     </>

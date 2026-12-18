@@ -26,7 +26,8 @@
   color-scheme: dark;
 
   --page: #09090a;
-  --surface: #111113;
+  --surface: #040405;
+  --showcase: #111113;
   --raised: #18181b;
   --overlay: #222226;
   --selected: #303035;
@@ -247,6 +248,7 @@
 @theme inline {
   --color-page: var(--page);
   --color-surface: var(--surface);
+  --color-showcase: var(--showcase);
   --color-raised: var(--raised);
   --color-overlay: var(--overlay);
   --color-selected: var(--selected);
@@ -295,6 +297,13 @@
   --shadow-stripe-neutral: inset 2px 0 0 var(--fg-faint);
   --shadow-outline-negative: 0 0 0 1.5px var(--negative);
   --shadow-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-row: inset 0 1px 0 var(--line-strong), inset 0 -1px 0 var(--line-strong);
+  --shadow-row-start:
+    inset 1px 0 0 var(--line-strong), inset 0 1px 0 var(--line-strong),
+    inset 0 -1px 0 var(--line-strong);
+  --shadow-row-end:
+    inset -1px 0 0 var(--line-strong), inset 0 1px 0 var(--line-strong),
+    inset 0 -1px 0 var(--line-strong);
 
   --text-title-lg: var(--font-size-title-lg);
   --text-title-lg--line-height: var(--line-height-title-lg);
