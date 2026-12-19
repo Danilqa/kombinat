@@ -46,7 +46,7 @@ function RunsHeader({ filter }: RunsHeaderProps) {
               <HStack
                 align="center"
                 gap="2"
-                className="-my-1 scrollbar-hidden overflow-x-auto py-1 max-sm:-mx-4 max-sm:px-4"
+                className="-m-1 scrollbar-hidden overflow-x-auto p-1 max-sm:-mx-4 max-sm:px-4"
               >
                 {filter}
               </HStack>
@@ -95,6 +95,7 @@ function RunsContent() {
               value={status}
               selectedLabel={runStatus.success ? getRunStatusLabel(runStatus.data) : null}
               onValueChange={setStatus}
+              onClear={() => setStatus(ALL_STATUSES)}
             />
           </>
         }

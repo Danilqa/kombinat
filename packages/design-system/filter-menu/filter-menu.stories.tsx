@@ -37,6 +37,7 @@ const meta = {
     value: 'all',
     selectedLabel: null,
     onValueChange: () => {},
+    onClear: () => {},
   },
 } satisfies Meta<typeof FilterMenu>;
 
@@ -55,6 +56,7 @@ function InteractiveFilterMenu(props: InteractiveFilterMenuProps) {
       value={value}
       selectedLabel={value === props.options[0]?.value ? null : (selected?.label ?? null)}
       onValueChange={setValue}
+      onClear={() => setValue(props.options[0]?.value ?? '')}
     />
   );
 }

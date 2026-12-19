@@ -18,6 +18,13 @@ function DropdownMenuTrigger({ ...props }: DropdownMenuTriggerProps) {
   return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
 }
 
+function focusTrigger(content: EventTarget | null, isFocusVisible: boolean) {
+  if (!(content instanceof HTMLElement)) return;
+  const triggerId = content.getAttribute('aria-labelledby');
+  const trigger = triggerId === null ? null : document.getElementById(triggerId);
+  trigger?.focus({ preventScroll: true, focusVisible: isFocusVisible });
+}
+
 interface DropdownMenuContentProps extends React.ComponentProps<
   typeof DropdownMenuPrimitive.Content
 > {}
@@ -26,14 +33,37 @@ function DropdownMenuContent({
   className,
   align = 'end',
   sideOffset = 6,
+  onCloseAutoFocus,
+  onKeyDownCapture,
+  onPointerDownCapture,
+  onPointerDownOutside,
   ...props
 }: DropdownMenuContentProps) {
+  const isClosedByPointerRef = React.useRef(false);
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
         align={align}
         sideOffset={sideOffset}
+        onKeyDownCapture={event => {
+          isClosedByPointerRef.current = false;
+          onKeyDownCapture?.(event);
+        }}
+        onPointerDownCapture={event => {
+          isClosedByPointerRef.current = true;
+          onPointerDownCapture?.(event);
+        }}
+        onPointerDownOutside={event => {
+          isClosedByPointerRef.current = true;
+          onPointerDownOutside?.(event);
+        }}
+        onCloseAutoFocus={event => {
+          onCloseAutoFocus?.(event);
+          if (event.defaultPrevented) return;
+          event.preventDefault();
+          focusTrigger(event.currentTarget, !isClosedByPointerRef.current);
+        }}
         className={cn(
           'z-overlay min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) rounded-xl bg-overlay p-1.5 text-body text-fg shadow-popover ease-out-quint data-[state=closed]:animate-out data-[state=closed]:duration-xs data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:duration-md data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           className,

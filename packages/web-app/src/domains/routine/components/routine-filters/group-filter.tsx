@@ -31,6 +31,7 @@ export function GroupFilter({ routines, groups, group, onGroupChange }: GroupFil
         group === ALL_GROUPS ? null : group === NO_GROUP ? 'None' : getGroupLabel(group)
       }
       onValueChange={onGroupChange}
+      onClear={() => onGroupChange(ALL_GROUPS)}
     />
   );
 }
