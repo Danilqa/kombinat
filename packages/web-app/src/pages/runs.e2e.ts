@@ -83,6 +83,42 @@ test('shows the runs with one status, picked from the status filter', async ({
   await expect(page.getByText('No runs match these filters.')).toBeVisible();
 });
 
+test('clears the status filter with the x beside it', async ({ page, kombinat, time }) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  kombinat.addRun({ routine: 'triage-sentry', status: 'failed', startedAt: time.minutesAgo(120) });
+  kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(30) });
+  await page.goto('/runs?status=failed');
+  await expect(page.getByRole('row')).toHaveCount(2);
+
+  await page.getByRole('button', { name: 'Clear the status filter' }).click();
+
+  await expect(page).toHaveURL(/\/runs$/);
+  await expect(page.getByRole('row')).toHaveCount(3);
+  await expect(page.getByRole('button', { name: 'Status', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Clear the status filter' })).toHaveCount(0);
+});
+
+test('keeps the page where it was when a filter menu closes', async ({ page, kombinat, time }) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  for (let run = 0; run < 40; run++) {
+    kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(30 + run * 60) });
+  }
+  await page.goto('/runs');
+  await expect(page.getByRole('row').nth(20)).toBeVisible();
+  await page.mouse.wheel(0, 800);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
+  const scrollY = await page.evaluate(() => window.scrollY);
+
+  const status = await page.getByRole('button', { name: 'Status', exact: true }).boundingBox();
+  await page.mouse.click((status?.x ?? 0) + 8, (status?.y ?? 0) + 8);
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Status', exact: true })).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+});
+
 test('shows how long ago a run started, with the date and time in its tooltip', async ({
   page,
   kombinat,

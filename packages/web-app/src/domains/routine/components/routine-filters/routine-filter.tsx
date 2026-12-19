@@ -21,6 +21,7 @@ export function RoutineFilter({ routines, routine, onRoutineChange }: RoutineFil
       value={routine}
       selectedLabel={routine === ALL_ROUTINES ? null : routine}
       onValueChange={onRoutineChange}
+      onClear={() => onRoutineChange(ALL_ROUTINES)}
     />
   );
 }
