@@ -25,6 +25,7 @@ test('plans the next runs and highlights overlaps', async ({ page, kombinat }) =
   kombinat.addRoutine({ name: 'daily-check', schedule: '0 9 * * *' });
   kombinat.addRoutine({ name: 'weekly-report', schedule: '0 9 * * 1' });
   await page.goto('/calendar');
+  await page.getByRole('button', { name: 'Week', exact: true }).click();
 
   await page.getByRole('button', { name: 'Next week' }).click();
 
@@ -114,6 +115,7 @@ test('leaves the plan forecast out without a weekly limit', async ({ page, kombi
 
 test('switches weeks with the keyboard', async ({ page }) => {
   await page.goto('/calendar');
+  await page.getByRole('button', { name: 'Week', exact: true }).click();
   const weekRange = page.getByRole('heading', { level: 2 });
   const thisWeek = await weekRange.innerText();
 
@@ -138,6 +140,7 @@ test('moves a week for each click of an arrow, however quick the clicks', async 
       )
       .join(' – ');
   await page.goto('/calendar');
+  await page.getByRole('button', { name: 'Week', exact: true }).click();
   const weekRange = page.getByRole('heading', { level: 2 });
   await expect(weekRange).toHaveText(formatWeek(0));
 
@@ -151,7 +154,7 @@ test('moves a week for each click of an arrow, however quick the clicks', async 
   await expect(weekRange).toHaveText(formatWeek(-1));
 });
 
-test('shows one day across the grid and remembers the Day view', async ({
+test('opens on one day across the grid and remembers the Week view', async ({
   page,
   kombinat,
   time,
@@ -175,9 +178,7 @@ test('shows one day across the grid and remembers the Day view', async ({
   await page.goto('/calendar');
   const heading = page.getByRole('heading', { level: 2 });
   const dayView = page.getByRole('button', { name: 'Day', exact: true });
-
-  await page.getByRole('button', { name: 'Next week' }).click();
-  await dayView.click();
+  const weekView = page.getByRole('button', { name: 'Week', exact: true });
 
   await expect(dayView).toHaveAttribute('aria-pressed', 'true');
   await expect(heading).toHaveText(new RegExp(`^${time.formatDay(today)} `));
@@ -198,11 +199,10 @@ test('shows one day across the grid and remembers the Day view', async ({
   await expect(dayView).toHaveAttribute('aria-pressed', 'true');
   await expect(heading).toHaveText(new RegExp(`^${time.formatDay(today)} `));
   await page.keyboard.press('w');
-  await expect(page.getByRole('button', { name: 'Week', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(weekView).toHaveAttribute('aria-pressed', 'true');
   await expect(heading).toHaveText(/ – /);
+  await page.reload();
+  await expect(weekView).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('steps a day at a time into the next week', async ({ page, kombinat, time }) => {
@@ -211,9 +211,7 @@ test('steps a day at a time into the next week', async ({ page, kombinat, time }
   kombinat.addRoutine({ name: 'weekly-planning', schedule: '0 9 * * 1' });
   await page.goto('/calendar');
   const heading = page.getByRole('heading', { level: 2 });
-  await expect(heading).toHaveText(/ – /);
 
-  await page.keyboard.press('d');
   await expect(heading).toHaveText(new RegExp(`^${time.formatDay(today)} `));
   for (let day = 1; day <= daysToMonday; day++) {
     await page.keyboard.press('j');

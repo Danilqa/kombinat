@@ -43,7 +43,7 @@ export function CalendarToolbar({
       align="center"
       justify="between"
       gap="3"
-      className="px-4 py-3"
+      className="px-4 py-3 sm:px-6"
     >
       <Text aria-live="polite" as="h2" variant="title-md" tone="fg" isNumeric>
         <Text

@@ -19,7 +19,7 @@ interface AccountForecastProps {
 export function AccountForecast({ forecast, label }: AccountForecastProps) {
   const { estimate } = forecast;
   return (
-    <Box as="section" className="space-y-4 p-4">
+    <Box as="section" className="space-y-4 p-4 sm:p-6">
       {label !== null && (
         <Text as="h3" variant="body" weight="medium" tone="fg" className="break-all">
           {label}

@@ -53,7 +53,7 @@ export function CalendarLegend({ isHighlightingOverlaps }: CalendarLegendProps) 
       tone="muted"
       isWrapping
       align="center"
-      className="gap-x-5 gap-y-2 px-4 py-3"
+      className="gap-x-5 gap-y-2 px-4 py-3 sm:px-6"
     >
       {legendItems.map(item => (
         <HStack key={item.label} as="span" align="center" gap="1.5">
