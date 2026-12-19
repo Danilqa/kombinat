@@ -110,7 +110,10 @@ export function WeekCalendar() {
       <Text
         as="div"
         tone="fg"
-        className={cn('isolate', isDetailed ? 'calendar-hours-detailed' : 'calendar-hours')}
+        className={cn(
+          'relative z-raised',
+          isDetailed ? 'calendar-hours-detailed' : 'calendar-hours',
+        )}
       >
         <Box surface="page" className="sticky top-below-headers z-floating">
           <Box radius="top-xl" borderSide="x-top" border="default" surface="surface">

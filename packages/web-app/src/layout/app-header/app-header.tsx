@@ -17,7 +17,7 @@ export function AppHeader() {
       <Box
         as="header"
         ref={headerRef}
-        surface="frosted"
+        surface="page"
         className="sticky top-0 z-overlay mb-6 pt-safe max-sm:mb-2"
       >
         {announcement}

@@ -64,7 +64,6 @@ export function RoutinesTable({ routines, isShowingTokens }: RoutinesTableProps)
                   asChild
                   variant="body"
                   weight="medium"
-                  hasHoverUnderline
                   tone={routine.enabled ? 'fg' : 'secondary'}
                 >
                   <Link to={getRoutinePath(routine.name)}>{routine.name}</Link>
