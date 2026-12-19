@@ -26,7 +26,7 @@ function RoutineRow({ routine }: RoutineRowProps) {
   return (
     <Table.Row onClick={getRowClickHandler(path)}>
       <Table.Cell className="w-full max-w-0">
-        <Text asChild hasHoverUnderline weight="medium" className="block truncate">
+        <Text asChild weight="medium" className="block truncate">
           <Link
             to={path}
 

@@ -19,16 +19,18 @@ interface TableProps extends React.ComponentProps<'table'> {}
 
 function useStickyHeaderCopy(
   containerRef: React.RefObject<HTMLDivElement | null>,
+  stickyRef: React.RefObject<HTMLDivElement | null>,
   copyScrollerRef: React.RefObject<HTMLDivElement | null>,
   scrollerRef: React.RefObject<HTMLDivElement | null>,
 ) {
   React.useLayoutEffect(() => {
     const container = containerRef.current;
+    const sticky = stickyRef.current;
     const copyScroller = copyScrollerRef.current;
     const scroller = scrollerRef.current;
     const table = scroller?.querySelector('table');
     const copy = copyScroller?.querySelector('table');
-    if (!container || !copyScroller || !scroller || !table || !copy) return;
+    if (!container || !sticky || !copyScroller || !scroller || !table || !copy) return;
     const heads = [...table.querySelectorAll<HTMLTableCellElement>('thead th')];
     const copyHeads = [...copy.querySelectorAll<HTMLTableCellElement>('thead th')];
     const syncSize = () => {
@@ -41,14 +43,24 @@ function useStickyHeaderCopy(
     const syncScroll = () => {
       copyScroller.scrollLeft = scroller.scrollLeft;
     };
+    const syncStuck = () => {
+      const isStuck =
+        sticky.getBoundingClientRect().top - container.getBoundingClientRect().top > 0;
+      sticky.toggleAttribute('data-stuck', isStuck);
+    };
     syncSize();
     syncScroll();
+    syncStuck();
     const observer = new ResizeObserver(syncSize);
     for (const element of [table, ...heads]) observer.observe(element);
     scroller.addEventListener('scroll', syncScroll, { passive: true });
+    window.addEventListener('scroll', syncStuck, { passive: true });
+    window.addEventListener('resize', syncStuck, { passive: true });
     return () => {
       observer.disconnect();
       scroller.removeEventListener('scroll', syncScroll);
+      window.removeEventListener('scroll', syncStuck);
+      window.removeEventListener('resize', syncStuck);
     };
   });
 }
@@ -62,20 +74,22 @@ interface TableFrameProps {
 // A header can't stick from inside a sideways-scrolling box, so a hidden copy sticks above it.
 function TableFrame({ header, tableClassName, children }: TableFrameProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const stickyRef = React.useRef<HTMLDivElement>(null);
   const copyScrollerRef = React.useRef<HTMLDivElement>(null);
   const scrollerRef = React.useRef<HTMLDivElement>(null);
-  useStickyHeaderCopy(containerRef, copyScrollerRef, scrollerRef);
+  useStickyHeaderCopy(containerRef, stickyRef, copyScrollerRef, scrollerRef);
   return (
     <div ref={containerRef} data-slot="table-container" className="w-full">
       {header && (
         <div
+          ref={stickyRef}
           aria-hidden="true"
           inert
-          className="sticky top-below-headers z-raised -mx-px -mt-px h-[calc(var(--table-header-height,36px)+2px)] bg-page"
+          className="group/sticky sticky top-below-headers z-raised -mx-px -mt-px h-[calc(var(--table-header-height,36px)+1px)] bg-page"
         >
           <div
             ref={copyScrollerRef}
-            className="relative h-full overflow-hidden rounded-t-xl border-x border-t border-line bg-surface"
+            className="relative h-full overflow-hidden rounded-t-xl border-x border-t border-line bg-surface after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line after:opacity-0 group-data-stuck/sticky:after:opacity-100"
           >
             <table className={cn(tableClassName, 'table-fixed')}>{header}</table>
           </div>
@@ -85,7 +99,7 @@ function TableFrame({ header, tableClassName, children }: TableFrameProps) {
         ref={scrollerRef}
         className={cn(
           'relative overflow-x-auto rounded-xl-inner',
-          header && '-mt-[calc(var(--table-header-height,36px)+1px)]',
+          header && '-mt-(--table-header-height,36px)',
         )}
       >
         {children}
@@ -293,7 +307,7 @@ function TableRow({ className, ...props }: TableRowProps) {
 type TableAlign = 'start' | 'end';
 
 const tableRowVariants = tv({
-  base: 'group/row data-[state=selected]:bg-overlay [&:has(+tr:hover)>td]:border-b-transparent',
+  base: 'group group/row data-[state=selected]:bg-overlay [&:has(+tr:hover)>td]:border-b-transparent',
   variants: {
     isClickable: {
       true: 'cursor-pointer',
@@ -385,7 +399,7 @@ const tableCellVariants = tv({
     },
     tone: {
       default: 'text-fg',
-      secondary: 'text-fg-secondary',
+      secondary: 'text-fg-secondary group-hover/row:text-fg group-has-aria-expanded/row:text-fg',
       negative: 'text-negative',
     },
   },

@@ -110,7 +110,7 @@ export function RunsTable({
         <>
           {hasRoutineColumn && (
             <Table.Cell className="truncate">
-              <Text asChild hasHoverUnderline variant="body" weight="medium" tone="fg">
+              <Text asChild variant="body" weight="medium" tone="fg">
                 <Link to={getRoutinePath(run.routine)} title={run.routine}>
                   {run.routine}
                 </Link>
@@ -130,9 +130,8 @@ export function RunsTable({
               asChild
               font="mono"
               variant="body-sm"
-              hasHoverUnderline
               tone={hasRoutineColumn ? 'secondary' : 'fg'}
-              hoverTone={hasRoutineColumn ? 'fg' : undefined}
+              groupHoverTone={hasRoutineColumn ? 'fg' : undefined}
               className="transition-colors"
             >
               <Link to={getRunPath(run.routine, run.id)}>{run.id}</Link>

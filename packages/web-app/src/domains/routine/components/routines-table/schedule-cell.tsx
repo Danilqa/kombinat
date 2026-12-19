@@ -29,6 +29,7 @@ export function ScheduleCell({ routine }: ScheduleCellProps) {
               role="img"
               aria-label={webhookLabel}
               tone="muted"
+              groupHoverTone="fg"
               className="ml-1.5 inline-flex cursor-default align-icon"
             >
               <Icon icon={Webhook} size="sm" />

@@ -18,7 +18,7 @@ export function LastRunCell({ routine }: LastRunCellProps) {
         {lastRun ? (
           <Link to={getRunPath(lastRun.routine, lastRun.id)} className="flex items-center gap-1.5">
             <RunStatusBadge run={lastRun} size="small" />
-            <Text variant="body-sm" tone="muted" isNumeric>
+            <Text variant="body-sm" tone="muted" groupHoverTone="fg" isNumeric>
               <RelativeTime iso={lastRun.startedAt} />
             </Text>
           </Link>
@@ -42,7 +42,7 @@ export function LastRunCell({ routine }: LastRunCellProps) {
         )}
       </HStack>
       {lastSkip && (
-        <Text as="div" variant="body-sm" tone="muted">
+        <Text as="div" variant="body-sm" tone="muted" groupHoverTone="fg">
           Skipped <RelativeTime iso={lastSkip.at} /> ({getSkipReasonLabel(lastSkip.reason)})
         </Text>
       )}

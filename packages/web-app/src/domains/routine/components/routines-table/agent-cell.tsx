@@ -24,7 +24,7 @@ export function AgentCell({ routine, hasSeveralAccounts }: AgentCellProps) {
         {name}
       </Text>
       {routine.effort !== null && (
-        <Text variant="body-sm" tone="muted">
+        <Text variant="body-sm" tone="muted" groupHoverTone="fg">
           {routine.effort}
           <Text className="sr-only"> effort</Text>
         </Text>
