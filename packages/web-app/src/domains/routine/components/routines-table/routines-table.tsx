@@ -58,7 +58,7 @@ export function RoutinesTable({ routines, isShowingTokens }: RoutinesTableProps)
       <Table.Body>
         {routines.map(routine => (
           <Table.Row key={routine.name} onClick={getRowClickHandler(getRoutinePath(routine.name))}>
-            <Table.Cell className="max-sm:min-w-44 max-sm:whitespace-normal">
+            <Table.Cell className="max-sm:min-w-56 max-sm:whitespace-normal">
               <HStack align="center" gap="2">
                 <Text
                   asChild
@@ -96,7 +96,7 @@ export function RoutinesTable({ routines, isShowingTokens }: RoutinesTableProps)
                 {routine.description}
               </Box>
             </Table.Cell>
-            <Table.Cell className="min-w-36 whitespace-normal max-sm:min-w-56">
+            <Table.Cell className="min-w-36 whitespace-normal max-sm:min-w-44">
               <ScheduleCell routine={routine} />
             </Table.Cell>
             <Table.Cell tone="secondary">
