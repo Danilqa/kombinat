@@ -79,7 +79,7 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
       </SectionHeader.Root>
       {isOpen && (
         <Card.Root id={PANEL_ID} className="animate-in duration-md fade-in">
-          <VStack gap="6" className="p-4 md:flex-row md:items-end md:gap-10">
+          <VStack gap="6" className="p-4 sm:p-6 md:flex-row md:items-end md:gap-10">
             <Grid as="dl" gap="6" className="shrink-0 grid-cols-3 md:w-96">
               <Stat label="Used" value={formatTokens(total)} note={runsLabel} />
               <Stat
@@ -111,7 +111,7 @@ export function TokenUsageSection({ usage }: TokenUsageSectionProps) {
             border="faint"
             variant="body-sm"
             isWrapping
-            className="gap-x-6 gap-y-1 px-4 py-3"
+            className="gap-x-6 gap-y-1 px-4 py-3 sm:px-6"
           >
             {TOKEN_KINDS.map(([kind, label]) => (
               <HStack key={kind} gap="1.5">

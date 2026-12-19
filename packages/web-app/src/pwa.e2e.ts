@@ -63,7 +63,7 @@ test('the icon of the installed app shows the number of unread runs', async ({
   await page.goto('/inbox');
   await expect.poll(() => badges.at(-1)).toBe(2);
 
-  await page.getByRole('button', { name: 'Mark all as read' }).click();
+  await page.getByRole('button', { name: 'Mark as read' }).click();
   await expect.poll(() => badges.at(-1)).toBe(0);
 });
 

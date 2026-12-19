@@ -1,13 +1,6 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
-import {
-  Card,
-  DayBar,
-  type DayBarSegment,
-  SectionHeader,
-  cn,
-  getNextDayBarIndex,
-} from 'design-system';
-import { HStack, Box, Text } from 'design-system/primitives';
+import { Card, DayBar, type DayBarSegment, cn, getNextDayBarIndex } from 'design-system';
+import { HStack, Box, Text, VStack } from 'design-system/primitives';
 import { formatDayMonth, formatWeekday, parseLocalDate } from 'utils/date-time';
 import { checkHasDayCaptions } from '../day-captions';
 
@@ -41,35 +34,42 @@ export function DayChartSection({ title, aside, bars }: DayChartSectionProps) {
 
   return (
     <Box as="section">
-      <SectionHeader.Root aside={aside}>{title}</SectionHeader.Root>
-      <Card.Root padding="small" className="gap-1.5">
-        <HStack
-          aria-label={title}
-          as="ol"
-          className={cn(hasCaptions ? 'gap-1.5 sm:gap-2' : 'gap-0.5')}
-          onKeyDown={moveFocus}
-        >
-          {bars.map((bar, index) => {
-            const date = parseLocalDate(bar.date);
-            return (
-              <DayBar
-                key={bar.date}
-                label={`${formatWeekday(date)} ${formatDayMonth(date)}: ${bar.summary}`}
-                segments={bar.segments}
-                maxTotal={maxTotal}
-                caption={hasCaptions ? formatWeekday(date) : null}
-                size="large"
-                tabIndex={index === focusedIndex ? 0 : -1}
-              />
-            );
-          })}
+      <Card.Root padding="inset" className="gap-6">
+        <HStack align="baseline" justify="between" gap="4">
+          <Text as="h2" variant="title-sm" weight="medium" tone="fg">
+            {title}
+          </Text>
+          {aside}
         </HStack>
-        {!hasCaptions && first && (
-          <HStack aria-hidden="true" variant="body-sm" tone="muted" justify="between">
-            <Text>{formatDayMonth(parseLocalDate(first.date))}</Text>
-            <Text>Today</Text>
+        <VStack gap="1.5">
+          <HStack
+            aria-label={title}
+            as="ol"
+            className={cn(hasCaptions ? 'gap-1.5 sm:gap-2' : 'gap-0.5')}
+            onKeyDown={moveFocus}
+          >
+            {bars.map((bar, index) => {
+              const date = parseLocalDate(bar.date);
+              return (
+                <DayBar
+                  key={bar.date}
+                  label={`${formatWeekday(date)} ${formatDayMonth(date)}: ${bar.summary}`}
+                  segments={bar.segments}
+                  maxTotal={maxTotal}
+                  caption={hasCaptions ? formatWeekday(date) : null}
+                  size="large"
+                  tabIndex={index === focusedIndex ? 0 : -1}
+                />
+              );
+            })}
           </HStack>
-        )}
+          {!hasCaptions && first && (
+            <HStack aria-hidden="true" variant="body-sm" tone="muted" justify="between">
+              <Text>{formatDayMonth(parseLocalDate(first.date))}</Text>
+              <Text>Today</Text>
+            </HStack>
+          )}
+        </VStack>
       </Card.Root>
     </Box>
   );

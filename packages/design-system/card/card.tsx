@@ -10,6 +10,7 @@ const cardVariants = tv({
       small: 'p-4',
       medium: 'p-5',
       large: 'p-6',
+      inset: 'p-4 sm:p-6',
     },
     hasFocusBorder: {
       true: 'transition-colors focus-within:border-line-strong',

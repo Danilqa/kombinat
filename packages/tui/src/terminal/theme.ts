@@ -1,9 +1,9 @@
 // The dashboard palette (packages/design-system/styles/index.css), so the terminal and the browser look alike.
 const PALETTE = {
-  page: '#09090a',
-  surface: '#111113',
-  raised: '#18181b',
-  overlay: '#222226',
+  page: '#141318',
+  surface: '#0c0b10',
+  raised: '#1d1c21',
+  overlay: '#252429',
   fg: '#ececee',
   prose: '#cfcfd3',
   secondary: '#a3a3a9',
@@ -11,7 +11,7 @@ const PALETTE = {
   faint: '#47474d',
   positive: '#4cc38a',
   negative: '#f2555a',
-  warning: '#f0913f',
+  warning: '#fea271',
   info: '#6b9cff',
   accent: '#f07846',
 } as const;

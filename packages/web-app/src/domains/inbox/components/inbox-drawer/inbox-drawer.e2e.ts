@@ -59,7 +59,7 @@ test('groups the runs that ended since the last look and clears them as they are
   await expect(drawer.getByRole('region', { name: 'Has findings' })).toHaveCount(0);
   await expect(inbox).toHaveAccessibleName('Inbox 2 unread');
 
-  await drawer.getByRole('button', { name: 'Mark all as read' }).click();
+  await drawer.getByRole('button', { name: 'Mark as read' }).click();
 
   await expect(
     drawer.getByText('You are all caught up. New runs show up here when they finish.'),
@@ -95,7 +95,7 @@ test('empties at once when all is marked read, and shows the runs again when tha
   await inbox.click();
   const drawer = page.getByRole('dialog', { name: 'Inbox' });
 
-  await drawer.getByRole('button', { name: 'Mark all as read' }).click();
+  await drawer.getByRole('button', { name: 'Mark as read' }).click();
 
   await expect(
     drawer.getByText('You are all caught up. New runs show up here when they finish.'),

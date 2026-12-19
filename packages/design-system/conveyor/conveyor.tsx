@@ -79,14 +79,14 @@ export function Conveyor({ label, items, className }: ConveyorProps) {
               {items.map(({ icon, label: itemLabel }) => (
                 <li
                   key={itemLabel}
-                  className="flex items-center gap-1.5 rounded-md border border-line bg-showcase px-2.5 py-1 text-body-sm whitespace-nowrap text-fg-muted"
+                  className="flex items-center gap-1.5 rounded-md border border-line bg-raised px-2.5 py-1 text-body-sm whitespace-nowrap text-fg-muted"
                 >
                   <Icon icon={icon} size="sm" tone="faint" />
                   {itemLabel}
                 </li>
               ))}
             </ul>
-            <div className="h-1.5 border-y border-line bg-raised bg-[repeating-linear-gradient(90deg,var(--line-strong)_0_1px,transparent_1px_10px)]" />
+            <div className="h-1.5 border-y border-line bg-overlay bg-[repeating-linear-gradient(90deg,var(--line-strong)_0_1px,transparent_1px_10px)]" />
           </div>
         ))}
       </div>

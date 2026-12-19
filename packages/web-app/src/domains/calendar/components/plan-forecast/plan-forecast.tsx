@@ -53,7 +53,7 @@ function ForecastList({ isPolling }: ForecastListProps) {
   if (error) return <ErrorState message={error.message} />;
   if (forecasts.length === 0) {
     return (
-      <Text as="p" variant="body-sm" tone="muted" className="p-4">
+      <Text as="p" variant="body-sm" tone="muted" className="p-4 sm:px-6">
         No weekly limit to forecast yet. It shows once a Claude routine runs.
       </Text>
     );

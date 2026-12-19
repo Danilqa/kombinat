@@ -46,6 +46,7 @@ const twMergeConfig = {
       radius: ['xl-inner'],
       shadow: [
         'popover',
+        'panel',
         'focus',
         'stripe-positive',
         'stripe-negative',

@@ -35,8 +35,8 @@ export function ChainNode({ link, current }: ChainNodeProps) {
       gap="0.5"
       radius="md"
       borderSide="all"
-      border="info-line"
-      surface="info-tint"
+      border="default"
+      surface="raised"
       className="min-w-0 px-3 py-2 sm:max-w-64"
     >
       <ChainNodeText link={link} />
@@ -47,7 +47,9 @@ export function ChainNode({ link, current }: ChainNodeProps) {
       gap="0.5"
       radius="md"
       borderSide="all"
-      border="default"
+      border="strong"
+      isDashed
+      hoverBorder="fg-faint"
       hoverSurface="hover"
       focusSurface="hover"
       className="min-w-0 px-3 py-2 transition-colors sm:max-w-64"

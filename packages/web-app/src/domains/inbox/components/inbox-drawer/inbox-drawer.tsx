@@ -74,9 +74,15 @@ export function InboxDrawer() {
             )}
           </HStack>
           {runs.length > 0 && (
-            <Button variant="secondary" size="small" tapArea="around" onClick={markAllRead}>
+            <Button
+              variant="soft"
+              size="medium"
+              phoneSize="medium"
+              tapArea="around"
+              onClick={markAllRead}
+            >
               <Icon icon={CheckCheck} size="sm" />
-              Mark all as read
+              Mark as read
             </Button>
           )}
           <Drawer.Close />

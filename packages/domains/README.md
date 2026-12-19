@@ -415,7 +415,7 @@ The runs that ended since the user last looked, `GET /api/inbox`, so that a fail
 
 - A run is unread when it is not active, ended after `since` and is not among the read runs. A run without an end time counts from its start.
 - `POST /api/inbox/read` with `{ "runs": [{ "routine": "…", "id": "…" }] }` marks those runs read. It keeps only the keys of runs that still exist and ended after `since`, so the file shrinks as runs are deleted, and writes it only when it changes.
-- The dashboard marks a run read when its page shows it finished, the TUI when it opens it, and Mark all as read sends the runs on screen, so a run that ends meanwhile stays unread.
+- The dashboard marks a run read when its page shows it finished, the TUI when it opens it, and Mark as read in the Inbox sends the runs on screen, so a run that ends meanwhile stays unread.
 - Unread runs are grouped: Needs a look for every status but succeeded, Nothing to report for a succeeded run whose result is empty or starts with the word "No" or "Nothing", and Has findings for the rest.
 
 #### Notifications

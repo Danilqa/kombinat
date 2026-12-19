@@ -43,6 +43,7 @@ export * from './status-dot';
 export * from './status-pill';
 export * from './table';
 export * from './tabs';
+export * from './tick-meter';
 export * from './textarea';
 export * from './tooltip';
 export * from './utils';

@@ -4,7 +4,7 @@ import { gfm, gfmHtml } from 'micromark-extension-gfm';
 import type { RunRecord } from 'domains/run/types';
 
 const STYLE = `
-:root { color-scheme: dark; --page: #0b0b0c; --raised: #18181b; --line: rgba(255, 255, 255, 0.1); --fg: #ececee; --fg-prose: #cfcfd3; --fg-muted: #8b8b92; }
+:root { color-scheme: dark; --page: #141318; --raised: #1d1c21; --line: rgba(255, 255, 255, 0.1); --fg: #ececee; --fg-prose: #cfcfd3; --fg-muted: #8b8b92; }
 @media (prefers-color-scheme: light) {
   :root { color-scheme: light; --page: #ffffff; --raised: #f4f4f5; --line: rgba(0, 0, 0, 0.1); --fg: #18181b; --fg-prose: #3f3f46; --fg-muted: #71717a; }
 }

@@ -23,8 +23,10 @@ interface InsightsViewProps {
 function InsightsView({ insights }: InsightsViewProps) {
   return (
     <Box className="space-y-10">
-      <InsightsStats insights={insights} />
-      <InsightsDayCharts insights={insights} />
+      <Box className="space-y-6">
+        <InsightsStats insights={insights} />
+        <InsightsDayCharts insights={insights} />
+      </Box>
       <InsightsRoutinesSection insights={insights} />
       <InsightsMetricsSection insights={insights} />
     </Box>

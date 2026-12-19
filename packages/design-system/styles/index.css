@@ -25,12 +25,12 @@
 :root {
   color-scheme: dark;
 
-  --page: #09090a;
-  --surface: #040405;
+  --page: #141318;
+  --surface: #0c0b10;
   --showcase: #111113;
-  --raised: #18181b;
-  --overlay: #222226;
-  --selected: #303035;
+  --raised: #1d1c21;
+  --overlay: #252429;
+  --selected: #37363b;
   --hover: rgba(255, 255, 255, 0.035);
   --pressed: rgba(255, 255, 255, 0.07);
 
@@ -48,8 +48,8 @@
   --positive-soft: rgba(76, 195, 138, 0.13);
   --negative: #f2555a;
   --negative-soft: rgba(242, 85, 90, 0.13);
-  --warning: #f0913f;
-  --warning-soft: rgba(240, 145, 63, 0.13);
+  --warning: #fea271;
+  --warning-soft: rgba(254, 162, 113, 0.13);
   --info: #6b9cff;
   --info-soft: rgba(107, 156, 255, 0.14);
   --neutral-soft: rgba(255, 255, 255, 0.06);
@@ -286,6 +286,7 @@
   --radius-xl-inner: calc(var(--radius-xl) - 1px);
 
   --shadow-popover: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line);
+  --shadow-panel: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
   --shadow-dock:
     0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);

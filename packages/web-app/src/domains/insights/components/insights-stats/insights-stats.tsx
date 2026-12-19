@@ -21,8 +21,8 @@ export function InsightsStats({ insights }: InsightsStatsProps) {
       ? formatRetentionNote(retentionDays)
       : formatInsightsChange(value, pick(previous), days);
   return (
-    <Card.Root>
-      <Grid as="dl" gap="6" className="grid-cols-2 p-4 md:grid-cols-4">
+    <Card.Root padding="inset">
+      <Grid as="dl" gap="6" className="grid-cols-2 md:grid-cols-4">
         <Stat
           label="Tokens"
           value={formatTokens(current.tokens)}

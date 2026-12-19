@@ -43,7 +43,7 @@ export function WeekCalendar() {
     HIGHLIGHT_OVERLAPS_KEY,
     false,
   );
-  const [isDayView, setIsDayView] = useStoredBoolean(DAY_VIEW_KEY, false);
+  const [isDayView, setIsDayView] = useStoredBoolean(DAY_VIEW_KEY, true);
   const view: CalendarView = isPhone || isDayView ? 'day' : 'week';
   const isDetailed = isDayView && !isPhone;
   const headingView: CalendarView = isPhone ? 'week' : view;

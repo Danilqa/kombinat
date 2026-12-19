@@ -5,12 +5,12 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --page: #09090a;
-  --surface: #040405;
+  --page: #141318;
+  --surface: #0c0b10;
   --showcase: #111113;
-  --raised: #18181b;
-  --overlay: #222226;
-  --selected: #303035;
+  --raised: #1d1c21;
+  --overlay: #252429;
+  --selected: #37363b;
   --hover: rgba(255, 255, 255, 0.035);
   --pressed: rgba(255, 255, 255, 0.07);
   --line-faint: rgba(255, 255, 255, 0.045);
@@ -23,7 +23,7 @@
   --fg-faint: #47474d;
   --positive: #4cc38a;
   --negative: #f2555a;
-  --warning: #f0913f;
+  --warning: #fea271;
   --info: #6b9cff;
   --neutral-soft: rgba(255, 255, 255, 0.06);
   --positive-tint: color-mix(in srgb, var(--positive) 13%, var(--surface));
