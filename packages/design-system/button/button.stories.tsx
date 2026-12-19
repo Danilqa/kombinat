@@ -70,6 +70,10 @@ export const WithIcon: Story = {
   },
 };
 
+export const SoftWithIcon: Story = {
+  args: { ...WithIcon.args, variant: 'soft' },
+};
+
 export const IconOnly: Story = {
   args: {
     variant: 'tertiary',

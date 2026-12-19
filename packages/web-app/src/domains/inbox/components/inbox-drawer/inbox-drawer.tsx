@@ -10,7 +10,6 @@ import {
   LoadingState,
   useIsPhone,
   Icon,
-  Tooltip,
 } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import { checkNeedsDecision } from 'domains/approval/labels';
@@ -75,20 +74,16 @@ export function InboxDrawer() {
             )}
           </HStack>
           {runs.length > 0 && (
-            <Tooltip.Root>
-              <Tooltip.Trigger asChild>
-                <Button
-                  variant="soft"
-                  size="icon-medium"
-                  tapArea="around"
-                  aria-label="Mark all as read"
-                  onClick={markAllRead}
-                >
-                  <Icon icon={CheckCheck} size="sm" />
-                </Button>
-              </Tooltip.Trigger>
-              <Tooltip.Content>Mark all as read</Tooltip.Content>
-            </Tooltip.Root>
+            <Button
+              variant="soft"
+              size="medium"
+              phoneSize="medium"
+              tapArea="around"
+              onClick={markAllRead}
+            >
+              <Icon icon={CheckCheck} size="sm" />
+              Mark as read
+            </Button>
           )}
           <Drawer.Close />
         </Drawer.Header>
