@@ -8,7 +8,7 @@ function FailedLegend() {
   return (
     <SectionHeader.Aside>
       <Text className="inline-flex items-center gap-1.5">
-        <Box aria-hidden="true" as="span" radius="full" surface="negative" className="size-2" />
+        <Box aria-hidden="true" as="span" radius="full" surface="negative" className="h-3 w-0.5" />
         Failed
       </Text>
     </SectionHeader.Aside>
@@ -21,7 +21,7 @@ interface InsightsDayChartsProps {
 
 export function InsightsDayCharts({ insights }: InsightsDayChartsProps) {
   return (
-    <Grid gap="10" className="lg:grid-cols-2 lg:gap-6">
+    <Grid gap="6" className="lg:grid-cols-2">
       <DayChartSection
         key={`tokens-${insights.days}`}
         title="Tokens per day"

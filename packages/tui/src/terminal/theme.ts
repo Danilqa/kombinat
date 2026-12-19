@@ -11,7 +11,7 @@ const PALETTE = {
   faint: '#47474d',
   positive: '#4cc38a',
   negative: '#f2555a',
-  warning: '#f0913f',
+  warning: '#d4d57c',
   info: '#6b9cff',
   accent: '#f07846',
 } as const;

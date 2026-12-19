@@ -55,7 +55,7 @@ function DrawerTrigger({ ...props }: DrawerTriggerProps) {
 }
 
 const drawerContentVariants = tv({
-  base: 'fixed top-[calc(--spacing(4)+env(safe-area-inset-top))] right-[calc(--spacing(4)+env(safe-area-inset-right))] bottom-safe-4 z-overlay flex w-(--drawer-width) flex-col overflow-hidden rounded-xl border border-line bg-surface text-fg shadow-popover ease-out-quint focus-visible:shadow-popover data-[state=closed]:animate-out data-[state=closed]:duration-md data-[state=closed]:slide-out-to-right-[calc(100%+(--spacing(6)))] data-[state=open]:animate-in data-[state=open]:duration-lg data-[state=open]:slide-in-from-right-[calc(100%+(--spacing(6)))] motion-reduce:data-[state=closed]:fade-out-0 motion-reduce:data-[state=open]:fade-in-0 max-sm:top-[calc(--spacing(2)+env(safe-area-inset-top))] max-sm:right-[calc(--spacing(2)+env(safe-area-inset-right))] max-sm:bottom-safe-2 max-sm:left-[calc(--spacing(2)+env(safe-area-inset-left))] max-sm:w-auto',
+  base: 'fixed top-[calc(--spacing(4)+env(safe-area-inset-top))] right-[calc(--spacing(4)+env(safe-area-inset-right))] bottom-safe-4 z-overlay flex w-(--drawer-width) flex-col overflow-hidden rounded-xl bg-surface text-fg shadow-panel ease-out-quint focus-visible:shadow-panel data-[state=closed]:animate-out data-[state=closed]:duration-md data-[state=closed]:slide-out-to-right-[calc(100%+(--spacing(6)))] data-[state=open]:animate-in data-[state=open]:duration-lg data-[state=open]:slide-in-from-right-[calc(100%+(--spacing(6)))] motion-reduce:data-[state=closed]:fade-out-0 motion-reduce:data-[state=open]:fade-in-0 max-sm:top-[calc(--spacing(2)+env(safe-area-inset-top))] max-sm:right-[calc(--spacing(2)+env(safe-area-inset-right))] max-sm:bottom-safe-2 max-sm:left-[calc(--spacing(2)+env(safe-area-inset-left))] max-sm:w-auto',
   variants: {
     variant: {
       overlay: '',
@@ -101,10 +101,7 @@ function DrawerHeader({ className, ...props }: DrawerHeaderProps) {
   return (
     <div
       data-slot="drawer-header"
-      className={cn(
-        'flex shrink-0 items-center gap-2 border-b border-line py-3 pr-3 pl-4',
-        className,
-      )}
+      className={cn('flex shrink-0 items-center gap-2 py-3 pr-3 pl-4', className)}
       {...props}
     />
   );
@@ -130,7 +127,7 @@ function DrawerClose({ label = 'Close' }: DrawerCloseProps) {
   const isPush = isMatching('push', React.use(DrawerVariantContext));
   return (
     <DialogPrimitive.Close asChild>
-      <Button variant="tertiary" size="icon-small" tapArea="around" aria-label={label}>
+      <Button variant="soft" size="icon-medium" tapArea="around" aria-label={label}>
         <span className={cn('contents', isPush && 'drawer-pushed:hidden')}>
           <Icon icon={X} size="sm" />
         </span>

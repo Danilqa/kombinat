@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Card, EmptyState, SectionHeader, Table } from 'design-system';
+import { Card, EmptyState, SectionHeader, Table, TickMeter } from 'design-system';
 import { Box, Text } from 'design-system/primitives';
 import type { Insights, InsightsRoutine } from 'domains/insights/types';
 import { formatTokens } from 'domains/run/tokens';
@@ -13,16 +13,7 @@ interface ShareBarProps {
 }
 
 function ShareBar({ share }: ShareBarProps) {
-  return (
-    <Box aria-hidden="true" radius="full" surface="line" className="mt-1.5 h-1 w-full max-w-48">
-      <Box
-        radius="full"
-        surface="fg-faint"
-        className="h-full"
-        style={{ width: share === 0 ? 0 : `max(${share * 100}%, 2px)` }}
-      />
-    </Box>
-  );
+  return <TickMeter value={share} className="mt-1.5 max-w-48" />;
 }
 
 interface RoutineRowProps {

@@ -33,7 +33,7 @@ export function MetricCard({ name, routine, value, note, days }: MetricCardProps
   }
 
   return (
-    <Card.Root padding="small" className="gap-4">
+    <Card.Root padding="inset" className="gap-6">
       <HStack align="start" justify="between" gap="3">
         <Box className="min-w-0">
           <Text as="h3" variant="body" weight="medium" tone="fg" className="truncate" title={name}>
