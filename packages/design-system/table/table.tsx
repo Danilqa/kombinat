@@ -307,7 +307,7 @@ function TableRow({ className, ...props }: TableRowProps) {
 type TableAlign = 'start' | 'end';
 
 const tableRowVariants = tv({
-  base: 'group group/row data-[state=selected]:bg-overlay [&:has(+tr:hover)>td]:border-b-transparent',
+  base: 'group group/row data-[state=selected]:bg-overlay above-hovered-row:[&>td]:border-b-transparent',
   variants: {
     isClickable: {
       true: 'cursor-pointer',
