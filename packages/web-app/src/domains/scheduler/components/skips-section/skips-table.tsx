@@ -34,6 +34,7 @@ export function SkipsTable({ skips }: SkipsTableProps) {
                   font="mono"
                   variant="caption"
                   tone="muted"
+                  groupHoverTone="fg"
                   className="mt-1 line-clamp-2 wrap-anywhere whitespace-pre-wrap"
                   title={skip.checkOutput}
                 >

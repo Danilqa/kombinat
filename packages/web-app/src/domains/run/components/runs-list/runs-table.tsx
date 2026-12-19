@@ -131,7 +131,7 @@ export function RunsTable({
               font="mono"
               variant="body-sm"
               tone={hasRoutineColumn ? 'secondary' : 'fg'}
-              hoverTone={hasRoutineColumn ? 'fg' : undefined}
+              groupHoverTone={hasRoutineColumn ? 'fg' : undefined}
               className="transition-colors"
             >
               <Link to={getRunPath(run.routine, run.id)}>{run.id}</Link>
