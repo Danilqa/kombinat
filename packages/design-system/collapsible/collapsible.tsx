@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { checkPrefersReducedMotion } from '../environment';
 import { cn } from '../utils';
 import { Collapsible as CollapsiblePrimitive } from 'radix-ui';
 
@@ -67,6 +68,8 @@ interface CollapsibleFoldProps {
 function CollapsibleFold({ isOpen, className, children }: CollapsibleFoldProps) {
   const [shown, setShown] = React.useState<React.ReactNode>(isOpen ? children : null);
   if (isOpen && shown !== children) setShown(children);
+  // Reduced motion shuts the fold at once, and no transitionend comes.
+  if (!isOpen && shown !== null && checkPrefersReducedMotion()) setShown(null);
 
   function dropShut(event: React.TransitionEvent<HTMLDivElement>) {
     const isFold = event.target === event.currentTarget.firstElementChild;

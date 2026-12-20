@@ -171,3 +171,21 @@ test('folds the cards that come and go and the share panel, so the tabs below gl
   await page.getByRole('button', { name: 'Close' }).click();
   expect((await closing).length).toBeGreaterThan(3);
 });
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('drops the share panel once it is closed', async ({ page, kombinat }) => {
+    kombinat.addRoutine({ name: 'fix-e2e-tests' });
+    const run = kombinat.addRun({ routine: 'fix-e2e-tests' });
+    await page.goto(`/runs/fix-e2e-tests/${run.id}`);
+    await page.getByRole('button', { name: 'Share' }).click();
+    await page.getByRole('menuitem', { name: 'Export the whole run…' }).click();
+    const download = page.getByRole('button', { name: 'Download HTML', includeHidden: true });
+    await expect(download).toBeVisible();
+
+    await page.getByRole('button', { name: 'Close' }).click();
+
+    await expect(download).toHaveCount(0);
+  });
+});
