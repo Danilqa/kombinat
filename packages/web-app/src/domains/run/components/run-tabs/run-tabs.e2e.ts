@@ -44,8 +44,10 @@ test('comes back to the same place in the transcript after a look at the informa
   const tabs = await page.getByRole('tablist').boundingBox();
   const panel = await page.getByRole('tabpanel', { name: 'Information' }).boundingBox();
   expect(panel?.y ?? 0).toBeGreaterThanOrEqual((tabs?.y ?? 0) + (tabs?.height ?? 0));
+  const transcriptScroll = scrollWhenShown('Transcript');
   await clickWhereItIs(page.getByRole('tab', { name: /Transcript & chat/ }));
 
+  expect(await transcriptScroll).toBe(scrollY);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollY);
   await expect(step).toBeInViewport();
 });

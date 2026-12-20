@@ -84,18 +84,21 @@ function TabsContent({
   const isSelected = React.use(TabsValueContext) === props.value;
   const [hasOpened, setHasOpened] = React.useState(isSelected || isPrerendered);
   if (isSelected && !hasOpened) setHasOpened(true);
+  // Without an exit animation, a panel that closes leaves in the same commit that opens the next,
+  // so the page never lays out both and a hook that keeps the scroll measures the right height.
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
       className={tabsContentVariants({ isKeptMounted, className })}
-      {...(isKeptMounted && { forceMount: true })}
+      forceMount
+      hidden={!isKeptMounted && !isSelected}
       {...props}
     >
       {isKeptMounted
         ? hasOpened && (
             <React.Activity mode={isSelected ? 'visible' : 'hidden'}>{children}</React.Activity>
           )
-        : children}
+        : isSelected && children}
     </TabsPrimitive.Content>
   );
 }
