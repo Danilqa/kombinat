@@ -12,7 +12,8 @@ export function useHeightProperty(
   return element => {
     const target = element && getTarget(element);
     if (!element || !target) return;
-    const update = () => target.style.setProperty(property, `${element.offsetHeight}px`);
+    const update = () =>
+      target.style.setProperty(property, `${element.getBoundingClientRect().height}px`);
     update();
     const observer = new ResizeObserver(update);
     observer.observe(element);
