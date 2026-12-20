@@ -43,17 +43,25 @@ export function useKeepScrollOnReload() {
   useEffect(() => {
     const top = checkIsReturn() ? readSavedTop(firstStorageKey) : 0;
     if (top <= 0) return;
+    let placedTop: number | null = null;
     const observer = new ResizeObserver(() => {
       const maxTop = document.documentElement.scrollHeight - window.innerHeight;
-      window.scrollTo(0, Math.min(top, maxTop));
+      placedTop = Math.min(top, maxTop);
+      window.scrollTo(0, placedTop);
       if (maxTop >= top) stop();
     });
+    // A scroll that is not this one's, such as a drag of the scrollbar, takes over.
+    const stopOnOtherScroll = () => {
+      if (placedTop !== null && Math.abs(window.scrollY - placedTop) > 1) stop();
+    };
     const timeout = setTimeout(stop, GIVE_UP_MS);
     function stop() {
       observer.disconnect();
       clearTimeout(timeout);
+      window.removeEventListener('scroll', stopOnOtherScroll);
       for (const type of USER_SCROLL_EVENTS) window.removeEventListener(type, stop);
     }
+    window.addEventListener('scroll', stopOnOtherScroll, { passive: true });
     for (const type of USER_SCROLL_EVENTS) window.addEventListener(type, stop, { passive: true });
     observer.observe(document.body);
     return stop;
