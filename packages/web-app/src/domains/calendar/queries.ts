@@ -1,4 +1,5 @@
 import {
+  usePrefetchQuery,
   useQuery,
   useSuspenseQuery,
   type UseQueryResult,
@@ -22,12 +23,23 @@ export function useCalendarWeek(
   });
 }
 
+const PLAN_FORECASTS_QUERY_KEY = [...CALENDAR_QUERY_KEY, 'forecast'];
+
+function fetchPlanForecasts(): Promise<PlanForecast[]> {
+  return getPlanForecasts(api);
+}
+
 export function usePlanForecasts({
   isPolling = false,
 }: PollingOptions = {}): UseSuspenseQueryResult<PlanForecast[]> {
   return useSuspenseQuery({
-    queryKey: [...CALENDAR_QUERY_KEY, 'forecast'],
-    queryFn: () => getPlanForecasts(api),
+    queryKey: PLAN_FORECASTS_QUERY_KEY,
+    queryFn: fetchPlanForecasts,
     refetchInterval: isPolling ? CALENDAR_POLL_MS : false,
   });
+}
+
+// Loads the forecast before it is opened, so the panel opens at its full height.
+export function usePrefetchPlanForecasts(): void {
+  usePrefetchQuery({ queryKey: PLAN_FORECASTS_QUERY_KEY, queryFn: fetchPlanForecasts });
 }

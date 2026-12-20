@@ -6,7 +6,7 @@ import { getAccountLabel } from 'domains/agent/utils';
 import { checkHasWeeklyLimit } from 'domains/daemon/utils';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
 import { QueryBoundary } from '@web-app/query-boundary';
-import { usePlanForecasts } from '../../queries';
+import { usePlanForecasts, usePrefetchPlanForecasts } from '../../queries';
 import { AccountForecast } from './account-forecast';
 
 const PANEL_ID = 'plan-forecast';
@@ -25,6 +25,13 @@ function useHasWeeklyLimit(): boolean {
 function PlanForecastToggle({ isOpen, onOpenChange }: PlanForecastToggleProps) {
   const hasWeeklyLimit = useHasWeeklyLimit();
   if (!hasWeeklyLimit) return null;
+  return <PrefetchedToggle isOpen={isOpen} onOpenChange={onOpenChange} />;
+}
+
+interface PrefetchedToggleProps extends PlanForecastToggleProps {}
+
+function PrefetchedToggle({ isOpen, onOpenChange }: PrefetchedToggleProps) {
+  usePrefetchPlanForecasts();
   return (
     <Button
       variant="tertiary"

@@ -83,6 +83,34 @@ test('forecasts the weekly limit on click and remembers it open', async ({
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('hourly-triage');
 });
 
+test('opens the plan forecast with its numbers, never a loading state', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'hourly-triage', schedule: '0 * * * *' });
+  kombinat.addRun({
+    routine: 'hourly-triage',
+    startedAt: time.minutesAgo(300),
+    endedAt: time.minutesAgo(290),
+    status: 'succeeded',
+    costUsd: 10,
+  });
+  kombinat.addPlanUsage(null, {
+    updatedAt: time.minutesAgo(1),
+    session: null,
+    week: { usedRatio: 0.6, resetsAt: time.minutesAgo(-48 * 60) },
+  });
+  const forecastLoaded = page.waitForResponse('**/api/calendar/forecast');
+  await page.goto('/calendar');
+  await forecastLoaded;
+
+  await page.getByRole('button', { name: 'Plan forecast' }).click();
+
+  const forecast = page.getByRole('region', { name: 'Plan forecast' });
+  expect(await forecast.textContent()).toContain('Used now60%of the weekly limit');
+});
+
 test('waits for the first Claude run of the week to forecast', async ({ page, kombinat, time }) => {
   kombinat.addRoutine({ name: 'hourly-triage', schedule: '0 * * * *' });
   kombinat.addPlanUsage(null, {
