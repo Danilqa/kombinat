@@ -58,14 +58,13 @@ function CollapsibleContent({ className, children, ...props }: CollapsibleConten
 
 interface CollapsibleFoldProps {
   isOpen: boolean;
-  className?: string;
   children: React.ReactNode;
 }
 
 // Content that the page shows or drops, such as a card that leaves when its state ends. It folds
 // open and shut, and keeps its last children until it has folded shut, though the caller no longer
 // renders them, so the page below glides instead of jumping.
-function CollapsibleFold({ isOpen, className, children }: CollapsibleFoldProps) {
+function CollapsibleFold({ isOpen, children }: CollapsibleFoldProps) {
   const [shown, setShown] = React.useState<React.ReactNode>(isOpen ? children : null);
   if (isOpen && shown !== children) setShown(children);
   // Reduced motion shuts the fold at once, and no transitionend comes.
@@ -78,7 +77,7 @@ function CollapsibleFold({ isOpen, className, children }: CollapsibleFoldProps) 
 
   return (
     <Collapsible open={isOpen}>
-      <CollapsibleContent className={className} inert={!isOpen} onTransitionEnd={dropShut}>
+      <CollapsibleContent inert={!isOpen} onTransitionEnd={dropShut}>
         {isOpen ? children : shown}
       </CollapsibleContent>
     </Collapsible>

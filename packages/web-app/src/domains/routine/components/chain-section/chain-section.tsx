@@ -120,10 +120,7 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
                   </HStack>
                 </Collapsible.Trigger>
               </Text>
-              <Text
-                aria-hidden={isLastRunsOpen || undefined}
-                className={cn('ml-auto truncate pl-2', isLastRunsOpen && 'invisible')}
-              >
+              <Text className={cn('ml-auto truncate pl-2', isLastRunsOpen && 'invisible')}>
                 {formatChainRunsSummary(chain)}
               </Text>
             </HStack>

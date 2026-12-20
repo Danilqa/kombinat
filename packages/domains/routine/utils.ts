@@ -25,7 +25,6 @@ export function checkHasWebhookOrPoll(routine: WebhookSettings): boolean {
 
 type RoutineTab = 'runs' | 'queue' | 'prompt' | 'memory' | 'webhooks';
 
-// The tabs of a routine's page, Runs first.
 export function listRoutineTabs(routine: RoutineDetail): [RoutineTab, ...RoutineTab[]] {
   return [
     'runs',
