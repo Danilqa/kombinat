@@ -1,4 +1,30 @@
-import { expect, test } from 'e2e/web-app';
+import {
+  expect,
+  pressCentre,
+  recordHeaderEdges,
+  stopHeaderEdges,
+  test,
+  type Page,
+} from 'e2e/web-app';
+
+async function pickAndClearFilters(page: Page) {
+  const edges = recordHeaderEdges(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await pressCentre(page, 'button', 'Routine');
+  await pressCentre(page, 'menuitemradio', 'post-release-monitoring');
+  await expect(button('Routine: post-release-monitoring')).toBeVisible();
+  await pressCentre(page, 'button', 'Status');
+  await pressCentre(page, 'menuitemradio', 'Succeeded');
+  await expect(button('Status: Succeeded')).toBeVisible();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await pressCentre(page, 'button', 'Clear the routine filter');
+  await expect(button('Routine')).toBeVisible();
+  await pressCentre(page, 'button', 'Clear the status filter');
+  await expect(button('Status')).toBeVisible();
+  await expect(page).toHaveURL(/\/runs$/);
+  await stopHeaderEdges(page);
+  return edges;
+}
 
 test('lists the latest runs of all routines and opens one', async ({ page, kombinat, time }) => {
   kombinat.addRoutine({ name: 'triage-sentry' });
@@ -161,6 +187,24 @@ test('keeps the page where it was when a filter menu closes', async ({ page, kom
   expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
 });
 
+test('keeps every edge of the header row still while filters are picked and cleared', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  kombinat.addRoutine({ name: 'post-release-monitoring' });
+  kombinat.addRun({ routine: 'triage-sentry', status: 'failed', startedAt: time.minutesAgo(90) });
+  kombinat.addRun({ routine: 'post-release-monitoring', startedAt: time.minutesAgo(30) });
+  await page.goto('/runs');
+  await expect(page.getByRole('row')).toHaveCount(3);
+
+  const edges = await pickAndClearFilters(page);
+
+  expect(edges).toHaveLength(4);
+  await expect(page.getByRole('button', { name: 'Status', exact: true })).toBeFocused();
+});
+
 test('shows how long ago a run started, with the date and time in its tooltip', async ({
   page,
   kombinat,
@@ -269,5 +313,22 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('row', { name: /^night-agent-tasks/ })).toHaveAccessibleName(
       /1\.2M$/,
     );
+  });
+
+  test('keeps every edge of the header row still while filters are picked and cleared', async ({
+    page,
+    kombinat,
+    time,
+  }) => {
+    kombinat.addRoutine({ name: 'triage-sentry' });
+    kombinat.addRoutine({ name: 'post-release-monitoring' });
+    kombinat.addRun({ routine: 'triage-sentry', status: 'failed', startedAt: time.minutesAgo(90) });
+    kombinat.addRun({ routine: 'post-release-monitoring', startedAt: time.minutesAgo(30) });
+    await page.goto('/runs');
+    await expect(page.getByRole('row')).toHaveCount(3);
+
+    const edges = await pickAndClearFilters(page);
+
+    expect(edges).toHaveLength(4);
   });
 });

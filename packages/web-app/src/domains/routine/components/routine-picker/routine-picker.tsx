@@ -6,6 +6,8 @@ import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineSummary } from 'domains/routine/types';
 import { checkRoutineMatchesSearch } from 'domains/routine/search';
 
+const PLACEHOLDER = 'Choose a routine';
+
 interface RoutinePickerProps {
   routines: RoutineSummary[];
   value: RoutineName | null;
@@ -46,8 +48,19 @@ export function RoutinePicker({
           className="max-w-full min-w-0 shrink-0"
         >
           <Icon size="sm" icon={Workflow} tone="muted" />
-          <Text tone={value === null ? 'secondary' : undefined} className="truncate">
-            {value ?? 'Choose a routine'}
+          {/* Every name takes the same cell, so a pick keeps the width and the path beside it. */}
+          <Text className="grid min-w-0">
+            {[PLACEHOLDER, ...routines.map(({ name }) => name)].map(label => (
+              <Text key={label} aria-hidden className="invisible col-start-1 row-start-1 truncate">
+                {label}
+              </Text>
+            ))}
+            <Text
+              tone={value === null ? 'secondary' : undefined}
+              className="col-start-1 row-start-1 truncate"
+            >
+              {value ?? PLACEHOLDER}
+            </Text>
           </Text>
           <Icon
             size="sm"

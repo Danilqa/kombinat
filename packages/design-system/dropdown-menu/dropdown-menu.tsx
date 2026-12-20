@@ -25,7 +25,7 @@ function focusTrigger(content: EventTarget | null, isFocusVisible: boolean) {
   trigger?.focus({ preventScroll: true, focusVisible: isFocusVisible });
 }
 
-// A closing menu fades where it stands, though its trigger moves, as a picked filter widens it.
+// A closing menu fades where it stands, though its trigger moves.
 function pinOnClose(content: HTMLDivElement | null) {
   const wrapper = content?.parentElement;
   if (!content || !wrapper) return;

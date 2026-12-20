@@ -1,4 +1,4 @@
-import { expect, test } from 'e2e/web-app';
+import { expect, pressCentre, recordHeaderEdges, stopHeaderEdges, test } from 'e2e/web-app';
 
 // Idle pages poll every 15 seconds.
 const NEW_RUN_TIMEOUT_MS = 25_000;
@@ -191,6 +191,32 @@ test('keeps the page where it is when a control of the sticky headers takes focu
     expect(top).toBeGreaterThanOrEqual(headerBottom ?? Infinity);
     expect(bottom).toBeLessThanOrEqual(720);
   }
+});
+
+test('keeps every edge of the header row still while a group is picked and cleared', async ({
+  page,
+  kombinat,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry', group: 'on-call' });
+  kombinat.addRoutine({ name: 'skill-audit', group: 'skill-loop-with-a-long-name' });
+  await page.goto('/');
+  await expect(page.getByRole('row')).toHaveCount(3);
+  const edges = recordHeaderEdges(page);
+
+  await pressCentre(page, 'button', 'Group');
+  await pressCentre(page, 'menuitemradio', /^On call/);
+  await expect(page.getByRole('row')).toHaveCount(2);
+  await pressCentre(page, 'button', 'Group: On call');
+  await pressCentre(page, 'menuitemradio', /^Skill loop with a long name/);
+  await expect(page.getByRole('row', { name: /skill-audit/ })).toBeVisible();
+  await pressCentre(page, 'button', 'View options');
+  await pressCentre(page, 'menuitemcheckbox', 'Token usage');
+  await page.keyboard.press('Escape');
+  await pressCentre(page, 'button', 'Clear the group filter');
+  await expect(page.getByRole('row')).toHaveCount(3);
+  await stopHeaderEdges(page);
+
+  expect(await edges).toHaveLength(3);
 });
 
 test('routines without groups show no group filter', async ({ page, kombinat }) => {

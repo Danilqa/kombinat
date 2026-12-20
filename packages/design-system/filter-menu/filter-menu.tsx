@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { checkMatchesSearch } from 'utils/search';
-import { Button, ButtonGroup } from '../button';
+import { Button } from '../button';
 import { DropdownMenu } from '../dropdown-menu';
 import { Icon } from '../icon';
+import { cn } from '../utils';
 
 const MAX_OPTIONS_WITHOUT_SEARCH = 10;
 
@@ -50,8 +51,11 @@ export function FilterMenu({
   const foundOptions = options.filter(option =>
     checkMatchesSearch(search, [option.label, option.value]),
   );
+  const shownLabel = isSelected ? `${label}: ${selectedLabel}` : label;
+  // Every label the pill can show takes the same cell, so the pill keeps the width of the longest.
+  const sizes = [shownLabel, ...options.map(option => `${label}: ${option.label}`)];
   return (
-    <ButtonGroup className="max-w-full gap-px">
+    <div data-slot="filter-menu" className="relative flex max-w-56 shrink-0 max-sm:max-w-42">
       <DropdownMenu.Root
         onOpenChange={isOpen => {
           if (isOpen) setSearch('');
@@ -64,26 +68,38 @@ export function FilterMenu({
             size="medium"
             phoneSize="medium"
             isTextFixed
-            segment={isSelected ? 'first' : 'alone'}
-            className={
-              isSelected ? 'min-w-0 shrink max-sm:pr-2.5 max-sm:pl-4' : 'min-w-0 max-sm:px-4'
-            }
+            title={isSelected ? shownLabel : undefined}
+            className="min-w-0 shrink pr-2.5 pl-4 max-sm:pr-2.5 max-sm:pl-4"
           >
-            {isSelected ? (
-              <>
-                <span className="text-fg-muted text-box-cap">{label}: </span>
-                <span className="min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap text-box-cap">
-                  {selectedLabel}
+            <span className="grid min-w-0 grow text-left">
+              {sizes.map((size, index) => (
+                <span
+                  key={index}
+                  aria-hidden
+                  className="invisible col-start-1 row-start-1 truncate text-box-cap"
+                >
+                  {size}
                 </span>
-              </>
-            ) : (
-              <span className="text-box-cap">{label}</span>
-            )}
+              ))}
+              <span className="col-start-1 row-start-1 truncate text-box-cap">
+                {isSelected ? (
+                  <>
+                    <span className="text-fg-muted">{label}: </span>
+                    {selectedLabel}
+                  </>
+                ) : (
+                  label
+                )}
+              </span>
+            </span>
             <Icon
               size="sm"
               icon={ChevronDown}
               tone="muted"
-              className="transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180"
+              className={cn(
+                'transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180',
+                isSelected && 'invisible',
+              )}
             />
           </Button>
         </DropdownMenu.Trigger>
@@ -116,9 +132,8 @@ export function FilterMenu({
           variant="soft"
           size="medium"
           phoneSize="medium"
-          segment="last"
           tapArea="vertical"
-          className="max-sm:pr-2.5 max-sm:pl-2"
+          className="absolute inset-y-0 right-0 bg-transparent pr-2.5 pl-1.5 max-sm:pr-2.5 max-sm:pl-1.5 interactive:active:scale-100"
           aria-label={`Clear the ${label.toLowerCase()} filter`}
           onClick={event => {
             triggerRef.current?.focus({ preventScroll: true, focusVisible: event.detail === 0 });
@@ -128,6 +143,6 @@ export function FilterMenu({
           <Icon size="sm" icon={X} />
         </Button>
       )}
-    </ButtonGroup>
+    </div>
   );
 }
