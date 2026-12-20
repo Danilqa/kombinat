@@ -48,3 +48,52 @@ test('lets a scroll of the page itself, such as a drag of the scrollbar, take ov
   );
   expect(await page.evaluate(() => window.scrollY)).toBe(100);
 });
+
+test('shows a long list at its place from its first frame after a reload', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'inbox-triage', schedule: '*/5 * * * *' });
+  for (let index = 1; index <= 150; index++) {
+    kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo(index * 5) });
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/runs');
+  await expect(page.getByRole('row').nth(1)).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await page.mouse.move(640, 400);
+  // Past the first page of runs, so the place needs the rows of the next one.
+  for (let step = 0; step < 10; step++) await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(4000);
+  const rowAt = () =>
+    page.evaluate(() => document.elementFromPoint(640, 400)?.closest('tr')?.ariaRowIndex ?? null);
+  const row = await rowAt();
+  // The place and the row under the pointer on each frame that shows the page.
+  await page.addInitScript(() => {
+    const frames: string[] = [];
+    Object.assign(window, { shownFrames: frames });
+    const sample = () => {
+      const main = document.querySelector('main');
+      const isLoading =
+        main === null ||
+        main.closest('[data-page-loading]') !== null ||
+        main.querySelector('[data-page-loading]') !== null;
+      if (!isLoading) {
+        const row = document.elementFromPoint(640, 400)?.closest('tr')?.ariaRowIndex ?? null;
+        frames.push(`${window.scrollY} ${row}`);
+      }
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+
+  await page.reload();
+
+  await expect.poll(rowAt).toBe(row);
+  const frames = await page.evaluate((): string[] => {
+    const shown: unknown = Reflect.get(window, 'shownFrames');
+    return Array.isArray(shown) ? shown.map(String) : [];
+  });
+  expect(new Set(frames)).toEqual(new Set([`4000 ${row}`]));
+});

@@ -17,7 +17,7 @@ const MAIN_ID = 'main';
 function AppLayout() {
   const { footer, pages } = useCustomization();
   useFocusMainOnNavigate(MAIN_ID);
-  useKeepScrollOnReload();
+  useKeepScrollOnReload(MAIN_ID);
   useLiveUpdates();
   useAppBadge(useInbox({ isPolling: true }).data?.runs.length);
   useRunNotifications();
@@ -36,7 +36,7 @@ function AppLayout() {
           tabIndex={-1}
           as="main"
           focusRing="hidden"
-          className="mx-auto max-w-page px-4 sm:px-6"
+          className="mx-auto max-w-page px-4 data-page-loading:invisible sm:px-6"
         >
           <Suspense fallback={<PageLoadingState />}>
             <Box key={pathname} className="animate-in duration-sm ease-out-quint fade-in">

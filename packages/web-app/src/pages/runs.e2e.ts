@@ -391,3 +391,63 @@ test.describe('on a phone', () => {
     expect(isCut).toBe(false);
   });
 });
+
+test('comes back to the same row under the pointer on Back from a run', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'inbox-triage', schedule: '*/5 * * * *' });
+  for (let index = 1; index <= 150; index++) {
+    kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo(index * 5) });
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/runs');
+  await expect(page.getByRole('row').nth(1)).toBeVisible();
+  await page.mouse.move(640, 400);
+  // The list loads older runs as it nears its end, so the wheel goes on past its first page.
+  await expect(async () => {
+    await page.mouse.wheel(0, 400);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(3600);
+  }).toPass();
+  const readPlace = () =>
+    page.evaluate(
+      () =>
+        `${window.scrollY} ${document.elementFromPoint(640, 400)?.closest('tr')?.ariaRowIndex ?? null}`,
+    );
+  // The wheel's last scroll can land a frame later, so the place counts once it holds for a while.
+  let place = '';
+  await expect
+    .poll(async () => {
+      const before = place;
+      place = await readPlace();
+      return place === before;
+    })
+    .toBe(true);
+  await page.mouse.click(1000, 400);
+  await expect(page).toHaveURL(/\/runs\/inbox-triage\//);
+  await page.evaluate(() => {
+    const frames: string[] = [];
+    Object.assign(window, { listFrames: frames });
+    const sample = () => {
+      if (location.pathname.endsWith('/runs')) {
+        const shown = document.elementFromPoint(640, 400)?.closest('tr')?.ariaRowIndex ?? null;
+        frames.push(`${window.scrollY} ${shown}`);
+      }
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+
+  await page.goBack();
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Runs');
+  await page.evaluate(
+    () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+  const frames = await page.evaluate((): string[] => {
+    const list: unknown = Reflect.get(window, 'listFrames');
+    return Array.isArray(list) ? list.map(String) : [];
+  });
+  expect(new Set(frames)).toEqual(new Set([place]));
+});
