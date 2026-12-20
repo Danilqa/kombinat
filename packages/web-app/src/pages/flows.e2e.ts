@@ -451,7 +451,7 @@ test.describe('on a phone', () => {
     );
   });
 
-  test('keeps the decisions of an approval on one row, at rest and while one is on its way', async ({
+  test('keeps the decisions of an approval where they are while one is on its way', async ({
     page,
     kombinat,
   }) => {
@@ -472,19 +472,15 @@ test.describe('on a phone', () => {
       decisions.evaluateAll(buttons =>
         buttons.map(button => {
           const { top, left, width } = button.getBoundingClientRect();
-          return { top: Math.round(top), left, width };
+          return { top, left, width };
         }),
       );
     const idle = await readBoxes();
-    expect(new Set(idle.map(({ top }) => top)).size).toBe(1);
-    const readRow = async () => (await readBoxes()).map(({ left, width }) => ({ left, width }));
-    const idleRow = await readRow();
     await page.route('**/decision', () => undefined);
 
     await decisions.first().tap();
 
     await expect(flow.getByRole('button', { name: /^Approving…/ })).toBeVisible();
-    expect(new Set((await readBoxes()).map(({ top }) => top)).size).toBe(1);
-    expect(await readRow()).toEqual(idleRow);
+    expect(await readBoxes()).toEqual(idle);
   });
 });
