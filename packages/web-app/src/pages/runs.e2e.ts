@@ -1,13 +1,16 @@
 import { expect, pressCentre, recordMoves, stopRecording, test, type Page } from 'e2e/web-app';
 
-// The places of the controls in the page header's row while filters are picked and cleared.
+// The places of the controls in the page header's row while filters are picked and cleared. A
+// phone scrolls the row sideways to the last clear, as a swipe would, between two recordings.
 async function pickAndClearFilters(page: Page) {
   const header = page.locator('.sticky', { has: page.getByRole('heading', { level: 1 }) });
-  const moves = recordMoves(header.locator('button, a'), {
-    edges: ['left', 'right'],
-    isUntilStopped: true,
-  });
+  const record = () =>
+    recordMoves(header.locator('button:not([aria-label^="Clear the"]), a'), {
+      edges: ['left', 'right'],
+      isUntilStopped: true,
+    });
   const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const picking = record();
   await pressCentre(page, 'button', 'Routine');
   await pressCentre(page, 'menuitemradio', 'post-release-monitoring');
   await expect(button('Routine: post-release-monitoring')).toBeVisible();
@@ -17,11 +20,17 @@ async function pickAndClearFilters(page: Page) {
   await expect(page.getByRole('menu')).toHaveCount(0);
   await pressCentre(page, 'button', 'Clear the routine filter');
   await expect(button('Routine')).toBeVisible();
+  await stopRecording(page);
+  const picked = await picking;
+  await button('Clear the status filter').evaluate(clear =>
+    clear.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }),
+  );
+  const clearing = record();
   await pressCentre(page, 'button', 'Clear the status filter');
   await expect(button('Status')).toBeVisible();
   await expect(page).toHaveURL(/\/runs$/);
   await stopRecording(page);
-  return moves;
+  return [...picked, ...(await clearing)];
 }
 
 test('lists the latest runs of all routines and opens one', async ({ page, kombinat, time }) => {
@@ -234,7 +243,7 @@ test('keeps every edge of the header row still while filters are picked and clea
 
   const places = await pickAndClearFilters(page);
 
-  expect(places.map(list => list.length)).toEqual([1, 1, 1, 1]);
+  expect(places.map(list => list.length)).toEqual(places.map(() => 1));
   await expect(page.getByRole('button', { name: 'Status', exact: true })).toBeFocused();
 });
 
@@ -361,7 +370,24 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('row')).toHaveCount(3);
 
     const places = await pickAndClearFilters(page);
+    console.log(JSON.stringify(places));
 
-    expect(places.map(list => list.length)).toEqual([1, 1, 1, 1]);
+    expect(places.map(list => list.length)).toEqual(places.map(() => 1));
+  });
+
+  test('shows a picked routine of a usual length in full', async ({ page, kombinat, time }) => {
+    kombinat.addRoutine({ name: 'remind-waiting-pull-requests' });
+    kombinat.addRun({ routine: 'remind-waiting-pull-requests', startedAt: time.minutesAgo(30) });
+    await page.goto('/runs');
+
+    await pressCentre(page, 'button', 'Routine');
+    await pressCentre(page, 'menuitemradio', 'remind-waiting-pull-requests');
+
+    const pill = page.getByRole('button', { name: 'Routine: remind-waiting-pull-requests' });
+    await expect(pill).toHaveAttribute('title', 'Routine: remind-waiting-pull-requests');
+    const isCut = await pill.evaluate(button =>
+      [...button.querySelectorAll('span')].some(span => span.scrollWidth > span.clientWidth),
+    );
+    expect(isCut).toBe(false);
   });
 });

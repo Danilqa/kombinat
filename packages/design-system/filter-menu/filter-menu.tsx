@@ -53,7 +53,7 @@ export function FilterMenu({
   );
   const shownLabel = isSelected ? `${label}: ${selectedLabel}` : label;
   return (
-    <div data-slot="filter-menu" className="relative flex max-w-56 shrink-0 max-sm:max-w-42">
+    <div data-slot="filter-menu" className="relative flex max-w-72 shrink-0">
       <DropdownMenu.Root
         onOpenChange={isOpen => {
           if (isOpen) setSearch('');
