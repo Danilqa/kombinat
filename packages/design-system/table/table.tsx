@@ -12,7 +12,9 @@ import { cn, tv } from '../utils';
 const TABLE_CLASS_NAME =
   'w-full caption-bottom border-separate border-spacing-0 text-body tabular-nums';
 const VIRTUAL_TABLE_OVERSCAN_PX = 600;
-const VIRTUAL_TABLE_ROW_HEIGHT_PX = 53;
+const VIRTUAL_TABLE_ROW_HEIGHT_PX = 44;
+// Enough rows to fill a tall screen on the first paint, before the table measures the window.
+const VIRTUAL_TABLE_INITIAL_ROWS = 30;
 const VIRTUAL_TABLE_FIRST_INDEX = 1_000_000_000;
 
 interface TableProps extends React.ComponentProps<'table'> {}
@@ -260,9 +262,17 @@ function VirtualTable<Item>({
         components={VIRTUAL_TABLE_COMPONENTS}
         increaseViewportBy={VIRTUAL_TABLE_OVERSCAN_PX}
         defaultItemHeight={VIRTUAL_TABLE_ROW_HEIGHT_PX}
-        style={isMeasured ? undefined : { height: data.length * VIRTUAL_TABLE_ROW_HEIGHT_PX }}
+        initialItemCount={Math.min(data.length, VIRTUAL_TABLE_INITIAL_ROWS)}
+        style={
+          isMeasured
+            ? undefined
+            : {
+                minHeight: `calc(${data.length * VIRTUAL_TABLE_ROW_HEIGHT_PX}px + var(--table-header-height, 36px))`,
+              }
+        }
         totalListHeightChanged={height => {
-          if (height > 0) setIsMeasured(true);
+          // The first rows come before the rest are measured, and the header makes up for rounding.
+          if (height >= data.length * VIRTUAL_TABLE_ROW_HEIGHT_PX) setIsMeasured(true);
         }}
         endReached={onEndReached}
         computeItemKey={(_, item) => computeItemKey(item)}

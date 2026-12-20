@@ -41,3 +41,40 @@ test('shows why older runs did not load at the end of the list, where they were 
 
   await expect(error).toBeInViewport();
 });
+
+test('shows the first runs at the height they keep from the first frame', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'inbox-triage', schedule: '*/5 * * * *' });
+  for (let index = 1; index <= 60; index++) {
+    kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo(index * 5) });
+  }
+  await page.addInitScript(() => {
+    const frames: string[] = [];
+    Object.assign(window, { tableFrames: frames });
+    const sample = () => {
+      const table = document.querySelector('[data-slot=table]');
+      const list = table?.parentElement?.parentElement?.parentElement;
+      if (table && list) {
+        const rows = table.querySelectorAll('tbody tr[data-index]').length;
+        frames.push(`${rows > 0 ? 'rows' : 'no rows'} in ${list.getBoundingClientRect().height}px`);
+      }
+      if (frames.length < 30) requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+  await page.goto('/runs');
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '61');
+  const readFrames = () =>
+    page.evaluate((): string[] => {
+      const frames: unknown = Reflect.get(window, 'tableFrames');
+      return Array.isArray(frames) ? frames.map(String) : [];
+    });
+  await expect.poll(readFrames).toHaveLength(30);
+
+  const frames = await readFrames();
+  expect(new Set(frames)).toEqual(new Set([frames.at(-1)]));
+  expect(frames.at(-1)).toMatch(/^rows/);
+});
