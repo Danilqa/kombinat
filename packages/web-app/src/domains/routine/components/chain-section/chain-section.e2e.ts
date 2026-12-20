@@ -68,3 +68,35 @@ test('shows the routines that start before and after a routine, in a chain with 
       - text: ", when it has findings"
   `);
 });
+
+test('folds the last runs open and shut, moving what is below with it', async ({
+  page,
+  kombinat,
+}) => {
+  kombinat.addRoutine({ name: 'night-agent-tasks', schedule: '0 2 * * *' });
+  kombinat.addRoutine({ name: 'pr-review-sweep', startsAfter: 'night-agent-tasks' });
+  await page.goto('/routines/pr-review-sweep');
+  const toggle = page.getByRole('button', { name: 'Last runs' });
+  const tabs = page.getByRole('tablist');
+  const readTabsTop = () =>
+    tabs.evaluate(
+      list =>
+        new Promise<number>(resolve =>
+          requestAnimationFrame(() => resolve(list.getBoundingClientRect().top)),
+        ),
+    );
+  const shut = await readTabsTop();
+
+  await toggle.click();
+  const opening = await readTabsTop();
+  await expect(async () => expect(await readTabsTop()).toBeGreaterThan(opening)).toPass();
+  await expect(async () => {
+    const top = await readTabsTop();
+    expect(await readTabsTop()).toBe(top);
+  }).toPass();
+  await toggle.click();
+  const closing = await readTabsTop();
+
+  expect(closing).toBeGreaterThan(shut);
+  await expect(async () => expect(await readTabsTop()).toBe(shut)).toPass();
+});
