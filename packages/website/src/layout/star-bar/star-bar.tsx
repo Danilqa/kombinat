@@ -17,8 +17,10 @@ export function StarBar() {
 
   useEffect(() => {
     if (isClosed || isShown) return;
+    // Not on the scroll that brings a focused element into view: the taller header would cover it.
     function showAfterScroll() {
-      if (window.scrollY > SHOW_AFTER_SCROLL_PX) setIsShown(true);
+      const isKeyboardFocus = document.querySelector(':focus-visible') !== null;
+      if (window.scrollY > SHOW_AFTER_SCROLL_PX && !isKeyboardFocus) setIsShown(true);
     }
     window.addEventListener('scroll', showAfterScroll, { passive: true });
     return () => {
