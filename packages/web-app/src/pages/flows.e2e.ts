@@ -82,6 +82,26 @@ test('lists the flows and opens one as its template, whose waiting approval open
   await expect(page).toHaveURL(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
 });
 
+test('keeps the state of a flow still while the time of its last run counts up', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  addProductFlow(kombinat);
+  kombinat.addRun({ routine: 'product-discovery', startedAt: time.minutesAgo(5) });
+  await page.clock.install();
+  await page.goto('/flows');
+  const flow = page.getByRole('link', { name: /^product-discovery/ });
+  await expect(flow.locator('time')).toHaveText(/^just now/);
+  const badge = flow.locator('[data-slot=badge]');
+  const shown = await badge.boundingBox();
+
+  await page.clock.runFor(60_000);
+
+  await expect(flow.locator('time')).toHaveText(/^1 min\. ago/);
+  expect(await badge.boundingBox()).toEqual(shown);
+});
+
 test('a flow run shows each step of one execution and switches to another', async ({
   page,
   kombinat,
