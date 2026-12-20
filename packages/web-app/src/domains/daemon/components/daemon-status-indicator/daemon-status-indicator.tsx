@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { P, match } from 'ts-pattern';
 
 import {
-  ButtonLabels,
   PingingStatusDot,
   Popover,
   RelativeTime,
@@ -56,35 +55,21 @@ interface DaemonStatusSummaryProps {
 
 // Every unhealthy state gets its own visible text, so the dot colour is not the only cue.
 function DaemonStatusSummary({ health, status }: DaemonStatusSummaryProps) {
-  return (
-    match({ health, status })
-      .with({ health: 'stale' }, () => <Text tone="warning">Scheduler stalled</Text>)
-      // Both forms keep one width, so the header's controls stay still when a run starts or ends.
-      .with({ health: 'healthy', status: P.nonNullable }, ({ status: healthy }) => (
-        <ButtonLabels
-          labels={[
-            <>
-              <Text tone="secondary" isNumeric>
-                {healthy.running}
-              </Text>{' '}
-              of{' '}
-              <Text tone="secondary" isNumeric>
-                {healthy.maxConcurrentRuns}
-              </Text>{' '}
-              running
-            </>,
-            <>
-              <Text tone="secondary" isNumeric>
-                {healthy.running}
-              </Text>{' '}
-              running
-            </>,
-          ]}
-          shown={checkIsOverRunLimit(healthy) ? 1 : 0}
-        />
-      ))
-      .otherwise(() => <Text>Offline</Text>)
-  );
+  return match({ health, status })
+    .with({ health: 'stale' }, () => <Text tone="warning">Scheduler stalled</Text>)
+    .with({ health: 'healthy', status: P.nonNullable }, ({ status: healthy }) =>
+      checkIsOverRunLimit(healthy) ? (
+        <Text>
+          <Text tone="secondary">{healthy.running}</Text> running
+        </Text>
+      ) : (
+        <Text>
+          <Text tone="secondary">{healthy.running}</Text> of{' '}
+          <Text tone="secondary">{healthy.maxConcurrentRuns}</Text> running
+        </Text>
+      ),
+    )
+    .otherwise(() => <Text>Offline</Text>);
 }
 
 interface DaemonStatusDetailsProps {

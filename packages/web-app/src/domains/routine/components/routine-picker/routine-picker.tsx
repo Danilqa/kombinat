@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { Check, ChevronDown, Workflow } from 'lucide-react';
-import { Button, ButtonLabels, Command, Icon, Popover, cn } from 'design-system';
+import { Button, Command, Icon, Popover, cn } from 'design-system';
 import { Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineSummary } from 'domains/routine/types';
 import { checkRoutineMatchesSearch } from 'domains/routine/search';
-
-const PLACEHOLDER = 'Choose a routine';
 
 interface RoutinePickerProps {
   routines: RoutineSummary[];
@@ -48,14 +46,9 @@ export function RoutinePicker({
           className="max-w-full min-w-0 shrink-0"
         >
           <Icon size="sm" icon={Workflow} tone="muted" />
-          <ButtonLabels
-            labels={[
-              <Text tone={value === null ? 'secondary' : undefined}>{value ?? PLACEHOLDER}</Text>,
-              PLACEHOLDER,
-              ...routines.map(({ name }) => name),
-            ]}
-            shown={0}
-          />
+          <Text tone={value === null ? 'secondary' : undefined} className="truncate">
+            {value ?? 'Choose a routine'}
+          </Text>
           <Icon
             size="sm"
             icon={ChevronDown}

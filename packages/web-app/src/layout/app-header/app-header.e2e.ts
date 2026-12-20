@@ -46,36 +46,9 @@ test('counts the runs past the limit that Run now and replies started', async ({
   await page.goto('/');
 
   const status = page.getByRole('button', { name: /daemon status/ });
-  await expect(status).toHaveAccessibleName(/^4 running ?, daemon status$/);
+  await expect(status).toHaveText(/^4 running, daemon status$/);
   await status.click();
   await expect(page.getByRole('dialog')).toContainText('Running4, over the limit of 3');
-});
-
-test('keeps the controls of the header still when the runs pass the limit', async ({
-  page,
-  kombinat,
-}) => {
-  const addRunning = (name: string) => {
-    kombinat.addRoutine({ name });
-    kombinat.addRun({
-      routine: name,
-      status: 'running',
-      endedAt: null,
-      exitCode: null,
-      pid: process.pid,
-    });
-  };
-  for (const name of ['triage-issues', 'review-prs', 'write-docs']) addRunning(name);
-  await page.goto('/');
-  const status = page.getByRole('button', { name: /daemon status/ });
-  await expect(status).toHaveAccessibleName(/^3 of 3 running ?, daemon status$/);
-  const inbox = page.getByRole('banner').getByRole('button', { name: /Inbox/ });
-  const idle = await inbox.boundingBox();
-
-  addRunning('sweep-logs');
-
-  await expect(status).toHaveAccessibleName(/^4 running ?, daemon status$/);
-  expect(await inbox.boundingBox()).toEqual(idle);
 });
 
 test('shows how much of the Claude plan is left once a run reports it', async ({
@@ -86,14 +59,14 @@ test('shows how much of the Claude plan is left once a run reports it', async ({
   kombinat.addRoutine({ name: 'triage-issues' });
   await page.goto('/');
   const status = page.getByRole('button', { name: /daemon status/ });
-  await expect(status).toHaveAccessibleName(/0 of 3 running ?, daemon status/);
+  await expect(status).toHaveText(/0 of 3 running, daemon status/);
   const plan = page.getByRole('button', { name: /plan usage/ });
   await expect(plan).toBeHidden();
 
   await page.getByRole('button', { name: 'Run now triage-issues' }).click();
 
   await expect(plan).toHaveText(/^Claude 80% left, plan usage$/, { timeout: 25_000 });
-  await expect(status).toHaveAccessibleName(/^\d of 3 running ?, daemon status$/);
+  await expect(status).toHaveText(/^\d of 3 running, daemon status$/);
   await plan.click();
   const details = page.getByRole('dialog');
   await expect(details).toContainText('Claude plan');

@@ -1,10 +1,9 @@
 import { useRef, useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { checkMatchesSearch } from 'utils/search';
-import { Button, ButtonLabels } from '../button';
+import { Button, ButtonGroup } from '../button';
 import { DropdownMenu } from '../dropdown-menu';
 import { Icon } from '../icon';
-import { cn } from '../utils';
 
 const MAX_OPTIONS_WITHOUT_SEARCH = 10;
 
@@ -51,9 +50,8 @@ export function FilterMenu({
   const foundOptions = options.filter(option =>
     checkMatchesSearch(search, [option.label, option.value]),
   );
-  const shownLabel = isSelected ? `${label}: ${selectedLabel}` : label;
   return (
-    <div data-slot="filter-menu" className="relative flex max-w-72 shrink-0">
+    <ButtonGroup className="max-w-full gap-px">
       <DropdownMenu.Root
         onOpenChange={isOpen => {
           if (isOpen) setSearch('');
@@ -66,32 +64,26 @@ export function FilterMenu({
             size="medium"
             phoneSize="medium"
             isTextFixed
-            title={isSelected ? shownLabel : undefined}
-            className="min-w-0 shrink pr-2.5 pl-4 max-sm:pr-2.5 max-sm:pl-4"
+            segment={isSelected ? 'first' : 'alone'}
+            className={
+              isSelected ? 'min-w-0 shrink max-sm:pr-2.5 max-sm:pl-4' : 'min-w-0 max-sm:px-4'
+            }
           >
-            <ButtonLabels
-              labels={[
-                isSelected ? (
-                  <>
-                    <span className="text-fg-muted">{label}: </span>
-                    {selectedLabel}
-                  </>
-                ) : (
-                  label
-                ),
-                ...options.map(option => `${label}: ${option.label}`),
-              ]}
-              shown={0}
-              className="text-box-cap"
-            />
+            {isSelected ? (
+              <>
+                <span className="text-fg-muted text-box-cap">{label}: </span>
+                <span className="min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap text-box-cap">
+                  {selectedLabel}
+                </span>
+              </>
+            ) : (
+              <span className="text-box-cap">{label}</span>
+            )}
             <Icon
               size="sm"
               icon={ChevronDown}
               tone="muted"
-              className={cn(
-                'transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180',
-                isSelected && 'invisible',
-              )}
+              className="transition-transform duration-md ease-out-quint group-data-[state=open]/button:rotate-180"
             />
           </Button>
         </DropdownMenu.Trigger>
@@ -124,8 +116,9 @@ export function FilterMenu({
           variant="soft"
           size="medium"
           phoneSize="medium"
+          segment="last"
           tapArea="vertical"
-          className="absolute inset-y-0 right-0 bg-transparent pr-2.5 pl-1.5 max-sm:pr-2.5 max-sm:pl-1.5 interactive:active:scale-100"
+          className="max-sm:pr-2.5 max-sm:pl-2"
           aria-label={`Clear the ${label.toLowerCase()} filter`}
           onClick={event => {
             triggerRef.current?.focus({ preventScroll: true, focusVisible: event.detail === 0 });
@@ -135,6 +128,6 @@ export function FilterMenu({
           <Icon size="sm" icon={X} />
         </Button>
       )}
-    </div>
+    </ButtonGroup>
   );
 }

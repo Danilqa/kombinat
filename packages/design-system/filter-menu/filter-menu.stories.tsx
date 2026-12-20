@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ComponentProps } from 'react';
-import { HStack } from '../primitives';
 import { FilterMenu, type FilterOption } from './filter-menu';
 
 const GROUPS: FilterOption[] = [
@@ -25,14 +24,6 @@ const ROUTINES: FilterOption[] = [
     'umbrella-check',
     'product-discovery',
   ].map(name => ({ value: name, label: name })),
-];
-
-const STATUSES: FilterOption[] = [
-  { value: '', label: 'All statuses' },
-  ...['Running', 'Waiting for limit', 'Succeeded', 'Failed', 'Timed out'].map(label => ({
-    value: label.toLowerCase(),
-    label,
-  })),
 ];
 
 const meta = {
@@ -86,39 +77,4 @@ export const Searchable: Story = {
     value: '',
   },
   render: args => <InteractiveFilterMenu {...args} />,
-};
-
-export const LongValue: Story = {
-  args: {
-    label: 'Routine',
-    pluralLabel: 'Routines',
-    options: ROUTINES,
-    value: 'post-release-monitoring',
-    selectedLabel: 'post-release-monitoring',
-  },
-};
-
-export const Row: Story = {
-  render: () => (
-    <HStack gap="2">
-      <InteractiveFilterMenu
-        label="Routine"
-        pluralLabel="Routines"
-        options={ROUTINES}
-        value=""
-        selectedLabel={null}
-        onValueChange={() => {}}
-        onClear={() => {}}
-      />
-      <InteractiveFilterMenu
-        label="Status"
-        pluralLabel="Statuses"
-        options={STATUSES}
-        value=""
-        selectedLabel={null}
-        onValueChange={() => {}}
-        onClear={() => {}}
-      />
-    </HStack>
-  ),
 };
