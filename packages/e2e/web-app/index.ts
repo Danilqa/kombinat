@@ -43,7 +43,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 });
 
 export { expect } from '@playwright/test';
-export { recordMove } from './fixtures/frames';
-export { pressCentre, recordHeaderEdges, stopHeaderEdges } from './header-edges';
+export { recordMoves, stopRecording } from './fixtures/frames';
+export { pressCentre } from './fixtures/pointer';
 export type { Kombinat } from './fixtures/kombinat';
 export type { Page } from '@playwright/test';

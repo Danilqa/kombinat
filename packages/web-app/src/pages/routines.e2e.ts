@@ -1,4 +1,4 @@
-import { expect, pressCentre, recordHeaderEdges, stopHeaderEdges, test } from 'e2e/web-app';
+import { expect, pressCentre, recordMoves, stopRecording, test } from 'e2e/web-app';
 
 // Idle pages poll every 15 seconds.
 const NEW_RUN_TIMEOUT_MS = 25_000;
@@ -201,7 +201,11 @@ test('keeps every edge of the header row still while a group is picked and clear
   kombinat.addRoutine({ name: 'skill-audit', group: 'skill-loop-with-a-long-name' });
   await page.goto('/');
   await expect(page.getByRole('row')).toHaveCount(3);
-  const edges = recordHeaderEdges(page);
+  const header = page.locator('.sticky', { has: page.getByRole('heading', { level: 1 }) });
+  const moves = recordMoves(header.locator('button, a'), {
+    edges: ['left', 'right'],
+    isUntilStopped: true,
+  });
 
   await pressCentre(page, 'button', 'Group');
   await pressCentre(page, 'menuitemradio', /^On call/);
@@ -214,9 +218,9 @@ test('keeps every edge of the header row still while a group is picked and clear
   await page.keyboard.press('Escape');
   await pressCentre(page, 'button', 'Clear the group filter');
   await expect(page.getByRole('row')).toHaveCount(3);
-  await stopHeaderEdges(page);
+  await stopRecording(page);
 
-  expect(await edges).toHaveLength(3);
+  expect((await moves).map(places => places.length)).toEqual([1, 1, 1]);
 });
 
 test('routines without groups show no group filter', async ({ page, kombinat }) => {

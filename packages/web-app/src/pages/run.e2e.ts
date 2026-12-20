@@ -1,5 +1,5 @@
 import { runsPageSchema } from 'domains/run/schemas';
-import { expect, recordMove, test, type Kombinat } from 'e2e/web-app';
+import { expect, recordMoves, test, type Kombinat } from 'e2e/web-app';
 
 test("shows a run's result, transcript and how to resume it", async ({
   page,
@@ -157,19 +157,20 @@ test('folds the cards that come and go and the share panel, so the tabs below gl
     { status: 'succeeded', blockedActions: [{ tool: 'Bash', preview: 'git push', rules: [] }] },
     { status: 'succeeded' },
   ];
+  const countPlaces = async (moves: Promise<string[][]>) => (await moves)[0]?.length;
   for (const step of steps) {
-    const moves = recordMove(tabs);
+    const moves = recordMoves(tabs);
     update(step);
-    expect((await moves).length, step.status).toBeGreaterThan(3);
+    expect(await countPlaces(moves), step.status).toBeGreaterThan(3);
   }
 
-  const opening = recordMove(tabs);
+  const opening = recordMoves(tabs);
   await page.getByRole('button', { name: 'Share' }).click();
   await page.getByRole('menuitem', { name: 'Export the whole run…' }).click();
-  expect((await opening).length).toBeGreaterThan(3);
-  const closing = recordMove(tabs);
+  expect(await countPlaces(opening)).toBeGreaterThan(3);
+  const closing = recordMoves(tabs);
   await page.getByRole('button', { name: 'Close' }).click();
-  expect((await closing).length).toBeGreaterThan(3);
+  expect(await countPlaces(closing)).toBeGreaterThan(3);
 });
 
 test.describe('with reduced motion', () => {

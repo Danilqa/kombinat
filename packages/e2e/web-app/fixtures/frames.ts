@@ -1,34 +1,54 @@
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
-type Edge = 'top' | 'bottom';
+type Edge = 'left' | 'right' | 'top' | 'bottom';
 
-// The places an edge of an element takes, one per animation frame that moves it, from now until it
-// has moved and then stayed still for half a second. A jump is two places, a glide is many.
-export function recordMove(
+interface RecordMovesOptions {
+  edges?: Edge[];
+  // Across several actions, until stopRecording, instead of until the elements settle.
+  isUntilStopped?: boolean;
+}
+
+const STOP_ATTRIBUTE = 'data-stop-recording';
+
+// For each element of the locator, the places its edges take, one per animation frame that moves
+// them, from now until they have moved and then stayed still for half a second, or until
+// stopRecording. A jump is two places, a glide is many, and an element that held still has one.
+export function recordMoves(
   locator: Locator,
-  edge: Edge = 'top',
-  timeoutMs = 5000,
-): Promise<number[]> {
-  return locator.evaluate(
-    (element, [side, timeout]) =>
-      new Promise<number[]>(resolve => {
-        const readEdge = () => Math.round(element.getBoundingClientRect()[side]);
-        const tops = [readEdge()];
+  { edges = ['top'], isUntilStopped = false }: RecordMovesOptions = {},
+): Promise<string[][]> {
+  return locator.evaluateAll(
+    (elements, [sides, isUntilStop, stopAttribute]) =>
+      new Promise<string[][]>(resolve => {
+        document.body.removeAttribute(stopAttribute);
+        const read = (element: Element) => {
+          const rect = element.getBoundingClientRect();
+          return sides.map(side => Math.round(rect[side])).join(' ');
+        };
+        const places = elements.map(element => [read(element)]);
         const start = performance.now();
         let stillSince = start;
-        const read = () => {
+        const sample = () => {
           const now = performance.now();
-          const top = readEdge();
-          if (top !== tops.at(-1)) {
-            tops.push(top);
+          for (const [index, element] of elements.entries()) {
+            const place = read(element);
+            if (place === places[index]?.at(-1)) continue;
+            places[index]?.push(place);
             stillSince = now;
           }
-          const isSettled = tops.length > 1 && now - stillSince > 500;
-          if (isSettled || now - start > timeout) resolve(tops);
-          else requestAnimationFrame(read);
+          const hasMoved = places.some(list => list.length > 1);
+          const isDone = isUntilStop
+            ? document.body.hasAttribute(stopAttribute)
+            : (hasMoved && now - stillSince > 500) || now - start > 5000;
+          if (isDone) resolve(places);
+          else requestAnimationFrame(sample);
         };
-        requestAnimationFrame(read);
+        requestAnimationFrame(sample);
       }),
-    [edge, timeoutMs] as const,
+    [edges, isUntilStopped, STOP_ATTRIBUTE] as const,
   );
+}
+
+export function stopRecording(page: Page): Promise<void> {
+  return page.evaluate(attribute => document.body.setAttribute(attribute, ''), STOP_ATTRIBUTE);
 }

@@ -1,14 +1,12 @@
-import {
-  expect,
-  pressCentre,
-  recordHeaderEdges,
-  stopHeaderEdges,
-  test,
-  type Page,
-} from 'e2e/web-app';
+import { expect, pressCentre, recordMoves, stopRecording, test, type Page } from 'e2e/web-app';
 
+// The places of the controls in the page header's row while filters are picked and cleared.
 async function pickAndClearFilters(page: Page) {
-  const edges = recordHeaderEdges(page);
+  const header = page.locator('.sticky', { has: page.getByRole('heading', { level: 1 }) });
+  const moves = recordMoves(header.locator('button, a'), {
+    edges: ['left', 'right'],
+    isUntilStopped: true,
+  });
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await pressCentre(page, 'button', 'Routine');
   await pressCentre(page, 'menuitemradio', 'post-release-monitoring');
@@ -22,8 +20,8 @@ async function pickAndClearFilters(page: Page) {
   await pressCentre(page, 'button', 'Clear the status filter');
   await expect(button('Status')).toBeVisible();
   await expect(page).toHaveURL(/\/runs$/);
-  await stopHeaderEdges(page);
-  return edges;
+  await stopRecording(page);
+  return moves;
 }
 
 test('lists the latest runs of all routines and opens one', async ({ page, kombinat, time }) => {
@@ -234,9 +232,9 @@ test('keeps every edge of the header row still while filters are picked and clea
   await page.goto('/runs');
   await expect(page.getByRole('row')).toHaveCount(3);
 
-  const edges = await pickAndClearFilters(page);
+  const places = await pickAndClearFilters(page);
 
-  expect(edges).toHaveLength(4);
+  expect(places.map(list => list.length)).toEqual([1, 1, 1, 1]);
   await expect(page.getByRole('button', { name: 'Status', exact: true })).toBeFocused();
 });
 
@@ -362,8 +360,8 @@ test.describe('on a phone', () => {
     await page.goto('/runs');
     await expect(page.getByRole('row')).toHaveCount(3);
 
-    const edges = await pickAndClearFilters(page);
+    const places = await pickAndClearFilters(page);
 
-    expect(edges).toHaveLength(4);
+    expect(places.map(list => list.length)).toEqual([1, 1, 1, 1]);
   });
 });
