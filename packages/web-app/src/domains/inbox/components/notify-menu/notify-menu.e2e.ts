@@ -65,3 +65,20 @@ test('notifies of the failures and findings of a routine and opens the run on a 
   await page.goto('/routines/watch-incidents');
   await expect(notify).toBeVisible();
 });
+
+test('keeps the notify button as wide for every level, so the buttons beside it stay still', async ({
+  page,
+  kombinat,
+}) => {
+  kombinat.addRoutine({ name: 'watch-incidents' });
+  await page.goto('/routines/watch-incidents');
+  const off = page.getByRole('button', { name: 'Notify: Off for watch-incidents' });
+  const idle = await off.boundingBox();
+
+  await off.click();
+  await page.getByRole('menuitemradio', { name: 'Failures only' }).click();
+
+  const failures = page.getByRole('button', { name: 'Notify: Failures only for watch-incidents' });
+  await expect(failures).toBeVisible();
+  expect(await failures.boundingBox()).toEqual(idle);
+});

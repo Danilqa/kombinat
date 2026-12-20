@@ -1,8 +1,8 @@
 import { Bell, BellOff } from 'lucide-react';
 import { isMatching, match } from 'ts-pattern';
 
-import { Button, DropdownMenu, Tooltip, Icon } from 'design-system';
-import { Text } from 'design-system/primitives';
+import { Button, ButtonLabels, DropdownMenu, Tooltip, Icon } from 'design-system';
+import { HStack, Text } from 'design-system/primitives';
 import { DEFAULT_NOTIFY_LEVEL, NOTIFY_LEVELS } from 'domains/inbox/constants';
 import { getNotifyLevelLabel, getNotifyLevelShortLabel } from 'domains/inbox/notifications';
 import type { RoutineName } from 'domains/routine/ids';
@@ -60,10 +60,19 @@ export function NotifyMenu({ routine }: NotifyMenuProps) {
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
           <Tooltip.Trigger asChild>
-            {/* Phones have room for the icon only. */}
+            {/* Phones have room for the icon only. Every level shares the width of the longest. */}
             <Button variant="tertiary" size="small" isActive={isOn} isIconOnPhone tapArea="around">
-              {isShown ? <Icon icon={Bell} size="sm" /> : <Icon icon={BellOff} size="sm" />}
-              <Text className="max-sm:sr-only">Notify: {getNotifyLevelShortLabel(level)}</Text>
+              <ButtonLabels
+                labels={NOTIFY_LEVELS.map(option => (
+                  <HStack as="span" align="center" justify={isOn ? 'center' : 'end'} gap="1.5">
+                    {isShown ? <Icon icon={Bell} size="sm" /> : <Icon icon={BellOff} size="sm" />}
+                    <Text className="max-sm:sr-only">
+                      Notify: {getNotifyLevelShortLabel(option)}
+                    </Text>
+                  </HStack>
+                ))}
+                shown={NOTIFY_LEVELS.indexOf(level)}
+              />
               <Text className="sr-only"> for {routine}</Text>
             </Button>
           </Tooltip.Trigger>
