@@ -16,8 +16,10 @@ export function Submit({ isPending, error, className }: SubmitProps) {
         phoneSize="field"
         className="w-full"
         aria-disabled={isPending || undefined}
+        isPending={isPending}
+        pendingLabel="Adding routine…"
       >
-        <Icon icon={Plus} size="sm" isPending={isPending} />
+        <Icon icon={Plus} size="sm" />
         Add routine
       </Button>
       {error !== null && (

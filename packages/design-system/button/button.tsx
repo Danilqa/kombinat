@@ -101,31 +101,6 @@ interface ButtonProps extends React.ComponentProps<'button'>, VariantProps<typeo
   asChild?: boolean;
   isPending?: boolean;
   pendingLabel?: React.ReactNode;
-  isSpinnerOnly?: boolean;
-}
-
-interface ButtonLabelsProps {
-  labels: React.ReactNode[];
-  shown: number;
-  className?: string;
-}
-
-// The labels a control can show, such as the picks of a filter or a pending state, share one cell
-// and only the shown one is seen, so the control keeps the width of the widest and its neighbours
-// stay still.
-function ButtonLabels({ labels, shown, className }: ButtonLabelsProps) {
-  return (
-    <span className="grid min-w-0 gap-[inherit]">
-      {labels.map((label, index) => (
-        <span
-          key={index}
-          className={cn('col-start-1 row-start-1', index !== shown && 'invisible', className)}
-        >
-          {label}
-        </span>
-      ))}
-    </span>
-  );
 }
 
 function Button({
@@ -142,7 +117,6 @@ function Button({
   asChild = false,
   isPending,
   pendingLabel,
-  isSpinnerOnly = false,
   children,
   ...props
 }: ButtonProps) {
@@ -173,21 +147,23 @@ function Button({
       {isPending === undefined ? (
         children
       ) : (
-        <ButtonLabels
-          labels={[
-            children,
-            <>
-              <Icon icon={Loader} size="sm" spin={isPending ? 'regular' : 'none'} />
-              {isSpinnerOnly ? (
-                <span className="sr-only">{pendingLabel ?? children}</span>
-              ) : (
-                (pendingLabel ?? children)
-              )}
-            </>,
-          ]}
-          shown={isPending ? 1 : 0}
-          className="inline-flex items-center justify-center gap-[inherit]"
-        />
+        // The label keeps its place while a spinner stands over it, so the button keeps its width.
+        <span className="grid place-items-center gap-[inherit]">
+          <span
+            className={cn(
+              'col-start-1 row-start-1 inline-flex items-center gap-[inherit]',
+              isPending && 'invisible',
+            )}
+          >
+            {children}
+          </span>
+          {isPending && (
+            <span className="col-start-1 row-start-1 inline-flex">
+              <Icon icon={Loader} size="sm" spin="regular" />
+              <span className="sr-only">{pendingLabel ?? children}</span>
+            </span>
+          )}
+        </span>
       )}
     </Comp>
   );
@@ -199,4 +175,4 @@ function ButtonGroup({ className, ...props }: ButtonGroupProps) {
   return <div data-slot="button-group" className={cn('flex', className)} {...props} />;
 }
 
-export { Button, ButtonGroup, ButtonLabels };
+export { Button, ButtonGroup };

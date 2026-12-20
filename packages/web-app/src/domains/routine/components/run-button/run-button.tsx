@@ -12,17 +12,17 @@ export function RunButton({ label, isRunning, isPending, children, ...props }: R
   return (
     <Button
       size="small"
-      isPending={isRunning}
+      isPending={isPending}
       pendingLabel={
         <>
-          Running
+          Starting…
           {children}
         </>
       }
       {...props}
     >
-      <Icon icon={Play} size="sm" isFilled nudge="right" isPending={isPending} />
-      {label}
+      <Icon icon={Play} size="sm" isFilled nudge="right" isPending={isRunning} />
+      {isRunning ? 'Running' : label}
       {children}
     </Button>
   );
