@@ -21,7 +21,7 @@ function PopoverAnchor({ ...props }: PopoverAnchorProps) {
 }
 
 const popoverContentVariants = tv({
-  base: 'z-overlay w-max max-w-80 origin-(--radix-popover-content-transform-origin) rounded-lg border border-line bg-raised px-3 py-2.5 text-body-sm text-fg shadow-popover ease-out-quint data-[state=closed]:animate-out data-[state=closed]:duration-xs data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:duration-md data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+  base: 'z-overlay w-max max-w-80 origin-(--radix-popover-content-transform-origin) rounded-lg border border-line bg-raised px-3 py-2.5 text-body-sm text-fg shadow-popover ease-out-quint data-[state=closed]:animate-out data-[state=closed]:animation-duration-xs data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:animation-duration-md data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
   variants: {
     isFlush: {
       true: 'p-0',

@@ -537,7 +537,7 @@
 }
 
 @utility max-w-screen-inset {
-  max-width: calc(100vw - 2rem);
+  max-width: calc(100vw - --spacing(8));
 }
 
 @utility max-h-floating {

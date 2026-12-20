@@ -25,8 +25,42 @@ function focusTrigger(content: EventTarget | null, isFocusVisible: boolean) {
   trigger?.focus({ preventScroll: true, focusVisible: isFocusVisible });
 }
 
-interface DropdownMenuContentProps extends React.ComponentProps<
-  typeof DropdownMenuPrimitive.Content
+// A closing menu fades where it stands, though its trigger moves, as a picked filter widens it.
+function pinOnClose(content: HTMLDivElement | null) {
+  const wrapper = content?.parentElement;
+  if (!content || !wrapper) return;
+  let pinnedStyle: string | null = null;
+  const observer = new MutationObserver(() => {
+    if (content.dataset['state'] !== 'closed') {
+      pinnedStyle = null;
+      return;
+    }
+    pinnedStyle ??= wrapper.style.cssText;
+    if (wrapper.style.cssText !== pinnedStyle) wrapper.style.cssText = pinnedStyle;
+  });
+  observer.observe(content, { attributes: true, attributeFilter: ['data-state'] });
+  observer.observe(wrapper, { attributes: true, attributeFilter: ['style'] });
+  return () => observer.disconnect();
+}
+
+// A click outside only closes the menu. A tap sends its click once the menu is gone, to whatever
+// is under the finger, so that click is dropped.
+function swallowNextClick() {
+  const swallow = (event: MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const stop = () => {
+    window.removeEventListener('click', swallow, true);
+    window.removeEventListener('pointerdown', stop, true);
+  };
+  window.addEventListener('click', swallow, { capture: true, once: true });
+  setTimeout(() => window.addEventListener('pointerdown', stop, { capture: true, once: true }));
+}
+
+interface DropdownMenuContentProps extends Omit<
+  React.ComponentProps<typeof DropdownMenuPrimitive.Content>,
+  'ref'
 > {}
 
 function DropdownMenuContent({
@@ -43,6 +77,7 @@ function DropdownMenuContent({
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
+        ref={pinOnClose}
         data-slot="dropdown-menu-content"
         align={align}
         sideOffset={sideOffset}
@@ -57,6 +92,7 @@ function DropdownMenuContent({
         onPointerDownOutside={event => {
           isClosedByPointerRef.current = true;
           onPointerDownOutside?.(event);
+          if (event.detail.originalEvent.pointerType !== 'mouse') swallowNextClick();
         }}
         onCloseAutoFocus={event => {
           onCloseAutoFocus?.(event);
@@ -65,7 +101,7 @@ function DropdownMenuContent({
           focusTrigger(event.currentTarget, !isClosedByPointerRef.current);
         }}
         className={cn(
-          'z-overlay min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) rounded-xl bg-overlay p-1.5 text-body text-fg shadow-popover ease-out-quint data-[state=closed]:animate-out data-[state=closed]:duration-xs data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:duration-md data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+          'z-overlay min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) rounded-xl bg-overlay p-1.5 text-body text-fg shadow-popover ease-out-quint data-[state=closed]:animate-out data-[state=closed]:animation-duration-xs data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:animation-duration-md data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           className,
         )}
         {...props}
@@ -132,7 +168,7 @@ function DropdownMenuCheckboxItem({
           <Icon
             icon={Check}
             size="sm"
-            className="animate-in duration-md ease-out-quint zoom-in-50 fade-in"
+            className="animate-in ease-out-quint animation-duration-md zoom-in-50 fade-in"
           />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
@@ -180,7 +216,7 @@ function DropdownMenuRadioItem({ className, children, ...props }: DropdownMenuRa
           <Icon
             icon={Check}
             size="sm"
-            className="animate-in duration-md ease-out-quint zoom-in-50 fade-in"
+            className="animate-in ease-out-quint animation-duration-md zoom-in-50 fade-in"
           />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>

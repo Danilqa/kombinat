@@ -94,6 +94,8 @@ A phone tap target smaller than 44px takes `tapArea` on a Button and the `tap-ar
 
 Tabs whose panels differ in height change their tab through `useKeptTabsPosition`, whose ref goes on `Tabs.Root`. A shorter panel then leaves the tab list where it was, under the pointer.
 
+A `DropdownMenu` and a `Popover` grow from their trigger. Their open and close take `animation-duration-*`, never `duration-*`, which would make every property glide, the transform origin among them. A closing menu fades where it stands, even when its trigger changes size, as a picked filter does, and a tap outside closes it without reaching what is under it, as a click does.
+
 `Command.Empty` and `Command.Loading` go next to `Command.List`, not inside it. The list hides while it has no items, and is never an empty listbox.
 
 ## What a `className` may do
