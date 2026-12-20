@@ -1,4 +1,4 @@
-import { expect, test } from 'e2e/web-app';
+import { expect, recordMoves, stopRecording, test } from 'e2e/web-app';
 
 test('comes back to the same place in the transcript after a look at the information', async ({
   page,
@@ -50,4 +50,46 @@ test('comes back to the same place in the transcript after a look at the informa
   expect(await transcriptScroll).toBe(scrollY);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollY);
   await expect(step).toBeInViewport();
+});
+
+test('keeps the tabs still over a short information panel without a blank above the footer', async ({
+  page,
+  kombinat,
+  claude,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 980 });
+  kombinat.addRoutine({ name: 'fix-e2e-tests' });
+  const run = kombinat.addRun({
+    routine: 'fix-e2e-tests',
+    events: [
+      ...Array.from({ length: 80 }, (_, step) => claude.text(`Step ${step + 1} of the fix`)),
+      claude.result(),
+    ],
+  });
+  const information = page.getByRole('tabpanel', { name: 'Information' });
+  const readGap = () =>
+    information.evaluate(panel => {
+      const footer = document.querySelector('footer');
+      const content = panel.lastElementChild ?? panel;
+      return (footer?.getBoundingClientRect().top ?? 0) - content.getBoundingClientRect().bottom;
+    });
+  const pressTab = async (name: string | RegExp) => {
+    const box = await page.getByRole('tab', { name }).boundingBox();
+    await page.mouse.click((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + 4);
+  };
+  await page.goto(`/runs/fix-e2e-tests/${run.id}`);
+  await expect(information).toBeVisible();
+  const gap = await readGap();
+  await pressTab(/Transcript & chat/);
+  await page.mouse.move(640, 600);
+  await page.mouse.wheel(0, 1500);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+  const moves = recordMoves(page.getByRole('tablist'), { isUntilStopped: true });
+
+  await pressTab('Information');
+
+  await expect(information).toBeVisible();
+  await stopRecording(page);
+  expect(await moves).toEqual([[expect.any(String)]]);
+  expect(await readGap()).toBe(gap);
 });

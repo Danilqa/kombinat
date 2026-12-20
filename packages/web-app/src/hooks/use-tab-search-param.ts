@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 
 interface TabPlace {
@@ -28,11 +28,35 @@ function readPlace(): TabPlace {
   };
 }
 
+let releaseRoom = () => {};
+
+// Room after the footer, so the page can stay where it is over a panel too short to reach the
+// bottom of the screen, and the footer still follows the panel. It shrinks as the page scrolls
+// back up, and goes once the page is tall enough without it.
+function holdRoom(height: number) {
+  const page = document.documentElement;
+  let heldHeight = height;
+  const shrink = () => {
+    if (page.scrollHeight > heldHeight) {
+      releaseRoom();
+      return;
+    }
+    heldHeight = Math.min(heldHeight, Math.ceil(window.scrollY + window.innerHeight));
+    page.style.minHeight = `${heldHeight}px`;
+  };
+  page.style.minHeight = `${heldHeight}px`;
+  window.addEventListener('scroll', shrink, { passive: true });
+  releaseRoom = () => {
+    window.removeEventListener('scroll', shrink);
+    page.style.minHeight = '';
+  };
+}
+
 // The tabs or filters stay where they are on screen. Once the page is scrolled past the start of
 // the panels, they stay stuck under the headers, and the new panel opens at its start or where it
-// was left. The panels keep the least height that lets the page stay there.
+// was left.
 function placePanels(panels: HTMLElement, scrollBefore: number, place: TabPlace | undefined) {
-  panels.style.minHeight = '';
+  releaseRoom();
   const page = document.documentElement;
   const panelsTop = window.scrollY + panels.getBoundingClientRect().top;
   const start = Math.max(0, panelsTop - getHeadersHeight());
@@ -40,13 +64,7 @@ function placePanels(panels: HTMLElement, scrollBefore: number, place: TabPlace 
   const isPastStart = scrollBefore >= start - 1;
   const placeTop = place === undefined ? start : place.isAtBottom ? end : place.top;
   const top = isPastStart ? Math.max(start, placeTop) : scrollBefore;
-  const fullHeight = Math.ceil(top + window.innerHeight - panelsTop);
-  if (top > 0 && fullHeight > 0) {
-    panels.style.minHeight = `${fullHeight}px`;
-    // What stays below the panels, such as the footer, needs no room of its own.
-    const below = page.scrollHeight - top - window.innerHeight;
-    if (below > 0) panels.style.minHeight = `${Math.max(0, fullHeight - below)}px`;
-  }
+  if (top > end) holdRoom(Math.ceil(top + window.innerHeight));
   if (window.scrollY !== top) window.scrollTo({ top, behavior: 'instant' });
 }
 
@@ -75,6 +93,8 @@ export function useTabSearchParam<Tab extends string>(
     const panels = panelsRef?.current;
     if (panels) placePanels(panels, before, places.current.get(tab));
   }, [tab, panelsRef]);
+
+  useEffect(() => () => releaseRoom(), []);
 
   function setTab(next: string) {
     scrollBefore.current = window.scrollY;
