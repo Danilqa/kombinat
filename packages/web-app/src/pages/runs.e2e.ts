@@ -142,9 +142,12 @@ test('loads only the first runs of a filter picked far down the list', async ({
   const olderRunsLoaded = page.waitForResponse(response => response.url().includes('cursor='));
   await page.mouse.wheel(0, 1700);
   await olderRunsLoaded;
+  // Only the picked routine's: a live update can refetch the pages of all routines meanwhile.
   const olderRuns: string[] = [];
   page.on('request', request => {
-    if (request.url().includes('cursor=')) olderRuns.push(request.url());
+    const { searchParams } = new URL(request.url());
+    if (searchParams.has('cursor') && searchParams.get('routine') === 'fix-e2e-tests')
+      olderRuns.push(request.url());
   });
   const trigger = await page.getByRole('button', { name: 'Routine', exact: true }).boundingBox();
   await page.mouse.click((trigger?.x ?? 0) + 8, (trigger?.y ?? 0) + 8);
