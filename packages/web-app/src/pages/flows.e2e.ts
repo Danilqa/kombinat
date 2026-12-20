@@ -1,5 +1,5 @@
 import { runsPageSchema } from 'domains/run/schemas';
-import { expect, test } from 'e2e/web-app';
+import { expect, recordMoves, test } from 'e2e/web-app';
 import type { Kombinat, Page } from 'e2e/web-app';
 
 const RESULT = '## Export the calendar as iCal\n\nThree teams asked for a feed of their routines.';
@@ -426,6 +426,30 @@ test('a flow run still offers its decision when the runs of one of its steps do 
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('folds the older flow runs open, so the footer below glides', async ({
+    page,
+    kombinat,
+    time,
+  }) => {
+    addProductFlow(kombinat);
+    for (let index = 0; index < 12; index += 1) {
+      kombinat.addRun({ routine: 'product-discovery', startedAt: time.minutesAgo(30 + index) });
+    }
+    await page.goto('/flows/product-discovery');
+    const showMore = page.getByRole('button', { name: 'Show 4 more' });
+    await showMore.scrollIntoViewIfNeeded();
+    const moves = recordMoves(page.locator('footer'));
+
+    await showMore.tap();
+
+    const [footer] = await moves;
+    expect(footer?.length).toBeGreaterThan(2);
+    await expect(showMore).toBeHidden();
+    await expect(page.getByRole('list', { name: 'Flow runs' }).getByRole('listitem')).toHaveCount(
+      12,
+    );
+  });
 
   test('keeps the decisions of an approval on one row, at rest and while one is on its way', async ({
     page,
