@@ -31,13 +31,23 @@ function useStickyHeaderCopy(
     const table = scroller?.querySelector('table');
     const copy = copyScroller?.querySelector('table');
     if (!container || !sticky || !copyScroller || !scroller || !table || !copy) return;
-    const heads = [...table.querySelectorAll<HTMLTableCellElement>('thead th')];
-    const copyHeads = [...copy.querySelectorAll<HTMLTableCellElement>('thead th')];
+    const observedHeads = new WeakSet<HTMLTableCellElement>();
+    // Reads every size before it writes one, so a resize forces no reflow.
     const syncSize = () => {
-      container.style.setProperty('--table-header-height', `${table.tHead?.offsetHeight ?? 0}px`);
-      copy.style.width = `${table.offsetWidth}px`;
+      const heads = [...table.querySelectorAll<HTMLTableCellElement>('thead th')];
+      const copyHeads = copy.querySelectorAll<HTMLTableCellElement>('thead th');
+      const headerHeight = table.tHead?.offsetHeight ?? 0;
+      const tableWidth = table.getBoundingClientRect().width;
+      const widths = heads.map(head => head.getBoundingClientRect().width);
+      for (const head of heads) {
+        if (observedHeads.has(head)) continue;
+        observedHeads.add(head);
+        observer.observe(head);
+      }
+      container.style.setProperty('--table-header-height', `${headerHeight}px`);
+      copy.style.width = `${tableWidth}px`;
       copyHeads.forEach((head, index) => {
-        head.style.width = `${heads[index]?.getBoundingClientRect().width ?? 0}px`;
+        head.style.width = `${widths[index] ?? 0}px`;
       });
     };
     const syncScroll = () => {
@@ -48,21 +58,22 @@ function useStickyHeaderCopy(
         sticky.getBoundingClientRect().top - container.getBoundingClientRect().top > 0;
       sticky.toggleAttribute('data-stuck', isStuck);
     };
+    const observer = new ResizeObserver(syncSize);
+    observer.observe(table);
     syncSize();
     syncScroll();
     syncStuck();
-    const observer = new ResizeObserver(syncSize);
-    for (const element of [table, ...heads]) observer.observe(element);
     scroller.addEventListener('scroll', syncScroll, { passive: true });
-    window.addEventListener('scroll', syncStuck, { passive: true });
+    // Before the listeners that write, such as the virtual table's, so the read finds layout done.
+    window.addEventListener('scroll', syncStuck, { passive: true, capture: true });
     window.addEventListener('resize', syncStuck, { passive: true });
     return () => {
       observer.disconnect();
       scroller.removeEventListener('scroll', syncScroll);
-      window.removeEventListener('scroll', syncStuck);
+      window.removeEventListener('scroll', syncStuck, { capture: true });
       window.removeEventListener('resize', syncStuck);
     };
-  });
+  }, [containerRef, stickyRef, copyScrollerRef, scrollerRef]);
 }
 
 interface TableFrameProps {
@@ -392,7 +403,7 @@ function TableHead({
 
 const tableCellVariants = tv({
   // The outline is a ::before that keeps its corners and only fades, so it leaves as round as it came.
-  base: 'relative h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[border-color] duration-sm before:pointer-events-none before:absolute before:inset-0 before:opacity-0 before:shadow-row before:transition-opacity before:duration-sm group-hover/row:border-b-transparent group-hover/row:before:opacity-100 group-has-aria-expanded/row:border-b-transparent group-has-aria-expanded/row:before:opacity-100 first:pl-4 first:before:rounded-l-lg first:before:shadow-row-start last:pr-4 last:before:rounded-r-lg last:before:shadow-row-end sm:first:pl-6 sm:last:pr-6',
+  base: 'relative h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[border-color] duration-sm group-hover/row:border-b-transparent group-has-aria-expanded/row:border-b-transparent before:pointer-events-none before:absolute before:inset-0 before:opacity-0 before:shadow-row before:transition-opacity before:duration-sm group-hover/row:before:opacity-100 group-has-aria-expanded/row:before:opacity-100 first:pl-4 first:before:rounded-l-lg first:before:shadow-row-start last:pr-4 last:before:rounded-r-lg last:before:shadow-row-end sm:first:pl-6 sm:last:pr-6',
   variants: {
     align: {
       start: '',
