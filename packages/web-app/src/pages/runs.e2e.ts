@@ -49,7 +49,7 @@ test('shows the runs of one routine, picked from the routine filter', async ({
   await page.getByRole('menuitemradio', { name: 'triage-sentry' }).click();
 
   await expect(page).toHaveURL(/\?routine=triage-sentry$/);
-  await expect(page.getByRole('columnheader', { name: 'Routine' })).toHaveCount(0);
+  await expect(page.getByRole('columnheader', { name: 'Routine' })).toBeVisible();
   await expect(page.getByRole('row', { name: triage.id })).toBeVisible();
   await expect(page.getByRole('row')).toHaveCount(2);
   await page.getByRole('button', { name: 'Routine: triage-sentry' }).click();
@@ -76,6 +76,11 @@ test('keeps the page still when a filter changes the runs below', async ({
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
   const title = page.getByRole('heading', { level: 1 });
   const titleBox = await title.boundingBox();
+  const columnLefts = () =>
+    page
+      .getByRole('columnheader')
+      .evaluateAll(heads => heads.map(head => head.getBoundingClientRect().left));
+  const lefts = await columnLefts();
   const trigger = await page.getByRole('button', { name: 'Routine', exact: true }).boundingBox();
   await page.mouse.click((trigger?.x ?? 0) + 8, (trigger?.y ?? 0) + 8);
 
@@ -85,12 +90,14 @@ test('keeps the page still when a filter changes the runs below', async ({
   expect(await title.boundingBox()).toEqual(titleBox);
   const scrollY = await page.evaluate(() => window.scrollY);
   expect(scrollY).toBeGreaterThan(0);
+  expect(await columnLefts()).toEqual(lefts);
   const clear = await page.getByRole('button', { name: 'Clear the routine filter' }).boundingBox();
   await page.mouse.click((clear?.x ?? 0) + 8, (clear?.y ?? 0) + 8);
   await expect(page.getByRole('button', { name: 'Routine', exact: true })).toBeVisible();
   await expect(page.getByRole('row', { name: fix.id })).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
   expect(await title.boundingBox()).toEqual(titleBox);
+  expect(await columnLefts()).toEqual(lefts);
 });
 
 test('shows the runs with one status, picked from the status filter', async ({

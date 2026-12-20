@@ -115,7 +115,7 @@ function RunsContent() {
           routine={routine === ALL_ROUTINES ? null : routineNameSchema.parse(routine)}
           latestRun={null}
           status={runStatus.success ? runStatus.data : null}
-          hasRoutineColumn={routine === ALL_ROUTINES}
+          hasRoutineColumn
           hasCount
           isFiltered={routine !== ALL_ROUTINES || runStatus.success}
         />
