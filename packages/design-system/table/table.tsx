@@ -295,13 +295,21 @@ function VirtualTable<Item>({
     setList({ data, listKey, firstItemIndex: list.firstItemIndex - added });
   }
   // A new list reports its end at the scroll of the old one, before the page moves to its start,
-  // so an end counts only when the table's bottom is still in reach a frame later.
+  // so an end counts only when the table's bottom is still in reach a frame later. More rows would
+  // push keyboard focus below the table, such as on a footer link, out of view, so they wait.
   const handleRangeChange = ({ endIndex }: ListRange) => {
     if (endIndex < list.firstItemIndex + data.length - 1) return;
     requestAnimationFrame(() => {
-      const bottom = containerRef.current?.getBoundingClientRect().bottom ?? Infinity;
+      const container = containerRef.current;
+      const focused = document.activeElement;
+      if (!container) return;
+      const isFocusBelow =
+        focused !== null &&
+        focused.matches(':focus-visible') &&
+        !container.contains(focused) &&
+        (container.compareDocumentPosition(focused) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
       const reach = window.innerHeight + VIRTUAL_TABLE_OVERSCAN_PX + VIRTUAL_TABLE_ROW_HEIGHT_PX;
-      if (bottom <= reach) onEndReached();
+      if (container.getBoundingClientRect().bottom <= reach && !isFocusBelow) onEndReached();
     });
   };
   // Rows mount and unmount while scrolling, so widths come from the header.

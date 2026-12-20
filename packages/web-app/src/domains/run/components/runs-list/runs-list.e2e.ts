@@ -151,3 +151,30 @@ test('fades the grey text of a row with its outline', async ({ page, kombinat, t
   expect(timings.texts.length).toBeGreaterThan(1);
   expect(new Set(timings.texts)).toEqual(new Set([timings.outline]));
 });
+
+test('keeps a focused footer link in view instead of loading older runs above it', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'inbox-triage', schedule: '*/5 * * * *' });
+  for (let index = 1; index <= 60; index++) {
+    kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo(index * 5) });
+  }
+  const olderRuns: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('cursor=')) olderRuns.push(request.url());
+  });
+  await page.goto('/routines/inbox-triage');
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '61');
+  const link = page.getByRole('contentinfo').getByRole('link').last();
+
+  await link.focus();
+
+  await expect(link).toBeInViewport();
+  await page.evaluate(
+    () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+  await expect(link).toBeInViewport();
+  expect(olderRuns).toEqual([]);
+});
