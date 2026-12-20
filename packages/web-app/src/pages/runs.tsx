@@ -40,7 +40,12 @@ function RunsHeader({ filter }: RunsHeaderProps) {
     <PageHeader.Root
       title="Runs"
       aside={
-        <HStack align="center" gap="2" className="min-w-0 max-sm:contents">
+        <HStack
+          align="center"
+          justify="end"
+          gap="2"
+          className="min-w-0 grow basis-0 max-sm:contents"
+        >
           {filter && (
             <Box className="min-w-0 max-sm:order-last max-sm:w-full">
               <HStack
