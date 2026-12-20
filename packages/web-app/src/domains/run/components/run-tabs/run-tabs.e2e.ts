@@ -17,14 +17,30 @@ test('comes back to the same place in the transcript after a look at the informa
     const box = await tab.boundingBox();
     await page.mouse.click((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + 4);
   };
+  // The scroll on the first frame that shows a tab, so a tab that lands and then jumps fails.
+  const scrollWhenShown = (name: string) =>
+    page.evaluate(
+      shownName =>
+        new Promise<number>(resolve => {
+          const check = () => {
+            const active = document.querySelector('[role=tab][data-state=active]');
+            if (active?.textContent.startsWith(shownName)) resolve(window.scrollY);
+            else requestAnimationFrame(check);
+          };
+          requestAnimationFrame(check);
+        }),
+      name,
+    );
   await page.goto(`/runs/fix-e2e-tests/${run.id}?tab=transcript`);
   const step = page.getByText('Step 40 of the fix', { exact: true });
   await step.scrollIntoViewIfNeeded();
   const scrollY = await page.evaluate(() => window.scrollY);
   expect(scrollY).toBeGreaterThan(500);
 
+  const informationScroll = scrollWhenShown('Information');
   await clickWhereItIs(page.getByRole('tab', { name: 'Information' }));
   await expect(page.getByRole('tabpanel', { name: 'Information' })).toBeVisible();
+  expect(await informationScroll).toBe(await page.evaluate(() => window.scrollY));
   const tabs = await page.getByRole('tablist').boundingBox();
   const panel = await page.getByRole('tabpanel', { name: 'Information' }).boundingBox();
   expect(panel?.y ?? 0).toBeGreaterThanOrEqual((tabs?.y ?? 0) + (tabs?.height ?? 0));
