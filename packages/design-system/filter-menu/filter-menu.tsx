@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { checkMatchesSearch } from 'utils/search';
-import { Button } from '../button';
+import { Button, ButtonLabels } from '../button';
 import { DropdownMenu } from '../dropdown-menu';
 import { Icon } from '../icon';
 import { cn } from '../utils';
@@ -52,8 +52,6 @@ export function FilterMenu({
     checkMatchesSearch(search, [option.label, option.value]),
   );
   const shownLabel = isSelected ? `${label}: ${selectedLabel}` : label;
-  // Every label the pill can show takes the same cell, so the pill keeps the width of the longest.
-  const sizes = [shownLabel, ...options.map(option => `${label}: ${option.label}`)];
   return (
     <div data-slot="filter-menu" className="relative flex max-w-56 shrink-0 max-sm:max-w-42">
       <DropdownMenu.Root
@@ -71,27 +69,21 @@ export function FilterMenu({
             title={isSelected ? shownLabel : undefined}
             className="min-w-0 shrink pr-2.5 pl-4 max-sm:pr-2.5 max-sm:pl-4"
           >
-            <span className="grid min-w-0 grow text-left">
-              {sizes.map((size, index) => (
-                <span
-                  key={index}
-                  aria-hidden
-                  className="invisible col-start-1 row-start-1 truncate text-box-cap"
-                >
-                  {size}
-                </span>
-              ))}
-              <span className="col-start-1 row-start-1 truncate text-box-cap">
-                {isSelected ? (
+            <ButtonLabels
+              labels={[
+                isSelected ? (
                   <>
                     <span className="text-fg-muted">{label}: </span>
                     {selectedLabel}
                   </>
                 ) : (
                   label
-                )}
-              </span>
-            </span>
+                ),
+                ...options.map(option => `${label}: ${option.label}`),
+              ]}
+              shown={0}
+              className="truncate text-left text-box-cap"
+            />
             <Icon
               size="sm"
               icon={ChevronDown}

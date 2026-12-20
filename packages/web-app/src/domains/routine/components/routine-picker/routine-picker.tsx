@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, ChevronDown, Workflow } from 'lucide-react';
-import { Button, Command, Icon, Popover, cn } from 'design-system';
+import { Button, ButtonLabels, Command, Icon, Popover, cn } from 'design-system';
 import { Text } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { RoutineSummary } from 'domains/routine/types';
@@ -48,20 +48,15 @@ export function RoutinePicker({
           className="max-w-full min-w-0 shrink-0"
         >
           <Icon size="sm" icon={Workflow} tone="muted" />
-          {/* Every name takes the same cell, so a pick keeps the width and the path beside it. */}
-          <Text className="grid min-w-0">
-            {[PLACEHOLDER, ...routines.map(({ name }) => name)].map(label => (
-              <Text key={label} aria-hidden className="invisible col-start-1 row-start-1 truncate">
-                {label}
-              </Text>
-            ))}
-            <Text
-              tone={value === null ? 'secondary' : undefined}
-              className="col-start-1 row-start-1 truncate"
-            >
-              {value ?? PLACEHOLDER}
-            </Text>
-          </Text>
+          <ButtonLabels
+            labels={[
+              <Text tone={value === null ? 'secondary' : undefined}>{value ?? PLACEHOLDER}</Text>,
+              PLACEHOLDER,
+              ...routines.map(({ name }) => name),
+            ]}
+            shown={0}
+            className="truncate"
+          />
           <Icon
             size="sm"
             icon={ChevronDown}
