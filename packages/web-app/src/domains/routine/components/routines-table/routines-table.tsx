@@ -105,7 +105,7 @@ export function RoutinesTable({ routines, isShowingTokens }: RoutinesTableProps)
             <Table.Cell className="min-w-48">
               <AgentCell routine={routine} hasSeveralAccounts={hasSeveralAccounts} />
             </Table.Cell>
-            <Table.Cell className="min-w-48">
+            <Table.Cell className="min-w-50">
               <LastRunCell routine={routine} />
             </Table.Cell>
             <Table.Cell>
