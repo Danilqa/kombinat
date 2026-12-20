@@ -1,4 +1,4 @@
-import { expect, test } from 'e2e/web-app';
+import { expect, readRowEdgePixels, test } from 'e2e/web-app';
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -177,4 +177,32 @@ test('keeps a focused footer link in view instead of loading older runs above it
   );
   await expect(link).toBeInViewport();
   expect(olderRuns).toEqual([]);
+});
+
+test('paints the outline of a hovered run across the whole row', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'inbox-triage' });
+  kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo(10) });
+  const run = kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo(20) });
+  kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo(30) });
+  await page.setViewportSize({ width: 1512, height: 982 });
+  await page.goto('/runs');
+  const row = page.getByRole('row', { name: run.id });
+  await expect(row).toBeVisible();
+  const resting = await readRowEdgePixels(page, row);
+  const box = await row.boundingBox();
+  await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + 20);
+
+  const checkIsOutlined = async () => {
+    const hovered = await readRowEdgePixels(page, row);
+    return hovered.every((pixel, index) => {
+      const [left] = hovered;
+      const rest = resting[index];
+      return left !== undefined && rest !== undefined && pixel.equals(left) && !pixel.equals(rest);
+    });
+  };
+  await expect.poll(checkIsOutlined).toBe(true);
 });

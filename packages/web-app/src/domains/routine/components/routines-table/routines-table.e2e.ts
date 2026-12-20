@@ -1,4 +1,4 @@
-import { expect, test, type Page } from 'e2e/web-app';
+import { expect, readRowEdgePixels, test, type Page } from 'e2e/web-app';
 
 type Locator = ReturnType<Page['locator']>;
 
@@ -145,4 +145,27 @@ test('keeps every column where it was when runs queue up behind a running one', 
 
   await expect(page.getByRole('link', { name: '2 queued for triage-issue' })).toBeVisible();
   expect(await listColumns(page)).toEqual(columns);
+});
+
+test('paints the outline of a hovered routine across the whole row', async ({ page, kombinat }) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  kombinat.addRoutine({ name: 'say-hello' });
+  kombinat.addRoutine({ name: 'weekly-report' });
+  await page.setViewportSize({ width: 1512, height: 982 });
+  await page.goto('/');
+  const row = page.getByRole('row', { name: /^say-hello/ });
+  await expect(row).toBeVisible();
+  const resting = await readRowEdgePixels(page, row);
+  const box = await row.boundingBox();
+  await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + 20);
+
+  const checkIsOutlined = async () => {
+    const hovered = await readRowEdgePixels(page, row);
+    return hovered.every((pixel, index) => {
+      const [left] = hovered;
+      const rest = resting[index];
+      return left !== undefined && rest !== undefined && pixel.equals(left) && !pixel.equals(rest);
+    });
+  };
+  await expect.poll(checkIsOutlined).toBe(true);
 });

@@ -84,24 +84,6 @@ function useStickyHeaderCopy(
   }, [containerRef, stickyRef, copyScrollerRef, scrollerRef, onStuckChange]);
 }
 
-// The outline of a hovered row is drawn by its first cell, as wide as the table.
-function useTableWidth(
-  containerRef: React.RefObject<HTMLDivElement | null>,
-  scrollerRef: React.RefObject<HTMLDivElement | null>,
-) {
-  React.useLayoutEffect(() => {
-    const container = containerRef.current;
-    const table = scrollerRef.current?.querySelector('table');
-    if (!container || !table) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const width = entry?.borderBoxSize[0]?.inlineSize ?? 0;
-      container.style.setProperty('--table-width', `${width}px`);
-    });
-    observer.observe(table, { box: 'border-box' });
-    return () => observer.disconnect();
-  }, [containerRef, scrollerRef]);
-}
-
 interface TableFrameProps {
   header: React.ReactNode;
   tableClassName: string;
@@ -124,7 +106,6 @@ function TableFrame({
   const copyScrollerRef = React.useRef<HTMLDivElement>(null);
   const scrollerRef = React.useRef<HTMLDivElement>(null);
   useStickyHeaderCopy(containerRef, stickyRef, copyScrollerRef, scrollerRef, onStuckChange);
-  useTableWidth(containerRef, scrollerRef);
   return (
     <div ref={containerRef} data-slot="table-container" className="w-full">
       {header && (
@@ -427,8 +408,9 @@ type TableAlign = 'start' | 'end';
 
 const tableRowVariants = tv({
   // The row, not each cell, holds the rules of its hover and open menu, so a cell matches fewer.
-  // Relative, so Chrome's scroll anchoring holds on to a row: with no positioned box in the rows it
-  // takes the whole table, and a list that changes under it pulls back the scroll a filter set.
+  // Relative, so the outline of its first cell spans the row, past a cell that clips its overflow,
+  // and Chrome's scroll anchoring holds on to a row: with no positioned box in the rows it takes
+  // the whole table, and a list that changes under it pulls back the scroll a filter set.
   base: 'group group/row relative data-[state=selected]:bg-overlay hover:[&>td]:border-b-transparent has-aria-expanded:[&>td]:border-b-transparent above-hovered-row:[&>td]:border-b-transparent hover:[&>td:first-child]:before:opacity-100 has-aria-expanded:[&>td:first-child]:before:opacity-100',
   variants: {
     isClickable: {
@@ -513,9 +495,9 @@ function TableHead({
 }
 
 const tableCellVariants = tv({
-  // The outline is a ::before of the row's first cell, as wide as the table, that keeps its corners
+  // The outline is a ::before of the row's first cell, placed on the row, that keeps its corners
   // and only fades, so it leaves as round as it came.
-  base: 'h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[border-color,color] duration-sm first:relative first:pl-4 first:before:pointer-events-none first:before:absolute first:before:inset-y-0 first:before:left-0 first:before:w-(--table-width) first:before:rounded-lg first:before:opacity-0 first:before:shadow-row first:before:transition-opacity first:before:duration-sm last:pr-4 sm:first:pl-6 sm:last:pr-6',
+  base: 'h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[border-color,color] duration-sm first:pl-4 first:before:pointer-events-none first:before:absolute first:before:inset-0 first:before:rounded-lg first:before:opacity-0 first:before:shadow-row first:before:transition-opacity first:before:duration-sm last:pr-4 sm:first:pl-6 sm:last:pr-6',
   variants: {
     align: {
       start: '',
