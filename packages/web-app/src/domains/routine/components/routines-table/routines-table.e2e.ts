@@ -101,6 +101,25 @@ test('keeps the round corners of a row outline while it fades in and out', async
   }
 });
 
+test('draws the outline of a row once, as wide as the row', async ({ page, kombinat }) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  await page.goto('/');
+  const row = page.locator('tbody tr', { hasText: 'triage-sentry' });
+  await expect(row).toBeVisible();
+
+  const outline = await row.evaluate(element => ({
+    rowWidth: element.getBoundingClientRect().width,
+    widths: [...element.querySelectorAll('td')].map(cell => {
+      const style = getComputedStyle(cell, '::before');
+      return style.content === 'none' ? null : Number.parseFloat(style.width);
+    }),
+  }));
+
+  const [first, ...rest] = outline.widths;
+  expect(first).toBeCloseTo(outline.rowWidth, 0);
+  expect(rest).toEqual(rest.map(() => null));
+});
+
 test('keeps every column where it was when runs queue up behind a running one', async ({
   page,
   kombinat,
