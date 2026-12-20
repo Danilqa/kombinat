@@ -92,6 +92,8 @@ Each takes `as` to change its element, such as `<Text as="h2">` or `<HStack as="
 
 A phone tap target smaller than 44px takes `tapArea` on a Button and the `tap-area` class anywhere else. A row that scrolls sideways, such as the filters of a page header, takes `overflow-x-auto` with `scrollbar-hidden`. A label that must sit in the optical centre of a control, such as the text of a filter pill, takes `text-box-cap`, which trims its line box to the capitals and the baseline.
 
+Tabs whose panels differ in height change their tab through `useKeptTabsPosition`, whose ref goes on `Tabs.Root`. A shorter panel then leaves the tab list where it was, under the pointer.
+
 `Command.Empty` and `Command.Loading` go next to `Command.List`, not inside it. The list hides while it has no items, and is never an empty listbox.
 
 ## What a `className` may do

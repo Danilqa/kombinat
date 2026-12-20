@@ -2,6 +2,7 @@ export * from './use-copy-to-clipboard';
 export * from './use-debounced-value';
 export * from './use-height-property';
 export * from './use-is-phone';
+export * from './use-kept-tabs-position';
 export * from './use-live-value';
 export * from './use-now';
 export * from './use-scroll-spy';

@@ -87,6 +87,31 @@ test('shows the command a routine polls with and how often', async ({ page, komb
   await expect(page.getByRole('tab', { name: 'Webhooks 0' })).toBeVisible();
 });
 
+test('keeps the tabs under the pointer when a shorter tab opens, and the runs as they were', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'inbox-triage', prompt: 'Sort the inbox.' });
+  for (let index = 1; index < 40; index++) {
+    kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo(index * 5) });
+  }
+  await page.goto('/routines/inbox-triage');
+  await expect(page.getByRole('tab', { name: 'Runs 39' })).toBeVisible();
+  const tabs = page.getByRole('tablist');
+  await tabs.evaluate(list => window.scrollTo(0, list.getBoundingClientRect().top + scrollY - 200));
+  const top = async () => (await tabs.boundingBox())?.y;
+  const shown = await top();
+
+  await page.getByRole('tab', { name: 'Prompt' }).click();
+  await expect(page.getByText('Sort the inbox.')).toBeVisible();
+  expect(await top()).toBe(shown);
+  await page.getByRole('tab', { name: /^Queue/ }).click();
+  expect(await top()).toBe(shown);
+  await page.getByRole('tab', { name: /^Runs/ }).click();
+  expect(await top()).toBe(shown);
+});
+
 test('loads older runs page by page as you scroll a long history', async ({
   page,
   kombinat,

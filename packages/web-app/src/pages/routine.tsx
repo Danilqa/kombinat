@@ -1,7 +1,7 @@
 import { useRef, type ReactNode, type RefObject } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { isMatching, P } from 'ts-pattern';
-import { Card, ErrorState, Markdown, Tabs } from 'design-system';
+import { Card, ErrorState, Markdown, Tabs, useKeptTabsPosition } from 'design-system';
 import { Text, Box, HStack } from 'design-system/primitives';
 import { listNextRoutines } from 'domains/routine/chain';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
@@ -47,6 +47,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
     ...(memory === null ? [] : ['memory' as const]),
     ...(hasWebhookOrPoll ? ['webhooks' as const] : []),
   ]);
+  const [tabsRef, changeTab] = useKeptTabsPosition<HTMLDivElement>(setTab);
   return (
     <Box className="space-y-10">
       <Card.Root>
@@ -61,7 +62,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
       )}
       {routine.chain.length > 0 && <ChainSection routine={routine.name} chain={routine.chain} />}
       {routine.tokenUsage && <TokenUsageSection usage={routine.tokenUsage} />}
-      <Tabs.Root value={tab} onValueChange={setTab} className="gap-4">
+      <Tabs.Root ref={tabsRef} value={tab} onValueChange={changeTab} className="gap-4">
         {/* Five tabs with long counts are wider than a phone, so the last ones wrap. */}
         <Tabs.List className="flex-wrap">
           <Tabs.Trigger value="runs">
@@ -85,7 +86,8 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
             </Tabs.Trigger>
           )}
         </Tabs.List>
-        <Tabs.Content value="runs" className="space-y-10">
+        {/* Kept mounted, so the runs come back as they were, at the same height and scroll. */}
+        <Tabs.Content value="runs" isKeptMounted className="space-y-10">
           <OneTimeRunsSection
             routine={routine.name}
             oneTimeRuns={routine.oneTimeRuns}
