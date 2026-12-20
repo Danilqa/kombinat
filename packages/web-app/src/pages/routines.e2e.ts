@@ -149,6 +149,50 @@ test('keeps the page still when a group filter leaves fewer routines', async ({
   expect(await title.boundingBox()).toEqual(titleBox);
 });
 
+test('keeps the page where it is when a control of the sticky headers takes focus', async ({
+  page,
+  kombinat,
+}) => {
+  for (let index = 0; index < 40; index += 1) {
+    kombinat.addRoutine({ name: `check-${index}`, group: 'checks' });
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await expect(page.getByRole('row')).toHaveCount(41);
+  await page.mouse.move(640, 500);
+  await page.mouse.wheel(0, 480);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+  const scrollY = await page.evaluate(() => window.scrollY);
+  const group = page.getByRole('button', { name: 'Group', exact: true });
+  const viewOptions = page.getByRole('button', { name: 'View options' });
+
+  for (const control of [page.getByRole('button', { name: /daemon status/ }), group]) {
+    await control.focus();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+  }
+  await page.keyboard.press('Tab');
+  await expect(viewOptions).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(group).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(group).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+
+  await page.getByRole('link', { name: 'New routine' }).focus();
+  for (let index = 0; index < 12; index += 1) {
+    await page.keyboard.press('Tab');
+    const { top, bottom, headerBottom } = await page.evaluate(() => {
+      const focused = document.activeElement?.getBoundingClientRect();
+      const header = document.querySelector('h1')?.closest('.sticky')?.getBoundingClientRect();
+      return { top: focused?.top, bottom: focused?.bottom, headerBottom: header?.bottom };
+    });
+    expect(top).toBeGreaterThanOrEqual(headerBottom ?? Infinity);
+    expect(bottom).toBeLessThanOrEqual(720);
+  }
+});
+
 test('routines without groups show no group filter', async ({ page, kombinat }) => {
   kombinat.addRoutine({ name: 'say-hello' });
   await page.goto('/');

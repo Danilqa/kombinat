@@ -92,6 +92,8 @@ Each takes `as` to change its element, such as `<Text as="h2">` or `<HStack as="
 
 A phone tap target smaller than 44px takes `tapArea` on a Button and the `tap-area` class anywhere else. A row that scrolls sideways, such as the filters of a page header, takes `overflow-x-auto` with `scrollbar-hidden`. A label that must sit in the optical centre of a control, such as the text of a filter pill, takes `text-box-cap`, which trims its line box to the capitals and the baseline.
 
+A part that sticks to the top takes `sticky` with `top-0` or a `top-below-*` utility. The page's scroll padding keeps a focused element clear of the sticky headers, and a control inside such a part needs room only down to where its part sticks, so its focus, by Tab or when a menu or dialog gives it back, never scrolls the page.
+
 Tabs whose panels differ in height change their tab through `useKeptTabsPosition`, whose ref goes on `Tabs.Root`. A shorter panel then leaves the tab list where it was, under the pointer.
 
 A `DropdownMenu` and a `Popover` grow from their trigger. Their open and close take `animation-duration-*`, never `duration-*`, which would make every property glide, the transform origin among them. A closing menu fades where it stands, even when its trigger changes size, as a picked filter does, and a tap outside closes it without reaching what is under it, as a click does.
