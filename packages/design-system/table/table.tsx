@@ -480,7 +480,7 @@ function TableHead({
 
 const tableCellVariants = tv({
   // The outline is a ::before that keeps its corners and only fades, so it leaves as round as it came.
-  base: 'relative h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[border-color] duration-sm group-hover/row:border-b-transparent group-has-aria-expanded/row:border-b-transparent before:pointer-events-none before:absolute before:inset-0 before:opacity-0 before:shadow-row before:transition-opacity before:duration-sm group-hover/row:before:opacity-100 group-has-aria-expanded/row:before:opacity-100 first:pl-4 first:before:rounded-l-lg first:before:shadow-row-start last:pr-4 last:before:rounded-r-lg last:before:shadow-row-end sm:first:pl-6 sm:last:pr-6',
+  base: 'relative h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[border-color,color] duration-sm group-hover/row:border-b-transparent group-has-aria-expanded/row:border-b-transparent before:pointer-events-none before:absolute before:inset-0 before:opacity-0 before:shadow-row before:transition-opacity before:duration-sm group-hover/row:before:opacity-100 group-has-aria-expanded/row:before:opacity-100 first:pl-4 first:before:rounded-l-lg first:before:shadow-row-start last:pr-4 last:before:rounded-r-lg last:before:shadow-row-end sm:first:pl-6 sm:last:pr-6',
   variants: {
     align: {
       start: '',

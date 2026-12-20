@@ -123,3 +123,31 @@ test('keeps the runs in view still when a new run arrives above them', async ({
   await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '62');
   await expect.poll(rowTop).toBe(top);
 });
+
+test('fades the grey text of a row with its outline', async ({ page, kombinat, time }) => {
+  kombinat.addRoutine({ name: 'inbox-triage' });
+  const run = kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo(5) });
+  await page.goto('/runs');
+
+  const timings = await page.getByRole('row', { name: run.id }).evaluate(row => {
+    const timing = (element: Element, pseudo?: string) => {
+      const style = getComputedStyle(element, pseudo);
+      const properties = style.transitionProperty.split(', ');
+      const durations = style.transitionDuration.split(', ');
+      return Object.fromEntries(
+        properties.map((name, index) => [name, durations[index % durations.length]]),
+      );
+    };
+    const cells = [...row.querySelectorAll('td')];
+    const id = row.querySelector('a[href*="/runs/"]');
+    return {
+      outline: timing(cells[0] ?? row, '::before')['opacity'],
+      texts: [...cells.slice(1), ...(id ? [id] : [])]
+        .filter(element => getComputedStyle(element).color !== 'rgb(236, 236, 238)')
+        .map(element => timing(element)['color'] ?? 'none'),
+    };
+  });
+
+  expect(timings.texts.length).toBeGreaterThan(1);
+  expect(new Set(timings.texts)).toEqual(new Set([timings.outline]));
+});
