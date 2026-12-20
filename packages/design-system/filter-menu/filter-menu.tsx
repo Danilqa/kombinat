@@ -82,7 +82,7 @@ export function FilterMenu({
                 ...options.map(option => `${label}: ${option.label}`),
               ]}
               shown={0}
-              className="truncate text-left text-box-cap"
+              className="text-left text-box-cap"
             />
             <Icon
               size="sm"

@@ -55,7 +55,6 @@ export function RoutinePicker({
               ...routines.map(({ name }) => name),
             ]}
             shown={0}
-            className="truncate"
           />
           <Icon
             size="sm"
