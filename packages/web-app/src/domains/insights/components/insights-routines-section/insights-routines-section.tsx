@@ -37,7 +37,7 @@ function RoutineRow({ routine }: RoutineRowProps) {
         </Text>
         <ShareBar share={routine.share} />
       </Table.Cell>
-      <Table.Cell align="end">
+      <Table.Cell align="end" className="min-w-16 max-sm:min-w-18">
         {routine.tokens === null ? '-' : formatTokens(routine.tokens)}
       </Table.Cell>
       <Table.Cell align="end" tone="secondary" className="max-sm:hidden">
