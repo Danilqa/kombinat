@@ -9,6 +9,8 @@ interface TabPlace {
 interface TabSearchParamOptions {
   // A tab opens where it was left, as a run's transcript does, instead of at its start.
   isKeepingPlaces?: boolean;
+  // The tabs show one page with other numbers, as the periods of Insights do, so the scroll stays.
+  isOnePage?: boolean;
 }
 
 function getHeadersHeight(): number {
@@ -55,7 +57,7 @@ export function useTabSearchParam<Tab extends string>(
   tabs: readonly [Tab, ...Tab[]],
   param = 'tab',
   panelsRef?: RefObject<HTMLElement | null>,
-  { isKeepingPlaces = false }: TabSearchParamOptions = {},
+  { isKeepingPlaces = false, isOnePage = false }: TabSearchParamOptions = {},
 ): [Tab, (tab: string) => void] {
   const [searchParams, setSearchParams] = useSearchParams();
   const state: unknown = useLocation().state;
@@ -76,7 +78,9 @@ export function useTabSearchParam<Tab extends string>(
 
   function setTab(next: string) {
     scrollBefore.current = window.scrollY;
-    if (isKeepingPlaces) places.current.set(tab, readPlace());
+    const place = readPlace();
+    if (isKeepingPlaces) places.current.set(tab, place);
+    if (isOnePage) places.current.set(next, place);
     // From the address, which a change still in its transition has already set: the params of
     // this render would undo it.
     const params = new URLSearchParams(window.location.search);

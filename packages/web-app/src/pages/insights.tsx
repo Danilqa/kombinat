@@ -49,7 +49,7 @@ function InsightsContent({ days }: InsightsContentProps) {
 
 export function InsightsPage() {
   const panelRef = useRef<HTMLDivElement>(null);
-  const [tab, setTab] = useTabSearchParam(PERIOD_TABS, 'days', panelRef, { isKeepingPlaces: true });
+  const [tab, setTab] = useTabSearchParam(PERIOD_TABS, 'days', panelRef, { isOnePage: true });
   const [shownTab, setShownTab] = useOptimistic<string>(tab);
   const days = insightsPeriodSchema.parse(Number(tab));
 

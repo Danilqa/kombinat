@@ -91,6 +91,41 @@ test('keeps the period in the URL', async ({ page, kombinat, time }) => {
   expect((await page.request.get('/api/insights?days=14')).status()).toBe(400);
 });
 
+test('keeps the scroll when the period changes, as the same page with other numbers', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  for (let index = 0; index < 20; index += 1) {
+    kombinat.addRoutine({ name: `check-${index}` });
+    kombinat.addRun({ routine: `check-${index}`, startedAt: time.minutesAgo(60 + index) });
+    kombinat.addRun({ routine: `check-${index}`, startedAt: time.minutesAgo(20 * DAY_MINUTES) });
+  }
+  await page.goto('/insights');
+  await expect(page.getByRole('row', { name: /check-19/ })).toBeVisible();
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  const scrollY = await page.evaluate(() => window.scrollY);
+  const scrolls = page.evaluate(
+    () =>
+      new Promise<number[]>(resolve => {
+        const seen = [window.scrollY];
+        const start = performance.now();
+        const sample = () => {
+          if (seen.at(-1) !== window.scrollY) seen.push(window.scrollY);
+          if (performance.now() - start > 1500) resolve(seen);
+          else requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      }),
+  );
+  const tab = await page.getByRole('tab', { name: '30 days' }).boundingBox();
+  await page.mouse.click((tab?.x ?? 0) + 8, (tab?.y ?? 0) + 8);
+
+  await expect(page.getByRole('main').locator('dl').first()).toContainText('Runs40');
+  expect(await scrolls).toEqual([scrollY]);
+});
+
 test('leaves out the change when the runs before the period are deleted', async ({
   page,
   kombinat,
