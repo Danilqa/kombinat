@@ -30,7 +30,7 @@ async function sampleOutline(row: Locator, move: () => Promise<void>): Promise<O
               isVisible: Number(style.opacity) > 0 && checkIsShadowVisible(style.boxShadow),
             });
           }
-          if (performance.now() - start < 600) requestAnimationFrame(sample);
+          if (performance.now() - start < 1000) requestAnimationFrame(sample);
           else resolve(frames);
         };
         sample();
@@ -89,6 +89,7 @@ test('keeps the round corners of a row outline while it fades in and out', async
   );
   const leaving = await sampleOutline(row, () => page.mouse.move(box.x + box.width / 2, 1));
   await row.getByRole('button', { name: 'More ways to run triage-sentry' }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
   await page.mouse.move(box.x + box.width / 2, 1);
   const closingMenu = await sampleOutline(row, () => page.keyboard.press('Escape'));
 
