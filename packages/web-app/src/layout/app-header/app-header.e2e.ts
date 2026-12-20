@@ -177,6 +177,13 @@ test('shows the inbox, the daemon status and the plan usage together once the st
   await expect(banner.getByRole('button', { name: /Inbox/ })).toBeVisible();
 });
 
+test('shows the inbox while the status does not answer', async ({ page }) => {
+  await page.route('**/api/status', () => undefined);
+  await page.goto('/flows');
+
+  await expect(page.getByRole('banner').getByRole('button', { name: /Inbox/ })).toBeVisible();
+});
+
 // Headless Chromium hides its scrollbars, and a Mac draws them over the page.
 test('keeps the header and the title in place between a long page and a short one, with scrollbars that take room', async ({
   playwright,

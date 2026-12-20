@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { BrandMark, useHeightProperty } from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
@@ -7,12 +8,26 @@ import { useDaemonStatus } from '@web-app/domains/daemon/queries';
 import { InboxDrawer } from '@web-app/domains/inbox/components';
 import { HOME_PATH } from '@web-app/paths';
 
+const STATUS_WAIT_MS = 1000;
+
+// The status sets the width of the pills, so the inbox waits for it instead of sliding over, but
+// only for a moment: a daemon that does not answer must not hide them.
+function useIsWaitingForStatus(): boolean {
+  const { isPending } = useDaemonStatus();
+  const [isWaitOver, setIsWaitOver] = useState(false);
+  useEffect(() => {
+    const timeout = setTimeout(() => setIsWaitOver(true), STATUS_WAIT_MS);
+    return () => clearTimeout(timeout);
+  }, []);
+  return isPending && !isWaitOver;
+}
+
 export function AppHeader() {
   const headerRef = useHeightProperty('--app-header-height');
   const { announcement, homeHeaderActions } = useCustomization();
   const { pathname } = useLocation();
   const isHomeActions = pathname === HOME_PATH && homeHeaderActions !== undefined;
-  const { isPending, isFetched } = useDaemonStatus();
+  const isWaitingForStatus = useIsWaitingForStatus();
   return (
     <>
       <Box aria-hidden="true" className="scroll-fade top-below-app-header max-sm:after:h-2" />
@@ -45,12 +60,11 @@ export function AppHeader() {
           {isHomeActions ? (
             homeHeaderActions
           ) : (
-            // The status sets the width of the pills, so the inbox waits for it instead of sliding over.
             <HStack
               align="center"
               gap="2"
               className={
-                isPending && !isFetched ? 'invisible' : 'animate-in animation-duration-lg fade-in'
+                isWaitingForStatus ? 'invisible' : 'animate-in animation-duration-lg fade-in'
               }
             >
               <InboxDrawer />
