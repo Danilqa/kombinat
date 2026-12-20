@@ -59,3 +59,37 @@ test('closes the new run back to Runs', async ({ page, kombinat }) => {
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page).toHaveURL(/\/runs$/);
 });
+
+test('keeps Run and Cancel in place when the picked routine is running', async ({
+  page,
+  kombinat,
+}) => {
+  kombinat.addRoutine({ name: 'weekly-report' });
+  kombinat.addRoutine({ name: 'write-release-notes' });
+  kombinat.addRun({
+    routine: 'write-release-notes',
+    status: 'running',
+    endedAt: null,
+    exitCode: null,
+    pid: process.pid,
+  });
+  await page.goto('/runs/new');
+  const search = page.getByRole('combobox', { name: 'Search routines' });
+  const run = page.getByRole('button', { name: /^Run(ning)?$/ });
+  const cancel = page.getByRole('button', { name: 'Cancel' });
+  const pick = async (name: string) => {
+    if (!(await search.isVisible()))
+      await page.getByRole('button', { name: /^(Routine|Choose a routine)/ }).click();
+    await search.fill(name);
+    await search.press('Enter');
+    await expect(page.getByRole('button', { name: `Routine ${name}` })).toBeVisible();
+  };
+
+  await pick('weekly-report');
+  const [idleRun, idleCancel] = [await run.boundingBox(), await cancel.boundingBox()];
+  await pick('write-release-notes');
+
+  await expect(run).toHaveAccessibleName('Running');
+  expect(await run.boundingBox()).toEqual(idleRun);
+  expect(await cancel.boundingBox()).toEqual(idleCancel);
+});
