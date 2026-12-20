@@ -36,6 +36,8 @@ async function sampleOutline(row: Locator, move: () => Promise<void>): Promise<O
         sample();
       }),
   );
+  // The page runs evaluations in order, so this one returns once the sampling has started.
+  await row.evaluate(() => undefined);
   await move();
   return sampling;
 }

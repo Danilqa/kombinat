@@ -83,6 +83,7 @@ test('keeps Run and Cancel in place when the picked routine is running', async (
     await search.fill(name);
     await search.press('Enter');
     await expect(page.getByRole('button', { name: `Routine ${name}` })).toBeVisible();
+    await expect(search).toBeHidden();
   };
 
   await pick('weekly-report');
