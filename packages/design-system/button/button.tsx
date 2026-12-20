@@ -1,5 +1,7 @@
 import * as React from 'react';
+import { Loader } from 'lucide-react';
 import type { VariantProps } from 'tailwind-variants';
+import { Icon } from '../icon';
 import { cn, tv } from '../utils';
 import { Slot } from 'radix-ui';
 
@@ -97,6 +99,29 @@ const buttonVariants = tv({
 
 interface ButtonProps extends React.ComponentProps<'button'>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
+  isPending?: boolean;
+  pendingLabel?: React.ReactNode;
+}
+
+interface ButtonLabelsProps {
+  isPending: boolean;
+  pendingLabel: React.ReactNode;
+  children: React.ReactNode;
+}
+
+// The label and the pending one, after a spinner, share one cell and the hidden one keeps its room,
+// so the button keeps one width while its request is on its way and its neighbours stay still.
+function ButtonLabels({ isPending, pendingLabel, children }: ButtonLabelsProps) {
+  const layer = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-[inherit]';
+  return (
+    <span className="grid gap-[inherit]">
+      <span className={cn(layer, isPending && 'invisible')}>{children}</span>
+      <span className={cn(layer, !isPending && 'invisible')}>
+        <Icon icon={Loader} size="sm" spin={isPending ? 'regular' : 'none'} />
+        {pendingLabel}
+      </span>
+    </span>
+  );
 }
 
 function Button({
@@ -111,6 +136,9 @@ function Button({
   isGlass = false,
   isTextFixed = false,
   asChild = false,
+  isPending,
+  pendingLabel,
+  children,
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot.Root : 'button';
@@ -136,7 +164,15 @@ function Button({
         }),
       )}
       {...props}
-    />
+    >
+      {isPending === undefined ? (
+        children
+      ) : (
+        <ButtonLabels isPending={isPending} pendingLabel={pendingLabel ?? children}>
+          {children}
+        </ButtonLabels>
+      )}
+    </Comp>
   );
 }
 

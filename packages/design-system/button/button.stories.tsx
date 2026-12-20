@@ -26,6 +26,7 @@ const meta = {
     isIconOnPhone: { control: 'boolean' },
     isActive: { control: 'boolean' },
     isGlass: { control: 'boolean' },
+    isPending: { control: 'boolean' },
   },
 } satisfies Meta<typeof Button>;
 
@@ -99,6 +100,20 @@ export const Disabled: Story = {
 export const AriaDisabled: Story = {
   ...Variants,
   args: { 'aria-disabled': true },
+};
+
+export const Pending: Story = {
+  args: { variant: 'secondary', size: 'small', isPending: true },
+  render: args => (
+    <HStack align="center" gap="2">
+      <Button {...args} pendingLabel="Retrying…" aria-disabled={args.isPending || undefined}>
+        Retry now
+      </Button>
+      <Button variant="tertiary" size="small">
+        Stop retrying
+      </Button>
+    </HStack>
+  ),
 };
 
 export const Segments: Story = {
