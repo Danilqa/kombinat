@@ -60,11 +60,11 @@ export function NotifyMenu({ routine }: NotifyMenuProps) {
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
           <Tooltip.Trigger asChild>
-            {/* Phones have room for the icon only. Every level shares the width of the longest. */}
+            {/* Phones have room for the icon only. Every level keeps the width of the longest. */}
             <Button variant="tertiary" size="small" isActive={isOn} isIconOnPhone tapArea="around">
               <ButtonLabels
                 labels={NOTIFY_LEVELS.map(option => (
-                  <HStack as="span" align="center" justify={isOn ? 'center' : 'end'} gap="1.5">
+                  <HStack as="span" align="center" gap="1.5">
                     {isShown ? <Icon icon={Bell} size="sm" /> : <Icon icon={BellOff} size="sm" />}
                     <Text className="max-sm:sr-only">
                       Notify: {getNotifyLevelShortLabel(option)}
