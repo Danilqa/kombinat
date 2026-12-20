@@ -1,6 +1,16 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 
+interface TabPlace {
+  top: number;
+  isAtBottom: boolean;
+}
+
+interface TabSearchParamOptions {
+  // A tab opens where it was left, as a run's transcript does, instead of at its start.
+  isKeepingPlaces?: boolean;
+}
+
 function getHeadersHeight(): number {
   const style = getComputedStyle(document.documentElement);
   const appHeader = Number.parseFloat(style.getPropertyValue('--app-header-height'));
@@ -8,40 +18,65 @@ function getHeadersHeight(): number {
   return (Number.isNaN(appHeader) ? 0 : appHeader) + (Number.isNaN(pageHeader) ? 0 : pageHeader);
 }
 
-// New results start under the sticky headers and fill the screen below them, so a shorter list
-// does not pull the page and its headers up under the pointer.
-function keepResultsInView(results: HTMLElement, scrollBefore: number) {
-  results.style.minHeight = '';
-  const resultsTop = window.scrollY + results.getBoundingClientRect().top;
-  const top = Math.max(0, Math.min(scrollBefore, resultsTop - getHeadersHeight()));
-  if (top > 0) results.style.minHeight = `${top + window.innerHeight - resultsTop}px`;
+function readPlace(): TabPlace {
+  const page = document.documentElement;
+  return {
+    top: window.scrollY,
+    isAtBottom: window.innerHeight + window.scrollY >= page.scrollHeight - 1,
+  };
+}
+
+// The tabs or filters stay where they are on screen. Once the page is scrolled past the start of
+// the panels, they stay stuck under the headers, and the new panel opens at its start or where it
+// was left. The panels keep the least height that lets the page stay there.
+function placePanels(panels: HTMLElement, scrollBefore: number, place: TabPlace | undefined) {
+  panels.style.minHeight = '';
+  const page = document.documentElement;
+  const panelsTop = window.scrollY + panels.getBoundingClientRect().top;
+  const start = Math.max(0, panelsTop - getHeadersHeight());
+  const end = page.scrollHeight - window.innerHeight;
+  const isPastStart = scrollBefore >= start - 1;
+  const placeTop = place === undefined ? start : place.isAtBottom ? end : place.top;
+  const top = isPastStart ? Math.max(start, placeTop) : scrollBefore;
+  const fullHeight = Math.ceil(top + window.innerHeight - panelsTop);
+  if (top > 0 && fullHeight > 0) {
+    panels.style.minHeight = `${fullHeight}px`;
+    // What stays below the panels, such as the footer, needs no room of its own.
+    const below = page.scrollHeight - top - window.innerHeight;
+    if (below > 0) panels.style.minHeight = `${Math.max(0, fullHeight - below)}px`;
+  }
   if (window.scrollY !== top) window.scrollTo({ top, behavior: 'instant' });
 }
 
 // The first tab is the default and keeps the URL clean. Switching replaces the history entry, so
-// arrowing through the tabs does not fill the back button. With resultsRef, the results below
-// stay in view when the tab changes.
+// arrowing through the tabs does not fill the back button. With panelsRef, the tabs stay under
+// the pointer when a panel of another height opens.
 export function useTabSearchParam<Tab extends string>(
   tabs: readonly [Tab, ...Tab[]],
   param = 'tab',
-  resultsRef?: RefObject<HTMLElement | null>,
+  panelsRef?: RefObject<HTMLElement | null>,
+  { isKeepingPlaces = false }: TabSearchParamOptions = {},
 ): [Tab, (tab: string) => void] {
   const [searchParams, setSearchParams] = useSearchParams();
   const state: unknown = useLocation().state;
   const [defaultTab] = tabs;
   const tab = tabs.find(candidate => candidate === searchParams.get(param)) ?? defaultTab;
+  const shownTab = useRef(tab);
   const scrollBefore = useRef<number | null>(null);
+  const places = useRef(new Map<string, TabPlace>());
 
   useLayoutEffect(() => {
-    const results = resultsRef?.current;
-    const top = scrollBefore.current;
+    if (shownTab.current === tab) return;
+    shownTab.current = tab;
+    const before = scrollBefore.current ?? window.scrollY;
     scrollBefore.current = null;
-    if (!results || top === null) return;
-    keepResultsInView(results, top);
-  }, [tab, resultsRef]);
+    const panels = panelsRef?.current;
+    if (panels) placePanels(panels, before, places.current.get(tab));
+  }, [tab, panelsRef]);
 
   function setTab(next: string) {
     scrollBefore.current = window.scrollY;
+    if (isKeepingPlaces) places.current.set(tab, readPlace());
     setSearchParams(
       params => {
         if (next === defaultTab) params.delete(param);

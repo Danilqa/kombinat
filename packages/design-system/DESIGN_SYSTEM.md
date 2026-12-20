@@ -95,7 +95,7 @@ A phone tap target smaller than 44px takes `tapArea` on a Button and the `tap-ar
 
 A part that sticks to the top takes `sticky` with `top-0` or a `top-below-*` utility. The page's scroll padding keeps a focused element clear of the sticky headers, and a control inside such a part needs room only down to where its part sticks, so its focus, by Tab or when a menu or dialog gives it back, never scrolls the page.
 
-Tabs whose panels differ in height change their tab through `useKeptTabsPosition`, whose ref goes on `Tabs.Root`. A shorter panel then leaves the tab list where it was, under the pointer.
+Tabs and filters whose panels differ in height change through the web-app's `useTabSearchParam` with a ref on their panels, such as `Tabs.Root`. The tab list then stays under the pointer: the scroll stays, and once the page is past the panels' start, the new panel opens there, or where it was left with `isKeepingPlaces`. A panel that is not kept mounted leaves in the same commit that opens the next.
 
 A `DropdownMenu` and a `Popover` grow from their trigger. Their open and close take `animation-duration-*`, never `duration-*`, which would make every property glide, the transform origin among them. A closing menu fades where it stands, even when its trigger moves, and a tap outside closes it without reaching what is under it, as a click does.
 

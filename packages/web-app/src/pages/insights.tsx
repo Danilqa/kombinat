@@ -1,4 +1,4 @@
-import { startTransition, useOptimistic } from 'react';
+import { startTransition, useOptimistic, useRef } from 'react';
 import { ErrorState, PageHeader, Tabs } from 'design-system';
 import { Box } from 'design-system/primitives';
 import { insightsPeriodSchema } from 'domains/insights/schemas';
@@ -48,7 +48,8 @@ function InsightsContent({ days }: InsightsContentProps) {
 }
 
 export function InsightsPage() {
-  const [tab, setTab] = useTabSearchParam(PERIOD_TABS, 'days');
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useTabSearchParam(PERIOD_TABS, 'days', panelRef, { isKeepingPlaces: true });
   const [shownTab, setShownTab] = useOptimistic<string>(tab);
   const days = insightsPeriodSchema.parse(Number(tab));
 
@@ -74,7 +75,7 @@ export function InsightsPage() {
           </Tabs.List>
         }
       />
-      <Tabs.Content value={shownTab}>
+      <Tabs.Content ref={panelRef} value={shownTab}>
         <QueryErrorBoundary resetKeys={[days]}>
           <InsightsContent days={days} />
         </QueryErrorBoundary>

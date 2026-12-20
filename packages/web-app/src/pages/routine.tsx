@@ -1,12 +1,12 @@
 import { useRef, type ReactNode, type RefObject } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { isMatching, P } from 'ts-pattern';
-import { Card, ErrorState, Markdown, Tabs, useKeptTabsPosition } from 'design-system';
+import { Card, ErrorState, Markdown, Tabs } from 'design-system';
 import { Text, Box, HStack } from 'design-system/primitives';
 import { listNextRoutines } from 'domains/routine/chain';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import type { RoutineDetail } from 'domains/routine/types';
-import { checkHasWebhookOrPoll, checkShowsAccount } from 'domains/routine/utils';
+import { checkHasWebhookOrPoll, checkShowsAccount, listRoutineTabs } from 'domains/routine/utils';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
 import { RoutineMetricsSection } from '@web-app/domains/insights/components';
 import { NotifyMenu } from '@web-app/domains/inbox/components';
@@ -40,14 +40,8 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
   const hasAccount = checkShowsAccount(routine, status);
   const memory = routine.memoryNotes;
   const hasWebhookOrPoll = checkHasWebhookOrPoll(routine);
-  const [tab, setTab] = useTabSearchParam([
-    'runs',
-    'queue',
-    'prompt',
-    ...(memory === null ? [] : ['memory' as const]),
-    ...(hasWebhookOrPoll ? ['webhooks' as const] : []),
-  ]);
-  const [tabsRef, changeTab] = useKeptTabsPosition<HTMLDivElement>(setTab);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useTabSearchParam(listRoutineTabs(routine), 'tab', tabsRef);
   return (
     <Box className="space-y-10">
       <Card.Root>
@@ -62,7 +56,7 @@ function RoutineView({ routine, runNowRef }: RoutineViewProps) {
       )}
       {routine.chain.length > 0 && <ChainSection routine={routine.name} chain={routine.chain} />}
       {routine.tokenUsage && <TokenUsageSection usage={routine.tokenUsage} />}
-      <Tabs.Root ref={tabsRef} value={tab} onValueChange={changeTab} className="gap-4">
+      <Tabs.Root ref={tabsRef} value={tab} onValueChange={setTab} className="gap-4">
         {/* Five tabs with long counts are wider than a phone, so the last ones wrap. */}
         <Tabs.List className="flex-wrap">
           <Tabs.Trigger value="runs">
