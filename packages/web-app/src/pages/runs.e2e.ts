@@ -133,6 +133,41 @@ test('keeps the page still when a filter changes the runs below', async ({
   expect(await columnLefts()).toEqual(lefts);
 });
 
+test('puts the runs of a picked filter under the headers without the page pulling back', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  kombinat.addRoutine({ name: 'fix-e2e-tests' });
+  for (let index = 0; index < 150; index += 1) {
+    kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(60 + index * 2) });
+    if (index % 2 === 0)
+      kombinat.addRun({ routine: 'fix-e2e-tests', startedAt: time.minutesAgo(61 + index * 2) });
+  }
+  await page.setViewportSize({ width: 1512, height: 982 });
+  await page.goto('/runs');
+  await expect(page.getByRole('row').nth(1)).toBeVisible();
+  await page.mouse.move(756, 600);
+  for (let step = 0; step < 16; step += 1) await page.mouse.wheel(0, 30);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(480);
+  const title = page.getByRole('heading', { level: 1 });
+  await expect.poll(async () => (await title.boundingBox())?.y).toBeLessThan(200);
+  await pressCentre(page, 'button', 'Routine');
+  await expect(page.getByRole('menu')).toBeVisible();
+  // An open menu hides the rest of the page from the accessibility tree.
+  const moves = recordMoves(page.locator('h1'));
+
+  await pressCentre(page, 'menuitemradio', /fix-e2e-tests/);
+
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '76');
+  const [titleMoves] = await moves;
+  expect(titleMoves).toHaveLength(1);
+  const scrollY = await page.evaluate(() => window.scrollY);
+  expect(scrollY).toBeGreaterThan(0);
+  expect(scrollY).toBeLessThan(480);
+});
+
 test('loads only the first runs of a filter picked far down the list', async ({
   page,
   kombinat,

@@ -427,7 +427,9 @@ type TableAlign = 'start' | 'end';
 
 const tableRowVariants = tv({
   // The row, not each cell, holds the rules of its hover and open menu, so a cell matches fewer.
-  base: 'group group/row data-[state=selected]:bg-overlay hover:[&>td]:border-b-transparent has-aria-expanded:[&>td]:border-b-transparent above-hovered-row:[&>td]:border-b-transparent hover:[&>td:first-child]:before:opacity-100 has-aria-expanded:[&>td:first-child]:before:opacity-100',
+  // Relative, so Chrome's scroll anchoring holds on to a row: with no positioned box in the rows it
+  // takes the whole table, and a list that changes under it pulls back the scroll a filter set.
+  base: 'group group/row relative data-[state=selected]:bg-overlay hover:[&>td]:border-b-transparent has-aria-expanded:[&>td]:border-b-transparent above-hovered-row:[&>td]:border-b-transparent hover:[&>td:first-child]:before:opacity-100 has-aria-expanded:[&>td:first-child]:before:opacity-100',
   variants: {
     isClickable: {
       true: 'cursor-pointer',
