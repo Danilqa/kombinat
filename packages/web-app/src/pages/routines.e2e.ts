@@ -417,6 +417,42 @@ test('opens the queue of a routine from the count of the runs that wait', async 
   await expect(runs.last()).toContainText(/^#2.*Webhook.*queued .*Empty body$/);
 });
 
+for (const width of [1512, 1280]) {
+  test(`keeps every Run now inside the routines table at ${width} px`, async ({
+    page,
+    kombinat,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const name of ['night-agent-tasks', 'post-release-monitoring', 'on-call-engineer']) {
+      kombinat.addRoutine({
+        name,
+        description: 'Works through the issues labelled for an agent and opens a pull request',
+      });
+    }
+    await page.goto('/');
+    await expect(page.getByRole('row')).toHaveCount(4);
+
+    const fit = await page.getByRole('table').evaluate(table => {
+      let scroller = table.parentElement;
+      while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowX))
+        scroller = scroller.parentElement;
+      const buttons = [...table.querySelectorAll('button')].filter(button =>
+        button.textContent.startsWith('Run now'),
+      );
+      return {
+        overflow: (scroller?.scrollWidth ?? 0) - (scroller?.clientWidth ?? 0),
+        buttons: buttons.length,
+        outside: buttons.filter(
+          button =>
+            button.getBoundingClientRect().right >
+            (button.closest('td')?.getBoundingClientRect().right ?? 0),
+        ).length,
+      };
+    });
+    expect(fit).toEqual({ overflow: 0, buttons: 3, outside: 0 });
+  });
+}
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 

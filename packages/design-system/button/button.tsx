@@ -113,19 +113,13 @@ interface ButtonLabelsProps {
 // The labels a control can show, such as the picks of a filter or a pending state, share one cell
 // and only the shown one is seen, so the control keeps the width of the widest and its neighbours
 // stay still.
-// A label starts at the leading edge, so the spare room goes after it, and one too long for its
-// control ends in an ellipsis, cut only sideways, so a cap-trimmed line keeps its descenders.
 function ButtonLabels({ labels, shown, className }: ButtonLabelsProps) {
   return (
     <span className="grid min-w-0 gap-[inherit]">
       {labels.map((label, index) => (
         <span
           key={index}
-          className={cn(
-            'col-start-1 row-start-1 min-w-0 overflow-x-clip text-start text-ellipsis whitespace-nowrap',
-            index !== shown && 'invisible',
-            className,
-          )}
+          className={cn('col-start-1 row-start-1', index !== shown && 'invisible', className)}
         >
           {label}
         </span>
