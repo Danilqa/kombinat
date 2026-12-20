@@ -207,3 +207,42 @@ test('shows the numbers at once when opened again after a load that failed', asy
   await expect(error).toBeHidden({ timeout: 3000 });
   await expect(page.getByRole('main').getByText('night-agent-tasks').first()).toBeVisible();
 });
+
+test('moves the tip of a day bar to the next bar without a gap or a second tip', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'night-agent-tasks' });
+  kombinat.addRun({ routine: 'night-agent-tasks', startedAt: time.minutesAgo(5) });
+  kombinat.addRun({ routine: 'night-agent-tasks', startedAt: time.minutesAgo(DAY_MINUTES) });
+  await page.goto('/insights');
+  const bars = page.getByRole('list', { name: 'Runs per day' }).getByRole('img');
+  await expect(bars).toHaveCount(7);
+  const first = await bars.nth(5).boundingBox();
+  const second = await bars.nth(6).boundingBox();
+  if (first === null || second === null) throw new Error('The bars are not on screen');
+  const y = first.y + first.height / 2;
+  const readTips = () =>
+    page.evaluate(
+      () =>
+        new Promise<string>(resolve =>
+          requestAnimationFrame(() =>
+            resolve(
+              Array.from(document.querySelectorAll('[data-slot="tooltip-content"]'), tip =>
+                tip.getAttribute('data-state'),
+              ).join(),
+            ),
+          ),
+        ),
+    );
+
+  await page.mouse.move(first.x + first.width / 2, y);
+  await expect(page.getByRole('tooltip')).toHaveCount(1);
+  const tips = [];
+  for (let x = first.x + first.width / 2; x <= second.x + second.width / 2; x += 2) {
+    await page.mouse.move(x, y);
+    tips.push(await readTips());
+  }
+  expect(tips.filter(tip => !/^[a-z]+-open$/.test(tip))).toEqual([]);
+});
