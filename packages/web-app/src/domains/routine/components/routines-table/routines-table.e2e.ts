@@ -7,7 +7,6 @@ interface OutlineFrame {
   isVisible: boolean;
 }
 
-// Samples the outline of the row's first cell on every frame while the pointer moves.
 async function sampleOutline(row: Locator, move: () => Promise<void>): Promise<OutlineFrame[]> {
   const sampling = row.evaluate(
     element =>

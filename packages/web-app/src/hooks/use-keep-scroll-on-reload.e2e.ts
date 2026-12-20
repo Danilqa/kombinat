@@ -69,7 +69,6 @@ test('shows a long list at its place from its first frame after a reload', async
   const rowAt = () =>
     page.evaluate(() => document.elementFromPoint(640, 400)?.closest('tr')?.ariaRowIndex ?? null);
   const row = await rowAt();
-  // The place and the row under the pointer on each frame that shows the page.
   await page.addInitScript(() => {
     const frames: string[] = [];
     Object.assign(window, { shownFrames: frames });

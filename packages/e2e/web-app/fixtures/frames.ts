@@ -4,15 +4,11 @@ type Edge = 'left' | 'right' | 'top' | 'bottom';
 
 interface RecordMovesOptions {
   edges?: Edge[];
-  // Across several actions, until stopRecording, instead of until the elements settle.
   isUntilStopped?: boolean;
 }
 
 const STOP_ATTRIBUTE = 'data-stop-recording';
 
-// For each element of the locator, the places its edges take, one per animation frame that moves
-// them, from now until they have moved and then stayed still for half a second, or until
-// stopRecording. A jump is two places, a glide is many, and an element that held still has one.
 export function recordMoves(
   locator: Locator,
   { edges = ['top'], isUntilStopped = false }: RecordMovesOptions = {},

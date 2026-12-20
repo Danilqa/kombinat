@@ -20,7 +20,6 @@ test("continues a run's session with a message and shows the reply", async ({
   const message = page.getByRole('textbox', { name: 'Message' });
   await expect(message).toHaveAttribute('placeholder', 'Message Claude');
   await message.fill('Open a PR with the fix');
-  // The hint of an active run folds in under the field, so what is below glides.
   const growing = recordMoves(page.locator('form', { has: message }), { edges: ['bottom'] });
   await message.press('Enter');
 

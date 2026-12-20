@@ -233,8 +233,6 @@ const VIRTUAL_TABLE_COMPONENTS = {
   FillerRow: VirtualTableFiller,
 };
 
-// How many rows `after` adds above the rows of `before`, or minus how many it drops from above
-// them, when the rest keep their order. Any other change is a new list and adds none.
 function getRowsAddedAbove<Item>(
   before: Item[],
   after: Item[],
@@ -280,8 +278,7 @@ function VirtualTable<Item>({
   getRowProps,
   onEndReached,
 }: VirtualTableProps<Item>) {
-  // Until its rows are measured, the table takes the height they will have: the browser can
-  // restore the scroll on back navigation, and a new list has its height in its first commit.
+  // Takes its rows' height until they are measured, so back navigation can restore the scroll.
   const [isMeasured, setIsMeasured] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const [isScrolledIntoList, setIsScrolledIntoList] = React.useState(false);
@@ -290,8 +287,7 @@ function VirtualTable<Item>({
     listKey,
     firstItemIndex: VIRTUAL_TABLE_FIRST_INDEX,
   });
-  // Rows added above the view keep the rows in view still. With the top of the table in view,
-  // the rows below make room instead, so the page does not scroll.
+  // With the table's top in view, added rows push the rest down, so the page does not scroll.
   if (list.data !== data || list.listKey !== listKey) {
     const isNewList = list.listKey !== listKey;
     const canKeepRowsStill = !isNewList && isScrolledIntoList;
@@ -299,9 +295,7 @@ function VirtualTable<Item>({
     setList({ data, listKey, firstItemIndex: list.firstItemIndex - added });
     if (isNewList) setIsMeasured(false);
   }
-  // A new list reports its end at the scroll of the old one, before the page moves to its start,
-  // so an end counts only when the table's bottom is still in reach a frame later. More rows would
-  // push keyboard focus below the table, such as on a footer link, out of view, so they wait.
+  // Waits a frame, as a new list reports its end at the old scroll; more rows would hide focus.
   const handleRangeChange = ({ endIndex }: ListRange) => {
     if (endIndex < list.firstItemIndex + data.length - 1) return;
     requestAnimationFrame(() => {
@@ -407,10 +401,7 @@ function TableRow({ className, ...props }: TableRowProps) {
 type TableAlign = 'start' | 'end';
 
 const tableRowVariants = tv({
-  // The row, not each cell, holds the rules of its hover and open menu, so a cell matches fewer.
-  // Relative, so the outline of its first cell spans the row, past a cell that clips its overflow,
-  // and Chrome's scroll anchoring holds on to a row: with no positioned box in the rows it takes
-  // the whole table, and a list that changes under it pulls back the scroll a filter set.
+  // Relative for the first cell's outline, and so Chrome's scroll anchoring holds on to a row.
   base: 'group group/row relative data-[state=selected]:bg-overlay hover:[&>td]:border-b-transparent has-aria-expanded:[&>td]:border-b-transparent above-hovered-row:[&>td]:border-b-transparent hover:[&>td:first-child]:before:opacity-100 has-aria-expanded:[&>td:first-child]:before:opacity-100',
   variants: {
     isClickable: {
@@ -495,8 +486,7 @@ function TableHead({
 }
 
 const tableCellVariants = tv({
-  // The outline is a ::before of the row's first cell, placed on the row, that keeps its corners
-  // and only fades, so it leaves as round as it came.
+  // The outline only fades and never changes shape, so it leaves as round as it came.
   base: 'h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[border-color,color] duration-sm first:pl-4 first:before:pointer-events-none first:before:absolute first:before:inset-0 first:before:rounded-lg first:before:opacity-0 first:before:shadow-row first:before:transition-opacity first:before:duration-sm last:pr-4 sm:first:pl-6 sm:last:pr-6',
   variants: {
     align: {

@@ -47,7 +47,6 @@ export const textVariants = tv({
     hoverTone: {
       fg: 'hover:text-fg',
     },
-    // Fades with the hover of its group, such as a table row's outline.
     groupHoverTone: {
       fg: 'transition-colors duration-sm group-hover:text-fg',
       secondary: 'transition-colors duration-sm group-hover:text-fg-secondary',

@@ -4,7 +4,6 @@ import { useLocation } from 'react-router';
 const STORAGE_PREFIX = 'kombinat:scroll-at:';
 const RETURN_TYPES = new Set(['reload', 'back_forward']);
 const GIVE_UP_MS = 10_000;
-// A page that stays shorter than its place, such as a list with fewer rows now, shows after this.
 const HIDE_UP_TO_MS = 1000;
 const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
 
@@ -30,9 +29,7 @@ function saveTop(storageKey: string) {
   }
 }
 
-// The browser restores the scroll before the data has loaded, when the page is still too short, and
-// a list shows at the wrong place until it is moved. Until the page is tall enough for its place,
-// `main` counts as loading, hidden with the footer, so the page shows once, at its place.
+// The browser restores the scroll before the data loads, so the page stays hidden until it fits.
 export function useKeepScrollOnReload(mainId: string) {
   const { key, pathname } = useLocation();
   const storageKey = `${STORAGE_PREFIX}${key}:${pathname}`;
@@ -70,11 +67,9 @@ export function useKeepScrollOnReload(mainId: string) {
       if (window.scrollY !== placedTop) window.scrollTo(0, placedTop);
       if (isTallEnough) stop();
     };
-    // Mutations are seen before the frame is drawn, so a list that follows the scroll draws the
-    // rows of the place in that frame. Sizes catch what grows without them, such as a font swap.
+    // Mutations fire before paint, so the place's rows draw in that frame; sizes catch a font swap.
     const mutations = new MutationObserver(place);
     const resizes = new ResizeObserver(place);
-    // A scroll that is not this one's, such as a drag of the scrollbar, takes over.
     const checkIsScrolledByOther = () =>
       placedTop !== null && Math.abs(window.scrollY - placedTop) > 1;
     const stopOnOtherScroll = () => {

@@ -220,7 +220,6 @@ test.describe('on a wide screen', () => {
     await expect(drawer).toBeVisible();
     await expect.poll(() => drawer.evaluate(element => element.getAnimations().length)).toBe(0);
 
-    // Reads the panel on every frame until it is gone.
     const [open, ...closing] = await drawer.evaluate(
       element =>
         new Promise<string[]>(resolve => {

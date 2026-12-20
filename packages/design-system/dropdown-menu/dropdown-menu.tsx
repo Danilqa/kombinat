@@ -43,8 +43,7 @@ function pinOnClose(content: HTMLDivElement | null) {
   return () => observer.disconnect();
 }
 
-// A click outside only closes the menu. A tap sends its click once the menu is gone, to whatever
-// is under the finger, so that click is dropped.
+// A tap's click lands once the menu is gone, on whatever is under the finger, so it is dropped.
 function swallowNextClick() {
   const swallow = (event: MouseEvent) => {
     event.preventDefault();

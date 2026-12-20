@@ -89,8 +89,7 @@ export function PlanUsageIndicator() {
           </Text>
         </StatusPill>
       </Popover.Trigger>
-      {/* Several accounts can be taller than a phone, so the popover scrolls. It takes the focus
-          itself: on its help tip, the tip's tooltip would take the first Escape. */}
+      {/* Takes the focus itself: on its help tip, the tooltip would take the first Escape. */}
       <Popover.Content
         side="bottom"
         align="end"

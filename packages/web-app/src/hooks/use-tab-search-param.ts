@@ -7,9 +7,7 @@ interface TabPlace {
 }
 
 interface TabSearchParamOptions {
-  // A tab opens where it was left, as a run's transcript does, instead of at its start.
   isKeepingPlaces?: boolean;
-  // The tabs show one page with other numbers, as the periods of Insights do, so the scroll stays.
   isOnePage?: boolean;
 }
 
@@ -30,9 +28,7 @@ function readPlace(): TabPlace {
 
 let releaseRoom = () => {};
 
-// Room after the footer, so the page can stay where it is over a panel too short to reach the
-// bottom of the screen, and the footer still follows the panel. It shrinks as the page scrolls
-// back up, and goes once the page is tall enough without it.
+// Room after the footer, so the page can stay put over a panel too short to reach the screen's end.
 function holdRoom(height: number) {
   const page = document.documentElement;
   let heldHeight = height;
@@ -52,9 +48,6 @@ function holdRoom(height: number) {
   };
 }
 
-// The tabs or filters stay where they are on screen. Once the page is scrolled past the start of
-// the panels, they stay stuck under the headers, and the new panel opens at its start or where it
-// was left.
 function placePanels(panels: HTMLElement, scrollBefore: number, place: TabPlace | undefined) {
   releaseRoom();
   const page = document.documentElement;
@@ -69,8 +62,7 @@ function placePanels(panels: HTMLElement, scrollBefore: number, place: TabPlace 
 }
 
 // The first tab is the default and keeps the URL clean. Switching replaces the history entry, so
-// arrowing through the tabs does not fill the back button. With panelsRef, the tabs stay under
-// the pointer when a panel of another height opens.
+// arrowing through the tabs does not fill the back button.
 export function useTabSearchParam<Tab extends string>(
   tabs: readonly [Tab, ...Tab[]],
   param = 'tab',
@@ -101,8 +93,7 @@ export function useTabSearchParam<Tab extends string>(
     const place = readPlace();
     if (isKeepingPlaces) places.current.set(tab, place);
     if (isOnePage) places.current.set(next, place);
-    // From the address, which a change still in its transition has already set: the params of
-    // this render would undo it.
+    // From the address, as this render's params would undo a change still in its transition.
     const params = new URLSearchParams(window.location.search);
     if (next === defaultTab) params.delete(param);
     else params.set(param, next);

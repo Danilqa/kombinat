@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
 
-// Real pointer events at the centre: a mouse click, or a tap on a touch screen.
 export async function pressCentre(
   page: Page,
   role: 'button' | 'menuitemradio' | 'menuitemcheckbox',

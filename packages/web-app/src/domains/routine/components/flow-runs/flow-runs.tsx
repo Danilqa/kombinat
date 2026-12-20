@@ -26,9 +26,7 @@ interface FlowRunsListProps {
   titleId: string;
 }
 
-// The runs past the first ones fold open below them, so the page below glides. Only those that
-// reach the bottom of what the reader sees fold, and the rest join them out of view once they are
-// open: a fold of them all would cross the screen in its first frame.
+// Only rows that reach the screen's bottom fold: a fold of them all would cross it in one frame.
 function FlowRunsList({ flow, flowRuns, currentId, titleId }: FlowRunsListProps) {
   const firstRef = useRef<HTMLUListElement>(null);
   const moreBarRef = useRef<HTMLDivElement>(null);

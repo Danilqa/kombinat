@@ -1,7 +1,5 @@
 import { expect, pressCentre, recordMoves, test, type Page } from 'e2e/web-app';
 
-// Picks a routine and a status with the pointer, then clears both. A phone scrolls the row of
-// filters sideways to the last clear, as a swipe would.
 async function pickAndClearFilters(page: Page) {
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await pressCentre(page, 'button', 'Routine');
@@ -13,6 +11,7 @@ async function pickAndClearFilters(page: Page) {
   await expect(page.getByRole('menu')).toHaveCount(0);
   await pressCentre(page, 'button', 'Clear the routine filter');
   await expect(button('Routine')).toBeVisible();
+  // A phone scrolls the row of filters sideways to the last clear, as a swipe would.
   await button('Clear the status filter').evaluate(clear =>
     clear.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }),
   );

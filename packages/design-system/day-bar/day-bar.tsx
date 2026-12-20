@@ -11,8 +11,7 @@ export interface DayBarSegment {
   tone: DayBarTone;
 }
 
-// A bar's hover area covers half the gap to the next bar, and its tip opens and closes without
-// a delay or a fade, so the tip moves from bar to bar as the pointer does.
+// The hover area spans half the gap and the tip has no delay or fade, so it follows the pointer.
 const dayBarVariants = tv({
   slots: {
     bar: 'relative flex w-full cursor-default flex-col-reverse gap-px rounded-sm before:absolute before:inset-y-0',

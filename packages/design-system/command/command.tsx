@@ -11,8 +11,7 @@ interface CommandDialogProps extends React.ComponentProps<typeof DialogPrimitive
 function CommandDialog({ title, children, ...props }: CommandDialogProps) {
   const returnFocusRef = React.useRef<HTMLElement | null>(null);
   const isOpen = props.open === true;
-  // Lets the stylesheet dim the scrollbar's room with the scrim. A rule on `html:has()` would check
-  // the whole page each time focus or an open state changes anywhere.
+  // Not `html:has()`, which would check the whole page each time focus or an open state changes.
   React.useLayoutEffect(() => {
     if (!isOpen) return;
     document.documentElement.setAttribute('data-search-open', '');

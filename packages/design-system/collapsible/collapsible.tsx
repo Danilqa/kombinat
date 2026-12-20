@@ -38,10 +38,8 @@ interface CollapsibleContentProps extends React.ComponentProps<
 > {}
 
 // Radix zeroes the transition of the content while measuring it, so the fold animates a grid inside.
-// Its clip reaches a step past the content, which keeps the focus ring of a control at its edge.
-// The clip cannot scroll, so focusing or tapping a control in an opening fold does not shift the
-// content, and no scroll event closes a tooltip opened inside it.
-// It turns visible at once, so an opening fold can take focus, and hidden only once it is shut.
+// The clip reaches past it for edge focus rings; it turns visible at once so it can take focus.
+// The clip cannot scroll, so no scroll event closes a tooltip opened inside an opening fold.
 function CollapsibleContent({ className, children, ...props }: CollapsibleContentProps) {
   const hasOpened = React.use(HasOpenedContext);
   return (
@@ -63,9 +61,7 @@ interface CollapsibleFoldProps {
   children: React.ReactNode;
 }
 
-// Content that the page shows or drops, such as a card that leaves when its state ends. It folds
-// open and shut, and keeps its last children until it has folded shut, though the caller no longer
-// renders them, so the page below glides instead of jumping.
+// Keeps its last children until it has folded shut, so the page below glides instead of jumping.
 function CollapsibleFold({ isOpen, children }: CollapsibleFoldProps) {
   const [shown, setShown] = React.useState<React.ReactNode>(isOpen ? children : null);
   if (isOpen && shown !== children) setShown(children);

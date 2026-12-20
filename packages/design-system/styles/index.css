@@ -368,8 +368,7 @@
   body[data-scroll-locked] {
     margin-right: 0 !important;
   }
-  /* The search's scrim stops at the scrollbar's room, which shows the canvas, so the canvas dims with
-     it: the page under the scrim's 40% black, at the scrim's pace in and out. */
+  /* The scrollbar's room shows the canvas, so it dims like the scrim: 40% black, at its pace. */
   html {
     transition: background-color var(--duration-xs) ease;
   }
@@ -381,10 +380,7 @@
     outline: none;
     box-shadow: var(--shadow-focus);
   }
-  /* The scroll padding keeps a focused element clear of the sticky headers. A control in a sticky
-     part needs room only down to where its part sticks, so its scroll margin takes the rest back:
-     any more, and its focus would scroll the page until the part comes loose. A margin, unlike a
-     padding that follows focus, costs no style work when focus moves. */
+  /* Takes back the scroll padding a sticky part does not need, or focus would scroll it loose. */
   :where(.sticky.top-0, .sticky.top-0 *) {
     scroll-margin-top: calc(
       0px - var(--app-header-height, 0px) - var(--page-header-height, 0px) - --spacing(6)
