@@ -77,14 +77,12 @@ export function useTabSearchParam<Tab extends string>(
   function setTab(next: string) {
     scrollBefore.current = window.scrollY;
     if (isKeepingPlaces) places.current.set(tab, readPlace());
-    setSearchParams(
-      params => {
-        if (next === defaultTab) params.delete(param);
-        else params.set(param, next);
-        return params;
-      },
-      { replace: true, state },
-    );
+    // From the address, which a change still in its transition has already set: the params of
+    // this render would undo it.
+    const params = new URLSearchParams(window.location.search);
+    if (next === defaultTab) params.delete(param);
+    else params.set(param, next);
+    setSearchParams(params, { replace: true, state });
   }
 
   return [tab, setTab];
