@@ -423,3 +423,44 @@ test('a flow run still offers its decision when the runs of one of its steps do 
   await expect(page.getByRole('list', { name: 'Steps of this flow run' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Approve/ })).toBeVisible();
 });
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('keeps the decisions of an approval on one row, at rest and while one is on its way', async ({
+    page,
+    kombinat,
+  }) => {
+    addProductFlow(kombinat);
+    const reviewed = kombinat.addRun({
+      routine: 'product-discovery',
+      resultText: RESULT,
+      sessionId: 'b5c1e2d4',
+      resumeCommand: 'claude --resume b5c1e2d4',
+    });
+    kombinat.addApproval({ nextRoutine: 'product-engineer', reviewedRun: reviewed });
+    await page.goto(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
+    const flow = page.getByRole('main');
+    const decisions = flow.getByRole('button', { name: /^(Approv|Ask|Declin)/ });
+    await expect(decisions).toHaveCount(3);
+    await decisions.last().scrollIntoViewIfNeeded();
+    const readBoxes = () =>
+      decisions.evaluateAll(buttons =>
+        buttons.map(button => {
+          const { top, left, width } = button.getBoundingClientRect();
+          return { top: Math.round(top), left, width };
+        }),
+      );
+    const idle = await readBoxes();
+    expect(new Set(idle.map(({ top }) => top)).size).toBe(1);
+    const readRow = async () => (await readBoxes()).map(({ left, width }) => ({ left, width }));
+    const idleRow = await readRow();
+    await page.route('**/decision', () => undefined);
+
+    await decisions.first().tap();
+
+    await expect(flow.getByRole('button', { name: /^Approving…/ })).toBeVisible();
+    expect(new Set((await readBoxes()).map(({ top }) => top)).size).toBe(1);
+    expect(await readRow()).toEqual(idleRow);
+  });
+});

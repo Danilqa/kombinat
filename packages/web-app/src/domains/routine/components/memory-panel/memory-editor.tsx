@@ -78,6 +78,7 @@ export function MemoryEditor({
                 aria-disabled={isPending || isTooLong || undefined}
                 isPending={isPending}
                 pendingLabel="Saving…"
+                isSpinnerOnly
               >
                 Save
               </Button>

@@ -101,6 +101,7 @@ interface ButtonProps extends React.ComponentProps<'button'>, VariantProps<typeo
   asChild?: boolean;
   isPending?: boolean;
   pendingLabel?: React.ReactNode;
+  isSpinnerOnly?: boolean;
 }
 
 interface ButtonLabelsProps {
@@ -141,6 +142,7 @@ function Button({
   asChild = false,
   isPending,
   pendingLabel,
+  isSpinnerOnly = false,
   children,
   ...props
 }: ButtonProps) {
@@ -176,7 +178,11 @@ function Button({
             children,
             <>
               <Icon icon={Loader} size="sm" spin={isPending ? 'regular' : 'none'} />
-              {pendingLabel ?? children}
+              {isSpinnerOnly ? (
+                <span className="sr-only">{pendingLabel ?? children}</span>
+              ) : (
+                (pendingLabel ?? children)
+              )}
             </>,
           ]}
           shown={isPending ? 1 : 0}

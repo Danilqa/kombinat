@@ -92,6 +92,7 @@ export function ApprovalDecisionForm({
           aria-disabled={isPending || !isNextRoutineEnabled || undefined}
           aria-describedby={isNextRoutineEnabled ? undefined : offNoteId}
           isPending={isMatching('approve', pendingDecision)}
+          isSpinnerOnly
           pendingLabel={
             <>
               Approving…<Text className="sr-only"> “{title}”</Text>
@@ -109,6 +110,7 @@ export function ApprovalDecisionForm({
             aria-disabled={isPending || !hasNote || undefined}
             aria-describedby={hasNote ? undefined : askHintId}
             isPending={isMatching('ask_changes', pendingDecision)}
+            isSpinnerOnly
             pendingLabel={
               <>
                 Asking…<Text className="sr-only"> for changes to “{title}”</Text>
@@ -126,6 +128,7 @@ export function ApprovalDecisionForm({
           phoneSize="large"
           aria-disabled={isPending || undefined}
           isPending={isMatching('decline', pendingDecision)}
+          isSpinnerOnly
           pendingLabel={
             <>
               Declining…<Text className="sr-only"> “{title}”</Text>
