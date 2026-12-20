@@ -373,7 +373,7 @@
   html {
     transition: background-color var(--duration-xs) ease;
   }
-  html:has([data-slot='command-overlay'][data-state='open']) {
+  html[data-search-open] {
     background-color: color-mix(in srgb, var(--page) 60%, black);
     transition-duration: var(--duration-sm);
   }
@@ -382,22 +382,22 @@
     box-shadow: var(--shadow-focus);
   }
   /* The scroll padding keeps a focused element clear of the sticky headers. A control in a sticky
-     part needs room only down to where its part sticks: any more, and its focus would scroll the
-     page until the part comes loose. */
-  html:has(:focus:is(.sticky.top-0, .sticky.top-0 *)) {
-    scroll-padding-top: 0;
-  }
-  html:has(:focus:is(.top-below-app-header, .top-below-app-header *)) {
-    scroll-padding-top: var(--app-header-height, 0px);
-  }
-  html:has(:focus:is(.top-below-page-header, .top-below-page-header *)) {
-    scroll-padding-top: calc(var(--app-header-height, 0px) + var(--page-header-height, 0px));
-  }
-  html:has(:focus:is(.top-below-headers, .top-below-headers *)) {
-    scroll-padding-top: calc(
-      var(--app-header-height, 0px) + var(--page-header-height, 0px) +
-        var(--section-header-height, 0px)
+     part needs room only down to where its part sticks, so its scroll margin takes the rest back:
+     any more, and its focus would scroll the page until the part comes loose. A margin, unlike a
+     padding that follows focus, costs no style work when focus moves. */
+  :where(.sticky.top-0, .sticky.top-0 *) {
+    scroll-margin-top: calc(
+      0px - var(--app-header-height, 0px) - var(--page-header-height, 0px) - --spacing(6)
     );
+  }
+  :where(.top-below-app-header, .top-below-app-header *) {
+    scroll-margin-top: calc(0px - var(--page-header-height, 0px) - --spacing(6));
+  }
+  :where(.top-below-page-header, .top-below-page-header *) {
+    scroll-margin-top: calc(0px - --spacing(6));
+  }
+  :where(.top-below-headers, .top-below-headers *) {
+    scroll-margin-top: calc(var(--section-header-height, 0px) - --spacing(6));
   }
   ::selection {
     background: rgba(107, 156, 255, 0.35);
