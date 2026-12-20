@@ -89,8 +89,17 @@ export function PlanUsageIndicator() {
           </Text>
         </StatusPill>
       </Popover.Trigger>
-      {/* Several accounts can be taller than a phone, so the popover scrolls. */}
-      <Popover.Content side="bottom" align="end" isScrollable>
+      {/* Several accounts can be taller than a phone, so the popover scrolls. It takes the focus
+          itself: on its help tip, the tip's tooltip would take the first Escape. */}
+      <Popover.Content
+        side="bottom"
+        align="end"
+        isScrollable
+        onOpenAutoFocus={event => {
+          event.preventDefault();
+          if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
+        }}
+      >
         <PlanUsageDetails status={data} />
       </Popover.Content>
     </Popover.Root>

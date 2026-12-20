@@ -104,6 +104,33 @@ test('shows the plan left of each account by name, and its limits in the popover
   await expect(page.getByRole('tooltip')).toContainText('kombinat login <name>');
 });
 
+test('opens the plan usage from the keyboard and closes it with one Escape', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'water-plants', account: 'personal' });
+  const usage = {
+    updatedAt: time.minutesAgo(5),
+    session: { usedRatio: 0.22, resetsAt: time.minutesAgo(-120) },
+    week: null,
+  };
+  kombinat.addPlanUsage(null, usage);
+  kombinat.addPlanUsage('personal', usage);
+  await page.goto('/');
+  const plan = page.getByRole('button', { name: /plan usage/ });
+  await plan.focus();
+
+  await page.keyboard.press('Enter');
+
+  const details = page.getByRole('dialog');
+  await expect(details).toBeFocused();
+  await expect(page.getByRole('tooltip')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(details).toBeHidden();
+  await expect(plan).toBeFocused();
+});
+
 test('shows the Claude plan in the daemon status on phones', async ({ page, kombinat }) => {
   test.slow();
   await page.setViewportSize({ width: 390, height: 844 });
