@@ -62,7 +62,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
       borderSide="all"
       border="default"
       surface="surface"
-      className="mb-6 animate-in p-4 duration-md ease-out-quint fade-in slide-in-from-top-1 sm:p-5"
+      className="mb-6 animate-in p-4 duration-md ease-out-quint fade-in sm:p-5"
     >
       <HStack as="header" align="start" gap="3">
         <Box className="min-w-0 flex-1">

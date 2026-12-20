@@ -2,7 +2,7 @@ import { RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import { isMatching } from 'ts-pattern';
 
-import { Button, Callout } from 'design-system';
+import { Button, Callout, Collapsible } from 'design-system';
 import { Text, HStack } from 'design-system/primitives';
 import { RETRY_DELAY_MINUTES } from 'domains/run/constants';
 import { getRetryTitle } from 'domains/run/status';
@@ -145,7 +145,9 @@ export function RetryCard({ run, retry }: RetryCardProps) {
           ` Attempt ${retry.attempt} started over.`
         )}
       </Callout.Description>
-      {isRetrying && <RetryActions run={run} retry={retry} />}
+      <Collapsible.Fold isOpen={isRetrying}>
+        <RetryActions run={run} retry={retry} />
+      </Collapsible.Fold>
     </Callout.Root>
   );
 }

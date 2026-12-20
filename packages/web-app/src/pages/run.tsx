@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useParams } from 'react-router';
 import { isMatching } from 'ts-pattern';
-import { ErrorState, LoadingState, PageHeader } from 'design-system';
+import { Collapsible, ErrorState, LoadingState, PageHeader } from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
 import { routineNameSchema, type RoutineName } from 'domains/routine/ids';
 import { runIdSchema, type RunId } from 'domains/run/ids';
@@ -100,36 +100,42 @@ function RunContent({ routine, id, isStarting }: RunContentProps) {
       run={data.run}
       aside={<RunShareMenu ref={shareButtonRef} run={data.run} onExport={openSharePanel} />}
     >
-      {isSharing && (
+      <Collapsible.Fold isOpen={isSharing}>
         <RunSharePanel
           ref={sharePanelRef}
           run={data.run}
           transcript={data.transcript}
           onClose={closeSharePanel}
         />
-      )}
+      </Collapsible.Fold>
       {error && <ErrorState message={error.message} />}
-      {data.run.usageLimit !== null && (
-        <UsageLimitCard
-          key={data.run.usageLimit.stoppedAt}
-          run={data.run}
-          wait={data.run.usageLimit}
-        />
-      )}
-      {data.run.retry !== null && (
-        <RetryCard key={data.run.retry.stoppedAt} run={data.run} retry={data.run.retry} />
-      )}
-      {data.run.blockedActions.length > 0 && (
-        <BlockedActionsCard
-          run={data.run}
-          cwd={
-            data.run.worktree === null
-              ? getAgentCwd(data.transcript)
-              : getCheckoutCwd(data.run.worktree)
-          }
-          onAllowed={() => setTab('transcript')}
-        />
-      )}
+      <Collapsible.Fold isOpen={data.run.usageLimit !== null}>
+        {data.run.usageLimit !== null && (
+          <UsageLimitCard
+            key={data.run.usageLimit.stoppedAt}
+            run={data.run}
+            wait={data.run.usageLimit}
+          />
+        )}
+      </Collapsible.Fold>
+      <Collapsible.Fold isOpen={data.run.retry !== null}>
+        {data.run.retry !== null && (
+          <RetryCard key={data.run.retry.stoppedAt} run={data.run} retry={data.run.retry} />
+        )}
+      </Collapsible.Fold>
+      <Collapsible.Fold isOpen={data.run.blockedActions.length > 0}>
+        {data.run.blockedActions.length > 0 && (
+          <BlockedActionsCard
+            run={data.run}
+            cwd={
+              data.run.worktree === null
+                ? getAgentCwd(data.transcript)
+                : getCheckoutCwd(data.run.worktree)
+            }
+            onAllowed={() => setTab('transcript')}
+          />
+        )}
+      </Collapsible.Fold>
       {data.run.worktree !== null && <WorktreeCard run={data.run} worktree={data.run.worktree} />}
       <RunTabs
         run={data.run}
