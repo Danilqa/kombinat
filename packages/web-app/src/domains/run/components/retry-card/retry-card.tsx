@@ -1,8 +1,8 @@
-import { Loader, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import { isMatching } from 'ts-pattern';
 
-import { Button, Callout, Icon } from 'design-system';
+import { Button, Callout } from 'design-system';
 import { Text, HStack } from 'design-system/primitives';
 import { RETRY_DELAY_MINUTES } from 'domains/run/constants';
 import { getRetryTitle } from 'domains/run/status';
@@ -50,20 +50,22 @@ function RetryActions({ run, retry }: RetryActionsProps) {
             size="small"
             phoneSize="large"
             aria-disabled={isBusy || undefined}
+            isPending={isRetrying}
+            pendingLabel="Retrying…"
             onClick={() => act('continue')}
           >
-            {isRetrying && <Icon icon={Loader} size="sm" spin="regular" />}
-            {isRetrying ? 'Retrying…' : 'Retry now'}
+            Retry now
           </Button>
           <Button
             variant="tertiary"
             size="small"
             phoneSize="large"
             aria-disabled={isBusy || undefined}
+            isPending={isStopping}
+            pendingLabel="Stopping…"
             onClick={() => act('stop')}
           >
-            {isStopping && <Icon icon={Loader} size="sm" spin="regular" />}
-            {isStopping ? 'Stopping…' : 'Stop retrying'}
+            Stop retrying
           </Button>
         </HStack>
         <Text as="p" variant="caption" tone="muted">

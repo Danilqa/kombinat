@@ -1,4 +1,4 @@
-import { Check, Copy, Loader, ShieldAlert } from 'lucide-react';
+import { Check, Copy, ShieldAlert } from 'lucide-react';
 import { useId, useState } from 'react';
 import { isMatching } from 'ts-pattern';
 import { Button, Callout, Icon, useCopyToClipboard } from 'design-system';
@@ -99,16 +99,20 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
               size="small"
               phoneSize="large"
               aria-disabled={isBusy || undefined}
+              isPending={isContinuing}
+              pendingLabel="Continuing…"
               onClick={allow}
             >
-              {isContinuing && <Icon icon={Loader} size="sm" spin="regular" />}
-              {isContinuing ? 'Continuing…' : 'Allow and continue'}
+              Allow and continue
             </Button>
           )}
           <Button variant="tertiary" size="small" phoneSize="large" onClick={copyAll}>
             {isCopied ? <Icon icon={Check} size="sm" /> : <Icon icon={Copy} size="sm" />}
-            {isCopied ? 'Copied' : hasOneRule ? 'Copy the rule' : 'Copy all rules'}
+            {hasOneRule ? 'Copy the rule' : 'Copy all rules'}
           </Button>
+          <Text role="status" className="sr-only">
+            {isCopied ? 'Copied' : ''}
+          </Text>
         </HStack>
         <Text as="p" variant="caption" tone="muted">
           To allow {isOne ? 'it' : 'them'} in every run, add {hasOneRule ? 'the rule' : 'the rules'}{' '}

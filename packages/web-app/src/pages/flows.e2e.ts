@@ -192,8 +192,25 @@ test('declining drops the approval and starts nothing', async ({ page, kombinat 
   await page.goto(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
 
   const flow = page.getByRole('main');
-  await flow.getByRole('button', { name: 'Decline' }).click();
+  const approve = flow.getByRole('button', { name: 'Approve' });
+  const decline = flow.getByRole('button', { name: 'Decline' });
+  await decline.scrollIntoViewIfNeeded();
+  const [idleApprove, idleDecline] = [await approve.boundingBox(), await decline.boundingBox()];
+  let answer = (): void => undefined;
+  const isAnswered = new Promise<void>(resolve => {
+    answer = resolve;
+  });
+  await page.route('**/decision', async route => {
+    await isAnswered;
+    await route.continue();
+  });
+  await decline.click();
 
+  const declining = flow.getByRole('button', { name: /^Declining…/ });
+  await expect(declining).toBeVisible();
+  expect(await declining.boundingBox()).toEqual(idleDecline);
+  expect(await approve.boundingBox()).toEqual(idleApprove);
+  answer();
   await expect(flow.getByRole('button', { name: 'Approve' })).toBeHidden();
   await expect(flow.getByText('Waiting for you')).toHaveCount(0);
   for (let check = 0; check < 4; check += 1) {

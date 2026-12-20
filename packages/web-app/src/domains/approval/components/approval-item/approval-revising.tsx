@@ -1,5 +1,4 @@
-import { Loader } from 'lucide-react';
-import { Button, Icon } from 'design-system';
+import { Button } from 'design-system';
 import { HStack, Text, VStack } from 'design-system/primitives';
 import type { Approval, ApprovalDecision } from 'domains/approval/types';
 import { RunStatusBadge } from '@web-app/domains/run/components';
@@ -27,9 +26,14 @@ export function ApprovalRevising({ approval, title, isPending, onDecide }: Appro
         phoneSize="large"
         aria-disabled={isPending || undefined}
         className="-ml-3 self-start"
+        isPending={isPending}
+        pendingLabel={
+          <>
+            Declining…<Text className="sr-only"> “{title}”</Text>
+          </>
+        }
         onClick={() => onDecide('decline')}
       >
-        {isPending && <Icon icon={Loader} size="sm" spin="regular" />}
         Decline<Text className="sr-only"> “{title}”</Text>
       </Button>
     </VStack>

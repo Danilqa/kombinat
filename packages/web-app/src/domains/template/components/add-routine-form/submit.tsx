@@ -1,4 +1,4 @@
-import { Loader, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Button, Icon, cn } from 'design-system';
 import { Box, Text } from 'design-system/primitives';
 
@@ -17,11 +17,7 @@ export function Submit({ isPending, error, className }: SubmitProps) {
         className="w-full"
         aria-disabled={isPending || undefined}
       >
-        {isPending ? (
-          <Icon icon={Loader} size="sm" spin="regular" />
-        ) : (
-          <Icon icon={Plus} size="sm" />
-        )}
+        <Icon icon={Plus} size="sm" isPending={isPending} />
         Add routine
       </Button>
       {error !== null && (

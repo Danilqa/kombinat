@@ -1,8 +1,8 @@
-import { Hourglass, Loader } from 'lucide-react';
+import { Hourglass } from 'lucide-react';
 import { useId, useState } from 'react';
 import { isMatching } from 'ts-pattern';
 
-import { Button, Callout, Icon } from 'design-system';
+import { Button, Callout } from 'design-system';
 import { Text, HStack } from 'design-system/primitives';
 import { getUsageLimitLabel } from 'domains/agent/plan-usage';
 import { getAgentLabel } from 'domains/agent/utils';
@@ -81,20 +81,22 @@ export function UsageLimitCard({ run, wait }: UsageLimitCardProps) {
             size="small"
             phoneSize="large"
             aria-disabled={isBusy || undefined}
+            isPending={isContinuing}
+            pendingLabel="Continuing…"
             onClick={() => act('continue')}
           >
-            {isContinuing && <Icon icon={Loader} size="sm" spin="regular" />}
-            {isContinuing ? 'Continuing…' : 'Continue now'}
+            Continue now
           </Button>
           <Button
             variant="tertiary"
             size="small"
             phoneSize="large"
             aria-disabled={isBusy || undefined}
+            isPending={isStopping}
+            pendingLabel="Stopping…"
             onClick={() => act('stop')}
           >
-            {isStopping && <Icon icon={Loader} size="sm" spin="regular" />}
-            {isStopping ? 'Stopping…' : 'Stop waiting'}
+            Stop waiting
           </Button>
         </HStack>
         <Text as="p" variant="caption" tone="muted">
