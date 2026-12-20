@@ -163,3 +163,31 @@ test('leaves the page, the header and the dock where they were while it is open,
   expect(await readLefts()).toEqual(lefts);
   await browser.close();
 });
+
+test('dims the scrollbar room with the rest of the page, with scrollbars that take room', async ({
+  playwright,
+  daemon,
+}) => {
+  const browser = await playwright.chromium.launch({
+    ignoreDefaultArgs: ['--hide-scrollbars'],
+    args: ['--disable-features=OverlayScrollbar'],
+  });
+  const page = await browser.newPage({ baseURL: daemon.url });
+  await page.goto('/calendar');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Calendar');
+  const { width } = page.viewportSize() ?? { width: 0 };
+  const pixelAt = (x: number) => page.screenshot({ clip: { x, y: 300, width: 1, height: 1 } });
+
+  await page.keyboard.press('ControlOrMeta+K');
+
+  await expect(page.getByRole('dialog', { name: 'Search' })).toBeVisible();
+  await page.evaluate(() =>
+    Promise.all(
+      [document.documentElement, document.querySelector('[data-slot="command-overlay"]')]
+        .flatMap(element => element?.getAnimations() ?? [])
+        .map(({ finished }) => finished),
+    ),
+  );
+  expect(await pixelAt(width - 4)).toEqual(await pixelAt(width - 40));
+  await browser.close();
+});

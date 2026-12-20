@@ -374,6 +374,15 @@
   body[data-scroll-locked] {
     margin-right: 0 !important;
   }
+  /* The search's scrim stops at the scrollbar's room, which shows the canvas, so the canvas dims with
+     it: the page under the scrim's 40% black, at the scrim's pace in and out. */
+  html {
+    transition: background-color var(--duration-xs) ease;
+  }
+  html:has([data-slot='command-overlay'][data-state='open']) {
+    background-color: color-mix(in srgb, var(--page) 60%, black);
+    transition-duration: var(--duration-sm);
+  }
   :focus-visible {
     outline: none;
     box-shadow: var(--shadow-focus);
