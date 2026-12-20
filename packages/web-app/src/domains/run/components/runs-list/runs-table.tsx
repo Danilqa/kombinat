@@ -13,6 +13,7 @@ import { RunStatusBadge } from '../run-status-badge';
 
 interface RunsTableProps {
   runs: RunRecord[];
+  filters: string;
   total: number;
   hasRoutineColumn: boolean;
   hasCount: boolean;
@@ -62,6 +63,7 @@ const ROUTINE_RUNS_WIDTHS: ColumnWidths = {
 
 export function RunsTable({
   runs,
+  filters,
   total,
   hasRoutineColumn,
   hasCount,
@@ -78,6 +80,7 @@ export function RunsTable({
     <Table.VirtualRoot
       className={widths.table}
       data={runs}
+      listKey={filters}
       totalCount={total}
       onEndReached={onEndReached}
       header={
@@ -132,7 +135,6 @@ export function RunsTable({
               variant="body-sm"
               tone={hasRoutineColumn ? 'secondary' : 'fg'}
               groupHoverTone={hasRoutineColumn ? 'fg' : undefined}
-              className="transition-colors"
             >
               <Link to={getRunPath(run.routine, run.id)}>{run.id}</Link>
             </Text>

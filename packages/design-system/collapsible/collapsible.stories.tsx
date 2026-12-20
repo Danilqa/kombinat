@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { Button } from '../button';
 import { Icon } from '../icon';
 import * as Collapsible from './collapsible';
@@ -11,6 +12,7 @@ const meta = {
   subcomponents: {
     'Collapsible.Trigger': Collapsible.Trigger,
     'Collapsible.Content': Collapsible.Content,
+    'Collapsible.Fold': Collapsible.Fold,
   },
   args: { defaultOpen: false },
 } satisfies Meta<typeof Collapsible.Root>;
@@ -46,4 +48,24 @@ export const Default: Story = {
 export const Open: Story = {
   ...Default,
   args: { defaultOpen: true },
+};
+
+export const Fold: Story = {
+  render: function FoldStory() {
+    const [isOpen, setIsOpen] = useState(true);
+    return (
+      <Box className="max-w-md">
+        <Button variant="tertiary" size="small" onClick={() => setIsOpen(!isOpen)}>
+          {isOpen ? 'Drop the card' : 'Bring the card back'}
+        </Button>
+        <Collapsible.Fold isOpen={isOpen}>
+          {isOpen && (
+            <Box as="p" variant="body" tone="prose" className="mt-2">
+              The card folds shut with its last text, then leaves.
+            </Box>
+          )}
+        </Collapsible.Fold>
+      </Box>
+    );
+  },
 };

@@ -75,3 +75,23 @@ test('closing the card skips its version for good', async ({ page }) => {
   await (await releases).finished();
   await expect(card).toBeHidden();
 });
+
+test('leaves the footer of a short page where it was when the card closes', async ({ page }) => {
+  await page.setViewportSize({ width: 1512, height: 982 });
+  const releases = page.waitForResponse('**/api/releases');
+  await page.goto('/flows');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flows');
+  const footer = page.getByRole('contentinfo');
+  const card = page.getByRole('complementary', { name: 'Kombinat 0.6.0 is available' });
+  await (await releases).finished();
+  await expect(card).toBeVisible();
+  const footerBox = await footer.boundingBox();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(
+    true,
+  );
+
+  await card.getByRole('button', { name: 'Skip version 0.6.0' }).click();
+
+  await expect(card).toBeHidden();
+  expect(await footer.boundingBox()).toEqual(footerBox);
+});

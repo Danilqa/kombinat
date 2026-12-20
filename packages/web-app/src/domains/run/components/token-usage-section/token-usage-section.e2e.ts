@@ -62,6 +62,43 @@ test('shows the tokens each routine used in the last 7 days once the view option
   await expect(usage.getByRole('list', { name: 'Tokens per day' })).toBeHidden();
 });
 
+test('folds the chart open and shut, moving what is below with it', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'night-agent-tasks' });
+  kombinat.addRun({
+    routine: 'night-agent-tasks',
+    startedAt: time.minutesAgo(60),
+    tokens: { input: 1000, output: 9000, cacheWrite: 90_000, cacheRead: 900_000 },
+  });
+  await page.goto('/routines/night-agent-tasks');
+  const toggle = page.getByRole('button', { name: 'Tokens, last 7 days' });
+  const tabs = page.getByRole('tablist');
+  const readTabsTop = () =>
+    tabs.evaluate(
+      list =>
+        new Promise<number>(resolve =>
+          requestAnimationFrame(() => resolve(list.getBoundingClientRect().top)),
+        ),
+    );
+  const shut = await readTabsTop();
+
+  await toggle.click();
+  const opening = await readTabsTop();
+  await expect(async () => expect(await readTabsTop()).toBeGreaterThan(opening)).toPass();
+  await expect(async () => {
+    const top = await readTabsTop();
+    expect(await readTabsTop()).toBe(top);
+  }).toPass();
+  await toggle.click();
+  const closing = await readTabsTop();
+
+  expect(closing).toBeGreaterThan(shut);
+  await expect(async () => expect(await readTabsTop()).toBe(shut)).toPass();
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 

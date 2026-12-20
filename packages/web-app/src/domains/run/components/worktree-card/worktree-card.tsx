@@ -1,4 +1,4 @@
-import { FolderGit2, GitBranch, Loader, Trash2 } from 'lucide-react';
+import { FolderGit2, GitBranch, Trash2 } from 'lucide-react';
 import { useId } from 'react';
 import { isMatching, match } from 'ts-pattern';
 import { Button, Callout, Icon } from 'design-system';
@@ -105,17 +105,12 @@ export function WorktreeCard({ run, worktree }: WorktreeCardProps) {
                 phoneSize="large"
                 disabled={isRemoved}
                 aria-disabled={isPending || undefined}
+                isPending={isPending}
+                pendingLabel="Removing…"
                 onClick={remove}
               >
-                {isPending ? (
-                  <Icon size="sm" icon={Loader} spin="regular" />
-                ) : (
-                  <Icon icon={Trash2} size="sm" />
-                )}
-                {match({ isPending, isRemoved })
-                  .with({ isPending: true }, () => 'Removing…')
-                  .with({ isRemoved: true }, () => 'Worktree removed')
-                  .otherwise(() => 'Remove worktree')}
+                <Icon icon={Trash2} size="sm" />
+                {isRemoved ? 'Worktree removed' : 'Remove worktree'}
               </Button>
             )}
           </HStack>

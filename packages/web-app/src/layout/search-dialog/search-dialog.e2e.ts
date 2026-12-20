@@ -131,3 +131,63 @@ test('gives the focus back to what had it once the search closes', async ({ page
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Calendar');
   await expect(page.getByRole('main')).toBeFocused();
 });
+
+// Headless Chromium hides its scrollbars, and a Mac draws them over the page.
+test('leaves the page, the header and the dock where they were while it is open, with scrollbars that take room', async ({
+  playwright,
+  daemon,
+}) => {
+  const browser = await playwright.chromium.launch({
+    ignoreDefaultArgs: ['--hide-scrollbars'],
+    args: ['--disable-features=OverlayScrollbar'],
+  });
+  const page = await browser.newPage({ baseURL: daemon.url });
+  await page.goto('/calendar');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Calendar');
+  // The open dialog hides the rest of the page from the accessibility tree.
+  const parts = [
+    page.getByRole('link', { name: 'Kombinat', includeHidden: true }),
+    page.getByRole('heading', { level: 1, includeHidden: true }),
+    page.getByRole('navigation', { name: 'Main', includeHidden: true }),
+  ];
+  const readLefts = () => Promise.all(parts.map(async part => (await part.boundingBox())?.x));
+  const lefts = await readLefts();
+
+  await page.keyboard.press('ControlOrMeta+K');
+
+  const search = page.getByRole('dialog', { name: 'Search' });
+  await expect(search).toBeVisible();
+  expect(await readLefts()).toEqual(lefts);
+  await page.keyboard.press('Escape');
+  await expect(search).toBeHidden();
+  expect(await readLefts()).toEqual(lefts);
+  await browser.close();
+});
+
+test('dims the scrollbar room with the rest of the page, with scrollbars that take room', async ({
+  playwright,
+  daemon,
+}) => {
+  const browser = await playwright.chromium.launch({
+    ignoreDefaultArgs: ['--hide-scrollbars'],
+    args: ['--disable-features=OverlayScrollbar'],
+  });
+  const page = await browser.newPage({ baseURL: daemon.url });
+  await page.goto('/calendar');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Calendar');
+  const { width } = page.viewportSize() ?? { width: 0 };
+  const pixelAt = (x: number) => page.screenshot({ clip: { x, y: 300, width: 1, height: 1 } });
+
+  await page.keyboard.press('ControlOrMeta+K');
+
+  await expect(page.getByRole('dialog', { name: 'Search' })).toBeVisible();
+  await page.evaluate(() =>
+    Promise.all(
+      [document.documentElement, document.querySelector('[data-slot="command-overlay"]')]
+        .flatMap(element => element?.getAnimations() ?? [])
+        .map(({ finished }) => finished),
+    ),
+  );
+  expect(await pixelAt(width - 4)).toEqual(await pixelAt(width - 40));
+  await browser.close();
+});

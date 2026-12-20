@@ -21,11 +21,10 @@
     }
   }
 }
+/* Not tied to the open drawer, so the panel keeps its place while it slides out. */
 @custom-variant drawer-pushed {
   @media (width >= 90rem) {
-    :root[data-drawer-push] & {
-      @slot;
-    }
+    @slot;
   }
 }
 
@@ -305,13 +304,7 @@
   --shadow-stripe-neutral: inset 2px 0 0 var(--fg-faint);
   --shadow-outline-negative: 0 0 0 1.5px var(--negative);
   --shadow-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --shadow-row: inset 0 1px 0 var(--line-strong), inset 0 -1px 0 var(--line-strong);
-  --shadow-row-start:
-    inset 1px 0 0 var(--line-strong), inset 0 1px 0 var(--line-strong),
-    inset 0 -1px 0 var(--line-strong);
-  --shadow-row-end:
-    inset -1px 0 0 var(--line-strong), inset 0 1px 0 var(--line-strong),
-    inset 0 -1px 0 var(--line-strong);
+  --shadow-row: inset 0 0 0 1px var(--line-strong);
 
   --text-title-lg: var(--font-size-title-lg);
   --text-title-lg--line-height: var(--line-height-title-lg);
@@ -355,6 +348,7 @@
   html {
     font-size: 14px;
     min-height: 100%;
+    scrollbar-gutter: stable;
     scroll-padding-top: calc(
       var(--app-header-height, 0px) + var(--page-header-height, 0px) + --spacing(6)
     );
@@ -369,9 +363,36 @@
     color: var(--fg);
     background-color: var(--page);
   }
+  /* A dialog's scroll lock adds a margin for the scrollbar it hides, but the gutter already holds it. */
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+  /* The scrollbar's room shows the canvas, so it dims like the scrim: 40% black, at its pace. */
+  html {
+    transition: background-color var(--duration-xs) ease;
+  }
+  html[data-search-open] {
+    background-color: color-mix(in srgb, var(--page) 60%, black);
+    transition-duration: var(--duration-sm);
+  }
   :focus-visible {
     outline: none;
     box-shadow: var(--shadow-focus);
+  }
+  /* Takes back the scroll padding a sticky part does not need, or focus would scroll it loose. */
+  :where(.sticky.top-0, .sticky.top-0 *) {
+    scroll-margin-top: calc(
+      0px - var(--app-header-height, 0px) - var(--page-header-height, 0px) - --spacing(6)
+    );
+  }
+  :where(.top-below-app-header, .top-below-app-header *) {
+    scroll-margin-top: calc(0px - var(--page-header-height, 0px) - --spacing(6));
+  }
+  :where(.top-below-page-header, .top-below-page-header *) {
+    scroll-margin-top: calc(0px - --spacing(6));
+  }
+  :where(.top-below-headers, .top-below-headers *) {
+    scroll-margin-top: calc(var(--section-header-height, 0px) - --spacing(6));
   }
   ::selection {
     background: rgba(107, 156, 255, 0.35);
@@ -532,7 +553,7 @@
 }
 
 @utility max-w-screen-inset {
-  max-width: calc(100vw - 2rem);
+  max-width: calc(100vw - --spacing(8));
 }
 
 @utility max-h-floating {

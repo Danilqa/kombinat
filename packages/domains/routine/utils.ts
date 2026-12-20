@@ -14,13 +14,25 @@ import { ALL_GROUPS, NO_GROUP } from './constants';
 import type { RoutineName } from './ids';
 import { checkIsQueuedRunPaused } from './queue';
 import { ROUTINE_ROUTES } from './routes';
-import type { RoutineSummary } from './types';
+import type { RoutineDetail, RoutineSummary } from './types';
 
 type WebhookSettings = Pick<RoutineSummary, 'webhook' | 'poll'>;
 
 // A routine that polls has a call log too, though no request reaches it.
 export function checkHasWebhookOrPoll(routine: WebhookSettings): boolean {
   return routine.webhook || routine.poll !== null;
+}
+
+type RoutineTab = 'runs' | 'queue' | 'prompt' | 'memory' | 'webhooks';
+
+export function listRoutineTabs(routine: RoutineDetail): [RoutineTab, ...RoutineTab[]] {
+  return [
+    'runs',
+    'queue',
+    'prompt',
+    ...(routine.memoryNotes === null ? [] : ['memory' as const]),
+    ...(checkHasWebhookOrPoll(routine) ? ['webhooks' as const] : []),
+  ];
 }
 
 export function getWebhookPath(routine: RoutineName): string {

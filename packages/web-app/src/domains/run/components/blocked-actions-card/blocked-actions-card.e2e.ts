@@ -33,15 +33,31 @@ test('a run blocked from actions lists them with their rules and continues with 
     'Bashgh pr create --fillBash(gh pr create *)',
   ]);
   await expect(card).toContainText('/repo/.claude/settings.json');
-  await card.getByRole('button', { name: 'Copy all rules' }).click();
-  await expect(card.getByRole('button', { name: 'Copied' })).toBeVisible();
+  const copyRules = card.getByRole('button', { name: 'Copy all rules' });
+  const allow = card.getByRole('button', { name: 'Allow and continue' });
+  const [idleCopy, idleAllow] = [await copyRules.boundingBox(), await allow.boundingBox()];
+  await copyRules.click();
+  await expect(card.getByRole('status')).toHaveText('Copied');
+  expect(await copyRules.boundingBox()).toEqual(idleCopy);
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     '"Bash(git push *)",\n"Bash(gh pr create *)"',
   );
 
-  await card.getByRole('button', { name: 'Allow and continue' }).click();
+  let answer = (): void => undefined;
+  const isAnswered = new Promise<void>(resolve => {
+    answer = resolve;
+  });
+  await page.route('**/blocked/allow', async route => {
+    await isAnswered;
+    await route.continue();
+  });
+  await allow.click();
 
-  await expect(card.getByRole('button', { name: 'Continuing…' })).toBeVisible();
+  const continuing = card.getByRole('button', { name: 'Continuing…' });
+  await expect(continuing).toBeVisible();
+  expect(await continuing.boundingBox()).toEqual(idleAllow);
+  expect(await copyRules.boundingBox()).toEqual(idleCopy);
+  answer();
   await expect(card).toBeHidden({ timeout: claude.replyTimeoutMs });
   await expect(page).toHaveURL(/\?tab=transcript$/);
   await expect(page.getByRole('main').getByText('2 blocked')).toBeHidden();

@@ -3,7 +3,7 @@ import { useId, useState, useTransition } from 'react';
 import type { KeyboardEvent, SyntheticEvent } from 'react';
 import { isMatching, match } from 'ts-pattern';
 
-import { Button, Icon, Textarea } from 'design-system';
+import { Button, Collapsible, Icon, Textarea } from 'design-system';
 import { Box, Text, HStack } from 'design-system/primitives';
 import { getAgentLabel } from 'domains/agent/utils';
 import { getActiveRunMessageTiming } from 'domains/run/messages';
@@ -126,7 +126,7 @@ export function RunMessageForm({ run, onSend, onSent }: RunMessageFormProps) {
           <Text className="sr-only">Send message</Text>
         </Button>
       </HStack>
-      {copy.hint !== null && (
+      <Collapsible.Fold isOpen={copy.hint !== null}>
         <HStack isWrapping align="center" justify="between" gapX="3" gapY="1" className="pl-2">
           <Text id={hintId} as="p" variant="caption" tone="muted" className="py-1">
             {copy.hint}
@@ -146,7 +146,7 @@ export function RunMessageForm({ run, onSend, onSent }: RunMessageFormProps) {
             </Button>
           )}
         </HStack>
-      )}
+      </Collapsible.Fold>
       {error && (
         <Text
           role="alert"

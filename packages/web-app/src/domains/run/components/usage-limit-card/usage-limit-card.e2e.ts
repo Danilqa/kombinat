@@ -38,10 +38,16 @@ test('a run that waits for a usage limit says when it continues and can continue
   await expect(page.getByText('Paused at the 5-hour limit')).toBeVisible();
   await expect(page.getByText('Finished with error')).toBeHidden();
 
+  const continueNow = card.getByRole('button', { name: 'Continue now' });
+  const stop = card.getByRole('button', { name: 'Stop waiting' });
+  const [idleContinue, idleStop] = [await continueNow.boundingBox(), await stop.boundingBox()];
   const continued = page.waitForResponse(response => response.url().endsWith('/wait/continue'));
-  await card.getByRole('button', { name: 'Continue now' }).click();
+  await continueNow.click();
   expect((await continued).status()).toBe(202);
-  await expect(card.getByRole('button', { name: 'Continuing…' })).toBeVisible();
+  const continuing = card.getByRole('button', { name: 'Continuing…' });
+  await expect(continuing).toBeVisible();
+  expect(await continuing.boundingBox()).toEqual(idleContinue);
+  expect(await stop.boundingBox()).toEqual(idleStop);
 });
 
 test('a waiting run past its reset says it continues once another run finishes', async ({

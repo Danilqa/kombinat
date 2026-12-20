@@ -25,7 +25,7 @@ function Drawer({
   const isOpen = open ?? isUncontrolledOpen;
   const isPushing = isOpen && isMatching('push', variant);
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (!isPushing) return;
     document.documentElement.dataset['drawerPush'] = '';
     return () => {

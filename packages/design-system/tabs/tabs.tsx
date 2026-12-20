@@ -88,14 +88,15 @@ function TabsContent({
     <TabsPrimitive.Content
       data-slot="tabs-content"
       className={tabsContentVariants({ isKeptMounted, className })}
-      {...(isKeptMounted && { forceMount: true })}
+      forceMount
+      hidden={!isKeptMounted && !isSelected}
       {...props}
     >
       {isKeptMounted
         ? hasOpened && (
             <React.Activity mode={isSelected ? 'visible' : 'hidden'}>{children}</React.Activity>
           )
-        : children}
+        : isSelected && children}
     </TabsPrimitive.Content>
   );
 }

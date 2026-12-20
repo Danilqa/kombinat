@@ -1,5 +1,5 @@
 import { runsPageSchema } from 'domains/run/schemas';
-import { expect, test } from 'e2e/web-app';
+import { expect, recordMoves, test, type Kombinat } from 'e2e/web-app';
 
 test("shows a run's result, transcript and how to resume it", async ({
   page,
@@ -110,4 +110,83 @@ test('a webhook of the same conversation continues the run that the first one st
     timeout: claude.replyTimeoutMs,
   });
   await expect(page.getByText('You wrote: Open a PR with the fix')).toHaveCount(0);
+});
+
+type RunChange = Omit<Parameters<Kombinat['addRun']>[0], 'routine'>;
+
+test('folds the cards that come and go and the share panel, so the tabs below glide', async ({
+  page,
+  kombinat,
+  claude,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'fix-e2e-tests' });
+  const usageLimit = {
+    limit: 'session',
+    stoppedAt: time.minutesAgo(5),
+    continuesAt: new Date(Date.now() + 47 * 60_000).toISOString(),
+  } as const;
+  const retry = {
+    attempt: 2,
+    attempts: 3,
+    error: 'API Error: Stream idle timeout',
+    stoppedAt: time.minutesAgo(1),
+    continuesAt: new Date(Date.now() + 4 * 60_000).toISOString(),
+    continuesSession: true,
+  };
+  const active = { endedAt: null, exitCode: null, pid: process.pid, sessionId: 'b5c1e2d4' };
+  const events = [claude.init(), claude.text('The checkout test fails.'), claude.result(true)];
+  const run = kombinat.addRun({ routine: 'fix-e2e-tests', status: 'running', ...active, events });
+  const update = (change: RunChange) =>
+    kombinat.addRun({
+      routine: 'fix-e2e-tests',
+      id: run.id,
+      startedAt: run.startedAt,
+      events,
+      ...change,
+    });
+  await page.goto(`/runs/fix-e2e-tests/${run.id}`);
+  const tabs = page.getByRole('tablist');
+  await expect(tabs).toBeVisible();
+
+  const steps: RunChange[] = [
+    { status: 'waiting', ...active, usageLimit },
+    { status: 'running', ...active },
+    { status: 'retrying', ...active, retry },
+    { status: 'running', ...active, retry },
+    { status: 'succeeded', blockedActions: [{ tool: 'Bash', preview: 'git push', rules: [] }] },
+    { status: 'succeeded' },
+  ];
+  const countPlaces = async (moves: Promise<string[][]>) => (await moves)[0]?.length;
+  for (const step of steps) {
+    const moves = recordMoves(tabs);
+    update(step);
+    expect(await countPlaces(moves), step.status).toBeGreaterThan(3);
+  }
+
+  const opening = recordMoves(tabs);
+  await page.getByRole('button', { name: 'Share' }).click();
+  await page.getByRole('menuitem', { name: 'Export the whole run…' }).click();
+  expect(await countPlaces(opening)).toBeGreaterThan(3);
+  const closing = recordMoves(tabs);
+  await page.getByRole('button', { name: 'Close' }).click();
+  expect(await countPlaces(closing)).toBeGreaterThan(3);
+});
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('drops the share panel once it is closed', async ({ page, kombinat }) => {
+    kombinat.addRoutine({ name: 'fix-e2e-tests' });
+    const run = kombinat.addRun({ routine: 'fix-e2e-tests' });
+    await page.goto(`/runs/fix-e2e-tests/${run.id}`);
+    await page.getByRole('button', { name: 'Share' }).click();
+    await page.getByRole('menuitem', { name: 'Export the whole run…' }).click();
+    const download = page.getByRole('button', { name: 'Download HTML', includeHidden: true });
+    await expect(download).toBeVisible();
+
+    await page.getByRole('button', { name: 'Close' }).click();
+
+    await expect(download).toHaveCount(0);
+  });
 });

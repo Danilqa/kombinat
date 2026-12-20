@@ -1,6 +1,5 @@
 import type { KeyboardEvent, Ref, SubmitEvent } from 'react';
-import { Loader } from 'lucide-react';
-import { Button, Icon, PromptEditor } from 'design-system';
+import { Button, PromptEditor } from 'design-system';
 import { HStack, Text, Box } from 'design-system/primitives';
 import { MEMORY_MAX_LENGTH } from 'domains/routine/constants';
 import type { RoutineName } from 'domains/routine/ids';
@@ -77,8 +76,9 @@ export function MemoryEditor({
                 size="small"
                 phoneSize="large"
                 aria-disabled={isPending || isTooLong || undefined}
+                isPending={isPending}
+                pendingLabel="Saving…"
               >
-                {isPending && <Icon icon={Loader} size="sm" spin="regular" />}
                 Save
               </Button>
             </HStack>

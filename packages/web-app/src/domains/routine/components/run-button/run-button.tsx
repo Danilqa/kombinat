@@ -10,8 +10,18 @@ interface RunButtonProps extends ComponentProps<typeof Button> {
 
 export function RunButton({ label, isRunning, isPending, children, ...props }: RunButtonProps) {
   return (
-    <Button size="small" {...props}>
-      <Icon icon={Play} size="sm" isFilled nudge="right" isPending={isPending || isRunning} />
+    <Button
+      size="small"
+      isPending={isPending}
+      pendingLabel={
+        <>
+          Starting…
+          {children}
+        </>
+      }
+      {...props}
+    >
+      <Icon icon={Play} size="sm" isFilled nudge="right" isPending={isRunning} />
       {isRunning ? 'Running' : label}
       {children}
     </Button>

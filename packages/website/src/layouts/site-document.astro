@@ -33,6 +33,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image:alt" content="Kombinat: run agents on a schedule or webhook" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>{title}</title>
+    <slot name="head" />
   </head>
   <body>
     <slot />

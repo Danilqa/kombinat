@@ -104,6 +104,34 @@ test('shows the plan left of each account by name, and its limits in the popover
   await expect(page.getByRole('tooltip')).toContainText('kombinat login <name>');
 });
 
+test('opens the plan usage from the keyboard and closes it with one Escape', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'water-plants', account: 'personal' });
+  const usage = {
+    updatedAt: time.minutesAgo(5),
+    session: { usedRatio: 0.22, resetsAt: time.minutesAgo(-120) },
+    week: null,
+  };
+  kombinat.addPlanUsage(null, usage);
+  kombinat.addPlanUsage('personal', usage);
+  // The redirect of / moves focus to the page once the routines load, which can come after this focus.
+  await page.goto('/routines');
+  const plan = page.getByRole('button', { name: /plan usage/ });
+  await plan.focus();
+
+  await page.keyboard.press('Enter');
+
+  const details = page.getByRole('dialog');
+  await expect(details).toBeFocused();
+  await expect(page.getByRole('tooltip')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(details).toBeHidden();
+  await expect(plan).toBeFocused();
+});
+
 test('shows the Claude plan in the daemon status on phones', async ({ page, kombinat }) => {
   test.slow();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -118,4 +146,73 @@ test('shows the Claude plan in the daemon status on phones', async ({ page, komb
   await page.getByRole('button', { name: 'Run on another account' }).dispatchEvent('click');
   await expect(page.getByRole('tooltip')).toContainText('kombinat login <name>');
   await expect(page.getByRole('dialog')).toBeVisible();
+});
+
+test('shows the inbox, the daemon status and the plan usage together once the status loads', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-issues' });
+  kombinat.addPlanUsage(null, {
+    updatedAt: time.minutesAgo(5),
+    session: { usedRatio: 0.4, resetsAt: time.minutesAgo(-120) },
+    week: null,
+  });
+  let answerStatus = () => {};
+  const statusAnswered = new Promise<void>(resolve => {
+    answerStatus = resolve;
+  });
+  await page.route('**/api/status', async route => {
+    await statusAnswered;
+    await route.continue();
+  });
+  await page.goto('/flows');
+  const banner = page.getByRole('banner');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flows');
+  await expect(banner.getByRole('button', { name: /Inbox/ })).toBeHidden();
+
+  answerStatus();
+
+  await expect(banner.getByRole('button', { name: /plan usage/ })).toBeVisible();
+  await expect(banner.getByRole('button', { name: /Inbox/ })).toBeVisible();
+});
+
+test('shows the inbox while the status does not answer', async ({ page }) => {
+  await page.route('**/api/status', () => undefined);
+  await page.goto('/flows');
+
+  await expect(page.getByRole('banner').getByRole('button', { name: /Inbox/ })).toBeVisible();
+});
+
+// Headless Chromium hides its scrollbars, and a Mac draws them over the page.
+test('keeps the header and the title in place between a long page and a short one, with scrollbars that take room', async ({
+  playwright,
+  daemon,
+}) => {
+  const browser = await playwright.chromium.launch({
+    ignoreDefaultArgs: ['--hide-scrollbars'],
+    args: ['--disable-features=OverlayScrollbar'],
+  });
+  const page = await browser.newPage({ baseURL: daemon.url });
+  await page.goto('/calendar');
+  const brand = page.getByRole('banner').getByRole('link', { name: 'Kombinat' });
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText('Calendar');
+  const scrollbarWidth = await page.evaluate(
+    () => window.innerWidth - document.documentElement.clientWidth,
+  );
+  expect(scrollbarWidth).toBeGreaterThan(0);
+  const brandBox = await brand.boundingBox();
+  const titleBox = await title.boundingBox();
+
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Flows' }).click();
+
+  await expect(title).toHaveText('Flows');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight),
+  ).toBe(true);
+  expect((await brand.boundingBox())?.x).toBe(brandBox?.x);
+  expect((await title.boundingBox())?.x).toBe(titleBox?.x);
+  await browser.close();
 });

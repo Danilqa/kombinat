@@ -20,7 +20,23 @@ test('a run in its own worktree shows its branch and changes, and its worktree g
     'e2e/checkout.e2e.ts+2−1',
   );
   await expect(card).toContainText('1 file changed in 1 commit');
-  await card.getByRole('button', { name: 'Remove worktree' }).click();
+  const remove = card.getByRole('button', { name: 'Remove worktree' });
+  const copy = card.getByRole('button', { name: 'Copy cd' });
+  const [idleRemove, idleCopy] = [await remove.boundingBox(), await copy.boundingBox()];
+  let answer = (): void => undefined;
+  const isAnswered = new Promise<void>(resolve => {
+    answer = resolve;
+  });
+  await page.route('**/worktree/remove', async route => {
+    await isAnswered;
+    await route.continue();
+  });
+  await remove.click();
+  const removing = card.getByRole('button', { name: 'Removing…' });
+  await expect(removing).toBeVisible();
+  expect(await removing.boundingBox()).toEqual(idleRemove);
+  expect(await copy.boundingBox()).toEqual(idleCopy);
+  answer();
   await expect(card.getByRole('button', { name: 'Worktree removed' })).toBeDisabled();
   await expect(card).toContainText('Worktree removed. The branch stays.');
   await expect(card.getByRole('button', { name: 'Copy git switch' })).toBeVisible();

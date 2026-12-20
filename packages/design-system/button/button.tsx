@@ -1,5 +1,7 @@
 import * as React from 'react';
+import { Loader } from 'lucide-react';
 import type { VariantProps } from 'tailwind-variants';
+import { Icon } from '../icon';
 import { cn, tv } from '../utils';
 import { Slot } from 'radix-ui';
 
@@ -97,6 +99,8 @@ const buttonVariants = tv({
 
 interface ButtonProps extends React.ComponentProps<'button'>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
+  isPending?: boolean;
+  pendingLabel?: React.ReactNode;
 }
 
 function Button({
@@ -111,6 +115,9 @@ function Button({
   isGlass = false,
   isTextFixed = false,
   asChild = false,
+  isPending,
+  pendingLabel,
+  children,
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot.Root : 'button';
@@ -136,7 +143,29 @@ function Button({
         }),
       )}
       {...props}
-    />
+    >
+      {isPending === undefined ? (
+        children
+      ) : (
+        // The label keeps its place while a spinner stands over it, so the button keeps its width.
+        <span className="grid place-items-center gap-[inherit]">
+          <span
+            className={cn(
+              'col-start-1 row-start-1 inline-flex items-center gap-[inherit]',
+              isPending && 'invisible',
+            )}
+          >
+            {children}
+          </span>
+          {isPending && (
+            <span className="col-start-1 row-start-1 inline-flex">
+              <Icon icon={Loader} size="sm" spin="regular" />
+              <span className="sr-only">{pendingLabel ?? children}</span>
+            </span>
+          )}
+        </span>
+      )}
+    </Comp>
   );
 }
 

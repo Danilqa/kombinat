@@ -48,8 +48,8 @@ export const textVariants = tv({
       fg: 'hover:text-fg',
     },
     groupHoverTone: {
-      fg: 'group-hover:text-fg',
-      secondary: 'group-hover:text-fg-secondary',
+      fg: 'transition-colors duration-sm group-hover:text-fg',
+      secondary: 'transition-colors duration-sm group-hover:text-fg-secondary',
     },
     isUnderlined: {
       true: 'underline',

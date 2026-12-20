@@ -4,6 +4,7 @@ import type {
   ContextProp,
   FillerRowProps,
   ItemProps,
+  ListRange,
   TableProps as VirtuosoTableProps,
 } from 'react-virtuoso';
 import type { VariantProps } from 'tailwind-variants';
@@ -12,7 +13,11 @@ import { cn, tv } from '../utils';
 const TABLE_CLASS_NAME =
   'w-full caption-bottom border-separate border-spacing-0 text-body tabular-nums';
 const VIRTUAL_TABLE_OVERSCAN_PX = 600;
-const VIRTUAL_TABLE_ROW_HEIGHT_PX = 53;
+const VIRTUAL_TABLE_ROW_HEIGHT_PX = 44;
+// The header on a phone, the shorter of its two heights.
+const VIRTUAL_TABLE_HEADER_MIN_PX = 36;
+// Enough rows to fill a tall screen on the first paint, before the table measures the window.
+const VIRTUAL_TABLE_INITIAL_ROWS = 30;
 const VIRTUAL_TABLE_FIRST_INDEX = 1_000_000_000;
 
 interface TableProps extends React.ComponentProps<'table'> {}
@@ -22,6 +27,7 @@ function useStickyHeaderCopy(
   stickyRef: React.RefObject<HTMLDivElement | null>,
   copyScrollerRef: React.RefObject<HTMLDivElement | null>,
   scrollerRef: React.RefObject<HTMLDivElement | null>,
+  onStuckChange: ((isStuck: boolean) => void) | undefined,
 ) {
   React.useLayoutEffect(() => {
     const container = containerRef.current;
@@ -31,13 +37,23 @@ function useStickyHeaderCopy(
     const table = scroller?.querySelector('table');
     const copy = copyScroller?.querySelector('table');
     if (!container || !sticky || !copyScroller || !scroller || !table || !copy) return;
-    const heads = [...table.querySelectorAll<HTMLTableCellElement>('thead th')];
-    const copyHeads = [...copy.querySelectorAll<HTMLTableCellElement>('thead th')];
+    const observedHeads = new WeakSet<HTMLTableCellElement>();
+    // Reads every size before it writes one, so a resize forces no reflow.
     const syncSize = () => {
-      container.style.setProperty('--table-header-height', `${table.tHead?.offsetHeight ?? 0}px`);
-      copy.style.width = `${table.offsetWidth}px`;
+      const heads = [...table.querySelectorAll<HTMLTableCellElement>('thead th')];
+      const copyHeads = copy.querySelectorAll<HTMLTableCellElement>('thead th');
+      const headerHeight = table.tHead?.offsetHeight ?? 0;
+      const tableWidth = table.getBoundingClientRect().width;
+      const widths = heads.map(head => head.getBoundingClientRect().width);
+      for (const head of heads) {
+        if (observedHeads.has(head)) continue;
+        observedHeads.add(head);
+        observer.observe(head);
+      }
+      container.style.setProperty('--table-header-height', `${headerHeight}px`);
+      copy.style.width = `${tableWidth}px`;
       copyHeads.forEach((head, index) => {
-        head.style.width = `${heads[index]?.getBoundingClientRect().width ?? 0}px`;
+        head.style.width = `${widths[index] ?? 0}px`;
       });
     };
     const syncScroll = () => {
@@ -46,38 +62,50 @@ function useStickyHeaderCopy(
     const syncStuck = () => {
       const isStuck =
         sticky.getBoundingClientRect().top - container.getBoundingClientRect().top > 0;
+      if (isStuck === sticky.hasAttribute('data-stuck')) return;
       sticky.toggleAttribute('data-stuck', isStuck);
+      onStuckChange?.(isStuck);
     };
+    const observer = new ResizeObserver(syncSize);
+    observer.observe(table);
     syncSize();
     syncScroll();
     syncStuck();
-    const observer = new ResizeObserver(syncSize);
-    for (const element of [table, ...heads]) observer.observe(element);
     scroller.addEventListener('scroll', syncScroll, { passive: true });
-    window.addEventListener('scroll', syncStuck, { passive: true });
+    // Before the listeners that write, such as the virtual table's, so the read finds layout done.
+    window.addEventListener('scroll', syncStuck, { passive: true, capture: true });
     window.addEventListener('resize', syncStuck, { passive: true });
     return () => {
       observer.disconnect();
       scroller.removeEventListener('scroll', syncScroll);
-      window.removeEventListener('scroll', syncStuck);
+      window.removeEventListener('scroll', syncStuck, { capture: true });
       window.removeEventListener('resize', syncStuck);
     };
-  });
+  }, [containerRef, stickyRef, copyScrollerRef, scrollerRef, onStuckChange]);
 }
 
 interface TableFrameProps {
   header: React.ReactNode;
   tableClassName: string;
+  containerRef?: React.RefObject<HTMLDivElement | null>;
+  onStuckChange?: (isStuck: boolean) => void;
   children: React.ReactNode;
 }
 
 // A header can't stick from inside a sideways-scrolling box, so a hidden copy sticks above it.
-function TableFrame({ header, tableClassName, children }: TableFrameProps) {
-  const containerRef = React.useRef<HTMLDivElement>(null);
+function TableFrame({
+  header,
+  tableClassName,
+  containerRef: givenContainerRef,
+  onStuckChange,
+  children,
+}: TableFrameProps) {
+  const ownContainerRef = React.useRef<HTMLDivElement>(null);
+  const containerRef = givenContainerRef ?? ownContainerRef;
   const stickyRef = React.useRef<HTMLDivElement>(null);
   const copyScrollerRef = React.useRef<HTMLDivElement>(null);
   const scrollerRef = React.useRef<HTMLDivElement>(null);
-  useStickyHeaderCopy(containerRef, stickyRef, copyScrollerRef, scrollerRef);
+  useStickyHeaderCopy(containerRef, stickyRef, copyScrollerRef, scrollerRef, onStuckChange);
   return (
     <div ref={containerRef} data-slot="table-container" className="w-full">
       {header && (
@@ -205,9 +233,31 @@ const VIRTUAL_TABLE_COMPONENTS = {
   FillerRow: VirtualTableFiller,
 };
 
+function getRowsAddedAbove<Item>(
+  before: Item[],
+  after: Item[],
+  computeItemKey: (item: Item) => React.Key,
+): number {
+  const beforeKeys = before.map(item => computeItemKey(item));
+  const afterKeys = after.map(item => computeItemKey(item));
+  const findShift = (from: React.Key[], to: React.Key[]) => {
+    const shift = to.findIndex(key => key === from[0]);
+    const isSameOrder = to.slice(shift).every((key, index) => key === (from[index] ?? key));
+    return shift > 0 && isSameOrder ? shift : 0;
+  };
+  return findShift(beforeKeys, afterKeys) || -findShift(afterKeys, beforeKeys);
+}
+
+interface VirtualList<Item> {
+  data: Item[];
+  listKey: React.Key | undefined;
+  firstItemIndex: number;
+}
+
 interface VirtualTableProps<Item> {
   className?: string;
   data: Item[];
+  listKey?: React.Key;
   totalCount: number;
   header: React.ReactNode;
   computeItemKey: (item: Item) => React.Key;
@@ -219,6 +269,7 @@ interface VirtualTableProps<Item> {
 function VirtualTable<Item>({
   className,
   data,
+  listKey,
   totalCount,
   header,
   computeItemKey,
@@ -226,8 +277,39 @@ function VirtualTable<Item>({
   getRowProps,
   onEndReached,
 }: VirtualTableProps<Item>) {
-  // Lets the browser restore the scroll on back navigation.
+  // Takes its rows' height until they are measured, so back navigation can restore the scroll.
   const [isMeasured, setIsMeasured] = React.useState(false);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const [isScrolledIntoList, setIsScrolledIntoList] = React.useState(false);
+  const [list, setList] = React.useState<VirtualList<Item>>({
+    data,
+    listKey,
+    firstItemIndex: VIRTUAL_TABLE_FIRST_INDEX,
+  });
+  if (list.data !== data || list.listKey !== listKey) {
+    const isNewList = list.listKey !== listKey;
+    const canKeepRowsStill = !isNewList && isScrolledIntoList;
+    const added = canKeepRowsStill ? getRowsAddedAbove(list.data, data, computeItemKey) : 0;
+    setList({ data, listKey, firstItemIndex: list.firstItemIndex - added });
+    if (isNewList) setIsMeasured(false);
+  }
+  // Waits a frame, as a new list reports its end at the old scroll; more rows would hide focus.
+  const handleRangeChange = ({ endIndex }: ListRange) => {
+    if (endIndex < list.firstItemIndex + data.length - 1) return;
+    requestAnimationFrame(() => {
+      const container = containerRef.current;
+      const focused = document.activeElement;
+      if (!container) return;
+      const isFocusBelow =
+        focused !== null &&
+        focused.matches(':focus-visible') &&
+        !container.contains(focused) &&
+        (container.compareDocumentPosition(focused) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+      const reach = window.innerHeight + VIRTUAL_TABLE_OVERSCAN_PX + VIRTUAL_TABLE_ROW_HEIGHT_PX;
+      if (container.getBoundingClientRect().bottom <= reach && !isFocusBelow) onEndReached();
+    });
+  };
+  const unmeasuredHeight = `calc(${data.length * VIRTUAL_TABLE_ROW_HEIGHT_PX}px + var(--table-header-height, 36px))`;
   // Rows mount and unmount while scrolling, so widths come from the header.
   const tableClassName = cn(TABLE_CLASS_NAME, 'table-fixed', className);
   const context: VirtualTableContext = {
@@ -239,21 +321,31 @@ function VirtualTable<Item>({
     },
   };
   return (
-    <TableFrame header={<TableHeader>{header}</TableHeader>} tableClassName={tableClassName}>
+    <TableFrame
+      header={<TableHeader>{header}</TableHeader>}
+      tableClassName={tableClassName}
+      containerRef={containerRef}
+      onStuckChange={setIsScrolledIntoList}
+    >
       <TableVirtuoso<Item, VirtualTableContext>
         useWindowScroll
         data={data}
-        // Counted from the last row, so the rows in view stay still when new ones arrive above.
-        firstItemIndex={VIRTUAL_TABLE_FIRST_INDEX - totalCount}
+        firstItemIndex={list.firstItemIndex}
         context={context}
         components={VIRTUAL_TABLE_COMPONENTS}
         increaseViewportBy={VIRTUAL_TABLE_OVERSCAN_PX}
         defaultItemHeight={VIRTUAL_TABLE_ROW_HEIGHT_PX}
-        style={isMeasured ? undefined : { height: data.length * VIRTUAL_TABLE_ROW_HEIGHT_PX }}
+        initialItemCount={Math.min(data.length, VIRTUAL_TABLE_INITIAL_ROWS)}
+        style={
+          isMeasured ? undefined : { minHeight: unmeasuredHeight, maxHeight: unmeasuredHeight }
+        }
         totalListHeightChanged={height => {
-          if (height > 0) setIsMeasured(true);
+          // The first rows come before the rest are measured, and the header after them.
+          const rowsAndHeader =
+            data.length * VIRTUAL_TABLE_ROW_HEIGHT_PX + VIRTUAL_TABLE_HEADER_MIN_PX;
+          if (height >= rowsAndHeader) setIsMeasured(true);
         }}
-        endReached={onEndReached}
+        rangeChanged={handleRangeChange}
         computeItemKey={(_, item) => computeItemKey(item)}
         fixedHeaderContent={() => header}
         itemContent={(_, item) => renderCells(item)}
@@ -307,7 +399,8 @@ function TableRow({ className, ...props }: TableRowProps) {
 type TableAlign = 'start' | 'end';
 
 const tableRowVariants = tv({
-  base: 'group group/row data-[state=selected]:bg-overlay above-hovered-row:[&>td]:border-b-transparent',
+  // Relative for the first cell's outline, and so Chrome's scroll anchoring holds on to a row.
+  base: 'group group/row relative data-[state=selected]:bg-overlay hover:[&>td]:border-b-transparent has-aria-expanded:[&>td]:border-b-transparent above-hovered-row:[&>td]:border-b-transparent hover:[&>td:first-child]:before:opacity-100 has-aria-expanded:[&>td:first-child]:before:opacity-100',
   variants: {
     isClickable: {
       true: 'cursor-pointer',
@@ -391,7 +484,7 @@ function TableHead({
 }
 
 const tableCellVariants = tv({
-  base: 'h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[box-shadow,border-color] duration-sm group-hover/row:border-b-transparent group-hover/row:shadow-row group-has-aria-expanded/row:border-b-transparent group-has-aria-expanded/row:shadow-row first:pl-4 group-hover/row:first:rounded-l-lg group-hover/row:first:shadow-row-start group-has-aria-expanded/row:first:rounded-l-lg group-has-aria-expanded/row:first:shadow-row-start last:pr-4 group-hover/row:last:rounded-r-lg group-hover/row:last:shadow-row-end group-has-aria-expanded/row:last:rounded-r-lg group-has-aria-expanded/row:last:shadow-row-end sm:first:pl-6 sm:last:pr-6',
+  base: 'h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[border-color,color] duration-sm first:pl-4 first:before:pointer-events-none first:before:absolute first:before:inset-0 first:before:rounded-lg first:before:opacity-0 first:before:shadow-row first:before:transition-opacity first:before:duration-sm last:pr-4 sm:first:pl-6 sm:last:pr-6',
   variants: {
     align: {
       start: '',

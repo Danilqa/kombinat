@@ -1,6 +1,7 @@
 export * from './use-app-badge';
 export * from './use-focus-main-on-navigate';
 export * from './use-is-installed-app';
+export * from './use-keep-scroll-on-reload';
 export * from './use-navigate-back';
 export * from './use-notification-permission';
 export * from './use-row-link';

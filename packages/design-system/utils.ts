@@ -56,11 +56,6 @@ const twMergeConfig = {
         'outline-negative',
         'highlight',
         'row',
-        'row-start',
-        'row-end',
-        'row',
-        'row-start',
-        'row-end',
         'dock',
       ],
       text: [

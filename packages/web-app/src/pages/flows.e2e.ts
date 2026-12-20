@@ -1,5 +1,5 @@
 import { runsPageSchema } from 'domains/run/schemas';
-import { expect, test } from 'e2e/web-app';
+import { expect, recordMoves, test } from 'e2e/web-app';
 import type { Kombinat, Page } from 'e2e/web-app';
 
 const RESULT = '## Export the calendar as iCal\n\nThree teams asked for a feed of their routines.';
@@ -80,6 +80,26 @@ test('lists the flows and opens one as its template, whose waiting approval open
     .getByRole('link', { name: /^product-discovery/ })
     .click();
   await expect(page).toHaveURL(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
+});
+
+test('keeps the state of a flow still while the time of its last run counts up', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  addProductFlow(kombinat);
+  kombinat.addRun({ routine: 'product-discovery', startedAt: time.minutesAgo(5) });
+  await page.clock.install();
+  await page.goto('/flows');
+  const flow = page.getByRole('link', { name: /^product-discovery/ });
+  await expect(flow.locator('time')).toHaveText(/^just now/);
+  const badge = flow.locator('[data-slot=badge]');
+  const shown = await badge.boundingBox();
+
+  await page.clock.runFor(60_000);
+
+  await expect(flow.locator('time')).toHaveText(/^1 min\. ago/);
+  expect(await badge.boundingBox()).toEqual(shown);
 });
 
 test('a flow run shows each step of one execution and switches to another', async ({
@@ -192,8 +212,25 @@ test('declining drops the approval and starts nothing', async ({ page, kombinat 
   await page.goto(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
 
   const flow = page.getByRole('main');
-  await flow.getByRole('button', { name: 'Decline' }).click();
+  const approve = flow.getByRole('button', { name: 'Approve' });
+  const decline = flow.getByRole('button', { name: 'Decline' });
+  await decline.scrollIntoViewIfNeeded();
+  const [idleApprove, idleDecline] = [await approve.boundingBox(), await decline.boundingBox()];
+  let answer = (): void => undefined;
+  const isAnswered = new Promise<void>(resolve => {
+    answer = resolve;
+  });
+  await page.route('**/decision', async route => {
+    await isAnswered;
+    await route.continue();
+  });
+  await decline.click();
 
+  const declining = flow.getByRole('button', { name: /^Declining…/ });
+  await expect(declining).toBeVisible();
+  expect(await declining.boundingBox()).toEqual(idleDecline);
+  expect(await approve.boundingBox()).toEqual(idleApprove);
+  answer();
   await expect(flow.getByRole('button', { name: 'Approve' })).toBeHidden();
   await expect(flow.getByText('Waiting for you')).toHaveCount(0);
   for (let check = 0; check < 4; check += 1) {
@@ -385,4 +422,65 @@ test('a flow run still offers its decision when the runs of one of its steps do 
 
   await expect(page.getByRole('list', { name: 'Steps of this flow run' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Approve/ })).toBeVisible();
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('folds the older flow runs open, so the footer below glides', async ({
+    page,
+    kombinat,
+    time,
+  }) => {
+    addProductFlow(kombinat);
+    for (let index = 0; index < 12; index += 1) {
+      kombinat.addRun({ routine: 'product-discovery', startedAt: time.minutesAgo(30 + index) });
+    }
+    await page.goto('/flows/product-discovery');
+    const showMore = page.getByRole('button', { name: 'Show 4 more' });
+    await showMore.scrollIntoViewIfNeeded();
+    const moves = recordMoves(page.locator('footer'));
+
+    await showMore.tap();
+
+    const [footer] = await moves;
+    expect(footer?.length).toBeGreaterThan(2);
+    await expect(showMore).toBeHidden();
+    await expect(page.getByRole('list', { name: 'Flow runs' }).getByRole('listitem')).toHaveCount(
+      12,
+    );
+  });
+
+  test('keeps the decisions of an approval where they are while one is on its way', async ({
+    page,
+    kombinat,
+  }) => {
+    addProductFlow(kombinat);
+    const reviewed = kombinat.addRun({
+      routine: 'product-discovery',
+      resultText: RESULT,
+      sessionId: 'b5c1e2d4',
+      resumeCommand: 'claude --resume b5c1e2d4',
+    });
+    kombinat.addApproval({ nextRoutine: 'product-engineer', reviewedRun: reviewed });
+    await page.goto(`/flows/product-discovery/runs/product-discovery/${reviewed.id}`);
+    const flow = page.getByRole('main');
+    const decisions = flow.getByRole('button', { name: /^(Approv|Ask|Declin)/ });
+    await expect(decisions).toHaveCount(3);
+    await decisions.last().scrollIntoViewIfNeeded();
+    const readBoxes = () =>
+      decisions.evaluateAll(buttons =>
+        buttons.map(button => {
+          const { top, left, width } = button.getBoundingClientRect();
+          return { top, left, width };
+        }),
+      );
+    const idle = await readBoxes();
+    await page.route('**/decision', () => undefined);
+
+    await decisions.first().tap();
+
+    await expect(flow.getByRole('button', { name: /^Approving…/ })).toBeVisible();
+    expect(await readBoxes()).toEqual(idle);
+  });
 });

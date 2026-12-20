@@ -1,8 +1,7 @@
-import { Loader } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { isMatching } from 'ts-pattern';
-import { Button, Icon, Textarea, cn } from 'design-system';
+import { Button, Textarea, cn } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import type { Approval, ApprovalDecision } from 'domains/approval/types';
 import { checkCanContinueRun } from 'domains/run/messages';
@@ -92,10 +91,13 @@ export function ApprovalDecisionForm({
           phoneSize="large"
           aria-disabled={isPending || !isNextRoutineEnabled || undefined}
           aria-describedby={isNextRoutineEnabled ? undefined : offNoteId}
+          isPending={isMatching('approve', pendingDecision)}
+          pendingLabel={
+            <>
+              Approving…<Text className="sr-only"> “{title}”</Text>
+            </>
+          }
         >
-          {isMatching('approve', pendingDecision) && (
-            <Icon icon={Loader} size="sm" spin="regular" />
-          )}
           Approve<Text className="sr-only"> “{title}”</Text>
         </Button>
         {canAskChanges && (
@@ -106,11 +108,14 @@ export function ApprovalDecisionForm({
             phoneSize="large"
             aria-disabled={isPending || !hasNote || undefined}
             aria-describedby={hasNote ? undefined : askHintId}
+            isPending={isMatching('ask_changes', pendingDecision)}
+            pendingLabel={
+              <>
+                Asking…<Text className="sr-only"> for changes to “{title}”</Text>
+              </>
+            }
             onClick={askChanges}
           >
-            {isMatching('ask_changes', pendingDecision) && (
-              <Icon icon={Loader} size="sm" spin="regular" />
-            )}
             Ask for changes<Text className="sr-only"> to “{title}”</Text>
           </Button>
         )}
@@ -120,11 +125,14 @@ export function ApprovalDecisionForm({
           size="small"
           phoneSize="large"
           aria-disabled={isPending || undefined}
+          isPending={isMatching('decline', pendingDecision)}
+          pendingLabel={
+            <>
+              Declining…<Text className="sr-only"> “{title}”</Text>
+            </>
+          }
           onClick={() => onDecide('decline')}
         >
-          {isMatching('decline', pendingDecision) && (
-            <Icon icon={Loader} size="sm" spin="regular" />
-          )}
           Decline<Text className="sr-only"> “{title}”</Text>
         </Button>
       </HStack>

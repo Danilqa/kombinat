@@ -1,4 +1,4 @@
-import { Check, Copy, Download, FileCode, Loader, ShieldAlert, ShieldCheck, X } from 'lucide-react';
+import { Check, Copy, Download, FileCode, ShieldAlert, ShieldCheck, X } from 'lucide-react';
 import { useId, useState, useTransition, type KeyboardEvent, type Ref } from 'react';
 import { isMatching } from 'ts-pattern';
 import { Button, CodeBlock, Icon, useCopyToClipboard } from 'design-system';
@@ -62,7 +62,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
       borderSide="all"
       border="default"
       surface="surface"
-      className="mb-6 animate-in p-4 duration-md ease-out-quint fade-in slide-in-from-top-1 sm:p-5"
+      className="mb-6 animate-in p-4 duration-md ease-out-quint fade-in sm:p-5"
     >
       <HStack as="header" align="start" gap="3">
         <Box className="min-w-0 flex-1">
@@ -130,11 +130,7 @@ export function RunSharePanel({ run, transcript, onClose, ref }: RunSharePanelPr
           aria-disabled={isBuildingHtml || undefined}
           onClick={downloadHtml}
         >
-          {isBuildingHtml ? (
-            <Icon size="sm" icon={Loader} spin="regular" />
-          ) : (
-            <Icon icon={FileCode} size="sm" />
-          )}
+          <Icon icon={FileCode} size="sm" isPending={isBuildingHtml} />
           Download HTML
         </Button>
         <Button

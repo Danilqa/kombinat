@@ -1,4 +1,24 @@
-import { expect, test } from 'e2e/web-app';
+import { expect, pressCentre, recordMoves, test, type Page } from 'e2e/web-app';
+
+async function pickAndClearFilters(page: Page) {
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await pressCentre(page, 'button', 'Routine');
+  await pressCentre(page, 'menuitemradio', 'post-release-monitoring');
+  await expect(button('Routine: post-release-monitoring')).toBeVisible();
+  await pressCentre(page, 'button', 'Status');
+  await pressCentre(page, 'menuitemradio', 'Succeeded');
+  await expect(button('Status: Succeeded')).toBeVisible();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await pressCentre(page, 'button', 'Clear the routine filter');
+  await expect(button('Routine')).toBeVisible();
+  // A phone scrolls the row of filters sideways to the last clear, as a swipe would.
+  await button('Clear the status filter').evaluate(clear =>
+    clear.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }),
+  );
+  await pressCentre(page, 'button', 'Clear the status filter');
+  await expect(button('Status')).toBeVisible();
+  await expect(page).toHaveURL(/\/runs$/);
+}
 
 test('lists the latest runs of all routines and opens one', async ({ page, kombinat, time }) => {
   kombinat.addRoutine({ name: 'triage-sentry' });
@@ -49,13 +69,125 @@ test('shows the runs of one routine, picked from the routine filter', async ({
   await page.getByRole('menuitemradio', { name: 'triage-sentry' }).click();
 
   await expect(page).toHaveURL(/\?routine=triage-sentry$/);
-  await expect(page.getByRole('columnheader', { name: 'Routine' })).toHaveCount(0);
+  await expect(page.getByRole('columnheader', { name: 'Routine' })).toBeVisible();
   await expect(page.getByRole('row', { name: triage.id })).toBeVisible();
   await expect(page.getByRole('row')).toHaveCount(2);
   await page.getByRole('button', { name: 'Routine: triage-sentry' }).click();
   await page.getByRole('menuitemradio', { name: 'All routines' }).click();
   await expect(page).toHaveURL(/\/runs$/);
   await expect(page.getByRole('row', { name: /^fix-e2e-tests/ })).toBeVisible();
+});
+
+test('keeps the page still when a filter changes the runs below', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  kombinat.addRoutine({ name: 'fix-e2e-tests' });
+  for (let index = 0; index < 40; index += 1) {
+    kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(60 + index) });
+  }
+  const fix = kombinat.addRun({ routine: 'fix-e2e-tests', startedAt: time.minutesAgo(30) });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/runs');
+  await expect(page.getByRole('row', { name: fix.id })).toBeVisible();
+  await page.mouse.wheel(0, 1200);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  const title = page.getByRole('heading', { level: 1 });
+  const titleBox = await title.boundingBox();
+  const columnLefts = () =>
+    page
+      .getByRole('columnheader')
+      .evaluateAll(heads => heads.map(head => head.getBoundingClientRect().left));
+  const lefts = await columnLefts();
+  const trigger = await page.getByRole('button', { name: 'Routine', exact: true }).boundingBox();
+  await page.mouse.click((trigger?.x ?? 0) + 8, (trigger?.y ?? 0) + 8);
+
+  await page.getByRole('menuitemradio', { name: 'fix-e2e-tests' }).click();
+
+  await expect(page.getByRole('row', { name: fix.id })).toBeInViewport();
+  expect(await title.boundingBox()).toEqual(titleBox);
+  const scrollY = await page.evaluate(() => window.scrollY);
+  expect(scrollY).toBeGreaterThan(0);
+  expect(await columnLefts()).toEqual(lefts);
+  const clear = await page.getByRole('button', { name: 'Clear the routine filter' }).boundingBox();
+  await page.mouse.click((clear?.x ?? 0) + 8, (clear?.y ?? 0) + 8);
+  await expect(page.getByRole('button', { name: 'Routine', exact: true })).toBeVisible();
+  await expect(page.getByRole('row', { name: fix.id })).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+  expect(await title.boundingBox()).toEqual(titleBox);
+  expect(await columnLefts()).toEqual(lefts);
+});
+
+test('puts the runs of a picked filter under the headers without the page pulling back', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  kombinat.addRoutine({ name: 'fix-e2e-tests' });
+  for (let index = 0; index < 150; index += 1) {
+    kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(60 + index * 2) });
+    if (index % 2 === 0)
+      kombinat.addRun({ routine: 'fix-e2e-tests', startedAt: time.minutesAgo(61 + index * 2) });
+  }
+  await page.setViewportSize({ width: 1512, height: 982 });
+  await page.goto('/runs');
+  await expect(page.getByRole('row').nth(1)).toBeVisible();
+  await page.mouse.move(756, 600);
+  for (let step = 0; step < 16; step += 1) await page.mouse.wheel(0, 30);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(480);
+  const title = page.getByRole('heading', { level: 1 });
+  await expect.poll(async () => (await title.boundingBox())?.y).toBeLessThan(200);
+  await pressCentre(page, 'button', 'Routine');
+  await expect(page.getByRole('menu')).toBeVisible();
+  // An open menu hides the rest of the page from the accessibility tree.
+  const moves = recordMoves(page.locator('h1'));
+
+  await pressCentre(page, 'menuitemradio', /fix-e2e-tests/);
+
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '76');
+  const [titleMoves] = await moves;
+  expect(titleMoves).toHaveLength(1);
+  const scrollY = await page.evaluate(() => window.scrollY);
+  expect(scrollY).toBeGreaterThan(0);
+  expect(scrollY).toBeLessThan(480);
+});
+
+test('loads only the first runs of a filter picked far down the list', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  kombinat.addRoutine({ name: 'fix-e2e-tests' });
+  for (let index = 0; index < 60; index += 1) {
+    kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(60 + index * 2) });
+    kombinat.addRun({ routine: 'fix-e2e-tests', startedAt: time.minutesAgo(61 + index * 2) });
+  }
+  await page.goto('/runs');
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '121');
+  const olderRunsLoaded = page.waitForResponse(response => response.url().includes('cursor='));
+  await page.mouse.wheel(0, 1700);
+  await olderRunsLoaded;
+  // Only the picked routine's: a live update can refetch the pages of all routines meanwhile.
+  const olderRuns: string[] = [];
+  page.on('request', request => {
+    const { searchParams } = new URL(request.url());
+    if (searchParams.has('cursor') && searchParams.get('routine') === 'fix-e2e-tests')
+      olderRuns.push(request.url());
+  });
+  const trigger = await page.getByRole('button', { name: 'Routine', exact: true }).boundingBox();
+  await page.mouse.click((trigger?.x ?? 0) + 8, (trigger?.y ?? 0) + 8);
+
+  await page.getByRole('menuitemradio', { name: 'fix-e2e-tests' }).click();
+
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '61');
+  await page.evaluate(
+    () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+  expect(olderRuns).toEqual([]);
 });
 
 test('shows the runs with one status, picked from the status filter', async ({
@@ -117,6 +249,23 @@ test('keeps the page where it was when a filter menu closes', async ({ page, kom
   await expect(page.getByRole('menu')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Status', exact: true })).toBeFocused();
   expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+});
+
+test('picks and clears both filters, and keeps the focus on the filter it cleared last', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  kombinat.addRoutine({ name: 'post-release-monitoring' });
+  kombinat.addRun({ routine: 'triage-sentry', status: 'failed', startedAt: time.minutesAgo(90) });
+  kombinat.addRun({ routine: 'post-release-monitoring', startedAt: time.minutesAgo(30) });
+  await page.goto('/runs');
+  await expect(page.getByRole('row')).toHaveCount(3);
+
+  await pickAndClearFilters(page);
+
+  await expect(page.getByRole('button', { name: 'Status', exact: true })).toBeFocused();
 });
 
 test('shows how long ago a run started, with the date and time in its tooltip', async ({
@@ -228,4 +377,77 @@ test.describe('on a phone', () => {
       /1\.2M$/,
     );
   });
+
+  test('picks and clears both filters with taps', async ({ page, kombinat, time }) => {
+    kombinat.addRoutine({ name: 'triage-sentry' });
+    kombinat.addRoutine({ name: 'post-release-monitoring' });
+    kombinat.addRun({ routine: 'triage-sentry', status: 'failed', startedAt: time.minutesAgo(90) });
+    kombinat.addRun({ routine: 'post-release-monitoring', startedAt: time.minutesAgo(30) });
+    await page.goto('/runs');
+    await expect(page.getByRole('row')).toHaveCount(3);
+
+    await pickAndClearFilters(page);
+
+    await expect(page.getByRole('row')).toHaveCount(3);
+  });
+});
+
+test('comes back to the same row under the pointer on Back from a run', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'inbox-triage', schedule: '*/5 * * * *' });
+  for (let index = 1; index <= 150; index++) {
+    kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo(index * 5) });
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/runs');
+  await expect(page.getByRole('row').nth(1)).toBeVisible();
+  await page.mouse.move(640, 400);
+  // The list loads older runs as it nears its end, so the wheel goes on past its first page.
+  await expect(async () => {
+    await page.mouse.wheel(0, 400);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(3600);
+  }).toPass();
+  const readPlace = () =>
+    page.evaluate(
+      () =>
+        `${window.scrollY} ${document.elementFromPoint(640, 400)?.closest('tr')?.ariaRowIndex ?? null}`,
+    );
+  // The wheel's last scroll can land a frame later, so the place counts once it holds for a while.
+  let place = '';
+  await expect
+    .poll(async () => {
+      const before = place;
+      place = await readPlace();
+      return place === before;
+    })
+    .toBe(true);
+  await page.mouse.click(1000, 400);
+  await expect(page).toHaveURL(/\/runs\/inbox-triage\//);
+  await page.evaluate(() => {
+    const frames: string[] = [];
+    Object.assign(window, { listFrames: frames });
+    const sample = () => {
+      if (location.pathname.endsWith('/runs')) {
+        const shown = document.elementFromPoint(640, 400)?.closest('tr')?.ariaRowIndex ?? null;
+        frames.push(`${window.scrollY} ${shown}`);
+      }
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+
+  await page.goBack();
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Runs');
+  await page.evaluate(
+    () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+  const frames = await page.evaluate((): string[] => {
+    const list: unknown = Reflect.get(window, 'listFrames');
+    return Array.isArray(list) ? list.map(String) : [];
+  });
+  expect(new Set(frames)).toEqual(new Set([place]));
 });

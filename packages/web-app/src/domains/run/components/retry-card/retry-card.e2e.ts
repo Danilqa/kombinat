@@ -43,8 +43,14 @@ test('a run that stopped with an error says when it retries and can retry now', 
   await expect(page.getByText(`Attempt 1 stopped: ${retry.error}`)).toBeVisible();
   await expect(page.getByText('Finished with error')).toBeHidden();
 
+  const retryNow = card.getByRole('button', { name: 'Retry now' });
+  const stop = card.getByRole('button', { name: 'Stop retrying' });
+  const [idleRetry, idleStop] = [await retryNow.boundingBox(), await stop.boundingBox()];
   const retried = page.waitForResponse(response => response.url().endsWith('/wait/continue'));
-  await card.getByRole('button', { name: 'Retry now' }).click();
+  await retryNow.click();
   expect((await retried).status()).toBe(202);
-  await expect(card.getByRole('button', { name: 'Retrying…' })).toBeVisible();
+  const retrying = card.getByRole('button', { name: 'Retrying…' });
+  await expect(retrying).toBeVisible();
+  expect(await retrying.boundingBox()).toEqual(idleRetry);
+  expect(await stop.boundingBox()).toEqual(idleStop);
 });

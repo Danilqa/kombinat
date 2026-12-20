@@ -1,24 +1,52 @@
 import { Star, X } from 'lucide-react';
-import { useEffect, useRef, useState, type TransitionEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type TransitionEvent } from 'react';
 import { Icon, checkPrefersReducedMotion, cn, useStoredBoolean } from 'design-system';
 import { Grid, Box, Text } from 'design-system/primitives';
 import { REPO_URL } from '../../constants';
 import { focusNextTabbable } from './focus-next-tabbable';
 
 const CLOSED_KEY = 'kombinat-website:star-bar-closed';
+const SHOWN_KEY = 'kombinat-website:star-bar-shown';
 const SHOW_AFTER_SCROLL_PX = 120;
+
+function readWasShown(): boolean {
+  try {
+    return sessionStorage.getItem(SHOWN_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function saveShown() {
+  try {
+    sessionStorage.setItem(SHOWN_KEY, 'true');
+  } catch {
+    // Storage is blocked: a reload closes the bar again.
+  }
+}
+
+function subscribeToNothing(): () => void {
+  return () => undefined;
+}
 
 // The close button sits beside the link, not inside it, so the whole bar can be one link.
 export function StarBar() {
   const [isClosed, setIsClosed] = useStoredBoolean(CLOSED_KEY, false);
-  const [isShown, setIsShown] = useState(false);
+  // Open from the start after a reload of a tab that showed it, so the page keeps its place.
+  const wasShown = useSyncExternalStore(subscribeToNothing, readWasShown, () => false);
+  const [isScrolledPast, setIsScrolledPast] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
+  const isShown = wasShown || isScrolledPast;
 
   useEffect(() => {
     if (isClosed || isShown) return;
+    // Not on the scroll that brings a focused element into view: the taller header would cover it.
     function showAfterScroll() {
-      if (window.scrollY > SHOW_AFTER_SCROLL_PX) setIsShown(true);
+      const isKeyboardFocus = document.querySelector(':focus-visible') !== null;
+      if (window.scrollY <= SHOW_AFTER_SCROLL_PX || isKeyboardFocus) return;
+      saveShown();
+      setIsScrolledPast(true);
     }
     window.addEventListener('scroll', showAfterScroll, { passive: true });
     return () => {

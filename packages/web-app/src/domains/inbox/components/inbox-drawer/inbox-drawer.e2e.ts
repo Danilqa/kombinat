@@ -135,6 +135,40 @@ test('a succeeded run that was blocked from an action needs a look', async ({
   `);
 });
 
+test('opens at /inbox with the page in its place and the footer below the loading state', async ({
+  page,
+  kombinat,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  await page.setViewportSize({ width: 1512, height: 982 });
+  await page.addInitScript(() => {
+    const shifts: number[] = [];
+    Object.assign(window, { layoutShifts: shifts });
+    new PerformanceObserver(list => {
+      for (const entry of list.getEntries()) shifts.push(Number(Reflect.get(entry, 'value')));
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  let answer = () => {};
+  const isAnswered = new Promise<void>(resolve => {
+    answer = resolve;
+  });
+  await page.route('**/api/routines', async route => {
+    await isAnswered;
+    await route.continue();
+  });
+  await page.goto('/inbox');
+  await expect(page).toHaveURL(/\/routines$/);
+  await expect(page.getByRole('dialog', { name: 'Inbox' })).toBeVisible();
+
+  await expect(page.getByRole('contentinfo')).not.toBeInViewport();
+  answer();
+
+  await expect(page.getByRole('heading', { name: 'Routines', level: 1 })).toBeVisible();
+  await expect(page.getByRole('contentinfo')).toBeInViewport();
+  const shifts = await page.evaluate((): unknown => Reflect.get(window, 'layoutShifts'));
+  expect(shifts).toEqual([]);
+});
+
 test('closes on Escape', async ({ page, kombinat }) => {
   kombinat.addRoutine({ name: 'triage-sentry' });
   await page.goto('/');
@@ -173,5 +207,43 @@ test.describe('on a phone', () => {
     await expect(drawer).toBeHidden();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(latest.id);
     await expect(inbox).toHaveAccessibleName('Inbox 1 unread');
+  });
+});
+
+test.describe('on a wide screen', () => {
+  test.use({ viewport: { width: 1512, height: 982 } });
+
+  test('slides out beside the page at the size and place it had', async ({ page }) => {
+    await page.goto('/runs');
+    await page.getByRole('banner').getByRole('button', { name: /Inbox/ }).click();
+    const drawer = page.getByRole('dialog', { name: 'Inbox' });
+    await expect(drawer).toBeVisible();
+    await expect.poll(() => drawer.evaluate(element => element.getAnimations().length)).toBe(0);
+
+    const [open, ...closing] = await drawer.evaluate(
+      element =>
+        new Promise<string[]>(resolve => {
+          const read = () => {
+            const { top, height } = element.getBoundingClientRect();
+            return `${top} ${height} ${getComputedStyle(element).boxShadow}`;
+          };
+          const frames = [read()];
+          const readUntilGone = () => {
+            if (!element.isConnected) {
+              resolve(frames);
+              return;
+            }
+            frames.push(read());
+            requestAnimationFrame(readUntilGone);
+          };
+          new MutationObserver(() => {
+            if (element.dataset['state'] === 'closed') requestAnimationFrame(readUntilGone);
+          }).observe(element, { attributeFilter: ['data-state'] });
+          element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        }),
+    );
+
+    expect(closing.length).toBeGreaterThan(1);
+    expect(new Set(closing)).toEqual(new Set([open]));
   });
 });

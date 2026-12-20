@@ -9,7 +9,6 @@ import { RunChat } from '../run-chat';
 import { RunMetricsSection } from '../run-metrics-section';
 import { RunOutput } from '../run-output';
 import { RUN_TABS } from './run-tab-names';
-import { useTabScroll } from './use-tab-scroll';
 
 function getParent(element: HTMLElement): HTMLElement | null {
   return element.parentElement;
@@ -21,17 +20,15 @@ interface RunTabsProps extends RunWithTranscript {
 
 export function RunTabs({ run, transcript, details }: RunTabsProps) {
   const hasOutput = Boolean(run.error) || Boolean(run.resultText);
-  const [tab, setTab] = useTabSearchParam(RUN_TABS);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useTabSearchParam(RUN_TABS, 'tab', tabsRef, { isKeepingPlaces: true });
   const [searchValue, setSearchValue] = useState<string | null>(null);
   const isSearchOpen = searchValue !== null;
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const canSearch = isMatching('transcript', tab) && transcript.items.length > 0;
-  const rowRef = useRef<HTMLDivElement>(null);
   const setRowHeight = useHeightProperty('--section-header-height', getParent);
-  const rememberScroll = useTabScroll(tab, rowRef);
 
   function handleTabChange(value: string) {
-    rememberScroll();
     setTab(value);
     setSearchValue(null);
   }
@@ -42,12 +39,9 @@ export function RunTabs({ run, transcript, details }: RunTabsProps) {
   }
 
   return (
-    <Tabs.Root value={tab} onValueChange={handleTabChange} className="gap-4">
+    <Tabs.Root ref={tabsRef} value={tab} onValueChange={handleTabChange} className="gap-4">
       <HStack
-        ref={row => {
-          rowRef.current = row;
-          return setRowHeight(row);
-        }}
+        ref={setRowHeight}
         align="center"
         justify="between"
         gap="2"

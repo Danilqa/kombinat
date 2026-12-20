@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Link } from 'react-router';
 import { ArrowDown, ArrowRight, ChevronDown } from 'lucide-react';
-import { Card, Icon, SectionHeader, cn, useStoredBoolean } from 'design-system';
+import { Card, Collapsible, Icon, SectionHeader, cn, useStoredBoolean } from 'design-system';
 import { Box, HStack, Text, VStack } from 'design-system/primitives';
 import type { RoutineName } from 'domains/routine/ids';
 import type { ChainLink } from 'domains/routine/types';
@@ -51,7 +51,6 @@ interface ChainSectionProps {
 
 export function ChainSection({ routine, chain }: ChainSectionProps) {
   const lastRunsId = useId();
-  const lastRunsPanelId = useId();
   const [isLastRunsOpen, setIsLastRunsOpen] = useStoredBoolean(LAST_RUNS_OPEN_KEY, false);
   const [loop] = listChainLoops(chain);
   return (
@@ -84,45 +83,48 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
             </VStack>
           ))}
         </VStack>
-        <Box borderSide="top" border="faint">
-          <HStack
-            variant="body-sm"
-            tone="muted"
-            align="center"
-            gap="2"
-            className={cn('min-w-0 px-4', isLastRunsOpen ? 'pt-3' : 'py-3')}
-          >
-            <Text id={lastRunsId} as="h3" className="shrink-0">
-              <HStack
-                type="button"
-                aria-expanded={isLastRunsOpen}
-                aria-controls={lastRunsPanelId}
-                onClick={() => setIsLastRunsOpen(!isLastRunsOpen)}
-                as="button"
-                radius="sm"
-                hoverTone="fg"
-                align="center"
-                gap="1.5"
-                className="group tap-area cursor-pointer transition-colors"
-              >
-                Last runs
-                <Icon
-                  icon={ChevronDown}
-                  size="md"
-                  hoverTone="fg"
-                  className={cn(
-                    'transition-[rotate,color] duration-md ease-out-quint',
-                    isLastRunsOpen && 'rotate-180',
-                  )}
-                />
-              </HStack>
-            </Text>
-            {!isLastRunsOpen && (
-              <Text className="ml-auto truncate pl-2">{formatChainRunsSummary(chain)}</Text>
-            )}
-          </HStack>
-          {isLastRunsOpen && (
-            <Box id={lastRunsPanelId} className="animate-in duration-md fade-in">
+        <Collapsible.Root open={isLastRunsOpen} onOpenChange={setIsLastRunsOpen} asChild>
+          <Box borderSide="top" border="faint">
+            {/* The padding under the toggle folds away with the runs, which bring their own. */}
+            <HStack
+              variant="body-sm"
+              tone="muted"
+              align="center"
+              gap="2"
+              className={cn(
+                'min-w-0 px-4 pt-3 transition-[padding] duration-md ease-out-quint',
+                !isLastRunsOpen && 'pb-3',
+              )}
+            >
+              <Text id={lastRunsId} as="h3" className="shrink-0">
+                <Collapsible.Trigger asChild>
+                  <HStack
+                    type="button"
+                    as="button"
+                    radius="sm"
+                    hoverTone="fg"
+                    align="center"
+                    gap="1.5"
+                    className="group tap-area cursor-pointer transition-colors"
+                  >
+                    Last runs
+                    <Icon
+                      icon={ChevronDown}
+                      size="md"
+                      hoverTone="fg"
+                      className={cn(
+                        'transition-[rotate,color] duration-md ease-out-quint',
+                        isLastRunsOpen && 'rotate-180',
+                      )}
+                    />
+                  </HStack>
+                </Collapsible.Trigger>
+              </Text>
+              <Text className={cn('ml-auto truncate pl-2', isLastRunsOpen && 'invisible')}>
+                {formatChainRunsSummary(chain)}
+              </Text>
+            </HStack>
+            <Collapsible.Content>
               <Box as="ul" aria-labelledby={lastRunsId}>
                 {chain.map(link => (
                   <ChainRunRow key={link.name} link={link} />
@@ -133,15 +135,15 @@ export function ChainSection({ routine, chain }: ChainSectionProps) {
                   Each run gets the result of the run before it, below its prompt.
                 </Text>
               )}
-            </Box>
-          )}
-          {loop && (
-            <Text as="p" variant="body-sm" tone="negative" className="px-4 pb-3">
-              {namesFormatter.format(loop)} start after each other in a loop. None of them starts
-              this way until you remove startsAfter from one of them.
-            </Text>
-          )}
-        </Box>
+            </Collapsible.Content>
+            {loop && (
+              <Text as="p" variant="body-sm" tone="negative" className="px-4 pb-3">
+                {namesFormatter.format(loop)} start after each other in a loop. None of them starts
+                this way until you remove startsAfter from one of them.
+              </Text>
+            )}
+          </Box>
+        </Collapsible.Root>
       </Card.Root>
     </Box>
   );

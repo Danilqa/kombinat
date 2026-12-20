@@ -1,12 +1,12 @@
 import { Fragment } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { Button, Card, ErrorState, Icon, cn } from 'design-system';
+import { Button, Card, Collapsible, ErrorState, Icon, cn } from 'design-system';
 import { Box, Text } from 'design-system/primitives';
 import { getAccountLabel } from 'domains/agent/utils';
 import { checkHasWeeklyLimit } from 'domains/daemon/utils';
 import { useDaemonStatus } from '@web-app/domains/daemon/queries';
 import { QueryBoundary } from '@web-app/query-boundary';
-import { usePlanForecasts } from '../../queries';
+import { usePlanForecasts, usePrefetchPlanForecasts } from '../../queries';
 import { AccountForecast } from './account-forecast';
 
 const PANEL_ID = 'plan-forecast';
@@ -25,6 +25,13 @@ function useHasWeeklyLimit(): boolean {
 function PlanForecastToggle({ isOpen, onOpenChange }: PlanForecastToggleProps) {
   const hasWeeklyLimit = useHasWeeklyLimit();
   if (!hasWeeklyLimit) return null;
+  return <PrefetchedToggle isOpen={isOpen} onOpenChange={onOpenChange} />;
+}
+
+interface PrefetchedToggleProps extends PlanForecastToggleProps {}
+
+function PrefetchedToggle({ isOpen, onOpenChange }: PrefetchedToggleProps) {
+  usePrefetchPlanForecasts();
   return (
     <Button
       variant="tertiary"
@@ -74,23 +81,18 @@ interface PlanForecastPanelProps {
   isOpen: boolean;
 }
 
-// It opens without a fold: a fold moves the week below on every frame, which repaints all its blocks.
 function PlanForecastPanel({ isOpen }: PlanForecastPanelProps) {
   const hasWeeklyLimit = useHasWeeklyLimit();
-  if (!isOpen || !hasWeeklyLimit) return null;
   return (
-    <Box
-      id={PANEL_ID}
-      aria-label="Plan forecast"
-      as="section"
-      className="mb-4 animate-in duration-md fade-in"
-    >
-      <Card.Root>
-        <QueryBoundary>
-          <ForecastList isPolling={isOpen} />
-        </QueryBoundary>
-      </Card.Root>
-    </Box>
+    <Collapsible.Fold isOpen={isOpen && hasWeeklyLimit}>
+      <Box id={PANEL_ID} aria-label="Plan forecast" as="section" className="mb-4">
+        <Card.Root>
+          <QueryBoundary>
+            <ForecastList isPolling={isOpen} />
+          </QueryBoundary>
+        </Card.Root>
+      </Box>
+    </Collapsible.Fold>
   );
 }
 

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { checkPrefersReducedMotion } from '../environment';
 import { cn } from '../utils';
 import { Collapsible as CollapsiblePrimitive } from 'radix-ui';
 
@@ -37,6 +38,8 @@ interface CollapsibleContentProps extends React.ComponentProps<
 > {}
 
 // Radix zeroes the transition of the content while measuring it, so the fold animates a grid inside.
+// The clip reaches past it for edge focus rings; it turns visible at once so it can take focus.
+// The clip cannot scroll, so no scroll event closes a tooltip opened inside an opening fold.
 function CollapsibleContent({ className, children, ...props }: CollapsibleContentProps) {
   const hasOpened = React.use(HasOpenedContext);
   return (
@@ -46,11 +49,42 @@ function CollapsibleContent({ className, children, ...props }: CollapsibleConten
       className={cn('group/collapsible-content', className)}
       {...props}
     >
-      <div className="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-md ease-out-quint group-data-[state=closed]/collapsible-content:invisible group-data-[state=closed]/collapsible-content:grid-rows-[0fr]">
-        <div className="min-h-0 overflow-hidden">{hasOpened && children}</div>
+      <div className="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-md ease-out-quint group-data-[state=closed]/collapsible-content:invisible group-data-[state=closed]/collapsible-content:grid-rows-[0fr] group-data-[state=open]/collapsible-content:transition-[grid-template-rows]">
+        <div className="-m-1 min-h-0 overflow-clip p-1">{hasOpened && children}</div>
       </div>
     </CollapsiblePrimitive.Content>
   );
 }
 
-export { Collapsible as Root, CollapsibleTrigger as Trigger, CollapsibleContent as Content };
+interface CollapsibleFoldProps {
+  isOpen: boolean;
+  children: React.ReactNode;
+}
+
+// Keeps its last children until it has folded shut, so the page below glides instead of jumping.
+function CollapsibleFold({ isOpen, children }: CollapsibleFoldProps) {
+  const [shown, setShown] = React.useState<React.ReactNode>(isOpen ? children : null);
+  if (isOpen && shown !== children) setShown(children);
+  // Reduced motion shuts the fold at once, and no transitionend comes.
+  if (!isOpen && shown !== null && checkPrefersReducedMotion()) setShown(null);
+
+  function dropShut(event: React.TransitionEvent<HTMLDivElement>) {
+    const isFold = event.target === event.currentTarget.firstElementChild;
+    if (!isOpen && isFold && event.propertyName === 'grid-template-rows') setShown(null);
+  }
+
+  return (
+    <Collapsible open={isOpen}>
+      <CollapsibleContent inert={!isOpen} onTransitionEnd={dropShut}>
+        {isOpen ? children : shown}
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
+export {
+  Collapsible as Root,
+  CollapsibleTrigger as Trigger,
+  CollapsibleContent as Content,
+  CollapsibleFold as Fold,
+};

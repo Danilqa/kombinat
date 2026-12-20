@@ -1,5 +1,5 @@
 import { startedRunWithIdSchema } from 'domains/routine/schemas';
-import { expect, test } from 'e2e/web-app';
+import { expect, recordMoves, test } from 'e2e/web-app';
 
 test("continues a run's session with a message and shows the reply", async ({
   page,
@@ -20,9 +20,12 @@ test("continues a run's session with a message and shows the reply", async ({
   const message = page.getByRole('textbox', { name: 'Message' });
   await expect(message).toHaveAttribute('placeholder', 'Message Claude');
   await message.fill('Open a PR with the fix');
+  const growing = recordMoves(page.locator('form', { has: message }), { edges: ['bottom'] });
   await message.press('Enter');
 
   await expect(message).toHaveValue('');
+  const [places] = await growing;
+  expect(places?.length).toBeGreaterThan(3);
   await expect(page.getByText(/Open a PR with the fix$/)).toHaveText(
     ['You wrote: Open a PR with the fix', 'You asked: Open a PR with the fix'],
     { timeout: claude.replyTimeoutMs },

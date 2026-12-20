@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
   Button,
@@ -35,7 +35,12 @@ function RoutinesHeader({ title, filter, viewMenu }: RoutinesHeaderProps) {
     <PageHeader.Root
       title={title}
       aside={
-        <HStack align="center" gap="2" className="min-w-0 max-sm:contents">
+        <HStack
+          align="center"
+          justify="end"
+          gap="2"
+          className="min-w-0 grow basis-0 max-sm:contents"
+        >
           {filter && <Box className="min-w-0 max-sm:order-last max-sm:w-full">{filter}</Box>}
           <HStack align="center" gap="2">
             {viewMenu}
@@ -77,9 +82,11 @@ function RoutinesContent({ title }: RoutinesContentProps) {
   const { data: routines, error } = useRoutines({ isPolling: true });
   const groups = listGroups(routines);
   const hasUngroupedRoutines = listGroupRoutines(routines, NO_GROUP).length > 0;
+  const resultsRef = useRef<HTMLDivElement>(null);
   const [group, setGroup] = useTabSearchParam(
     [ALL_GROUPS, ...groups, ...(hasUngroupedRoutines ? [NO_GROUP] : [])],
     'group',
+    resultsRef,
   );
   const shownRoutines = listGroupRoutines(routines, group);
   const [isShowingTokens, setIsShowingTokens] = useStoredBoolean(SHOW_TOKENS_KEY, false);
@@ -106,7 +113,9 @@ function RoutinesContent({ title }: RoutinesContentProps) {
         }
       />
       {error && <ErrorState message={error.message} />}
-      <RoutinesCard routines={shownRoutines} isShowingTokens={isShowingTokens} />
+      <Box ref={resultsRef}>
+        <RoutinesCard routines={shownRoutines} isShowingTokens={isShowingTokens} />
+      </Box>
     </>
   );
 }

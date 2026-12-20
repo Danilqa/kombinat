@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
   Button,
@@ -40,7 +40,12 @@ function RunsHeader({ filter }: RunsHeaderProps) {
     <PageHeader.Root
       title="Runs"
       aside={
-        <HStack align="center" gap="2" className="min-w-0 max-sm:contents">
+        <HStack
+          align="center"
+          justify="end"
+          gap="2"
+          className="min-w-0 grow basis-0 max-sm:contents"
+        >
           {filter && (
             <Box className="min-w-0 max-sm:order-last max-sm:w-full">
               <HStack
@@ -73,13 +78,16 @@ function RunsHeader({ filter }: RunsHeaderProps) {
 
 function RunsContent() {
   const { data: routines } = useRoutines();
+  const resultsRef = useRef<HTMLDivElement>(null);
   const [routine, setRoutine] = useTabSearchParam<string>(
     [ALL_ROUTINES, ...routines.map(({ name }) => name)],
     'routine',
+    resultsRef,
   );
   const [status, setStatus] = useTabSearchParam<string>(
     [ALL_STATUSES, ...runStatusSchema.options],
     'status',
+    resultsRef,
   );
   const runStatus = runStatusSchema.safeParse(status);
   return (
@@ -100,14 +108,16 @@ function RunsContent() {
           </>
         }
       />
-      <RunsList
-        routine={routine === ALL_ROUTINES ? null : routineNameSchema.parse(routine)}
-        latestRun={null}
-        status={runStatus.success ? runStatus.data : null}
-        hasRoutineColumn={routine === ALL_ROUTINES}
-        hasCount
-        isFiltered={routine !== ALL_ROUTINES || runStatus.success}
-      />
+      <Box ref={resultsRef}>
+        <RunsList
+          routine={routine === ALL_ROUTINES ? null : routineNameSchema.parse(routine)}
+          latestRun={null}
+          status={runStatus.success ? runStatus.data : null}
+          hasRoutineColumn
+          hasCount
+          isFiltered={routine !== ALL_ROUTINES || runStatus.success}
+        />
+      </Box>
     </>
   );
 }

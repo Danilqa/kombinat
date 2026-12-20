@@ -58,3 +58,37 @@ test('shows the notes a run left and lets you edit, clear and restore them', asy
   await expect(page.getByRole('heading', { name: "Filed, don't file again" })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Undo' })).toBeHidden();
 });
+
+test('keeps Save and Cancel in place while the notes save', async ({ page, kombinat, time }) => {
+  kombinat.addRoutine({ name: 'design-ux-issues', memory: true });
+  kombinat.addMemory('design-ux-issues', NOTES, {
+    at: time.minutesAgo(60),
+    by: 'user',
+    runId: null,
+    added: null,
+    removed: null,
+  });
+  let answer = (): void => undefined;
+  const isAnswered = new Promise<void>(resolve => {
+    answer = resolve;
+  });
+  await page.route('**/api/routines/design-ux-issues/memory', async route => {
+    if (route.request().method() !== 'GET') await isAnswered;
+    await route.continue();
+  });
+  await page.goto('/routines/design-ux-issues?tab=memory');
+
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('textbox', { name: 'Notes' }).pressSequentially('\n- One more');
+  const save = page.getByRole('button', { name: 'Save' });
+  const cancel = page.getByRole('button', { name: 'Cancel' });
+  const [idleSave, idleCancel] = [await save.boundingBox(), await cancel.boundingBox()];
+  await save.click();
+
+  const saving = page.getByRole('button', { name: 'Saving…' });
+  await expect(saving).toBeVisible();
+  expect(await saving.boundingBox()).toEqual(idleSave);
+  expect(await cancel.boundingBox()).toEqual(idleCancel);
+  answer();
+  await expect(page.getByText('One more')).toBeVisible();
+});

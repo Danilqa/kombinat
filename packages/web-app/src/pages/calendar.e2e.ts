@@ -1,4 +1,4 @@
-import { expect, test } from 'e2e/web-app';
+import { expect, recordMoves, test } from 'e2e/web-app';
 
 const DAY_MS = 86_400_000;
 
@@ -81,6 +81,59 @@ test('forecasts the weekly limit on click and remembers it open', async ({
   await expect(forecast).toBeVisible();
   await forecast.getByRole('link', { name: 'hourly-triage' }).first().click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('hourly-triage');
+});
+
+test('opens the plan forecast with its numbers, never a loading state', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'hourly-triage', schedule: '0 * * * *' });
+  kombinat.addRun({
+    routine: 'hourly-triage',
+    startedAt: time.minutesAgo(300),
+    endedAt: time.minutesAgo(290),
+    status: 'succeeded',
+    costUsd: 10,
+  });
+  kombinat.addPlanUsage(null, {
+    updatedAt: time.minutesAgo(1),
+    session: null,
+    week: { usedRatio: 0.6, resetsAt: time.minutesAgo(-48 * 60) },
+  });
+  const forecastLoaded = page.waitForResponse('**/api/calendar/forecast');
+  await page.goto('/calendar');
+  await forecastLoaded;
+
+  await page.getByRole('button', { name: 'Plan forecast' }).click();
+
+  const forecast = page.getByRole('region', { name: 'Plan forecast' });
+  expect(await forecast.textContent()).toContain('Used now60%of the weekly limit');
+});
+
+test('folds the plan forecast open, so the week below glides', async ({ page, kombinat, time }) => {
+  kombinat.addRoutine({ name: 'hourly-triage', schedule: '0 * * * *' });
+  kombinat.addRun({
+    routine: 'hourly-triage',
+    startedAt: time.minutesAgo(300),
+    endedAt: time.minutesAgo(290),
+    status: 'succeeded',
+    costUsd: 10,
+  });
+  kombinat.addPlanUsage(null, {
+    updatedAt: time.minutesAgo(1),
+    session: null,
+    week: { usedRatio: 0.6, resetsAt: time.minutesAgo(-48 * 60) },
+  });
+  const forecastLoaded = page.waitForResponse('**/api/calendar/forecast');
+  await page.goto('/calendar');
+  await forecastLoaded;
+  const moves = recordMoves(page.locator('footer'));
+
+  await page.getByRole('button', { name: 'Plan forecast' }).click();
+
+  const [footer] = await moves;
+  expect(footer?.length).toBeGreaterThan(2);
 });
 
 test('waits for the first Claude run of the week to forecast', async ({ page, kombinat, time }) => {

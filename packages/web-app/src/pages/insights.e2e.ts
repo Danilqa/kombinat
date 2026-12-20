@@ -91,6 +91,41 @@ test('keeps the period in the URL', async ({ page, kombinat, time }) => {
   expect((await page.request.get('/api/insights?days=14')).status()).toBe(400);
 });
 
+test('keeps the scroll when the period changes, as the same page with other numbers', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  for (let index = 0; index < 20; index += 1) {
+    kombinat.addRoutine({ name: `check-${index}` });
+    kombinat.addRun({ routine: `check-${index}`, startedAt: time.minutesAgo(60 + index) });
+    kombinat.addRun({ routine: `check-${index}`, startedAt: time.minutesAgo(20 * DAY_MINUTES) });
+  }
+  await page.goto('/insights');
+  await expect(page.getByRole('row', { name: /check-19/ })).toBeVisible();
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  const scrollY = await page.evaluate(() => window.scrollY);
+  const scrolls = page.evaluate(
+    () =>
+      new Promise<number[]>(resolve => {
+        const seen = [window.scrollY];
+        const start = performance.now();
+        const sample = () => {
+          if (seen.at(-1) !== window.scrollY) seen.push(window.scrollY);
+          if (performance.now() - start > 1500) resolve(seen);
+          else requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      }),
+  );
+  const tab = await page.getByRole('tab', { name: '30 days' }).boundingBox();
+  await page.mouse.click((tab?.x ?? 0) + 8, (tab?.y ?? 0) + 8);
+
+  await expect(page.getByRole('main').locator('dl').first()).toContainText('Runs40');
+  expect(await scrolls).toEqual([scrollY]);
+});
+
 test('leaves out the change when the runs before the period are deleted', async ({
   page,
   kombinat,
@@ -206,4 +241,43 @@ test('shows the numbers at once when opened again after a load that failed', asy
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Insights');
   await expect(error).toBeHidden({ timeout: 3000 });
   await expect(page.getByRole('main').getByText('night-agent-tasks').first()).toBeVisible();
+});
+
+test('moves the tip of a day bar to the next bar without a gap or a second tip', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'night-agent-tasks' });
+  kombinat.addRun({ routine: 'night-agent-tasks', startedAt: time.minutesAgo(5) });
+  kombinat.addRun({ routine: 'night-agent-tasks', startedAt: time.minutesAgo(DAY_MINUTES) });
+  await page.goto('/insights');
+  const bars = page.getByRole('list', { name: 'Runs per day' }).getByRole('img');
+  await expect(bars).toHaveCount(7);
+  const first = await bars.nth(5).boundingBox();
+  const second = await bars.nth(6).boundingBox();
+  if (first === null || second === null) throw new Error('The bars are not on screen');
+  const y = first.y + first.height / 2;
+  const readTips = () =>
+    page.evaluate(
+      () =>
+        new Promise<string>(resolve =>
+          requestAnimationFrame(() =>
+            resolve(
+              Array.from(document.querySelectorAll('[data-slot="tooltip-content"]'), tip =>
+                tip.getAttribute('data-state'),
+              ).join(),
+            ),
+          ),
+        ),
+    );
+
+  await page.mouse.move(first.x + first.width / 2, y);
+  await expect(page.getByRole('tooltip')).toHaveCount(1);
+  const tips = [];
+  for (let x = first.x + first.width / 2; x <= second.x + second.width / 2; x += 2) {
+    await page.mouse.move(x, y);
+    tips.push(await readTips());
+  }
+  expect(tips.filter(tip => !/^[a-z]+-open$/.test(tip))).toEqual([]);
 });

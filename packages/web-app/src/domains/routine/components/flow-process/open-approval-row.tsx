@@ -26,12 +26,13 @@ export function OpenApprovalRow({ flow, approval }: OpenApprovalRowProps) {
       title={summary}
       aside={
         <>
-          {!checkNeedsDecision(approval) && (
-            <Badge size="small">{getApprovalStateLabel(getApprovalState(approval))}</Badge>
-          )}
+          {/* The time comes first, so its width, which changes as it counts up, moves no badge. */}
           <Text variant="body-sm" tone="muted">
             <RelativeTime iso={approval.run?.endedAt ?? approval.requestedAt} />
           </Text>
+          {!checkNeedsDecision(approval) && (
+            <Badge size="small">{getApprovalStateLabel(getApprovalState(approval))}</Badge>
+          )}
           <Icon icon={ChevronRight} size="sm" tone="faint" />
         </>
       }

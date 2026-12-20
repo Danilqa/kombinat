@@ -41,10 +41,10 @@ function FlowRowRuns({ flow, approvals }: FlowRowRunsProps) {
   }
   return (
     <>
-      <FlowRunStateBadge flowRun={newest} />
       <Text variant="body-sm" tone="muted">
         <RelativeTime iso={newest.run.endedAt ?? newest.run.startedAt} />
       </Text>
+      <FlowRunStateBadge flowRun={newest} />
     </>
   );
 }

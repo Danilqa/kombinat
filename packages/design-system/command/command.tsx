@@ -10,6 +10,13 @@ interface CommandDialogProps extends React.ComponentProps<typeof DialogPrimitive
 
 function CommandDialog({ title, children, ...props }: CommandDialogProps) {
   const returnFocusRef = React.useRef<HTMLElement | null>(null);
+  const isOpen = props.open === true;
+  // Not `html:has()`, which would check the whole page each time focus or an open state changes.
+  React.useLayoutEffect(() => {
+    if (!isOpen) return;
+    document.documentElement.setAttribute('data-search-open', '');
+    return () => document.documentElement.removeAttribute('data-search-open');
+  }, [isOpen]);
   return (
     <DialogPrimitive.Root {...props}>
       <DialogPrimitive.Portal>
