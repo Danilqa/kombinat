@@ -98,3 +98,30 @@ test('keeps the round corners of a row outline while it fades in and out', async
     expect(frames.filter(frame => frame.isVisible && frame.radius !== '8px')).toEqual([]);
   }
 });
+
+test('keeps every column where it was when runs queue up behind a running one', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-issue', webhook: true });
+  kombinat.addRoutine({ name: 'weekly-report', description: 'Sums up the week for the team' });
+  kombinat.addRun({
+    routine: 'triage-issue',
+    status: 'running',
+    startedAt: time.minutesAgo(10),
+    endedAt: null,
+    exitCode: null,
+    pid: process.pid,
+  });
+  await page.setViewportSize({ width: 1512, height: 982 });
+  await page.goto('/');
+  await expect(page.getByRole('row', { name: /^triage-issue/ })).toContainText('10 min. ago');
+  const columns = await listColumns(page);
+
+  kombinat.addQueuedWebhook({ routine: 'triage-issue', payload: '', minutesAgo: 2 });
+  kombinat.addQueuedWebhook({ routine: 'triage-issue', payload: '', minutesAgo: 1 });
+
+  await expect(page.getByRole('link', { name: '2 queued for triage-issue' })).toBeVisible();
+  expect(await listColumns(page)).toEqual(columns);
+});
