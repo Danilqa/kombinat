@@ -1,9 +1,8 @@
 import { Suspense } from 'react';
 import { useLocation } from 'react-router';
-import { LoadingState } from 'design-system';
 import { Box, VStack } from 'design-system/primitives';
 import { AppProviders } from '@web-app/app-providers';
-import { AppRoutes } from '@web-app/app-routes';
+import { AppRoutes, PageLoadingState } from '@web-app/app-routes';
 import { useCustomization, type Customization } from '@web-app/customization';
 import { useLiveUpdates } from '@web-app/domains/daemon/queries';
 import { useInbox } from '@web-app/domains/inbox/queries';
@@ -24,7 +23,7 @@ function AppLayout() {
   useRunNotifications();
   const { pathname } = useLocation();
   return (
-    <VStack className="min-h-dvh pr-safe-drawer pb-dock pl-safe">
+    <VStack className="group/app min-h-dvh pr-safe-drawer pb-dock pl-safe">
       <Box className="flex-1 pb-20">
         <a href={`#${MAIN_ID}`} className="skip-link">
           Skip to content
@@ -39,14 +38,7 @@ function AppLayout() {
           focusRing="hidden"
           className="mx-auto max-w-page px-4 sm:px-6"
         >
-          {/* As tall as the screen, so the footer stays below it until the page shows. */}
-          <Suspense
-            fallback={
-              <Box className="min-h-dvh">
-                <LoadingState />
-              </Box>
-            }
-          >
+          <Suspense fallback={<PageLoadingState />}>
             <Box key={pathname} className="animate-in duration-sm ease-out-quint fade-in">
               <AppRoutes />
             </Box>
@@ -55,7 +47,10 @@ function AppLayout() {
       </Box>
       {/* Above the footer, so a short page keeps its footer at the bottom as the card comes and goes. */}
       <UpdateCard />
-      {footer === undefined ? <AppFooter /> : footer}
+      {/* Shows with the page, so it does not rise into view from under the loading state. */}
+      <Box className="group-has-data-page-loading/app:invisible">
+        {footer === undefined ? <AppFooter /> : footer}
+      </Box>
     </VStack>
   );
 }

@@ -25,7 +25,8 @@ function Drawer({
   const isOpen = open ?? isUncontrolledOpen;
   const isPushing = isOpen && isMatching('push', variant);
 
-  React.useEffect(() => {
+  // Before the paint, so a page that opens with the drawer open makes room from its first frame.
+  React.useLayoutEffect(() => {
     if (!isPushing) return;
     document.documentElement.dataset['drawerPush'] = '';
     return () => {
