@@ -40,6 +40,38 @@ async function sampleOutline(row: Locator, move: () => Promise<void>): Promise<O
   return sampling;
 }
 
+function listColumns(page: Page) {
+  return page
+    .getByRole('columnheader')
+    .evaluateAll(heads =>
+      heads.map(head => [head.getBoundingClientRect().left, head.getBoundingClientRect().width]),
+    );
+}
+
+test('keeps every column where it was when a group filter changes the rows', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({
+    name: 'review-retro-of-the-week',
+    group: 'skill-loop',
+    model: 'claude-opus-5-5',
+    effort: 'high',
+  });
+  kombinat.addRoutine({ name: 'on-call', group: 'on-call', schedule: '*/5 * * * *' });
+  kombinat.addRun({ routine: 'on-call', status: 'failed', startedAt: time.minutesAgo(3) });
+  await page.goto('/');
+  await expect(page.getByRole('row')).toHaveCount(3);
+  const columns = await listColumns(page);
+
+  await page.getByRole('button', { name: 'Group', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: /On call/ }).click();
+  await expect(page.getByRole('row')).toHaveCount(2);
+
+  expect(await listColumns(page)).toEqual(columns);
+});
+
 test('keeps the round corners of a row outline while it fades in and out', async ({
   page,
   kombinat,

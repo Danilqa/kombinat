@@ -58,7 +58,7 @@ export function RoutinesTable({ routines, isShowingTokens }: RoutinesTableProps)
       <Table.Body>
         {routines.map(routine => (
           <Table.Row key={routine.name} onClick={getRowClickHandler(getRoutinePath(routine.name))}>
-            <Table.Cell className="max-sm:min-w-56 max-sm:whitespace-normal">
+            <Table.Cell className="min-w-48 max-sm:min-w-56 max-sm:whitespace-normal">
               <HStack align="center" gap="2">
                 <Text
                   asChild
@@ -90,7 +90,7 @@ export function RoutinesTable({ routines, isShowingTokens }: RoutinesTableProps)
             </Table.Cell>
             <Table.Cell
               tone="secondary"
-              className="w-full min-w-48 whitespace-normal max-md:hidden"
+              className="w-full min-w-32 whitespace-normal max-md:hidden"
             >
               <Box className="line-clamp-1" title={routine.description}>
                 {routine.description}
@@ -99,13 +99,13 @@ export function RoutinesTable({ routines, isShowingTokens }: RoutinesTableProps)
             <Table.Cell className="min-w-36 whitespace-normal max-sm:min-w-44">
               <ScheduleCell routine={routine} />
             </Table.Cell>
-            <Table.Cell tone="secondary">
+            <Table.Cell tone="secondary" className="min-w-20 max-sm:min-w-22">
               <RelativeTime iso={routine.nextRunAt} />
             </Table.Cell>
-            <Table.Cell>
+            <Table.Cell className="min-w-48">
               <AgentCell routine={routine} hasSeveralAccounts={hasSeveralAccounts} />
             </Table.Cell>
-            <Table.Cell>
+            <Table.Cell className="min-w-48">
               <LastRunCell routine={routine} />
             </Table.Cell>
             <Table.Cell>
