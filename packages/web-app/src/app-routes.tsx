@@ -9,7 +9,6 @@ import { NotFoundPage } from '@web-app/pages/not-found';
 import { RoutinesPage } from '@web-app/pages/routines';
 import { HOME_PATH, INBOX_PATH, ROUTINES_PATH } from '@web-app/paths';
 
-// As tall as the screen, so the footer stays below it until the page shows.
 export function PageLoadingState() {
   return (
     <Box data-page-loading className="min-h-dvh">

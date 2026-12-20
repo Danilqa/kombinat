@@ -84,7 +84,6 @@ function TabsContent({
   const isSelected = React.use(TabsValueContext) === props.value;
   const [hasOpened, setHasOpened] = React.useState(isSelected || isPrerendered);
   if (isSelected && !hasOpened) setHasOpened(true);
-  // No exit animation, so the old panel leaves in the same commit and kept scroll measures right.
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"

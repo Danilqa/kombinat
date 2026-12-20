@@ -39,7 +39,6 @@ function FlowRowRuns({ flow, approvals }: FlowRowRunsProps) {
       </Text>
     );
   }
-  // The time comes first, so its width, which changes as it counts up, moves no badge.
   return (
     <>
       <Text variant="body-sm" tone="muted">

@@ -22,7 +22,6 @@ test('lets a scroll of the page itself, such as a drag of the scrollbar, take ov
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveText('Start from a template');
   await page.evaluate(() => document.fonts.ready);
-  // A place lower than the page reaches after the reload, so it keeps waiting for the page to grow.
   await page.evaluate(() => {
     const spacer = document.createElement('div');
     spacer.style.height = '3000px';

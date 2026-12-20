@@ -10,7 +10,6 @@ import { HOME_PATH } from '@web-app/paths';
 
 const STATUS_WAIT_MS = 1000;
 
-// The inbox waits for the status that sets the pills' width, but briefly: a daemon may not answer.
 function useIsWaitingForStatus(): boolean {
   const { isPending } = useDaemonStatus();
   const [isWaitOver, setIsWaitOver] = useState(false);

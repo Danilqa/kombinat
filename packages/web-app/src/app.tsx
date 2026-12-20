@@ -45,9 +45,7 @@ function AppLayout() {
           </Suspense>
         </Box>
       </Box>
-      {/* Above the footer, so a short page keeps its footer at the bottom as the card comes and goes. */}
       <UpdateCard />
-      {/* Shows with the page, so it does not rise into view from under the loading state. */}
       <Box className="group-has-data-page-loading/app:invisible">
         {footer === undefined ? <AppFooter /> : footer}
       </Box>

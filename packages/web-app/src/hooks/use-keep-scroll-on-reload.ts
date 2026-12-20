@@ -29,7 +29,6 @@ function saveTop(storageKey: string) {
   }
 }
 
-// The browser restores the scroll before the data loads, so the page stays hidden until it fits.
 export function useKeepScrollOnReload(mainId: string) {
   const { key, pathname } = useLocation();
   const storageKey = `${STORAGE_PREFIX}${key}:${pathname}`;
@@ -54,11 +53,9 @@ export function useKeepScrollOnReload(mainId: string) {
         stop();
         return;
       }
-      // The page's loading state is as tall as the screen, so a place in it would move the page twice.
       if (main?.querySelector('[data-page-loading]')) return;
       const maxTop = document.documentElement.scrollHeight - window.innerHeight;
       const isTallEnough = maxTop >= top;
-      // At the bottom of a short list, the list loads its next rows.
       if (!isTallEnough && hideTimeout === undefined) {
         main?.setAttribute('data-page-loading', '');
         hideTimeout = setTimeout(show, HIDE_UP_TO_MS);

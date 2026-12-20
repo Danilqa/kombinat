@@ -257,7 +257,6 @@ interface VirtualList<Item> {
 interface VirtualTableProps<Item> {
   className?: string;
   data: Item[];
-  // Another key is another list, such as other filters, whose rows are never read as added above.
   listKey?: React.Key;
   totalCount: number;
   header: React.ReactNode;
@@ -287,7 +286,6 @@ function VirtualTable<Item>({
     listKey,
     firstItemIndex: VIRTUAL_TABLE_FIRST_INDEX,
   });
-  // With the table's top in view, added rows push the rest down, so the page does not scroll.
   if (list.data !== data || list.listKey !== listKey) {
     const isNewList = list.listKey !== listKey;
     const canKeepRowsStill = !isNewList && isScrolledIntoList;
@@ -486,7 +484,6 @@ function TableHead({
 }
 
 const tableCellVariants = tv({
-  // The outline only fades and never changes shape, so it leaves as round as it came.
   base: 'h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[border-color,color] duration-sm first:pl-4 first:before:pointer-events-none first:before:absolute first:before:inset-0 first:before:rounded-lg first:before:opacity-0 first:before:shadow-row first:before:transition-opacity first:before:duration-sm last:pr-4 sm:first:pl-6 sm:last:pr-6',
   variants: {
     align: {

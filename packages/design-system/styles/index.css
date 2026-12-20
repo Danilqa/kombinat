@@ -345,7 +345,6 @@
     @apply border-line;
     scrollbar-color: var(--fg-faint) transparent;
   }
-  /* The scrollbar keeps its room on a short page and under a dialog, so the page never slides sideways. */
   html {
     font-size: 14px;
     min-height: 100%;
