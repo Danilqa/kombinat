@@ -14,6 +14,8 @@ const TABLE_CLASS_NAME =
   'w-full caption-bottom border-separate border-spacing-0 text-body tabular-nums';
 const VIRTUAL_TABLE_OVERSCAN_PX = 600;
 const VIRTUAL_TABLE_ROW_HEIGHT_PX = 44;
+// The header on a phone, the shorter of its two heights.
+const VIRTUAL_TABLE_HEADER_MIN_PX = 36;
 // Enough rows to fill a tall screen on the first paint, before the table measures the window.
 const VIRTUAL_TABLE_INITIAL_ROWS = 30;
 const VIRTUAL_TABLE_FIRST_INDEX = 1_000_000_000;
@@ -278,7 +280,8 @@ function VirtualTable<Item>({
   getRowProps,
   onEndReached,
 }: VirtualTableProps<Item>) {
-  // Lets the browser restore the scroll on back navigation.
+  // Until its rows are measured, the table takes the height they will have: the browser can
+  // restore the scroll on back navigation, and a new list has its height in its first commit.
   const [isMeasured, setIsMeasured] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const [isScrolledIntoList, setIsScrolledIntoList] = React.useState(false);
@@ -290,9 +293,11 @@ function VirtualTable<Item>({
   // Rows added above the view keep the rows in view still. With the top of the table in view,
   // the rows below make room instead, so the page does not scroll.
   if (list.data !== data || list.listKey !== listKey) {
-    const canKeepRowsStill = list.listKey === listKey && isScrolledIntoList;
+    const isNewList = list.listKey !== listKey;
+    const canKeepRowsStill = !isNewList && isScrolledIntoList;
     const added = canKeepRowsStill ? getRowsAddedAbove(list.data, data, computeItemKey) : 0;
     setList({ data, listKey, firstItemIndex: list.firstItemIndex - added });
+    if (isNewList) setIsMeasured(false);
   }
   // A new list reports its end at the scroll of the old one, before the page moves to its start,
   // so an end counts only when the table's bottom is still in reach a frame later. More rows would
@@ -312,6 +317,7 @@ function VirtualTable<Item>({
       if (container.getBoundingClientRect().bottom <= reach && !isFocusBelow) onEndReached();
     });
   };
+  const unmeasuredHeight = `calc(${data.length * VIRTUAL_TABLE_ROW_HEIGHT_PX}px + var(--table-header-height, 36px))`;
   // Rows mount and unmount while scrolling, so widths come from the header.
   const tableClassName = cn(TABLE_CLASS_NAME, 'table-fixed', className);
   const context: VirtualTableContext = {
@@ -339,15 +345,13 @@ function VirtualTable<Item>({
         defaultItemHeight={VIRTUAL_TABLE_ROW_HEIGHT_PX}
         initialItemCount={Math.min(data.length, VIRTUAL_TABLE_INITIAL_ROWS)}
         style={
-          isMeasured
-            ? undefined
-            : {
-                minHeight: `calc(${data.length * VIRTUAL_TABLE_ROW_HEIGHT_PX}px + var(--table-header-height, 36px))`,
-              }
+          isMeasured ? undefined : { minHeight: unmeasuredHeight, maxHeight: unmeasuredHeight }
         }
         totalListHeightChanged={height => {
-          // The first rows come before the rest are measured, and the header makes up for rounding.
-          if (height >= data.length * VIRTUAL_TABLE_ROW_HEIGHT_PX) setIsMeasured(true);
+          // The first rows come before the rest are measured, and the header after them.
+          const rowsAndHeader =
+            data.length * VIRTUAL_TABLE_ROW_HEIGHT_PX + VIRTUAL_TABLE_HEADER_MIN_PX;
+          if (height >= rowsAndHeader) setIsMeasured(true);
         }}
         rangeChanged={handleRangeChange}
         computeItemKey={(_, item) => computeItemKey(item)}
