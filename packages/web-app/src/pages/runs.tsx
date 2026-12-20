@@ -109,9 +109,7 @@ function RunsContent() {
         }
       />
       <Box ref={resultsRef}>
-        {/* A new list for each filter: the virtual table scrolls by a change of the total. */}
         <RunsList
-          key={`${routine}/${status}`}
           routine={routine === ALL_ROUTINES ? null : routineNameSchema.parse(routine)}
           latestRun={null}
           status={runStatus.success ? runStatus.data : null}

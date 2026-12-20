@@ -4,6 +4,7 @@ import type {
   ContextProp,
   FillerRowProps,
   ItemProps,
+  ListRange,
   TableProps as VirtuosoTableProps,
 } from 'react-virtuoso';
 import type { VariantProps } from 'tailwind-variants';
@@ -24,6 +25,7 @@ function useStickyHeaderCopy(
   stickyRef: React.RefObject<HTMLDivElement | null>,
   copyScrollerRef: React.RefObject<HTMLDivElement | null>,
   scrollerRef: React.RefObject<HTMLDivElement | null>,
+  onStuckChange: ((isStuck: boolean) => void) | undefined,
 ) {
   React.useLayoutEffect(() => {
     const container = containerRef.current;
@@ -58,7 +60,9 @@ function useStickyHeaderCopy(
     const syncStuck = () => {
       const isStuck =
         sticky.getBoundingClientRect().top - container.getBoundingClientRect().top > 0;
+      if (isStuck === sticky.hasAttribute('data-stuck')) return;
       sticky.toggleAttribute('data-stuck', isStuck);
+      onStuckChange?.(isStuck);
     };
     const observer = new ResizeObserver(syncSize);
     observer.observe(table);
@@ -75,22 +79,31 @@ function useStickyHeaderCopy(
       window.removeEventListener('scroll', syncStuck, { capture: true });
       window.removeEventListener('resize', syncStuck);
     };
-  }, [containerRef, stickyRef, copyScrollerRef, scrollerRef]);
+  }, [containerRef, stickyRef, copyScrollerRef, scrollerRef, onStuckChange]);
 }
 
 interface TableFrameProps {
   header: React.ReactNode;
   tableClassName: string;
+  containerRef?: React.RefObject<HTMLDivElement | null>;
+  onStuckChange?: (isStuck: boolean) => void;
   children: React.ReactNode;
 }
 
 // A header can't stick from inside a sideways-scrolling box, so a hidden copy sticks above it.
-function TableFrame({ header, tableClassName, children }: TableFrameProps) {
-  const containerRef = React.useRef<HTMLDivElement>(null);
+function TableFrame({
+  header,
+  tableClassName,
+  containerRef: givenContainerRef,
+  onStuckChange,
+  children,
+}: TableFrameProps) {
+  const ownContainerRef = React.useRef<HTMLDivElement>(null);
+  const containerRef = givenContainerRef ?? ownContainerRef;
   const stickyRef = React.useRef<HTMLDivElement>(null);
   const copyScrollerRef = React.useRef<HTMLDivElement>(null);
   const scrollerRef = React.useRef<HTMLDivElement>(null);
-  useStickyHeaderCopy(containerRef, stickyRef, copyScrollerRef, scrollerRef);
+  useStickyHeaderCopy(containerRef, stickyRef, copyScrollerRef, scrollerRef, onStuckChange);
   return (
     <div ref={containerRef} data-slot="table-container" className="w-full">
       {header && (
@@ -218,9 +231,34 @@ const VIRTUAL_TABLE_COMPONENTS = {
   FillerRow: VirtualTableFiller,
 };
 
+// How many rows `after` adds above the rows of `before`, or minus how many it drops from above
+// them, when the rest keep their order. Any other change is a new list and adds none.
+function getRowsAddedAbove<Item>(
+  before: Item[],
+  after: Item[],
+  computeItemKey: (item: Item) => React.Key,
+): number {
+  const beforeKeys = before.map(item => computeItemKey(item));
+  const afterKeys = after.map(item => computeItemKey(item));
+  const findShift = (from: React.Key[], to: React.Key[]) => {
+    const shift = to.findIndex(key => key === from[0]);
+    const isSameOrder = to.slice(shift).every((key, index) => key === (from[index] ?? key));
+    return shift > 0 && isSameOrder ? shift : 0;
+  };
+  return findShift(beforeKeys, afterKeys) || -findShift(afterKeys, beforeKeys);
+}
+
+interface VirtualList<Item> {
+  data: Item[];
+  listKey: React.Key | undefined;
+  firstItemIndex: number;
+}
+
 interface VirtualTableProps<Item> {
   className?: string;
   data: Item[];
+  // Another key is another list, such as other filters, whose rows are never read as added above.
+  listKey?: React.Key;
   totalCount: number;
   header: React.ReactNode;
   computeItemKey: (item: Item) => React.Key;
@@ -232,6 +270,7 @@ interface VirtualTableProps<Item> {
 function VirtualTable<Item>({
   className,
   data,
+  listKey,
   totalCount,
   header,
   computeItemKey,
@@ -241,6 +280,30 @@ function VirtualTable<Item>({
 }: VirtualTableProps<Item>) {
   // Lets the browser restore the scroll on back navigation.
   const [isMeasured, setIsMeasured] = React.useState(false);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const [isScrolledIntoList, setIsScrolledIntoList] = React.useState(false);
+  const [list, setList] = React.useState<VirtualList<Item>>({
+    data,
+    listKey,
+    firstItemIndex: VIRTUAL_TABLE_FIRST_INDEX,
+  });
+  // Rows added above the view keep the rows in view still. With the top of the table in view,
+  // the rows below make room instead, so the page does not scroll.
+  if (list.data !== data || list.listKey !== listKey) {
+    const canKeepRowsStill = list.listKey === listKey && isScrolledIntoList;
+    const added = canKeepRowsStill ? getRowsAddedAbove(list.data, data, computeItemKey) : 0;
+    setList({ data, listKey, firstItemIndex: list.firstItemIndex - added });
+  }
+  // A new list reports its end at the scroll of the old one, before the page moves to its start,
+  // so an end counts only when the table's bottom is still in reach a frame later.
+  const handleRangeChange = ({ endIndex }: ListRange) => {
+    if (endIndex < list.firstItemIndex + data.length - 1) return;
+    requestAnimationFrame(() => {
+      const bottom = containerRef.current?.getBoundingClientRect().bottom ?? Infinity;
+      const reach = window.innerHeight + VIRTUAL_TABLE_OVERSCAN_PX + VIRTUAL_TABLE_ROW_HEIGHT_PX;
+      if (bottom <= reach) onEndReached();
+    });
+  };
   // Rows mount and unmount while scrolling, so widths come from the header.
   const tableClassName = cn(TABLE_CLASS_NAME, 'table-fixed', className);
   const context: VirtualTableContext = {
@@ -252,12 +315,16 @@ function VirtualTable<Item>({
     },
   };
   return (
-    <TableFrame header={<TableHeader>{header}</TableHeader>} tableClassName={tableClassName}>
+    <TableFrame
+      header={<TableHeader>{header}</TableHeader>}
+      tableClassName={tableClassName}
+      containerRef={containerRef}
+      onStuckChange={setIsScrolledIntoList}
+    >
       <TableVirtuoso<Item, VirtualTableContext>
         useWindowScroll
         data={data}
-        // Counted from the last row, so the rows in view stay still when new ones arrive above.
-        firstItemIndex={VIRTUAL_TABLE_FIRST_INDEX - totalCount}
+        firstItemIndex={list.firstItemIndex}
         context={context}
         components={VIRTUAL_TABLE_COMPONENTS}
         increaseViewportBy={VIRTUAL_TABLE_OVERSCAN_PX}
@@ -274,7 +341,7 @@ function VirtualTable<Item>({
           // The first rows come before the rest are measured, and the header makes up for rounding.
           if (height >= data.length * VIRTUAL_TABLE_ROW_HEIGHT_PX) setIsMeasured(true);
         }}
-        endReached={onEndReached}
+        rangeChanged={handleRangeChange}
         computeItemKey={(_, item) => computeItemKey(item)}
         fixedHeaderContent={() => header}
         itemContent={(_, item) => renderCells(item)}

@@ -78,3 +78,48 @@ test('shows the first runs at the height they keep from the first frame', async 
   expect(new Set(frames)).toEqual(new Set([frames.at(-1)]));
   expect(frames.at(-1)).toMatch(/^rows/);
 });
+
+test('makes room for a new run below the title, without scrolling the page', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'inbox-triage', schedule: '*/5 * * * *' });
+  for (let index = 1; index <= 60; index++) {
+    kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo(index * 5) });
+  }
+  await page.goto('/routines/inbox-triage');
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '61');
+  const title = page.getByRole('heading', { level: 1 });
+  const titleBox = await title.boundingBox();
+
+  const run = kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo(1) });
+
+  await expect(page.getByRole('row', { name: run.id })).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await title.boundingBox()).toEqual(titleBox);
+});
+
+test('keeps the runs in view still when a new run arrives above them', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'inbox-triage', schedule: '*/5 * * * *' });
+  const runs = Array.from({ length: 60 }, (_, index) =>
+    kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo((index + 1) * 5) }),
+  );
+  await page.goto('/routines/inbox-triage');
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '61');
+  await page.mouse.wheel(0, 1200);
+  const row = page.getByRole('row', { name: runs[30]?.id ?? 'no run' });
+  await expect(row).toBeInViewport();
+  const rowTop = async () => (await row.boundingBox())?.y;
+  await expect.poll(rowTop).toBe(await rowTop());
+  const top = await rowTop();
+
+  kombinat.addRun({ routine: 'inbox-triage', startedAt: time.minutesAgo(1) });
+
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '62');
+  await expect.poll(rowTop).toBe(top);
+});

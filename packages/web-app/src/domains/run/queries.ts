@@ -81,7 +81,7 @@ export function useRuns(
   routine: RoutineName | null,
   { latestRun = null, status = null, isPolling = false }: RunsQueryOptions = {},
 ): RunsQuery {
-  const [endReachedAt, setEndReachedAt] = useState<number | null>(null);
+  const [endReachedAt, setEndReachedAt] = useState<string | null>(null);
   const query = useSuspenseInfiniteQuery<RunsPage, Error, LoadedRuns, QueryKey, RunsCursor | null>({
     queryKey: [...RUNS_QUERY_KEY, { routine, status }],
     queryFn: ({ pageParam }) => getRunsPage(api, routine, pageParam, status),
@@ -98,10 +98,10 @@ export function useRuns(
   useEffect(() => {
     if (isBehind) void refetch();
   }, [isBehind, refetch]);
-  const loadedCount = data.runs.length;
+  const loadedEnd = `${routine}/${status}/${data.runs.length}`;
   const isNextPageDue =
-    hasNextPage && !isFetchingNextPage && error === null && endReachedAt === loadedCount;
-  // The table reports its end once, and a refetch can drop the page on its way between two renders.
+    hasNextPage && !isFetchingNextPage && error === null && endReachedAt === loadedEnd;
+  // The table reports each filter's end once, and a refetch can drop a page between two renders.
   useEffect(() => {
     if (isNextPageDue) void fetchNextPage();
   });
@@ -110,7 +110,7 @@ export function useRuns(
     error: query.isFetchNextPageError ? null : error,
     nextPageError: query.isFetchNextPageError ? error : null,
     isFetchingNextPage,
-    loadNextPage: () => setEndReachedAt(loadedCount),
+    loadNextPage: () => setEndReachedAt(loadedEnd),
   };
 }
 

@@ -34,6 +34,7 @@ function LoadedRuns({
       <Card.Root className="overflow-visible">
         <RunsTable
           runs={data.runs}
+          filters={`${routine}/${status}`}
           total={data.total}
           hasRoutineColumn={hasRoutineColumn}
           hasCount={hasCount}

@@ -126,6 +126,38 @@ test('keeps the page still when a filter changes the runs below', async ({
   expect(await columnLefts()).toEqual(lefts);
 });
 
+test('loads only the first runs of a filter picked far down the list', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  kombinat.addRoutine({ name: 'fix-e2e-tests' });
+  for (let index = 0; index < 60; index += 1) {
+    kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(60 + index * 2) });
+    kombinat.addRun({ routine: 'fix-e2e-tests', startedAt: time.minutesAgo(61 + index * 2) });
+  }
+  await page.goto('/runs');
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '121');
+  const olderRunsLoaded = page.waitForResponse(response => response.url().includes('cursor='));
+  await page.mouse.wheel(0, 1700);
+  await olderRunsLoaded;
+  const olderRuns: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('cursor=')) olderRuns.push(request.url());
+  });
+  const trigger = await page.getByRole('button', { name: 'Routine', exact: true }).boundingBox();
+  await page.mouse.click((trigger?.x ?? 0) + 8, (trigger?.y ?? 0) + 8);
+
+  await page.getByRole('menuitemradio', { name: 'fix-e2e-tests' }).click();
+
+  await expect(page.getByRole('table')).toHaveAttribute('aria-rowcount', '61');
+  await page.evaluate(
+    () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+  expect(olderRuns).toEqual([]);
+});
+
 test('shows the runs with one status, picked from the status filter', async ({
   page,
   kombinat,
