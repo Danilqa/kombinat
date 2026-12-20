@@ -39,6 +39,8 @@ interface CollapsibleContentProps extends React.ComponentProps<
 
 // Radix zeroes the transition of the content while measuring it, so the fold animates a grid inside.
 // Its clip reaches a step past the content, which keeps the focus ring of a control at its edge.
+// The clip cannot scroll, so focusing or tapping a control in an opening fold does not shift the
+// content, and no scroll event closes a tooltip opened inside it.
 // It turns visible at once, so an opening fold can take focus, and hidden only once it is shut.
 function CollapsibleContent({ className, children, ...props }: CollapsibleContentProps) {
   const hasOpened = React.use(HasOpenedContext);
@@ -50,7 +52,7 @@ function CollapsibleContent({ className, children, ...props }: CollapsibleConten
       {...props}
     >
       <div className="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-md ease-out-quint group-data-[state=closed]/collapsible-content:invisible group-data-[state=closed]/collapsible-content:grid-rows-[0fr] group-data-[state=open]/collapsible-content:transition-[grid-template-rows]">
-        <div className="-m-1 min-h-0 overflow-hidden p-1">{hasOpened && children}</div>
+        <div className="-m-1 min-h-0 overflow-clip p-1">{hasOpened && children}</div>
       </div>
     </CollapsiblePrimitive.Content>
   );
