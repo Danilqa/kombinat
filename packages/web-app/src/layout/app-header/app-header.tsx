@@ -3,6 +3,7 @@ import { BrandMark, useHeightProperty } from 'design-system';
 import { Box, HStack } from 'design-system/primitives';
 import { useCustomization } from '@web-app/customization';
 import { DaemonStatusIndicator, PlanUsageIndicator } from '@web-app/domains/daemon/components';
+import { useDaemonStatus } from '@web-app/domains/daemon/queries';
 import { InboxDrawer } from '@web-app/domains/inbox/components';
 import { HOME_PATH } from '@web-app/paths';
 
@@ -11,6 +12,7 @@ export function AppHeader() {
   const { announcement, homeHeaderActions } = useCustomization();
   const { pathname } = useLocation();
   const isHomeActions = pathname === HOME_PATH && homeHeaderActions !== undefined;
+  const { isPending, isFetched } = useDaemonStatus();
   return (
     <>
       <Box aria-hidden="true" className="scroll-fade top-below-app-header max-sm:after:h-2" />
@@ -43,11 +45,18 @@ export function AppHeader() {
           {isHomeActions ? (
             homeHeaderActions
           ) : (
-            <>
+            // The status sets the width of the pills, so the inbox waits for it instead of sliding over.
+            <HStack
+              align="center"
+              gap="2"
+              className={
+                isPending && !isFetched ? 'invisible' : 'animate-in animation-duration-lg fade-in'
+              }
+            >
               <InboxDrawer />
               <DaemonStatusIndicator />
               <PlanUsageIndicator />
-            </>
+            </HStack>
           )}
         </HStack>
       </Box>

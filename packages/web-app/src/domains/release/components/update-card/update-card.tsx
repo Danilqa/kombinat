@@ -55,7 +55,7 @@ function UpdateCommand({ command }: UpdateCommandProps) {
 }
 
 // Closing the card skips its version, so it comes back only for a newer release.
-// It is sticky rather than fixed, so it takes room at the end of the page and every row can scroll clear of it.
+// It is sticky rather than fixed, so it takes room after the content and every row can scroll clear of it.
 export function UpdateCard() {
   const titleId = useId();
   const [isClosing, setIsClosing] = useState(false);

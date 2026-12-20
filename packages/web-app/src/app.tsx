@@ -9,7 +9,7 @@ import { useLiveUpdates } from '@web-app/domains/daemon/queries';
 import { useInbox } from '@web-app/domains/inbox/queries';
 import { useRunNotifications } from '@web-app/domains/inbox/hooks';
 import { UpdateCard } from '@web-app/domains/release/components';
-import { useAppBadge, useFocusMainOnNavigate } from '@web-app/hooks';
+import { useAppBadge, useFocusMainOnNavigate, useKeepScrollOnReload } from '@web-app/hooks';
 import { AppDock, AppFooter, AppHeader } from '@web-app/layout';
 import { ROUTINES_PATH } from '@web-app/paths';
 
@@ -18,6 +18,7 @@ const MAIN_ID = 'main';
 function AppLayout() {
   const { footer, pages } = useCustomization();
   useFocusMainOnNavigate(MAIN_ID);
+  useKeepScrollOnReload();
   useLiveUpdates();
   useAppBadge(useInbox({ isPolling: true }).data?.runs.length);
   useRunNotifications();
@@ -38,15 +39,23 @@ function AppLayout() {
           focusRing="hidden"
           className="mx-auto max-w-page px-4 sm:px-6"
         >
-          <Suspense fallback={<LoadingState />}>
+          {/* As tall as the screen, so the footer stays below it until the page shows. */}
+          <Suspense
+            fallback={
+              <Box className="min-h-dvh">
+                <LoadingState />
+              </Box>
+            }
+          >
             <Box key={pathname} className="animate-in duration-sm ease-out-quint fade-in">
               <AppRoutes />
             </Box>
           </Suspense>
         </Box>
       </Box>
-      {footer === undefined ? <AppFooter /> : footer}
+      {/* Above the footer, so a short page keeps its footer at the bottom as the card comes and goes. */}
       <UpdateCard />
+      {footer === undefined ? <AppFooter /> : footer}
     </VStack>
   );
 }

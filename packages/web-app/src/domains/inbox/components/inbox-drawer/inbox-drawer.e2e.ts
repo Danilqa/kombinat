@@ -175,3 +175,42 @@ test.describe('on a phone', () => {
     await expect(inbox).toHaveAccessibleName('Inbox 1 unread');
   });
 });
+
+test.describe('on a wide screen', () => {
+  test.use({ viewport: { width: 1512, height: 982 } });
+
+  test('slides out beside the page at the size and place it had', async ({ page }) => {
+    await page.goto('/runs');
+    await page.getByRole('banner').getByRole('button', { name: /Inbox/ }).click();
+    const drawer = page.getByRole('dialog', { name: 'Inbox' });
+    await expect(drawer).toBeVisible();
+    await expect.poll(() => drawer.evaluate(element => element.getAnimations().length)).toBe(0);
+
+    // Reads the panel on every frame until it is gone.
+    const [open, ...closing] = await drawer.evaluate(
+      element =>
+        new Promise<string[]>(resolve => {
+          const read = () => {
+            const { top, height } = element.getBoundingClientRect();
+            return `${top} ${height} ${getComputedStyle(element).boxShadow}`;
+          };
+          const frames = [read()];
+          const readUntilGone = () => {
+            if (!element.isConnected) {
+              resolve(frames);
+              return;
+            }
+            frames.push(read());
+            requestAnimationFrame(readUntilGone);
+          };
+          new MutationObserver(() => {
+            if (element.dataset['state'] === 'closed') requestAnimationFrame(readUntilGone);
+          }).observe(element, { attributeFilter: ['data-state'] });
+          element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        }),
+    );
+
+    expect(closing.length).toBeGreaterThan(1);
+    expect(new Set(closing)).toEqual(new Set([open]));
+  });
+});

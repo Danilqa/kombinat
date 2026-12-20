@@ -37,6 +37,8 @@ The apps never put an opacity on a colour, such as `bg-page/70`. Use a see-throu
 
 The page ends above the dock with `pb-dock` on the app shell. A card that sticks to the bottom stops above the dock with `bottom-above-dock`. A bar that sticks to the bottom takes `pb-above-dock`: its content stops above the dock, and its surface goes on behind it.
 
+The page keeps the room of its scrollbar, also on a page too short to scroll and under a dialog, so nothing slides sideways between pages or when a dialog opens. A page header is as tall as the controls beside its title, so the title sits at one height on every page.
+
 ## Primitives
 
 The primitives take the tokens as props. They live in `primitives/`. Import them from `design-system/primitives`, and the components from `design-system`.

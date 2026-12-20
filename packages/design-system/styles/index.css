@@ -21,11 +21,10 @@
     }
   }
 }
+/* Not tied to the open drawer, so the panel keeps its place while it slides out. */
 @custom-variant drawer-pushed {
   @media (width >= 90rem) {
-    :root[data-drawer-push] & {
-      @slot;
-    }
+    @slot;
   }
 }
 
@@ -352,9 +351,11 @@
     @apply border-line;
     scrollbar-color: var(--fg-faint) transparent;
   }
+  /* The scrollbar keeps its room on a short page and under a dialog, so the page never slides sideways. */
   html {
     font-size: 14px;
     min-height: 100%;
+    scrollbar-gutter: stable;
     scroll-padding-top: calc(
       var(--app-header-height, 0px) + var(--page-header-height, 0px) + --spacing(6)
     );
@@ -368,6 +369,10 @@
     line-height: var(--line-height-body);
     color: var(--fg);
     background-color: var(--page);
+  }
+  /* A dialog's scroll lock adds a margin for the scrollbar it hides, but the gutter already holds it. */
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
   }
   :focus-visible {
     outline: none;

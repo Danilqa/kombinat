@@ -131,3 +131,35 @@ test('gives the focus back to what had it once the search closes', async ({ page
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Calendar');
   await expect(page.getByRole('main')).toBeFocused();
 });
+
+// Headless Chromium hides its scrollbars, and a Mac draws them over the page.
+test('leaves the page, the header and the dock where they were while it is open, with scrollbars that take room', async ({
+  playwright,
+  daemon,
+}) => {
+  const browser = await playwright.chromium.launch({
+    ignoreDefaultArgs: ['--hide-scrollbars'],
+    args: ['--disable-features=OverlayScrollbar'],
+  });
+  const page = await browser.newPage({ baseURL: daemon.url });
+  await page.goto('/calendar');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Calendar');
+  // The open dialog hides the rest of the page from the accessibility tree.
+  const parts = [
+    page.getByRole('link', { name: 'Kombinat', includeHidden: true }),
+    page.getByRole('heading', { level: 1, includeHidden: true }),
+    page.getByRole('navigation', { name: 'Main', includeHidden: true }),
+  ];
+  const readLefts = () => Promise.all(parts.map(async part => (await part.boundingBox())?.x));
+  const lefts = await readLefts();
+
+  await page.keyboard.press('ControlOrMeta+K');
+
+  const search = page.getByRole('dialog', { name: 'Search' });
+  await expect(search).toBeVisible();
+  expect(await readLefts()).toEqual(lefts);
+  await page.keyboard.press('Escape');
+  await expect(search).toBeHidden();
+  expect(await readLefts()).toEqual(lefts);
+  await browser.close();
+});

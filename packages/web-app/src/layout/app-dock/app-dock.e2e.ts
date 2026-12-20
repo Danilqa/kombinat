@@ -36,3 +36,20 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('dialog', { name: 'Search' })).toBeVisible();
   });
 });
+
+test('keeps the title of the page where it was when another page opens', async ({
+  page,
+  kombinat,
+}) => {
+  kombinat.addRoutine({ name: 'triage-issues' });
+  await page.goto('/routines');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText('Routines');
+  const titleBox = await title.boundingBox();
+
+  for (const label of ['Flows', 'Runs', 'Calendar', 'Insights']) {
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: label }).click();
+    await expect(title).toHaveText(label);
+    expect(await title.boundingBox(), label).toMatchObject({ x: titleBox?.x, y: titleBox?.y });
+  }
+});
