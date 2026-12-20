@@ -117,7 +117,8 @@ test('opens the plan usage from the keyboard and closes it with one Escape', asy
   };
   kombinat.addPlanUsage(null, usage);
   kombinat.addPlanUsage('personal', usage);
-  await page.goto('/');
+  // The redirect of / moves focus to the page once the routines load, which can come after this focus.
+  await page.goto('/routines');
   const plan = page.getByRole('button', { name: /plan usage/ });
   await plan.focus();
 
