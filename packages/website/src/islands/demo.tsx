@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { App, loadInitialPage } from 'web-app/app';
+import { App, loadInitialPage, loadWithFonts } from 'web-app/app';
 import { CHANGELOG_URL, GITHUB_REPO_URL } from 'domains/release/constants';
 import { AppFooter } from 'web-app/layout';
 import { HOME_PATH } from 'web-app/paths';
@@ -9,7 +9,7 @@ import { LeaveDemo, StarBar, openSiteLinksAsDocuments } from '../layout';
 
 installDemoApi();
 openSiteLinksAsDocuments([HOME_PATH, CHANGELOG_PATH]);
-await loadInitialPage();
+await loadWithFonts(loadInitialPage());
 
 export function DemoIsland() {
   return (

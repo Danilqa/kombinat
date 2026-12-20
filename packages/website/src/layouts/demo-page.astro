@@ -1,4 +1,6 @@
 ---
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import geistMonoLatin from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 import SiteDocument from './site-document.astro';
 import { DemoIsland } from '../islands/demo';
 ---
@@ -8,5 +10,8 @@ import { DemoIsland } from '../islands/demo';
   description="The Kombinat dashboard with sample routines, running in your browser."
   isIndexed={false}
 >
+  {/* The fonts load with the page's code, so the first render does not wait for them. */}
+  <link slot="head" rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+  <link slot="head" rel="preload" href={geistMonoLatin} as="font" type="font/woff2" crossorigin />
   <DemoIsland client:only="react" />
 </SiteDocument>

@@ -67,4 +67,5 @@ export function App({ customization = {} }: AppProps) {
   );
 }
 
+export { loadWithFonts } from '@web-app/app-fonts';
 export { loadInitialPage } from '@web-app/app-pages';
