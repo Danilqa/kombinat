@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
   Button,
@@ -73,13 +73,16 @@ function RunsHeader({ filter }: RunsHeaderProps) {
 
 function RunsContent() {
   const { data: routines } = useRoutines();
+  const resultsRef = useRef<HTMLDivElement>(null);
   const [routine, setRoutine] = useTabSearchParam<string>(
     [ALL_ROUTINES, ...routines.map(({ name }) => name)],
     'routine',
+    resultsRef,
   );
   const [status, setStatus] = useTabSearchParam<string>(
     [ALL_STATUSES, ...runStatusSchema.options],
     'status',
+    resultsRef,
   );
   const runStatus = runStatusSchema.safeParse(status);
   return (
@@ -100,14 +103,18 @@ function RunsContent() {
           </>
         }
       />
-      <RunsList
-        routine={routine === ALL_ROUTINES ? null : routineNameSchema.parse(routine)}
-        latestRun={null}
-        status={runStatus.success ? runStatus.data : null}
-        hasRoutineColumn={routine === ALL_ROUTINES}
-        hasCount
-        isFiltered={routine !== ALL_ROUTINES || runStatus.success}
-      />
+      <Box ref={resultsRef}>
+        {/* A new list for each filter: the virtual table scrolls by a change of the total. */}
+        <RunsList
+          key={`${routine}/${status}`}
+          routine={routine === ALL_ROUTINES ? null : routineNameSchema.parse(routine)}
+          latestRun={null}
+          status={runStatus.success ? runStatus.data : null}
+          hasRoutineColumn={routine === ALL_ROUTINES}
+          hasCount
+          isFiltered={routine !== ALL_ROUTINES || runStatus.success}
+        />
+      </Box>
     </>
   );
 }

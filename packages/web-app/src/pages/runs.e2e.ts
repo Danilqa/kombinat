@@ -58,6 +58,41 @@ test('shows the runs of one routine, picked from the routine filter', async ({
   await expect(page.getByRole('row', { name: /^fix-e2e-tests/ })).toBeVisible();
 });
 
+test('keeps the page still when a filter changes the runs below', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'triage-sentry' });
+  kombinat.addRoutine({ name: 'fix-e2e-tests' });
+  for (let index = 0; index < 40; index += 1) {
+    kombinat.addRun({ routine: 'triage-sentry', startedAt: time.minutesAgo(60 + index) });
+  }
+  const fix = kombinat.addRun({ routine: 'fix-e2e-tests', startedAt: time.minutesAgo(30) });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/runs');
+  await expect(page.getByRole('row', { name: fix.id })).toBeVisible();
+  await page.mouse.wheel(0, 1200);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  const title = page.getByRole('heading', { level: 1 });
+  const titleBox = await title.boundingBox();
+  const trigger = await page.getByRole('button', { name: 'Routine', exact: true }).boundingBox();
+  await page.mouse.click((trigger?.x ?? 0) + 8, (trigger?.y ?? 0) + 8);
+
+  await page.getByRole('menuitemradio', { name: 'fix-e2e-tests' }).click();
+
+  await expect(page.getByRole('row', { name: fix.id })).toBeInViewport();
+  expect(await title.boundingBox()).toEqual(titleBox);
+  const scrollY = await page.evaluate(() => window.scrollY);
+  expect(scrollY).toBeGreaterThan(0);
+  const clear = await page.getByRole('button', { name: 'Clear the routine filter' }).boundingBox();
+  await page.mouse.click((clear?.x ?? 0) + 8, (clear?.y ?? 0) + 8);
+  await expect(page.getByRole('button', { name: 'Routine', exact: true })).toBeVisible();
+  await expect(page.getByRole('row', { name: fix.id })).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+  expect(await title.boundingBox()).toEqual(titleBox);
+});
+
 test('shows the runs with one status, picked from the status filter', async ({
   page,
   kombinat,

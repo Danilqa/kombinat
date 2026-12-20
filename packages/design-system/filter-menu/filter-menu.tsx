@@ -65,12 +65,14 @@ export function FilterMenu({
             phoneSize="medium"
             isTextFixed
             segment={isSelected ? 'first' : 'alone'}
-            className={isSelected ? 'min-w-0 max-sm:pr-2.5 max-sm:pl-4' : 'min-w-0 max-sm:px-4'}
+            className={
+              isSelected ? 'min-w-0 shrink max-sm:pr-2.5 max-sm:pl-4' : 'min-w-0 max-sm:px-4'
+            }
           >
             {isSelected ? (
               <>
                 <span className="text-fg-muted text-box-cap">{label}: </span>
-                <span className="overflow-x-clip text-ellipsis whitespace-nowrap text-box-cap">
+                <span className="min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap text-box-cap">
                   {selectedLabel}
                 </span>
               </>

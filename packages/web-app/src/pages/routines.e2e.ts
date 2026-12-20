@@ -99,6 +99,56 @@ test('searches the groups once the filter has more than ten', async ({ page, kom
   await expect(page.getByRole('row')).toHaveCount(2);
 });
 
+test('keeps the page still when a group filter leaves fewer routines', async ({
+  page,
+  kombinat,
+}) => {
+  for (let index = 0; index < 30; index += 1) {
+    kombinat.addRoutine({ name: `check-${index}`, group: 'checks' });
+  }
+  kombinat.addRoutine({ name: 'skill-audit', group: 'skill-loop-with-a-long-name' });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await expect(page.getByRole('row')).toHaveCount(32);
+  await page.mouse.wheel(0, 2000);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  const title = page.getByRole('heading', { level: 1 });
+  const titleBox = await title.boundingBox();
+  const trigger = await page.getByRole('button', { name: 'Group', exact: true }).boundingBox();
+  await page.mouse.click((trigger?.x ?? 0) + 8, (trigger?.y ?? 0) + 8);
+  const menu = page.getByRole('menu');
+  await menu.evaluate(shown => Promise.all(shown.getAnimations().map(({ finished }) => finished)));
+  const menuBox = await menu.boundingBox();
+  const menuLefts = page.evaluate(
+    () =>
+      new Promise<number[]>(resolve => {
+        const lefts: number[] = [];
+        const sample = () => {
+          const shown = document.querySelector('[role=menu]');
+          if (shown) {
+            lefts.push(shown.getBoundingClientRect().left);
+            requestAnimationFrame(sample);
+          } else {
+            resolve(lefts);
+          }
+        };
+        requestAnimationFrame(sample);
+      }),
+  );
+
+  await page.getByRole('menuitemradio', { name: /Skill loop with a long name/ }).click();
+
+  await expect(page.getByRole('row')).toHaveCount(2);
+  await expect(menu).toBeHidden();
+  expect(await title.boundingBox()).toEqual(titleBox);
+  await expect(page.getByRole('row', { name: /skill-audit/ })).toBeInViewport();
+  expect(new Set(await menuLefts)).toEqual(new Set([menuBox?.x]));
+  const clear = await page.getByRole('button', { name: 'Clear the group filter' }).boundingBox();
+  await page.mouse.click((clear?.x ?? 0) + 8, (clear?.y ?? 0) + 8);
+  await expect(page.getByRole('row')).toHaveCount(32);
+  expect(await title.boundingBox()).toEqual(titleBox);
+});
+
 test('routines without groups show no group filter', async ({ page, kombinat }) => {
   kombinat.addRoutine({ name: 'say-hello' });
   await page.goto('/');
@@ -321,4 +371,26 @@ test('opens the queue of a routine from the count of the runs that wait', async 
   const runs = page.getByRole('tabpanel').getByRole('listitem');
   await expect(runs.first()).toContainText(/^Next.*Webhook.*queued .*17 B\{"issue":"ENG-1"\}$/);
   await expect(runs.last()).toContainText(/^#2.*Webhook.*queued .*Empty body$/);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('closes a menu with a tap outside without opening the routine under it', async ({
+    page,
+    kombinat,
+  }) => {
+    kombinat.addRoutine({ name: 'triage-sentry' });
+    await page.goto('/');
+    const link = await page.getByRole('link', { name: 'triage-sentry' }).boundingBox();
+    await page.getByRole('button', { name: 'View options' }).tap();
+    await expect(page.getByRole('menu')).toBeVisible();
+
+    await page.touchscreen.tap((link?.x ?? 0) + 8, (link?.y ?? 0) + 8);
+
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/routines$/);
+    await page.getByRole('link', { name: 'triage-sentry' }).tap();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('triage-sentry');
+  });
 });
