@@ -255,7 +255,7 @@ interface CascadeSizerProps {
   children: ReactNode;
 }
 
-// It holds the next start below this block's title while the block's body runs on under it.
+// Without it a later run or the next hour line rises into this title, since the block alone only reaches its own end.
 function CascadeSizer({ lines, column, depth, tone, children }: CascadeSizerProps) {
   const variant = use(CascadeVariantContext);
   return (

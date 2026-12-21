@@ -61,7 +61,6 @@ test('forecasts the weekly limit on click and remembers it open', async ({
     status: 'succeeded',
     costUsd: 10,
   });
-  // $20 used 60% of the week, so each $10 run adds 30% and the second one runs out.
   kombinat.addPlanUsage(null, {
     updatedAt: time.minutesAgo(1),
     session: null,
@@ -278,8 +277,55 @@ test('steps a day at a time into the next week', async ({ page, kombinat, time }
   ).toBeVisible();
 });
 
+test('keeps a run that starts a minute before the hour wholly above that hour', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'late-check' });
+  kombinat.addRun({
+    routine: 'late-check',
+    startedAt: time.todayAt(9, 59),
+    endedAt: time.todayAt(10, 20),
+  });
+  await page.goto('/calendar');
+
+  const block = page.getByRole('link', { name: /^late-check, / });
+  const title = block.locator('span').first();
+  const tenOClock = page
+    .locator('div:not([inert]) > [data-slot="cascade"]')
+    .getByText('10:00', { exact: true });
+  const titleBox = await title.boundingBox();
+  const hourBox = await tenOClock.boundingBox();
+  expect(titleBox && hourBox).toBeTruthy();
+  if (!titleBox || !hourBox) return;
+  expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(hourBox.y + hourBox.height / 2 + 0.5);
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('ends the card under the last hour of a day shorter than the days around it', async ({
+    page,
+    kombinat,
+    time,
+  }) => {
+    const tomorrow = new Date(new Date(time.todayAt(9)).getTime() + DAY_MS).toISOString();
+    for (let index = 0; index < 20; index++) {
+      const routine = `stack-${index}`;
+      kombinat.addRoutine({ name: routine });
+      kombinat.addRun({ routine, startedAt: tomorrow });
+    }
+    await page.goto('/calendar');
+
+    const shownDay = page.locator('div:not([inert]) > [data-slot="cascade"]');
+    const legend = page.getByText('Planned, no past runs', { exact: true });
+    const dayBox = await shownDay.boundingBox();
+    const legendBox = await legend.boundingBox();
+    expect(dayBox && legendBox).toBeTruthy();
+    if (!dayBox || !legendBox) return;
+    expect(legendBox.y - (dayBox.y + dayBox.height)).toBeLessThan(40);
+  });
 
   test('shows every name of a busy hour whole, each run a step in from the runs still going', async ({
     page,

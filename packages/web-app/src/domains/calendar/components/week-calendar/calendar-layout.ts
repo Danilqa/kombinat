@@ -159,9 +159,10 @@ function placeDay<T extends TimedEntry>(
     return { ...item, titleLine, endLine: Math.max(lineAt(item.end), titleLine + 1) };
   });
   return placed.map((item, index) => {
-    const next = placed[index + 1];
-    const isCovered = next !== undefined && next.titleLine < item.endLine;
-    return { ...item, sizerEndLine: isCovered ? next.titleLine : null };
+    const nextHourLine = lineAt(Math.min(MINUTES_PER_DAY, (Math.floor(item.start / 60) + 1) * 60));
+    const limits = [placed[index + 1]?.titleLine ?? Infinity, nextHourLine];
+    const sizerEndLine = Math.min(...limits);
+    return { ...item, sizerEndLine: sizerEndLine < item.endLine ? sizerEndLine : null };
   });
 }
 

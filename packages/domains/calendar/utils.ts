@@ -102,7 +102,6 @@ export function estimatePlannedMinutes(routine: CalendarRoutine, runs: RunRecord
   };
 }
 
-// The typical cost of a run, from the last runs that reported one, newest first as runs come.
 export function estimateRunCost(routine: RoutineName, runs: RunRecord[]): number | null {
   const costs = runs
     .flatMap(run =>

@@ -176,3 +176,17 @@ test('heads a day view with the day and a week view with its range', () => {
   assert.equal(formatViewHeading(new Date(2026, 8, 30, 18), 'day'), 'Wed 30 Sep');
   assert.equal(formatViewHeading(new Date(2026, 8, 30, 18), 'week'), '28 Sep – 4 Oct');
 });
+
+test('holds the next hour line below the title of a run that starts just before it', () => {
+  const panel = layoutPanel([layout([makeEntry('late', at(2, 59), at(3, 20))])], 60, null);
+  const [late] = panel.days[0] ?? [];
+  const threeOClock = panel.hours[3];
+  assert.ok(late && threeOClock);
+  assert.equal(late.sizerEndLine, threeOClock.line);
+  assert.equal(panel.rows[late.titleLine - 1], 1);
+});
+
+test('needs no hold for a run that ends before the next hour', () => {
+  const panel = layoutPanel([layout([makeEntry('short', at(2, 40), at(2, 50))])], 60, null);
+  assert.equal(panel.days[0]?.[0]?.sizerEndLine, null);
+});

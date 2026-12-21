@@ -37,7 +37,6 @@ import { useCalendarShortcuts } from './use-calendar-shortcuts';
 const NOW_TICK_MS = MINUTE_MS;
 const HIGHLIGHT_OVERLAPS_KEY = 'kombinat:calendar:highlight-overlaps';
 const DAY_VIEW_KEY = 'kombinat:calendar:day-view';
-// Room for quick swipes in a row on a phone before the scroller recentres.
 const PHONE_PANEL_RADIUS = 3;
 
 export function WeekCalendar() {
@@ -160,17 +159,25 @@ export function WeekCalendar() {
               align="start"
               className="snap-x snap-mandatory scrollbar-none overflow-x-auto overflow-y-hidden overscroll-x-contain [&::-webkit-scrollbar]:hidden"
             >
-              {panelAnchors.map((anchor, index) => (
-                <CalendarPanel
-                  key={anchor.toISOString()}
-                  days={getViewDays(anchor, view)}
-                  entries={getWeekEntries(anchor)}
-                  now={now}
-                  isCurrent={index === panelRadius}
-                  variant={variant}
-                  isHighlightingOverlaps={isHighlightingOverlaps}
-                />
-              ))}
+              {panelAnchors.map((anchor, index) =>
+                Math.abs(index - panelRadius) > 1 ? (
+                  <Box
+                    key={anchor.toISOString()}
+                    className="h-0 w-full shrink-0 snap-center snap-always"
+                  />
+                ) : (
+                  <CalendarPanel
+                    key={anchor.toISOString()}
+                    anchorTime={anchor.getTime()}
+                    view={view}
+                    entries={getWeekEntries(anchor)}
+                    now={now}
+                    isCurrent={index === panelRadius}
+                    variant={variant}
+                    isHighlightingOverlaps={isHighlightingOverlaps}
+                  />
+                ),
+              )}
             </HStack>
           </Box>
           <CalendarLegend isHighlightingOverlaps={isHighlightingOverlaps} />

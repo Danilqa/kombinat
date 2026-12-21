@@ -1,10 +1,16 @@
-import { Cascade, type CascadeVariant } from 'design-system';
+import { Cascade, cn, type CascadeVariant } from 'design-system';
 import { Box } from 'design-system/primitives';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { getCalendarEntryOverlapLabel } from 'domains/calendar/utils';
 import { checkIsSameDay, checkIsWeekend } from 'utils/date-time';
 import { CalendarBlock } from './calendar-block';
-import { getMinuteOfDay, layoutDay, layoutPanel } from './calendar-layout';
+import {
+  getMinuteOfDay,
+  getViewDays,
+  layoutDay,
+  layoutPanel,
+  type CalendarView,
+} from './calendar-layout';
 import { checkIsInProgress } from './in-progress';
 
 const HOUR_HEIGHTS: Record<CascadeVariant, number> = { compact: 48, wide: 60, touch: 60 };
@@ -14,7 +20,8 @@ function formatHour(hour: number): string {
 }
 
 interface CalendarPanelProps {
-  days: Date[];
+  anchorTime: number;
+  view: CalendarView;
   entries: CalendarEntry[];
   now: Date;
   isCurrent: boolean;
@@ -23,7 +30,8 @@ interface CalendarPanelProps {
 }
 
 export function CalendarPanel({
-  days,
+  anchorTime,
+  view,
   entries,
   now,
   isCurrent,
@@ -31,6 +39,7 @@ export function CalendarPanel({
   variant,
 }: CalendarPanelProps) {
   const routinesById = new Map(entries.map(entry => [entry.id, entry.routine]));
+  const days = getViewDays(new Date(anchorTime), view);
   const todayIndex = days.findIndex(day => checkIsSameDay(day, now));
   const today = days[todayIndex];
   const layout = layoutPanel(
@@ -42,9 +51,14 @@ export function CalendarPanel({
     <Box
       inert={!isCurrent}
       aria-hidden={!isCurrent || undefined}
-      className="w-full shrink-0 snap-center snap-always"
+      className={cn('w-full shrink-0 snap-center snap-always', !isCurrent && 'h-0')}
     >
-      <Cascade.Root variant={variant} days={days.length} rows={layout.rows}>
+      <Cascade.Root
+        variant={variant}
+        days={days.length}
+        rows={layout.rows}
+        style={isCurrent ? undefined : { contentVisibility: 'auto' }}
+      >
         {days.map((day, column) => (
           <Cascade.Day key={day.toISOString()} column={column} isShaded={checkIsWeekend(day)} />
         ))}
