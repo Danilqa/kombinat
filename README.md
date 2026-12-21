@@ -5,8 +5,8 @@
 [Live demo](https://kombinat.tech/) · [Docs](https://kombinat.tech/docs) · [80-second video](https://www.youtube.com/watch?v=P6f0QCEyr68) · [Quickstart](#-quickstart) · [Design system](https://kombinat.tech/design-system/) · ⭐ [Star on GitHub](https://github.com/Danilqa/kombinat)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/diagram-dark.svg" />
-  <img src=".github/assets/diagram-light.svg" alt="Schedules, polls, webhooks and workflows start routines that Kombinat runs with Claude or Codex on your machine, in your environment and on your subscription" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/diagram-dark.png" />
+  <img src=".github/assets/diagram-light.png" alt="Schedules, polls, webhooks and workflows start routines that Kombinat runs with Claude or Codex on your machine, in your environment and on your subscription" width="100%" />
 </picture>
 
 ## ✨ Features
