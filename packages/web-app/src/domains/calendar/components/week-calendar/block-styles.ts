@@ -1,6 +1,6 @@
 import { Ban, Check, Clock, Hourglass, Loader, RotateCcw, X } from 'lucide-react';
-import { P, match } from 'ts-pattern';
-import { cn, type IconTone, type StatusDotTone } from 'design-system';
+import { P, isMatching, match } from 'ts-pattern';
+import type { CascadeTone, IconTone, StatusDotTone } from 'design-system';
 import type { BoxVariantProps } from 'design-system/primitives';
 import type { CalendarEntry } from 'domains/calendar/types';
 import type { RunStatus } from 'domains/run/types';
@@ -10,21 +10,13 @@ export type BlockVariant = 'planned' | 'plannedDefault' | RunStatus;
 
 interface BlockLook extends Pick<
   BoxVariantProps,
-  | 'surface'
-  | 'shadow'
-  | 'border'
-  | 'borderSide'
-  | 'isDashed'
-  | 'hoverBorder'
-  | 'hoverEffect'
-  | 'focusShadow'
+  'surface' | 'shadow' | 'border' | 'borderSide' | 'isDashed'
 > {}
 
 interface BlockStyle {
-  look: BlockLook;
-  className: string;
+  tone: CascadeTone;
   icon: BlockIcon | null;
-  isIconSpinning?: boolean;
+  isPulsing: boolean;
 }
 
 interface BlockIcon {
@@ -32,13 +24,20 @@ interface BlockIcon {
   tone: IconTone;
 }
 
-// Opaque tints, so the current-time line passes behind a block instead of through its text.
 const toneSurfaces: Record<StatusDotTone, BlockLook> = {
   positive: { surface: 'positive-tint', shadow: 'stripe-positive' },
   negative: { surface: 'negative-tint', shadow: 'stripe-negative' },
   warning: { surface: 'warning-tint', shadow: 'stripe-warning' },
   info: { surface: 'info-tint', shadow: 'stripe-info' },
   ghost: { surface: 'neutral-tint', shadow: 'stripe-neutral' },
+};
+
+const toneCascadeTones: Record<StatusDotTone, CascadeTone> = {
+  positive: 'positive',
+  negative: 'negative',
+  warning: 'warning',
+  info: 'info',
+  ghost: 'neutral',
 };
 
 const toneIconTones: Record<StatusDotTone, IconTone> = {
@@ -49,7 +48,6 @@ const toneIconTones: Record<StatusDotTone, IconTone> = {
   ghost: 'muted',
 };
 
-// The icon repeats the outcome that the tint shows, so it does not depend on colour alone.
 const statusIcons: Record<RunStatus, typeof Check> = {
   succeeded: Check,
   failed: X,
@@ -59,8 +57,6 @@ const statusIcons: Record<RunStatus, typeof Check> = {
   waiting: Hourglass,
   retrying: RotateCcw,
 };
-
-const TINTED_BLOCK_CLASS_NAME = 'pl-tinted-block';
 
 export function getBlockSurface(variant: BlockVariant): BlockLook {
   return match(variant)
@@ -83,23 +79,13 @@ function getBlockIcon(status: RunStatus): BlockIcon {
 }
 
 export function getBlockStyle(variant: BlockVariant): BlockStyle {
-  const surface = getBlockSurface(variant);
   return match(variant)
-    .with('planned', 'plannedDefault', (): BlockStyle => ({
-      look: { ...surface, hoverBorder: 'fg-faint' },
-      className: '',
-      icon: null,
-    }))
-    .with('running', (status): BlockStyle => ({
-      look: { ...surface, hoverEffect: 'brighten', focusShadow: 'focus' },
-      className: cn(TINTED_BLOCK_CLASS_NAME, 'animate-soft-pulse'),
-      icon: getBlockIcon(status),
-      isIconSpinning: true,
-    }))
+    .with('planned', (): BlockStyle => ({ tone: 'outlined', icon: null, isPulsing: false }))
+    .with('plannedDefault', (): BlockStyle => ({ tone: 'dashed', icon: null, isPulsing: false }))
     .with(P.string, (status): BlockStyle => ({
-      look: { ...surface, hoverEffect: 'brighten', focusShadow: 'focus' },
-      className: TINTED_BLOCK_CLASS_NAME,
+      tone: toneCascadeTones[getRunStatusTone(status)],
       icon: getBlockIcon(status),
+      isPulsing: isMatching('running', status),
     }))
     .exhaustive();
 }

@@ -1,15 +1,14 @@
 import { Link } from 'react-router';
-import { match } from 'ts-pattern';
-import { Icon, cn } from 'design-system';
-import { Box, HStack, Text, VStack } from 'design-system/primitives';
+import { isMatching, match } from 'ts-pattern';
+import { Cascade, type CascadeVariant } from 'design-system';
+import { formatCalendarLength, getCalendarEntryState } from 'domains/calendar/labels';
 import type { CalendarEntry } from 'domains/calendar/types';
-import { getCalendarEntryStatusLabel, getCalendarEntryTitle } from 'domains/calendar/utils';
-import { formatClock } from 'utils/date-time';
+import { getCalendarEntryTitle } from 'domains/calendar/utils';
+import { MINUTE_MS, formatClock } from 'utils/date-time';
 import { getRoutinePath, getRunPath } from '@web-app/paths';
 import { getBlockStyle, getBlockVariant } from './block-styles';
-import { formatTimeRange, getLengthForMinutes, type PositionedEntry } from './calendar-layout';
-
-const MIN_TIME_LABEL_MINUTES = 45;
+import type { PlacedItem } from './calendar-layout';
+import { checkIsInProgress } from './in-progress';
 
 function getEntryHref(entry: CalendarEntry): string {
   return match(entry)
@@ -18,118 +17,81 @@ function getEntryHref(entry: CalendarEntry): string {
     .exhaustive();
 }
 
-interface CalendarBlockProps {
-  positioned: PositionedEntry<CalendarEntry>;
-  overlapLabel: string | null;
-  isDetailed: boolean;
+interface BlockTitleProps {
+  item: PlacedItem<CalendarEntry>;
+  variant: CascadeVariant;
+  now: Date;
+  isMarked: boolean;
 }
 
-export function CalendarBlock({ positioned, overlapLabel, isDetailed }: CalendarBlockProps) {
-  const { entry, top, height, left, width } = positioned;
+function BlockTitle({ item, variant, now, isMarked }: BlockTitleProps) {
+  const { entry, isCarriedOver } = item;
+  const start = new Date(entry.start);
+  const isRunning = isMatching({ kind: 'run', status: 'running' }, entry);
+  const end = checkIsInProgress(entry) ? now : new Date(entry.end);
   const style = getBlockStyle(getBlockVariant(entry));
-  const hasTimeLabel = isDetailed || height >= MIN_TIME_LABEL_MINUTES;
-  const title = getCalendarEntryTitle(entry, overlapLabel);
+  const clock = formatClock(start);
+  const state = getCalendarEntryState(entry, now);
   return (
-    <VStack
-      asChild
-      radius="sm"
-      tone="fg"
-      {...style.look}
-      className={cn(
-        '@container absolute z-raised overflow-hidden px-1.5 py-0.5 transition-[filter,border-color] hover:z-sticky focus-visible:z-header max-sm:py-1',
-        !hasTimeLabel && 'justify-center',
-        isDetailed && 'flex-wrap gap-x-2',
-        style.className,
-      )}
-    >
-      <Link
-        to={getEntryHref(entry)}
-        title={title}
-        aria-label={title}
+    <Cascade.Title
+      name={entry.routine}
+      time={isCarriedOver ? `←${clock}` : clock}
+      prefix={`:${clock.slice(3)}`}
+      duration={
+        isRunning ? null : formatCalendarLength((end.getTime() - start.getTime()) / MINUTE_MS)
+      }
+      note={
+        isMatching({ variant: 'touch', kind: 'planned' }, { variant, kind: entry.kind })
+          ? null
+          : state
+      }
+      icon={style.icon?.component}
+      iconTone={style.icon?.tone}
+      isIconSpinning={isRunning}
+      isMarked={isMarked}
+    />
+  );
+}
 
-        style={{
-          top: getLengthForMinutes(top),
-          height: getLengthForMinutes(height),
-          left: `calc(${left * 100}% + 1px)`,
-          width: `calc(${width * 100}% - 2px)`,
-        }}
+interface CalendarBlockProps {
+  item: PlacedItem<CalendarEntry>;
+  column: number;
+  variant: CascadeVariant;
+  now: Date;
+  overlapLabel: string | null;
+}
+
+export function CalendarBlock({ item, column, variant, now, overlapLabel }: CalendarBlockProps) {
+  const { entry, depth, titleLine, endLine, sizerEndLine } = item;
+  const style = getBlockStyle(getBlockVariant(entry));
+  const title = getCalendarEntryTitle(entry, overlapLabel);
+  const content = (
+    <BlockTitle item={item} variant={variant} now={now} isMarked={overlapLabel !== null} />
+  );
+  return (
+    <>
+      <Cascade.Block
+        asChild
+        lines={[titleLine, endLine]}
+        column={column}
+        depth={depth}
+        tone={style.tone}
+        isPulsing={style.isPulsing}
       >
-        <HStack
-          as="span"
-          variant="body-sm"
-          leading="tight"
-          weight="medium"
-          gap="1"
-          className={cn(
-            '@container relative w-full min-w-0',
-            isDetailed ? 'items-start' : 'items-center',
-            overlapLabel && 'pr-2.5',
-          )}
+        <Link to={getEntryHref(entry)} title={title} aria-label={title}>
+          {content}
+        </Link>
+      </Cascade.Block>
+      {sizerEndLine !== null && (
+        <Cascade.Sizer
+          lines={[titleLine, sizerEndLine]}
+          column={column}
+          depth={depth}
+          tone={style.tone}
         >
-          {style.icon && (
-            <Icon
-              icon={style.icon.component}
-              size="2xs"
-              tone={style.icon.tone}
-              spin={style.isIconSpinning ? 'slow' : 'none'}
-              className={cn('shrink-0', isDetailed && 'mt-0.75')}
-            />
-          )}
-          <Text
-            className={cn(
-              isDetailed ? 'line-clamp-2 wrap-break-word' : 'truncate',
-              style.icon ? 'narrower-than-icon-title:hidden' : 'narrower-than-title:hidden',
-            )}
-          >
-            {entry.routine}
-          </Text>
-          {overlapLabel && (
-            <Box
-              aria-hidden="true"
-              as="span"
-              radius="full"
-              surface="surface"
-              shadow="outline-negative"
-              className="absolute top-1/2 -right-0.75 size-1.5 -translate-y-1/2"
-            />
-          )}
-        </HStack>
-        {isDetailed && (
-          <>
-            <Text
-              variant="caption"
-              leading="tight"
-              weight="normal"
-              tone="secondary"
-              isNumeric
-              className="w-full truncate"
-            >
-              {formatTimeRange(entry)}
-            </Text>
-            <Text
-              variant="caption"
-              leading="tight"
-              weight="normal"
-              tone="secondary"
-              className="w-full truncate"
-            >
-              {getCalendarEntryStatusLabel(entry)}
-            </Text>
-          </>
-        )}
-        {hasTimeLabel && !isDetailed && (
-          <Text
-            variant="caption"
-            leading="tight"
-            weight="normal"
-            tone="secondary"
-            isNumeric
-            className="truncate narrower-than-time:hidden"
-          >
-            {formatClock(new Date(entry.start))}
-          </Text>
-        )}
-      </Link>
-    </VStack>
+          {content}
+        </Cascade.Sizer>
+      )}
+    </>
   );
 }

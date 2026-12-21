@@ -26,23 +26,25 @@ export function DayHeaderTrack({
   trackRef,
 }: DayHeaderTrackProps) {
   return (
-    <HStack className="pr-2">
-      <Box className="w-14 shrink-0" />
-      <Box className="min-w-0 flex-1 overflow-hidden">
+    <Box className="pr-2">
+      <Box className="overflow-hidden">
         <HStack ref={trackRef}>
           {panelAnchors.map((anchor, index) => (
-            <Grid
+            <HStack
               key={anchor.toISOString()}
               aria-hidden={index !== panelRadius || undefined}
-              className={cn('w-full shrink-0', VIEW_GRID_CLASS_NAMES[view])}
+              className="w-full shrink-0"
             >
-              {getViewDays(anchor, view).map(day => (
-                <DayHeader key={day.toISOString()} day={day} isToday={checkIsSameDay(day, now)} />
-              ))}
-            </Grid>
+              <Box className="w-14 shrink-0" />
+              <Grid className={cn('min-w-0 flex-1', VIEW_GRID_CLASS_NAMES[view])}>
+                {getViewDays(anchor, view).map(day => (
+                  <DayHeader key={day.toISOString()} day={day} isToday={checkIsSameDay(day, now)} />
+                ))}
+              </Grid>
+            </HStack>
           ))}
         </HStack>
       </Box>
-    </HStack>
+    </Box>
   );
 }

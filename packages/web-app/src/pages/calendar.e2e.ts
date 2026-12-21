@@ -281,6 +281,68 @@ test('steps a day at a time into the next week', async ({ page, kombinat, time }
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
+  test('shows every name of a busy hour whole, each run a step in from the runs still going', async ({
+    page,
+    kombinat,
+    time,
+  }) => {
+    const runs = [
+      ['release-notes-and-dependency-audit-digest', 0, 40],
+      ['inbox-triage', 5, 30],
+      ['pr-review', 10, 25],
+      ['news-scan', 12, 20],
+      ['lint-sweep', 15, 15],
+      ['cost-report', 18, 12],
+      ['dep-updates', 22, 10],
+    ] as const;
+    for (const [routine, minute, length] of runs) {
+      kombinat.addRoutine({ name: routine });
+      kombinat.addRun({
+        routine,
+        startedAt: time.todayAt(9, minute),
+        endedAt: time.todayAt(9, minute + length),
+      });
+    }
+    await page.goto('/calendar');
+
+    let left = -1;
+    let bottom = -1;
+    for (const [routine] of runs) {
+      const block = page.getByRole('link', { name: new RegExp(`^${routine}, `) });
+      const name = block.getByText(routine, { exact: true });
+      await expect(name).toBeVisible();
+      const blockBox = await block.boundingBox();
+      const nameBox = await name.boundingBox();
+      expect(blockBox && nameBox).toBeTruthy();
+      if (!blockBox || !nameBox) return;
+      expect(nameBox.x + nameBox.width).toBeLessThanOrEqual(blockBox.x + blockBox.width);
+      expect(blockBox.x).toBeGreaterThan(left);
+      expect(blockBox.y).toBeGreaterThanOrEqual(bottom);
+      expect(blockBox.width).toBeGreaterThan(200);
+      left = blockBox.x;
+      bottom = nameBox.y + nameBox.height;
+    }
+  });
+
+  test('stacks runs of the same minute as title strips, one under the other', async ({
+    page,
+    kombinat,
+    time,
+  }) => {
+    for (const routine of ['morning-digest', 'weekly-cleanup']) {
+      kombinat.addRoutine({ name: routine });
+      kombinat.addRun({ routine, startedAt: time.todayAt(7), endedAt: time.todayAt(7, 30) });
+    }
+    await page.goto('/calendar');
+
+    const first = await page.getByRole('link', { name: /^morning-digest, / }).boundingBox();
+    const second = await page.getByRole('link', { name: /^weekly-cleanup, / }).boundingBox();
+    expect(first && second).toBeTruthy();
+    if (!first || !second) return;
+    expect(second.y - first.y).toBeGreaterThanOrEqual(44);
+    expect(second.x).toBeGreaterThan(first.x);
+  });
+
   test('shows one day at a time', async ({ page, kombinat, time }) => {
     const today = new Date(time.todayAt(6));
     const otherDay = new Date(today.getTime() + (today.getUTCDay() === 1 ? DAY_MS : -DAY_MS));

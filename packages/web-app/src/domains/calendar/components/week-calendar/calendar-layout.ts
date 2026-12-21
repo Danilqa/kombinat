@@ -3,7 +3,6 @@ import {
   MINUTE_MS,
   addDays,
   countWholeDays,
-  formatClock,
   formatDayMonth,
   formatWeekday,
   getDayStart,
@@ -11,7 +10,6 @@ import {
 } from 'utils/date-time';
 
 export const MINUTES_PER_DAY = 24 * 60;
-export const MIN_BLOCK_MINUTES = 25;
 
 export type CalendarView = 'week' | 'day';
 
@@ -21,21 +19,6 @@ export interface TimedEntry {
   id: string;
   start: string;
   end: string;
-}
-
-export interface PositionedEntry<T extends TimedEntry> {
-  entry: T;
-  top: number;
-  height: number;
-  left: number;
-  width: number;
-}
-
-interface Placement<T extends TimedEntry> {
-  entry: T;
-  top: number;
-  height: number;
-  column: number;
 }
 
 export function getViewStart(day: Date, view: CalendarView): Date {
@@ -62,70 +45,155 @@ export function formatViewHeading(day: Date, view: CalendarView): string {
     .exhaustive();
 }
 
-export function formatTimeRange(entry: TimedEntry): string {
-  return `${formatClock(new Date(entry.start))}–${formatClock(new Date(entry.end))}`;
+export interface CascadeOptions<T extends TimedEntry> {
+  now: Date;
+  checkIsInProgress: (entry: T) => boolean;
 }
 
-export function getMinutesIntoDay(time: Date, dayStart: Date): number {
-  return (time.getTime() - dayStart.getTime()) / MINUTE_MS;
+export interface DayItem<T extends TimedEntry> {
+  entry: T;
+  start: number;
+  end: number;
+  depth: number;
+  isCarriedOver: boolean;
 }
 
-export function getLengthForMinutes(minutes: number): string {
-  return `calc(var(--hour-height) * ${minutes / 60})`;
+export interface PlacedItem<T extends TimedEntry> extends DayItem<T> {
+  titleLine: number;
+  endLine: number;
+  sizerEndLine: number | null;
 }
 
-function placeInDay<T extends TimedEntry>(
+interface HourMark {
+  hour: number;
+  line: number;
+}
+
+export interface PanelLayout<T extends TimedEntry> {
+  rows: number[];
+  hours: HourMark[];
+  nowLine: number | null;
+  days: Array<Array<PlacedItem<T>>>;
+}
+
+interface ClippedItem<T extends TimedEntry> extends Omit<DayItem<T>, 'depth'> {
+  startTime: number;
+}
+
+export function getMinuteOfDay(time: number, dayStart: Date): number {
+  const minute = Math.round((time - dayStart.getTime()) / MINUTE_MS);
+  return Math.min(MINUTES_PER_DAY, Math.max(0, minute));
+}
+
+function clipToDay<T extends TimedEntry>(
   entry: T,
   dayStart: Date,
-  dayEnd: Date,
-): Omit<Placement<T>, 'column'> | null {
-  const start = Math.max(new Date(entry.start).getTime(), dayStart.getTime());
-  const end = Math.min(new Date(entry.end).getTime(), dayEnd.getTime());
-  if (end <= start) return null;
-  const height = Math.max(MIN_BLOCK_MINUTES, (end - start) / MINUTE_MS);
-  const top = Math.min(getMinutesIntoDay(new Date(start), dayStart), MINUTES_PER_DAY - height);
-  return { entry, top, height };
+  { now, checkIsInProgress }: CascadeOptions<T>,
+): ClippedItem<T> | null {
+  const dayEnd = addDays(dayStart, 1).getTime();
+  const startTime = new Date(entry.start).getTime();
+  const isInProgress = checkIsInProgress(entry);
+  const endTime = isInProgress ? Math.max(now.getTime(), startTime) : new Date(entry.end).getTime();
+  const start = Math.max(startTime, dayStart.getTime());
+  const end = Math.min(endTime, dayEnd);
+  if (start >= dayEnd || end < start || (end === start && !isInProgress)) return null;
+  return {
+    entry,
+    start: getMinuteOfDay(start, dayStart),
+    end: getMinuteOfDay(end, dayStart),
+    isCarriedOver: startTime < dayStart.getTime(),
+    startTime,
+  };
 }
 
-function assignColumns<T extends TimedEntry>(
-  cluster: Array<Omit<Placement<T>, 'column'>>,
-): Array<PositionedEntry<T>> {
-  const columnBottoms: number[] = [];
-  const placements = cluster.map(item => {
-    const freeColumn = columnBottoms.findIndex(bottom => bottom <= item.top);
-    const column = freeColumn === -1 ? columnBottoms.length : freeColumn;
-    columnBottoms[column] = item.top + item.height;
-    return { ...item, column };
-  });
-  const columns = columnBottoms.length;
-  return placements.map(({ entry, top, height, column }) => ({
-    entry,
-    top,
-    height,
-    left: column / columns,
-    width: 1 / columns,
-  }));
+function compareItems<T extends TimedEntry>(a: ClippedItem<T>, b: ClippedItem<T>): number {
+  return (
+    a.start - b.start ||
+    Number(b.isCarriedOver) - Number(a.isCarriedOver) ||
+    (a.isCarriedOver ? a.startTime - b.startTime : 0) ||
+    b.end - a.end ||
+    a.entry.id.localeCompare(b.entry.id)
+  );
 }
 
 export function layoutDay<T extends TimedEntry>(
   entries: T[],
   dayStart: Date,
-): Array<PositionedEntry<T>> {
-  const dayEnd = addDays(dayStart, 1);
+  options: CascadeOptions<T>,
+): Array<DayItem<T>> {
   const items = entries
-    .map(entry => placeInDay(entry, dayStart, dayEnd))
+    .map(entry => clipToDay(entry, dayStart, options))
     .filter(item => item !== null)
-    .sort((a, b) => a.top - b.top || b.height - a.height);
-  const clusters: Array<typeof items> = [];
-  let clusterBottom = -Infinity;
-  for (const item of items) {
-    const isNewCluster = item.top >= clusterBottom;
-    const current = clusters.at(-1);
-    if (isNewCluster || current === undefined) clusters.push([item]);
-    else current.push(item);
-    clusterBottom = isNewCluster
-      ? item.top + item.height
-      : Math.max(clusterBottom, item.top + item.height);
+    .sort(compareItems);
+  let going: Array<DayItem<T>> = [];
+  return items.map(({ entry, start, end, isCarriedOver }) => {
+    going = going.filter(other => other.end > start || other.start === start);
+    const item = { entry, start, end, isCarriedOver, depth: going.length };
+    going.push(item);
+    return item;
+  });
+}
+
+function countSameStarts<T extends TimedEntry>(
+  days: Array<Array<DayItem<T>>>,
+): Map<number, number> {
+  const counts = new Map<number, number>();
+  for (const items of days) {
+    const dayCounts = new Map<number, number>();
+    for (const { start } of items) dayCounts.set(start, (dayCounts.get(start) ?? 0) + 1);
+    for (const [start, count] of dayCounts)
+      counts.set(start, Math.max(count, counts.get(start) ?? 0));
   }
-  return clusters.flatMap(cluster => assignColumns(cluster));
+  return counts;
+}
+
+function placeDay<T extends TimedEntry>(
+  items: Array<DayItem<T>>,
+  lineAt: (minute: number) => number,
+): Array<PlacedItem<T>> {
+  const startsSeen = new Map<number, number>();
+  const placed = items.map(item => {
+    const offset = startsSeen.get(item.start) ?? 0;
+    startsSeen.set(item.start, offset + 1);
+    const titleLine = lineAt(item.start) + offset;
+    return { ...item, titleLine, endLine: Math.max(lineAt(item.end), titleLine + 1) };
+  });
+  return placed.map((item, index) => {
+    const next = placed[index + 1];
+    const isCovered = next !== undefined && next.titleLine < item.endLine;
+    return { ...item, sizerEndLine: isCovered ? next.titleLine : null };
+  });
+}
+
+export function layoutPanel<T extends TimedEntry>(
+  days: Array<Array<DayItem<T>>>,
+  hourHeight: number,
+  nowMinute: number | null,
+): PanelLayout<T> {
+  const sameStarts = countSameStarts(days);
+  const hours = Array.from({ length: 24 }, (_, hour) => hour * 60);
+  const boundaries = [
+    ...new Set([
+      MINUTES_PER_DAY,
+      ...hours,
+      ...days.flatMap(items => items.flatMap(({ start, end }) => [start, end])),
+      ...(nowMinute === null ? [] : [nowMinute]),
+    ]),
+  ].sort((a, b) => a - b);
+  const rows: number[] = [];
+  const firstLines = new Map<number, number>();
+  boundaries.forEach((minute, index) => {
+    firstLines.set(minute, rows.length + 1);
+    const next = boundaries[index + 1];
+    if (next === undefined) return;
+    for (let extra = 1; extra < (sameStarts.get(minute) ?? 1); extra++) rows.push(0);
+    rows.push(((next - minute) * hourHeight) / 60);
+  });
+  const lineAt = (minute: number) => firstLines.get(minute) ?? rows.length + 1;
+  return {
+    rows,
+    hours: hours.map(minute => ({ hour: minute / 60, line: lineAt(minute) })),
+    nowLine: nowMinute === null ? null : lineAt(nowMinute),
+    days: days.map(items => placeDay(items, lineAt)),
+  };
 }
