@@ -81,6 +81,9 @@ test('keeps the tabs still over a short information panel without a blank above 
   await expect(information).toBeVisible();
   const gap = await readGap();
   await pressTab(/Transcript & chat/);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight))
+    .toBeGreaterThan(1500);
   await page.mouse.move(640, 600);
   await page.mouse.wheel(0, 1500);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
