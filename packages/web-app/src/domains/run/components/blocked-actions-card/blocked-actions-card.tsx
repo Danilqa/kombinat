@@ -1,17 +1,16 @@
-import { Check, Copy, ShieldAlert } from 'lucide-react';
 import { useId, useState } from 'react';
-import { isMatching } from 'ts-pattern';
-import { Button, Callout, Icon, useCopyToClipboard } from 'design-system';
+import { Button, Callout } from 'design-system';
 import { Box, Text, HStack } from 'design-system/primitives';
-import { getAgentLabel } from 'domains/agent/utils';
 import { listBlockedRules } from 'domains/run/blocked-actions';
 import { checkCanContinueRun } from 'domains/run/messages';
 import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord } from 'domains/run/types';
-import { getWorktreeBaseStep } from 'domains/run/worktree';
 import { useTransitionMutation } from '@web-app/hooks';
 import { useAllowBlockedActions } from '../../queries';
+import { AllowRulesNote } from './allow-rules-note';
 import { BlockedActionRow } from './blocked-action-row';
+import { BlockedActionsSummary } from './blocked-actions-summary';
+import { CopyRulesButton } from './copy-rules-button';
 
 const VISIBLE_ACTIONS = 5;
 
@@ -27,8 +26,6 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
   const [isExpanded, setIsExpanded] = useState(false);
   const actions = run.blockedActions;
   const rules = listBlockedRules(actions);
-  const { state: copyState, copy } = useCopyToClipboard();
-  const isCopied = isMatching('copied', copyState);
   const { mutate, isPending, isSuccess, error } = useTransitionMutation(
     useAllowBlockedActions(run.routine, run.id, onAllowed),
   );
@@ -40,27 +37,14 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
   const isBusy = isContinuing || isRunActive;
   const visible = isExpanded ? actions : actions.slice(0, VISIBLE_ACTIONS);
   const hiddenCount = actions.length - visible.length;
-  const settingsPath = cwd === null ? '.claude/settings.json' : `${cwd}/.claude/settings.json`;
-  const baseStep = run.worktree === null ? null : getWorktreeBaseStep(run.worktree);
 
   function allow() {
     if (!isBusy) mutate();
   }
 
-  function copyAll() {
-    copy(rules.map(rule => `"${rule}"`).join(',\n'));
-  }
-
   return (
     <Callout.Root tone="warning" aria-labelledby={titleId} className="mb-6">
-      <Callout.Title id={titleId} icon={ShieldAlert} iconTone="warning">
-        {isOne ? '1 action was blocked' : `${actions.length} actions were blocked`}
-      </Callout.Title>
-      <Callout.Description>
-        Nobody was there to approve {isOne ? 'it' : 'them'}, and {getAgentLabel(run.agent)} went on
-        without {isOne ? 'it' : 'them'}.
-        {isMatching('succeeded', run.status) && ' The run still counts as succeeded.'}
-      </Callout.Description>
+      <BlockedActionsSummary run={run} titleId={titleId} isOne={isOne} />
       <Box
         as="ul"
         divider="faint"
@@ -106,38 +90,9 @@ export function BlockedActionsCard({ run, cwd, onAllowed }: BlockedActionsCardPr
               Allow and continue
             </Button>
           )}
-          <Button variant="tertiary" size="small" phoneSize="large" onClick={copyAll}>
-            {isCopied ? <Icon icon={Check} size="sm" /> : <Icon icon={Copy} size="sm" />}
-            {hasOneRule ? 'Copy the rule' : 'Copy all rules'}
-          </Button>
-          <Text role="status" className="sr-only">
-            {isCopied ? 'Copied' : ''}
-          </Text>
+          <CopyRulesButton rules={rules} hasOneRule={hasOneRule} />
         </HStack>
-        <Text as="p" variant="caption" tone="muted">
-          To allow {isOne ? 'it' : 'them'} in every run, add {hasOneRule ? 'the rule' : 'the rules'}{' '}
-          to{' '}
-          <Text as="code" font="mono" tone="secondary">
-            permissions.allow
-          </Text>{' '}
-          in{' '}
-          <Text as="code" font="mono" tone="secondary" className="break-all">
-            {settingsPath}
-          </Text>
-          {baseStep !== null &&
-            (baseStep.branch === null ? (
-              " and commit the change. Each run's worktree starts from the checkout's current commit."
-            ) : (
-              <>
-                {' '}
-                and {baseStep.verb} the change to{' '}
-                <Text as="code" font="mono" tone="secondary" className="break-all">
-                  {baseStep.branch}
-                </Text>
-                . Each run's worktree starts from there.
-              </>
-            ))}
-        </Text>
+        <AllowRulesNote cwd={cwd} worktree={run.worktree} isOne={isOne} hasOneRule={hasOneRule} />
       </HStack>
       {error && (
         <Text
