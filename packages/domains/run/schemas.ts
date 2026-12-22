@@ -108,6 +108,8 @@ export const runRecordSchema = z.object({
   endedAt: z.string().nullable(),
   status: runStatusSchema,
   pid: z.number().nullable(),
+  // Older records have none.
+  runnerPid: z.number().nullable().default(null),
   exitCode: z.number().nullable(),
   sessionId: sessionIdSchema.nullable(),
   resumeCommand: z.string().nullable(),

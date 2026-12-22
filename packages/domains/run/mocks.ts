@@ -14,6 +14,7 @@ export function makeRunRecord(overrides: Partial<RunRecord> = {}): RunRecord {
     endedAt: null,
     status: 'running',
     pid: null,
+    runnerPid: null,
     exitCode: null,
     sessionId: null,
     resumeCommand: null,

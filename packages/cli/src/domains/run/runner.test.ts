@@ -961,6 +961,23 @@ test('a run that used its token budget before a usage limit fails instead of wai
   assert.equal(readLogTypes(finished).includes('usage_limit_wait'), false);
 });
 
+test('a run never looks aborted between the exit of its agent and its result', async () => {
+  const routine = makeRoutine('watched-end', '');
+  const statuses = new Set<string>();
+  let isDone = false;
+  const watch = () => {
+    for (const run of listRuns(routine.name)) statuses.add(run.status);
+    if (!isDone) setImmediate(watch);
+  };
+  watch();
+
+  const record = await runRoutine(routine, { trigger: 'manual' });
+  isDone = true;
+
+  assert.equal(record.status, 'succeeded');
+  assert.deepEqual([...statuses], ['running']);
+});
+
 test('a waiting run whose runner is gone is aborted and its wait ends', () => {
   const run = makeFinishedRun('limited-gone', '20261119T070000Z-gone', {
     status: 'waiting',

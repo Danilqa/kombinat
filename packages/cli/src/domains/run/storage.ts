@@ -44,15 +44,24 @@ export function checkIsProcessAlive(pid: number | null): boolean {
   }
 }
 
-function reconcileRecord(record: RunRecord): RunRecord {
-  if (record.replyPid !== null && !checkIsProcessAlive(record.replyPid)) {
+function checkIsAbandoned(record: RunRecord): boolean {
+  if (record.replyPid !== null) return !checkIsProcessAlive(record.replyPid);
+  if (checkHasRunEnded(record)) return false;
+  return !checkIsProcessAlive(record.pid) && !checkIsProcessAlive(record.runnerPid);
+}
+
+function reconcileRecord(listed: RunRecord): RunRecord {
+  if (!checkIsAbandoned(listed)) return listed;
+  // A process can write its last record and exit after the folder was read.
+  const record = readRunRecord(listed.routine, listed.id);
+  if (record === null) return listed;
+  if (!checkIsAbandoned(record)) return record;
+  if (record.replyPid !== null) {
     const reconciled: RunRecord = { ...record, replyPid: null };
     appendLogEvent(record, { type: 'reply_error', error: 'Reply process disappeared' });
     writeRunRecord(reconciled);
     return reconciled;
   }
-  const hasRunner = !checkHasRunEnded(record);
-  if (!hasRunner || checkIsProcessAlive(record.pid)) return record;
   const endedAt = new Date().toISOString();
   const isRetrying = isMatching({ status: 'retrying' }, record);
   const reconciled: RunRecord = {

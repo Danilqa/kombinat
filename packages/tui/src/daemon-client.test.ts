@@ -96,6 +96,8 @@ test('a daemon that is not listening is reported as not reachable at its URL', a
 test('a daemon that does not answer in 30 seconds is reported as not reachable', async t => {
   const baseUrl = await listen(t);
   t.mock.timers.enable({ apis: ['setTimeout'] });
+  // ky takes the time that has really passed off its timeout.
+  t.mock.method(performance, 'now', () => 0);
   let failure = 'none yet';
 
   const routine = createDaemonClient(baseUrl)

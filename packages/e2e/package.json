@@ -11,6 +11,7 @@
     "web-app:ui": "pnpm run web-app --ui",
     "typecheck": "tsc -p tsconfig.json",
     "visual": "playwright test --config visual/playwright.config.ts",
+    "visual:pull": "docker pull --quiet mcr.microsoft.com/playwright:v1.65.0-noble",
     "visual:docker": "docker run --rm --ipc=host -e CI -v \"$(cd ../.. && pwd)\":/repo -w /repo/packages/e2e mcr.microsoft.com/playwright:v1.65.0-noble node node_modules/@playwright/test/cli.js test --config visual/playwright.config.ts"
   },
   "devDependencies": {

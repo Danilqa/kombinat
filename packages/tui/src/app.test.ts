@@ -32,6 +32,7 @@ function makeRun(routine: string, id: string, overrides: Partial<RunRecord> = {}
     endedAt: '2026-10-06T11:01:23Z',
     status: 'succeeded',
     pid: 42,
+    runnerPid: null,
     exitCode: 0,
     sessionId: sessionIdSchema.parse('session-1'),
     resumeCommand: 'claude --resume session-1',
