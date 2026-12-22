@@ -585,6 +585,7 @@ export async function runRoutine(
     endedAt: null,
     status: 'running',
     pid: null,
+    runnerPid: process.pid,
     exitCode: null,
     sessionId: null,
     resumeCommand: null,

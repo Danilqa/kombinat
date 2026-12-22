@@ -94,6 +94,7 @@ test('a routine that is still running is not started twice, and its time waits i
     endedAt: null,
     status: 'running',
     pid: process.pid,
+    runnerPid: null,
     exitCode: null,
     sessionId: null,
     resumeCommand: null,
@@ -915,8 +916,8 @@ test('a routine with a poll is polled each time its minutes have passed, unless 
 test('the queue of a routine that only polls starts its items, as that of a webhook does', async () => {
   writeRoutine('polled-queue', 'poll: "true"\nagent: command\ncommand: "true"');
   const polledQueue = routineNameSchema.parse('polled-queue');
-  queueWebhook(polledQueue, '20261204T040000Z-aaaa', '{"n":1}');
   await waitUntilIdle();
+  queueWebhook(polledQueue, '20261204T040000Z-aaaa', '{"n":1}');
   const result = tick(new Date('2026-10-04T04:03:30'));
   await Promise.all(result.polls);
   assert.ok(result.started.includes(polledQueue));
@@ -970,8 +971,8 @@ test('a queued item of a poll continues the run of its conversation as a message
     conversation: 'pr-7',
   });
   writeRunRecord(earlier);
-  queueWebhook(polledChat, '20261204T041300Z-aaaa', 'A new comment', 'pr-7', 'poll');
   await waitUntilIdle();
+  queueWebhook(polledChat, '20261204T041300Z-aaaa', 'A new comment', 'pr-7', 'poll');
   const result = tick(new Date('2026-10-04T04:13:30'));
   await Promise.all(result.polls);
   assert.ok(result.started.includes(polledChat));

@@ -527,6 +527,7 @@ function toRunRecord(
     endedAt,
     status: getStatus(run, pause, now),
     pid: run.pid,
+    runnerPid: null,
     exitCode,
     sessionId,
     resumeCommand,

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -107,4 +107,26 @@ test('aborts a run whose runner disappeared after its folder was read', async ()
   await once(runner, 'exit');
 
   assert.deepEqual(listStatuses(audit), ['aborted']);
+});
+
+test('keeps a run at work while its runner finishes after its agent exited', () => {
+  const report = routineNameSchema.parse('report');
+  const agentPid = spawnSync('true').pid;
+  addRun(report, 'one', { status: 'running', pid: agentPid, runnerPid: process.pid });
+
+  assert.deepEqual(listStatuses(report), ['running']);
+});
+
+test('keeps the result a runner wrote just before it exited', t => {
+  const recap = routineNameSchema.parse('recap');
+  const run = addRun(recap, 'one', { status: 'running', pid: 1, runnerPid: 2 });
+  t.mock.method(process, 'kill', () => {
+    writeRunRecord({ ...run, status: 'succeeded', resultText: 'Done' });
+    throw new Error('ESRCH');
+  });
+
+  assert.deepEqual(
+    listRuns(recap).map(({ status, resultText }) => [status, resultText]),
+    [['succeeded', 'Done']],
+  );
 });
