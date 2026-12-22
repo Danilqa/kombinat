@@ -145,4 +145,4 @@ An executable script in `scripts/`, next to `routines/`, runs by its name in `ch
 
 ## More
 
-This page is short on purpose. Before you use a setting in a way it doesn't cover, read the Kombinat README: `node_modules/kombinat/README.md` describes the installed version, and https://github.com/Danilqa/kombinat the latest. Hooks, webhook gates and polling, worktrees and security have their own pages in its `docs/` folder.
+This page is short on purpose. Before you use a setting in a way it doesn't cover, read the Kombinat README: `node_modules/kombinat/README.md` describes the installed version, and <https://github.com/Danilqa/kombinat> the latest. Hooks, webhook gates and polling, worktrees and security have their own pages in its `docs/` folder.

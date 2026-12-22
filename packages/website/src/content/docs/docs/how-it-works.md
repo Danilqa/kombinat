@@ -12,7 +12,7 @@ Each routine is a markdown file in `routines/`. The frontmatter at the top sets 
 ## The daemon
 
 - Every 30 seconds, the daemon checks which routines are due and starts their agents.
-- It serves the dashboard at http://localhost:7433.
+- It serves the dashboard at <http://localhost:7433>.
 - launchd on macOS or systemd on Linux keeps the daemon running and starts it again after a reboot. `kombinat install` sets this up.
 - Every 5 minutes, it runs `git pull` in your routines folder. Merged changes go live on their own, see [Updating](/docs/updating).
 

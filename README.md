@@ -61,7 +61,7 @@ You need Node 24 and Claude Code or Codex, logged in. On Linux, see [the Linux s
 
    Open http://localhost:7433. To keep it running in the background and after reboots, stop it and run `npx kombinat install`.
 
-3. Add your own routines to `routines/`, see [Writing a routine](#-writing-a-routine). No restart needed.
+3. Add your own routines to `routines/`, see [Writing a routine](#%EF%B8%8F-writing-a-routine). No restart needed.
 
 ## 👀 Monitoring
 

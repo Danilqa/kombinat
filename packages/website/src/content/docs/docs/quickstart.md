@@ -34,7 +34,7 @@ You need Node 24 and Claude Code or Codex, logged in. On Linux, also read [Linux
    npx kombinat serve
    ```
 
-   Open http://localhost:7433 to see the dashboard.
+   Open <http://localhost:7433> to see the dashboard.
 
 4. To keep it running in the background and after reboots, stop it and install it as a service.
 
