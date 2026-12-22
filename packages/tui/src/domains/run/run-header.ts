@@ -116,47 +116,59 @@ function getResumeFolderCommand(worktree: RunWorktree | null, cwd: string | null
     .exhaustive();
 }
 
-export function runHeaderLines(
-  run: RunRecord,
-  cwd: string | null,
-  width: number,
-  now: number,
-): ContentLine[] {
-  const resumeFolder = getResumeFolderCommand(run.worktree, cwd);
-  const pairs: DetailPair[] = [
-    {
-      label: 'status',
-      value: [
-        ...statusBadge(run.status, now),
-        ...(run.blockedActions.length === 0
-          ? []
-          : [text(`  ${getBlockedLabel(run.blockedActions.length)}`, S.yellow)]),
-      ],
-    },
-    ...(run.usageLimit === null
+function statusValue(run: RunRecord, now: number): Line {
+  return [
+    ...statusBadge(run.status, now),
+    ...(run.blockedActions.length === 0
       ? []
-      : [
-          {
-            label: 'continues',
-            value: checkIsWaitingForSlot(run.usageLimit, now)
-              ? [
-                  text('once another run finishes'),
-                  text(`  the ${getUsageLimitLabel(run.usageLimit.limit)} has reset`, S.dim),
-                ]
-              : [
-                  ...timeValue(run.usageLimit.continuesAt, now),
-                  text(`  after the ${getUsageLimitLabel(run.usageLimit.limit)}`, S.dim),
-                ],
-            isWide: true,
-          },
-        ]),
-    ...(run.retry === null ? [] : retryPairs(run, run.retry, now)),
-    { label: 'trigger', value: [text(getTriggerLabel(run.trigger))] },
-    ...(run.scheduledFor
-      ? [{ label: 'scheduled', value: timeValue(run.scheduledFor, now), isWide: true }]
-      : []),
-    { label: 'started', value: timeValue(run.startedAt, now) },
-    { label: 'ended', value: timeValue(run.endedAt, now) },
+      : [text(`  ${getBlockedLabel(run.blockedActions.length)}`, S.yellow)]),
+  ];
+}
+
+function usageLimitPairs(run: RunRecord, now: number): DetailPair[] {
+  if (run.usageLimit === null) return [];
+  return [
+    {
+      label: 'continues',
+      value: checkIsWaitingForSlot(run.usageLimit, now)
+        ? [
+            text('once another run finishes'),
+            text(`  the ${getUsageLimitLabel(run.usageLimit.limit)} has reset`, S.dim),
+          ]
+        : [
+            ...timeValue(run.usageLimit.continuesAt, now),
+            text(`  after the ${getUsageLimitLabel(run.usageLimit.limit)}`, S.dim),
+          ],
+      isWide: true,
+    },
+  ];
+}
+
+function resumePairs(run: RunRecord, cwd: string | null): DetailPair[] {
+  if (run.resumeCommand === null) return [];
+  const resumeFolder = getResumeFolderCommand(run.worktree, cwd);
+  return [
+    {
+      label: 'resume',
+      value: [
+        text(`${resumeFolder === null ? '' : `${resumeFolder} && `}${run.resumeCommand}`, S.cyan),
+      ],
+      isWide: true,
+    },
+  ];
+}
+
+function errorLines(error: string, width: number): Line[] {
+  return [
+    [],
+    ...sanitize(error)
+      .split('\n')
+      .flatMap(errorLine => wrapLine([text('▌ ', S.red), text(errorLine, S.red)], width, 2)),
+  ];
+}
+
+function usagePairs(run: RunRecord, now: number): DetailPair[] {
+  return [
     { label: 'duration', value: [text(formatDuration(getRunDurationMs(run, now)), S.magenta)] },
     { label: 'turns', value: [text(String(run.numTurns ?? '-'))] },
     {
@@ -166,43 +178,48 @@ export function runHeaderLines(
     ...(run.metrics === null
       ? []
       : [{ label: 'metrics', value: [text(getMetricsLabel(run.metrics))], isWide: true }]),
-    { label: 'agent', value: [text(run.agent, S.cyan)] },
-    { label: 'model', value: [text(run.model ?? '-', S.blue)] },
-    { label: 'exit code', value: [text(String(run.exitCode ?? '-'))] },
-    { label: 'session', value: [text(run.sessionId ?? '-')], isWide: true },
-    ...(run.resumeCommand === null
-      ? []
-      : [
-          {
-            label: 'resume',
-            value: [
-              text(
-                `${resumeFolder === null ? '' : `${resumeFolder} && `}${run.resumeCommand}`,
-                S.cyan,
-              ),
-            ],
-            isWide: true,
-          },
-        ]),
-    ...(run.worktree === null ? [] : worktreePairs(run.worktree)),
-    { label: 'log', value: [text(run.logFile, S.dim)], isWide: true },
   ];
-  const lines: Line[] = [
-    [text(run.id, S.boldMagenta), text(`  ${run.routine}`, S.cyan)],
-    [],
-    ...detailRows(pairs, width),
-  ];
-  if (run.error) {
-    lines.push(
-      [],
-      ...sanitize(run.error)
-        .split('\n')
-        .flatMap(errorLine => wrapLine([text('▌ ', S.red), text(errorLine, S.red)], width, 2)),
-    );
-  }
+}
+
+function outputLines(run: RunRecord, width: number): Line[] {
+  const lines: Line[] = [];
+  if (run.error) lines.push(...errorLines(run.error, width));
   if (run.blockedActions.length > 0)
     lines.push(...blockedLines(run.blockedActions, run.worktree, width));
   if (run.resultText)
     lines.push([], sectionTitle('Result'), ...renderMarkdown(run.resultText, width));
-  return toContent(lines);
+  return lines;
+}
+
+export function runHeaderLines(
+  run: RunRecord,
+  cwd: string | null,
+  width: number,
+  now: number,
+): ContentLine[] {
+  const pairs: DetailPair[] = [
+    { label: 'status', value: statusValue(run, now) },
+    ...usageLimitPairs(run, now),
+    ...(run.retry === null ? [] : retryPairs(run, run.retry, now)),
+    { label: 'trigger', value: [text(getTriggerLabel(run.trigger))] },
+    ...(run.scheduledFor
+      ? [{ label: 'scheduled', value: timeValue(run.scheduledFor, now), isWide: true }]
+      : []),
+    { label: 'started', value: timeValue(run.startedAt, now) },
+    { label: 'ended', value: timeValue(run.endedAt, now) },
+    ...usagePairs(run, now),
+    { label: 'agent', value: [text(run.agent, S.cyan)] },
+    { label: 'model', value: [text(run.model ?? '-', S.blue)] },
+    { label: 'exit code', value: [text(String(run.exitCode ?? '-'))] },
+    { label: 'session', value: [text(run.sessionId ?? '-')], isWide: true },
+    ...resumePairs(run, cwd),
+    ...(run.worktree === null ? [] : worktreePairs(run.worktree)),
+    { label: 'log', value: [text(run.logFile, S.dim)], isWide: true },
+  ];
+  return toContent([
+    [text(run.id, S.boldMagenta), text(`  ${run.routine}`, S.cyan)],
+    [],
+    ...detailRows(pairs, width),
+    ...outputLines(run, width),
+  ]);
 }

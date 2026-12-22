@@ -55,15 +55,13 @@ function chainPairs(routine: RoutineSummary, detail: RoutineDetail | undefined):
   ];
 }
 
-export function routineHeaderLines(
-  summary: RoutineSummary,
-  detail: RoutineDetail | undefined,
-  width: number,
-  now: number,
-): Line[] {
-  const routine = detail ?? summary;
+function optionalTextPairs(label: string, value: string | null, style?: string): DetailPair[] {
+  return value === null ? [] : [{ label, value: [text(value, style)], isWide: true }];
+}
+
+function chipsLine(routine: RoutineSummary): Line {
   const dot = text(' · ', S.dim);
-  const chips: Line = [
+  return [
     text(routine.scheduleHuman, S.boldYellow),
     ...(routine.schedule ? [dot, text(routine.schedule, S.yellow)] : []),
     dot,
@@ -76,25 +74,33 @@ export function routineHeaderLines(
     dot,
     routine.enabled ? text('● enabled', S.green) : text('○ disabled', S.dim),
   ];
-  const lastRun = routine.lastRun;
-  const pairs: DetailPair[] = [
-    ...(routine.account === null
-      ? []
-      : [{ label: 'account', value: [text(routine.account, S.cyan)], isWide: true }]),
-    ...(routine.group === null
-      ? []
-      : [{ label: 'group', value: [text(routine.group)], isWide: true }]),
+}
+
+function pollPairs(routine: RoutineSummary): DetailPair[] {
+  if (routine.poll === null || routine.pollMinutes === null) return [];
+  return [
+    {
+      label: 'poll',
+      value: [
+        text(routine.poll, S.cyan),
+        text(` · ${getPollIntervalLabel(routine.pollMinutes).toLowerCase()}`, S.dim),
+      ],
+      isWide: true,
+    },
+  ];
+}
+
+function settingPairs(routine: RoutineSummary): DetailPair[] {
+  return [
+    ...optionalTextPairs('account', routine.account, S.cyan),
+    ...optionalTextPairs('group', routine.group),
     { label: 'cwd', value: [text(routine.cwd)], isWide: true },
     ...(routine.worktree
       ? [{ label: 'worktree', value: [text('each run gets its own')], isWide: true }]
       : []),
-    ...(routine.command === null
-      ? []
-      : [{ label: 'command', value: [text(routine.command, S.cyan)], isWide: true }]),
+    ...optionalTextPairs('command', routine.command, S.cyan),
     { label: 'file', value: [text(routine.file)], isWide: true },
-    ...(routine.check === null
-      ? []
-      : [{ label: 'check', value: [text(routine.check, S.cyan)], isWide: true }]),
+    ...optionalTextPairs('check', routine.check, S.cyan),
     ...(routine.metrics.length === 0
       ? []
       : [
@@ -104,54 +110,64 @@ export function routineHeaderLines(
             isWide: true,
           },
         ]),
-    ...(routine.poll === null || routine.pollMinutes === null
-      ? []
-      : [
-          {
-            label: 'poll',
-            value: [
-              text(routine.poll, S.cyan),
-              text(` · ${getPollIntervalLabel(routine.pollMinutes).toLowerCase()}`, S.dim),
-            ],
-            isWide: true,
-          },
-        ]),
-    { label: 'next run', value: timeValue(routine.nextRunAt, now), isWide: true },
-    ...chainPairs(routine, detail),
-    ...(detail === undefined || detail.oneTimeRuns.length === 0
-      ? []
-      : [
-          {
-            label: 'run once',
-            value: [text(detail.oneTimeRuns.map(({ at }) => formatDayTime(at)).join(' · '))],
-            isWide: true,
-          },
-        ]),
+    ...pollPairs(routine),
+  ];
+}
+
+function oneTimeRunPairs(detail: RoutineDetail | undefined): DetailPair[] {
+  if (detail === undefined || detail.oneTimeRuns.length === 0) return [];
+  return [
     {
-      label: 'last run',
-      value: lastRun
-        ? [
-            ...statusBadge(lastRun.status, now),
-            text(` · ${formatRelativeCompact(lastRun.startedAt, now)}`, S.cyan),
-          ]
-        : [text('never', S.dim)],
+      label: 'run once',
+      value: [text(detail.oneTimeRuns.map(({ at }) => formatDayTime(at)).join(' · '))],
       isWide: true,
     },
-    ...(routine.lastSkip
-      ? [
-          {
-            label: 'last skip',
-            value: [
-              text(formatRelativeCompact(routine.lastSkip.at, now), S.cyan),
-              text(` · ${getSkipReasonLabel(routine.lastSkip.reason)}`, S.yellow),
-            ],
-            isWide: true,
-          },
-        ]
-      : []),
+  ];
+}
+
+function lastRunValue(routine: RoutineSummary, now: number): Line {
+  const lastRun = routine.lastRun;
+  return lastRun
+    ? [
+        ...statusBadge(lastRun.status, now),
+        text(` · ${formatRelativeCompact(lastRun.startedAt, now)}`, S.cyan),
+      ]
+    : [text('never', S.dim)];
+}
+
+function lastSkipPairs(routine: RoutineSummary, now: number): DetailPair[] {
+  if (!routine.lastSkip) return [];
+  return [
+    {
+      label: 'last skip',
+      value: [
+        text(formatRelativeCompact(routine.lastSkip.at, now), S.cyan),
+        text(` · ${getSkipReasonLabel(routine.lastSkip.reason)}`, S.yellow),
+      ],
+      isWide: true,
+    },
+  ];
+}
+
+function activityPairs(
+  routine: RoutineSummary,
+  detail: RoutineDetail | undefined,
+  now: number,
+): DetailPair[] {
+  return [
+    { label: 'next run', value: timeValue(routine.nextRunAt, now), isWide: true },
+    ...chainPairs(routine, detail),
+    ...oneTimeRunPairs(detail),
+    { label: 'last run', value: lastRunValue(routine, now), isWide: true },
+    ...lastSkipPairs(routine, now),
     ...(routine.tokenUsage === null
       ? []
       : [{ label: 'tokens', value: tokenUsageValue(routine.tokenUsage), isWide: true }]),
+  ];
+}
+
+function limitPairs(routine: RoutineSummary): DetailPair[] {
+  return [
     { label: 'timeout', value: [text(`${routine.timeoutMinutes} min`)] },
     {
       label: 'budget',
@@ -170,17 +186,35 @@ export function routineHeaderLines(
           },
         ]),
   ];
+}
+
+function titleLine(routine: RoutineSummary, now: number): Line {
   return [
-    [
-      text(routine.name, S.boldMagenta),
-      ...(routine.running ? [text(`  ${spinner(now)} running`, S.boldYellow)] : []),
-      ...(routine.queueLength > 0
-        ? [text(`  · ${formatQueueLabel(routine.queueLength)}`, S.yellow)]
-        : []),
-    ],
+    text(routine.name, S.boldMagenta),
+    ...(routine.running ? [text(`  ${spinner(now)} running`, S.boldYellow)] : []),
+    ...(routine.queueLength > 0
+      ? [text(`  · ${formatQueueLabel(routine.queueLength)}`, S.yellow)]
+      : []),
+  ];
+}
+
+export function routineHeaderLines(
+  summary: RoutineSummary,
+  detail: RoutineDetail | undefined,
+  width: number,
+  now: number,
+): Line[] {
+  const routine = detail ?? summary;
+  const pairs: DetailPair[] = [
+    ...settingPairs(routine),
+    ...activityPairs(routine, detail, now),
+    ...limitPairs(routine),
+  ];
+  return [
+    titleLine(routine, now),
     ...wrapLine([text(sanitize(routine.description))], width),
     [],
-    ...wrapLine(chips, width),
+    ...wrapLine(chipsLine(routine), width),
     [],
     ...detailRows(pairs, width),
   ];
