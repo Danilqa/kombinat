@@ -4,6 +4,7 @@ export * from './button';
 export * from './callout';
 export * from './card';
 export * from './carousel';
+export * from './cascade';
 export * from './code-block';
 export * from './collapsible';
 export * from './command';

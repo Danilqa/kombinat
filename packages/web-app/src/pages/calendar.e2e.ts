@@ -61,7 +61,6 @@ test('forecasts the weekly limit on click and remembers it open', async ({
     status: 'succeeded',
     costUsd: 10,
   });
-  // $20 used 60% of the week, so each $10 run adds 30% and the second one runs out.
   kombinat.addPlanUsage(null, {
     updatedAt: time.minutesAgo(1),
     session: null,
@@ -278,8 +277,117 @@ test('steps a day at a time into the next week', async ({ page, kombinat, time }
   ).toBeVisible();
 });
 
+test('keeps a run that starts a minute before the hour wholly above that hour', async ({
+  page,
+  kombinat,
+  time,
+}) => {
+  kombinat.addRoutine({ name: 'late-check' });
+  kombinat.addRun({
+    routine: 'late-check',
+    startedAt: time.todayAt(9, 59),
+    endedAt: time.todayAt(10, 20),
+  });
+  await page.goto('/calendar');
+
+  const block = page.getByRole('link', { name: /^late-check, / });
+  const title = block.locator('span').first();
+  const tenOClock = page
+    .locator('div:not([inert]) > [data-slot="cascade"]')
+    .getByText('10:00', { exact: true });
+  const titleBox = await title.boundingBox();
+  const hourBox = await tenOClock.boundingBox();
+  expect(titleBox && hourBox).toBeTruthy();
+  if (!titleBox || !hourBox) return;
+  expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(hourBox.y + hourBox.height / 2 + 0.5);
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('ends the card under the last hour of a day shorter than the days around it', async ({
+    page,
+    kombinat,
+    time,
+  }) => {
+    const tomorrow = new Date(new Date(time.todayAt(9)).getTime() + DAY_MS).toISOString();
+    for (let index = 0; index < 20; index++) {
+      const routine = `stack-${index}`;
+      kombinat.addRoutine({ name: routine });
+      kombinat.addRun({ routine, startedAt: tomorrow });
+    }
+    await page.goto('/calendar');
+
+    const shownDay = page.locator('div:not([inert]) > [data-slot="cascade"]');
+    const legend = page.getByText('Planned, no past runs', { exact: true });
+    const dayBox = await shownDay.boundingBox();
+    const legendBox = await legend.boundingBox();
+    expect(dayBox && legendBox).toBeTruthy();
+    if (!dayBox || !legendBox) return;
+    expect(legendBox.y - (dayBox.y + dayBox.height)).toBeLessThan(40);
+  });
+
+  test('shows every name of a busy hour whole, each run a step in from the runs still going', async ({
+    page,
+    kombinat,
+    time,
+  }) => {
+    const runs = [
+      ['release-notes-and-dependency-audit-digest', 0, 40],
+      ['inbox-triage', 5, 30],
+      ['pr-review', 10, 25],
+      ['news-scan', 12, 20],
+      ['lint-sweep', 15, 15],
+      ['cost-report', 18, 12],
+      ['dep-updates', 22, 10],
+    ] as const;
+    for (const [routine, minute, length] of runs) {
+      kombinat.addRoutine({ name: routine });
+      kombinat.addRun({
+        routine,
+        startedAt: time.todayAt(9, minute),
+        endedAt: time.todayAt(9, minute + length),
+      });
+    }
+    await page.goto('/calendar');
+
+    let left = -1;
+    let bottom = -1;
+    for (const [routine] of runs) {
+      const block = page.getByRole('link', { name: new RegExp(`^${routine}, `) });
+      const name = block.getByText(routine, { exact: true });
+      await expect(name).toBeVisible();
+      const blockBox = await block.boundingBox();
+      const nameBox = await name.boundingBox();
+      expect(blockBox && nameBox).toBeTruthy();
+      if (!blockBox || !nameBox) return;
+      expect(nameBox.x + nameBox.width).toBeLessThanOrEqual(blockBox.x + blockBox.width);
+      expect(blockBox.x).toBeGreaterThan(left);
+      expect(blockBox.y).toBeGreaterThanOrEqual(bottom);
+      expect(blockBox.width).toBeGreaterThan(200);
+      left = blockBox.x;
+      bottom = nameBox.y + nameBox.height;
+    }
+  });
+
+  test('stacks runs of the same minute as title strips, one under the other', async ({
+    page,
+    kombinat,
+    time,
+  }) => {
+    for (const routine of ['morning-digest', 'weekly-cleanup']) {
+      kombinat.addRoutine({ name: routine });
+      kombinat.addRun({ routine, startedAt: time.todayAt(7), endedAt: time.todayAt(7, 30) });
+    }
+    await page.goto('/calendar');
+
+    const first = await page.getByRole('link', { name: /^morning-digest, / }).boundingBox();
+    const second = await page.getByRole('link', { name: /^weekly-cleanup, / }).boundingBox();
+    expect(first && second).toBeTruthy();
+    if (!first || !second) return;
+    expect(second.y - first.y).toBeGreaterThanOrEqual(44);
+    expect(second.x).toBeGreaterThan(first.x);
+  });
 
   test('shows one day at a time', async ({ page, kombinat, time }) => {
     const today = new Date(time.todayAt(6));

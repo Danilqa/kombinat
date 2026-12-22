@@ -18,9 +18,6 @@ import type {
   RunCalendarEntry,
 } from './types';
 
-type EntryWithStatus =
-  Pick<RunCalendarEntry, 'kind' | 'status'> | Pick<PlannedCalendarEntry, 'kind'>;
-
 const DEFAULT_PLANNED_MINUTES = 20;
 const MIN_BLOCK_MINUTES = 10;
 
@@ -59,13 +56,6 @@ export function getCalendarEntryOverlapLabel(
 ): string | null {
   const names = [...new Set(entry.overlaps.map(id => routinesById.get(id) ?? id))];
   return names.length > 0 ? `Overlaps with ${names.join(', ')}` : null;
-}
-
-export function getCalendarEntryStatusLabel(entry: EntryWithStatus): string {
-  return match(entry)
-    .with({ kind: 'run' }, run => getRunStatusLabel(run.status))
-    .with({ kind: 'planned' }, () => 'Planned')
-    .exhaustive();
 }
 
 export function getCalendarEntryTitle(entry: CalendarEntry, overlapLabel: string | null): string {
@@ -112,7 +102,6 @@ export function estimatePlannedMinutes(routine: CalendarRoutine, runs: RunRecord
   };
 }
 
-// The typical cost of a run, from the last runs that reported one, newest first as runs come.
 export function estimateRunCost(routine: RoutineName, runs: RunRecord[]): number | null {
   const costs = runs
     .flatMap(run =>

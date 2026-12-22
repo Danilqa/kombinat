@@ -45,7 +45,6 @@ interface SwipePanels {
   slide: (direction: StepDirection, behavior?: ScrollBehavior) => void;
 }
 
-// Once scrolling stops, the period moves to the panel in view and the scroller recentres in one frame.
 export function useSwipePanels(
   periodKey: string,
   radius: number,
@@ -158,24 +157,26 @@ export function useSwipePanels(
       clearTimeout(wheelTimer);
       wheelTimer = setTimeout(releaseWheel, WHEEL_RELEASE_MS);
     };
-    const resizeObserver = new ResizeObserver(recentreScroller);
-    scroller.addEventListener('scroll', handleScroll, { passive: true });
-    scroller.addEventListener('scrollend', settle);
-    scroller.addEventListener('wheel', handleWheel, { passive: false });
-    scroller.addEventListener('touchstart', handleTouchStart, { passive: true });
-    scroller.addEventListener('touchend', handleTouchEnd, { passive: true });
-    scroller.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    // Only a new width recentres: the shown panel's height changes on every settle, and recentring then drops queued slides.
+    let observedWidth = scroller.clientWidth;
+    const resizeObserver = new ResizeObserver(() => {
+      if (scroller.clientWidth !== observedWidth) recentreScroller();
+      observedWidth = scroller.clientWidth;
+    });
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    scroller.addEventListener('scroll', handleScroll, { passive: true, signal });
+    scroller.addEventListener('scrollend', settle, { signal });
+    scroller.addEventListener('wheel', handleWheel, { passive: false, signal });
+    scroller.addEventListener('touchstart', handleTouchStart, { passive: true, signal });
+    scroller.addEventListener('touchend', handleTouchEnd, { passive: true, signal });
+    scroller.addEventListener('touchcancel', handleTouchEnd, { passive: true, signal });
     resizeObserver.observe(scroller);
     settleRef.current = settle;
     return () => {
       clearTimeout(timer);
       clearTimeout(wheelTimer);
-      scroller.removeEventListener('scroll', handleScroll);
-      scroller.removeEventListener('scrollend', settle);
-      scroller.removeEventListener('wheel', handleWheel);
-      scroller.removeEventListener('touchstart', handleTouchStart);
-      scroller.removeEventListener('touchend', handleTouchEnd);
-      scroller.removeEventListener('touchcancel', handleTouchEnd);
+      listeners.abort();
       resizeObserver.disconnect();
     };
   }, [radius]);

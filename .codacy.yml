@@ -1,0 +1,5 @@
+---
+exclude_paths:
+  - '**/*.test.ts'
+  - '**/*.test.tsx'
+  - '**/*.e2e.ts'

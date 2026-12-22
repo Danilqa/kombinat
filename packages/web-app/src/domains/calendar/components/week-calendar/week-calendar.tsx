@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { match } from 'ts-pattern';
-import { ErrorState, cn, useIsPhone, useNow, useStoredBoolean } from 'design-system';
+import {
+  ErrorState,
+  useIsPhone,
+  useNow,
+  useStoredBoolean,
+  type CascadeVariant,
+} from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
 import type { CalendarEntry } from 'domains/calendar/types';
 import { countOverlapPairs } from 'domains/calendar/utils';
@@ -26,13 +32,11 @@ import { DayPicker } from './day-picker';
 import { useSwipePanels, type StepDirection } from './use-swipe-panels';
 import { CalendarToolbar } from './calendar-toolbar';
 import { DayHeaderTrack } from './day-header-track';
-import { HourLabels } from './hour-labels';
 import { useCalendarShortcuts } from './use-calendar-shortcuts';
 
 const NOW_TICK_MS = MINUTE_MS;
 const HIGHLIGHT_OVERLAPS_KEY = 'kombinat:calendar:highlight-overlaps';
 const DAY_VIEW_KEY = 'kombinat:calendar:day-view';
-// Room for quick swipes in a row on a phone before the scroller recentres.
 const PHONE_PANEL_RADIUS = 3;
 
 export function WeekCalendar() {
@@ -45,7 +49,10 @@ export function WeekCalendar() {
   );
   const [isDayView, setIsDayView] = useStoredBoolean(DAY_VIEW_KEY, true);
   const view: CalendarView = isPhone || isDayView ? 'day' : 'week';
-  const isDetailed = isDayView && !isPhone;
+  const variant: CascadeVariant = match({ isPhone, view })
+    .with({ isPhone: true }, () => 'touch' as const)
+    .with({ view: 'day' }, () => 'wide' as const)
+    .otherwise(() => 'compact' as const);
   const headingView: CalendarView = isPhone ? 'week' : view;
   const weekStart = getWeekStart(selectedDay);
   const stepDays = VIEW_DAYS[view];
@@ -107,14 +114,7 @@ export function WeekCalendar() {
   return (
     <>
       {currentWeek.error && <ErrorState message={currentWeek.error.message} />}
-      <Text
-        as="div"
-        tone="fg"
-        className={cn(
-          'relative z-raised',
-          isDetailed ? 'calendar-hours-detailed' : 'calendar-hours',
-        )}
-      >
+      <Text as="div" tone="fg" className="relative z-raised">
         <Box surface="page" className="sticky top-below-headers z-floating">
           <Box radius="top-xl" borderSide="x-top" border="default" surface="surface">
             <CalendarToolbar
@@ -154,24 +154,30 @@ export function WeekCalendar() {
         </Box>
         <Box radius="bottom-xl" borderSide="x-bottom" border="default" surface="surface">
           <Box className="py-2 pr-2">
-            <HStack borderSide="bottom" border="faint" className="h-calendar-day">
-              <HourLabels />
-              <HStack
-                ref={scrollerRef}
-                className="min-w-0 flex-1 snap-x snap-mandatory scrollbar-none overflow-x-auto overflow-y-hidden overscroll-x-contain [&::-webkit-scrollbar]:hidden"
-              >
-                {panelAnchors.map((anchor, index) => (
+            <HStack
+              ref={scrollerRef}
+              align="start"
+              className="snap-x snap-mandatory scrollbar-none overflow-x-auto overflow-y-hidden overscroll-x-contain [&::-webkit-scrollbar]:hidden"
+            >
+              {panelAnchors.map((anchor, index) =>
+                Math.abs(index - panelRadius) > 1 ? (
+                  <Box
+                    key={anchor.toISOString()}
+                    className="h-0 w-full shrink-0 snap-center snap-always"
+                  />
+                ) : (
                   <CalendarPanel
                     key={anchor.toISOString()}
-                    days={getViewDays(anchor, view)}
+                    anchorTime={anchor.getTime()}
+                    view={view}
                     entries={getWeekEntries(anchor)}
                     now={now}
                     isCurrent={index === panelRadius}
-                    isDetailed={isDetailed}
+                    variant={variant}
                     isHighlightingOverlaps={isHighlightingOverlaps}
                   />
-                ))}
-              </HStack>
+                ),
+              )}
             </HStack>
           </Box>
           <CalendarLegend isHighlightingOverlaps={isHighlightingOverlaps} />
