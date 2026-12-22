@@ -45,9 +45,9 @@ export function formatViewHeading(day: Date, view: CalendarView): string {
     .exhaustive();
 }
 
-export interface CascadeOptions<T extends TimedEntry> {
+export interface CascadeOptions {
   now: Date;
-  checkIsInProgress: (entry: T) => boolean;
+  inProgressIds: ReadonlySet<string>;
 }
 
 export interface DayItem<T extends TimedEntry> {
@@ -73,7 +73,7 @@ export interface PanelLayout<T extends TimedEntry> {
   rows: number[];
   hours: HourMark[];
   nowLine: number | null;
-  days: Array<Array<PlacedItem<T>>>;
+  days: PlacedItem<T>[][];
 }
 
 interface ClippedItem<T extends TimedEntry> extends Omit<DayItem<T>, 'depth'> {
@@ -88,11 +88,11 @@ export function getMinuteOfDay(time: number, dayStart: Date): number {
 function clipToDay<T extends TimedEntry>(
   entry: T,
   dayStart: Date,
-  { now, checkIsInProgress }: CascadeOptions<T>,
+  { now, inProgressIds }: CascadeOptions,
 ): ClippedItem<T> | null {
   const dayEnd = addDays(dayStart, 1).getTime();
   const startTime = new Date(entry.start).getTime();
-  const isInProgress = checkIsInProgress(entry);
+  const isInProgress = inProgressIds.has(entry.id);
   const endTime = isInProgress ? Math.max(now.getTime(), startTime) : new Date(entry.end).getTime();
   const start = Math.max(startTime, dayStart.getTime());
   const end = Math.min(endTime, dayEnd);
@@ -119,13 +119,13 @@ function compareItems<T extends TimedEntry>(a: ClippedItem<T>, b: ClippedItem<T>
 export function layoutDay<T extends TimedEntry>(
   entries: T[],
   dayStart: Date,
-  options: CascadeOptions<T>,
-): Array<DayItem<T>> {
+  options: CascadeOptions,
+): DayItem<T>[] {
   const items = entries
     .map(entry => clipToDay(entry, dayStart, options))
     .filter(item => item !== null)
     .sort(compareItems);
-  let going: Array<DayItem<T>> = [];
+  let going: DayItem<T>[] = [];
   return items.map(({ entry, start, end, isCarriedOver }) => {
     going = going.filter(other => other.end > start || other.start === start);
     const item = { entry, start, end, isCarriedOver, depth: going.length };
@@ -134,9 +134,7 @@ export function layoutDay<T extends TimedEntry>(
   });
 }
 
-function countSameStarts<T extends TimedEntry>(
-  days: Array<Array<DayItem<T>>>,
-): Map<number, number> {
+function countSameStarts<T extends TimedEntry>(days: DayItem<T>[][]): Map<number, number> {
   const counts = new Map<number, number>();
   for (const items of days) {
     const dayCounts = new Map<number, number>();
@@ -148,9 +146,11 @@ function countSameStarts<T extends TimedEntry>(
 }
 
 function placeDay<T extends TimedEntry>(
-  items: Array<DayItem<T>>,
-  lineAt: (minute: number) => number,
-): Array<PlacedItem<T>> {
+  items: DayItem<T>[],
+  firstLines: ReadonlyMap<number, number>,
+  lastLine: number,
+): PlacedItem<T>[] {
+  const lineAt = (minute: number) => firstLines.get(minute) ?? lastLine;
   const startsSeen = new Map<number, number>();
   const placed = items.map(item => {
     const offset = startsSeen.get(item.start) ?? 0;
@@ -160,14 +160,14 @@ function placeDay<T extends TimedEntry>(
   });
   return placed.map((item, index) => {
     const nextHourLine = lineAt(Math.min(MINUTES_PER_DAY, (Math.floor(item.start / 60) + 1) * 60));
-    const limits = [placed[index + 1]?.titleLine ?? Infinity, nextHourLine];
+    const limits = [placed.at(index + 1)?.titleLine ?? Infinity, nextHourLine];
     const sizerEndLine = Math.min(...limits);
     return { ...item, sizerEndLine: sizerEndLine < item.endLine ? sizerEndLine : null };
   });
 }
 
 export function layoutPanel<T extends TimedEntry>(
-  days: Array<Array<DayItem<T>>>,
+  days: DayItem<T>[][],
   hourHeight: number,
   nowMinute: number | null,
 ): PanelLayout<T> {
@@ -185,7 +185,7 @@ export function layoutPanel<T extends TimedEntry>(
   const firstLines = new Map<number, number>();
   boundaries.forEach((minute, index) => {
     firstLines.set(minute, rows.length + 1);
-    const next = boundaries[index + 1];
+    const next = boundaries.at(index + 1);
     if (next === undefined) return;
     for (let extra = 1; extra < (sameStarts.get(minute) ?? 1); extra++) rows.push(0);
     rows.push(((next - minute) * hourHeight) / 60);
@@ -195,6 +195,6 @@ export function layoutPanel<T extends TimedEntry>(
     rows,
     hours: hours.map(minute => ({ hour: minute / 60, line: lineAt(minute) })),
     nowLine: nowMinute === null ? null : lineAt(nowMinute),
-    days: days.map(items => placeDay(items, lineAt)),
+    days: days.map(items => placeDay(items, firstLines, rows.length + 1)),
   };
 }

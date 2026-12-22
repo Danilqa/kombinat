@@ -269,15 +269,84 @@ function CascadeSizer({ lines, column, depth, tone, children }: CascadeSizerProp
   );
 }
 
+export interface CascadeIcon {
+  component: LucideIcon;
+  tone?: IconTone;
+  isSpinning?: boolean;
+}
+
+type TitleSlots = ReturnType<typeof titleVariants>;
+
+interface TitleLabelProps {
+  slots: TitleSlots;
+  name: string;
+  prefix: string | null;
+  icon: CascadeIcon | null;
+  isMarked: boolean;
+}
+
+function TitleLabel({ slots, name, prefix, icon, isMarked }: TitleLabelProps) {
+  return (
+    <span className={slots.name()}>
+      {icon && (
+        <Icon
+          icon={icon.component}
+          size="2xs"
+          tone={icon.tone ?? 'current'}
+          spin={icon.isSpinning ? 'slow' : 'none'}
+          isLineAligned
+          className={slots.icon()}
+        />
+      )}
+      {prefix && <span className={slots.prefix()}>{prefix}</span>}
+      {name}
+      {isMarked && <span aria-hidden="true" className={slots.mark()} />}
+    </span>
+  );
+}
+
+interface TitleNoteProps {
+  slots: TitleSlots;
+  note: string | null;
+}
+
+function TitleNote({ slots, note }: TitleNoteProps) {
+  return note ? <span className={slots.note()}>{note}</span> : null;
+}
+
+interface WideFiguresProps {
+  slots: TitleSlots;
+  time: string;
+  duration: string | null;
+}
+
+function WideFigures({ slots, time, duration }: WideFiguresProps) {
+  return (
+    <>
+      <span className={slots.figures({ className: slots.duration() })}>{duration}</span>
+      <span className={slots.figures({ className: slots.time() })}>{time}</span>
+    </>
+  );
+}
+
+interface TouchFiguresProps extends WideFiguresProps {}
+
+function TouchFigures({ slots, time, duration }: TouchFiguresProps) {
+  return (
+    <span className={slots.figures()}>
+      <span>{time}</span>
+      {duration && <span className={slots.duration()}>{duration}</span>}
+    </span>
+  );
+}
+
 interface CascadeTitleProps {
   name: string;
   time: string;
   prefix?: string;
   duration?: string | null;
   note?: string | null;
-  icon?: LucideIcon | undefined;
-  iconTone?: IconTone | undefined;
-  isIconSpinning?: boolean;
+  icon?: CascadeIcon | null;
   isMarked?: boolean;
 }
 
@@ -287,48 +356,35 @@ function CascadeTitle({
   prefix,
   duration = null,
   note = null,
-  icon,
-  iconTone = 'current',
-  isIconSpinning = false,
+  icon = null,
   isMarked = false,
 }: CascadeTitleProps) {
   const variant = use(CascadeVariantContext);
   const slots = titleVariants({ variant });
+  const isCompact = isMatching('compact', variant);
   const label = (
-    <span className={slots.name()}>
-      {icon && (
-        <Icon
-          icon={icon}
-          size="2xs"
-          tone={iconTone}
-          spin={isIconSpinning ? 'slow' : 'none'}
-          isLineAligned
-          className={slots.icon()}
-        />
-      )}
-      {prefix && isMatching('compact', variant) && <span className={slots.prefix()}>{prefix}</span>}
-      {name}
-      {isMarked && <span aria-hidden="true" className={slots.mark()} />}
-    </span>
+    <TitleLabel
+      slots={slots}
+      name={name}
+      prefix={isCompact ? (prefix ?? null) : null}
+      icon={icon}
+      isMarked={isMarked}
+    />
   );
   return match(variant)
     .with('compact', () => <span className={slots.title()}>{label}</span>)
     .with('wide', () => (
       <span className={slots.title()}>
         {label}
-        {note && <span className={slots.note()}>{note}</span>}
-        <span className={slots.figures({ className: slots.duration() })}>{duration}</span>
-        <span className={slots.figures({ className: slots.time() })}>{time}</span>
+        <TitleNote slots={slots} note={note} />
+        <WideFigures slots={slots} time={time} duration={duration} />
       </span>
     ))
     .with('touch', () => (
       <span className={slots.title()}>
         {label}
-        <span className={slots.figures()}>
-          <span>{time}</span>
-          {duration && <span className={slots.duration()}>{duration}</span>}
-        </span>
-        {note && <span className={slots.note()}>{note}</span>}
+        <TouchFigures slots={slots} time={time} duration={duration} />
+        <TitleNote slots={slots} note={note} />
       </span>
     ))
     .exhaustive();

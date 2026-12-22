@@ -45,9 +45,13 @@ function BlockTitle({ item, variant, now, isMarked }: BlockTitleProps) {
           ? null
           : state
       }
-      icon={style.icon?.component}
-      iconTone={style.icon?.tone}
-      isIconSpinning={isRunning}
+      icon={
+        style.icon && {
+          component: style.icon.component,
+          tone: style.icon.tone,
+          isSpinning: isRunning,
+        }
+      }
       isMarked={isMarked}
     />
   );

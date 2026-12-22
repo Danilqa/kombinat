@@ -40,10 +40,10 @@ export function CalendarPanel({
 }: CalendarPanelProps) {
   const routinesById = new Map(entries.map(entry => [entry.id, entry.routine]));
   const days = getViewDays(new Date(anchorTime), view);
-  const todayIndex = days.findIndex(day => checkIsSameDay(day, now));
-  const today = days[todayIndex];
+  const today = days.find(day => checkIsSameDay(day, now));
+  const inProgressIds = new Set(entries.filter(checkIsInProgress).map(entry => entry.id));
   const layout = layoutPanel(
-    days.map(day => layoutDay(entries, day, { now, checkIsInProgress })),
+    days.map(day => layoutDay(entries, day, { now, inProgressIds })),
     HOUR_HEIGHTS[variant],
     today === undefined ? null : getMinuteOfDay(now.getTime(), today),
   );
@@ -81,8 +81,8 @@ export function CalendarPanel({
             />
           )),
         )}
-        {layout.nowLine !== null && todayIndex !== -1 && (
-          <Cascade.Now line={layout.nowLine} column={todayIndex} />
+        {layout.nowLine !== null && today !== undefined && (
+          <Cascade.Now line={layout.nowLine} column={days.indexOf(today)} />
         )}
       </Cascade.Root>
     </Box>

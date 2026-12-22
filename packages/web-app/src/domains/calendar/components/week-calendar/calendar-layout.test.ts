@@ -27,7 +27,8 @@ function makeEntry(id: string, start: string, end: string, isInProgress = false)
 }
 
 function layout(entries: TestEntry[]) {
-  return layoutDay(entries, dayStart, { now, checkIsInProgress: entry => entry.isInProgress });
+  const inProgressIds = new Set(entries.filter(entry => entry.isInProgress).map(entry => entry.id));
+  return layoutDay(entries, dayStart, { now, inProgressIds });
 }
 
 function getDepths(entries: TestEntry[]): Record<string, number> {

@@ -54,6 +54,7 @@ Every kind of file has one home and one name. The only folders named `components
 ```
 architecture.js                   The map of the repo: the package order, the tooling packages, the domain folders with their orders, the most component folders of a web-app domain and the layers inside cli, web-app, tui and website.
 architecture.test.js              Checks every import under packages/, resolved to the file it reaches, and the size of each web-app domain against that map.
+.codacy.yml                       The test files that Codacy's review leaves out, since its lint runs without the repo's config.
 knip.json                         The entry files of each package, from which `pnpm knip` finds the files, exports and dependencies that nothing uses.
 packages/
   utils/                          Pure TypeScript that knows no business: api.ts, route.ts, response.ts, error.ts, date-time.ts, number-format.ts, cron.ts, search.ts, json.ts, markdown.ts, scroll-spy.ts.
