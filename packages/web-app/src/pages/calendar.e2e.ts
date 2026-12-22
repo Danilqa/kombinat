@@ -17,7 +17,9 @@ test("shows this week's runs and opens one", async ({ page, kombinat, time }) =>
     .click();
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Calendar');
-  await page.getByRole('link', { name: /^morning-digest, .*, 06:00–06:20, succeeded$/ }).click();
+  await page
+    .getByRole('link', { name: /^morning-digest, .*, 06:00–06:20, succeeded, 20 min$/ })
+    .click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(run.id);
 });
 
@@ -236,7 +238,7 @@ test('opens on one day across the grid and remembers the Week view', async ({
   await expect(heading).toHaveText(new RegExp(`^${time.formatDay(today)} `));
   for (const routine of routines) {
     const name = page
-      .getByRole('link', { name: new RegExp(`^${routine}, .*, 09:00–09:30, succeeded$`) })
+      .getByRole('link', { name: new RegExp(`^${routine}, .*, 09:00–09:30, succeeded, 30 min$`) })
       .getByText(routine, { exact: true });
     await expect(name).toBeVisible();
   }
