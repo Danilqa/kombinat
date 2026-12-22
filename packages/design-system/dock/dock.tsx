@@ -22,6 +22,9 @@ const dockVariants = tv({
       true: { item: 'text-fg forced-colors:underline' },
       false: { item: 'text-fg-secondary hover:bg-hover hover:text-fg' },
     },
+    hasIconPop: {
+      true: { item: 'motion-safe:[&_svg]:animate-dock-pop' },
+    },
   },
 });
 
@@ -61,7 +64,9 @@ interface DockItemProps {
 }
 
 function DockItem({ isActive, children }: DockItemProps) {
-  const { slot, item } = dockVariants({ isActive });
+  const [hasBeenIdle, setHasBeenIdle] = React.useState(!isActive);
+  if (!isActive && !hasBeenIdle) setHasBeenIdle(true);
+  const { slot, item } = dockVariants({ isActive, hasIconPop: isActive && hasBeenIdle });
   return (
     <li className={slot()}>
       <Slot.Root data-slot="dock-item" data-active={isActive || undefined} className={item()}>

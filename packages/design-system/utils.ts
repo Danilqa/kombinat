@@ -32,6 +32,7 @@ const twMergeConfig = {
         'soft-pulse',
         'smoke-drift',
         'status-pop',
+        'dock-pop',
         'worker-peek-up',
         'worker-peek-left',
         'worker-peek-right',
