@@ -17,7 +17,6 @@
     "@astrojs/starlight": "0.43.3",
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",
-    "@tanstack/react-query": "catalog:",
     "astro": "7.5.2",
     "design-system": "workspace:*",
     "domains": "workspace:*",

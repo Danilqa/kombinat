@@ -886,7 +886,7 @@ export default defineConfig(
   ),
   restrictImportsOfKind(
     ['packages/{web-app,website,design-system}/**/*.{ts,tsx}'],
-    ['packages/web-app/vite.config.ts', 'packages/website/astro.config.ts'],
+    ['packages/web-app/{build-info,vite.config}.ts', 'packages/website/astro.config.ts'],
     NO_NODE,
     ...TEST_ONLY_IMPORTS,
     ONLY_UTILS_API_IMPORTS_KY,

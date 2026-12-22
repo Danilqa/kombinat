@@ -9,6 +9,7 @@ import type { AstroIntegration } from 'astro';
 import babel from '@rolldown/plugin-babel';
 import { reactCompilerPreset } from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { defineBuildInfo } from 'web-app/build-info';
 import { DOCS_SIDEBAR } from './src/docs-sidebar';
 
 const websiteRoot = import.meta.dirname;
@@ -174,6 +175,7 @@ export default defineConfig({
     finishPages,
   ],
   vite: {
+    define: defineBuildInfo(),
     plugins: [babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
     resolve: {
       alias: {

@@ -38,12 +38,22 @@ async function getSettledHeight(page: Page): Promise<number> {
   return height;
 }
 
+// Every build has its own commit and date.
+async function pinBuildInfo(page: Page) {
+  for (const line of await page.getByText(/^v.+ · Built /).all()) {
+    await line.evaluate(element => {
+      element.textContent = 'v0.0.0+sha-0000000 · Built 9 Dec 2026';
+    });
+  }
+}
+
 for (const path of PAGES) {
   test(`page ${path}`, async ({ page }) => {
     await preparePage(page, WEBSITE_URL);
     await page.goto(`${WEBSITE_URL}${path}`, { waitUntil: 'networkidle' });
     const width = await page.evaluate(() => window.innerWidth);
     await page.setViewportSize({ width, height: await getSettledHeight(page) });
+    await pinBuildInfo(page);
     await settlePage(page);
     const name = path === '/' ? 'home' : path.slice(1).replaceAll('/', '--');
     await expect(page).toHaveScreenshot(`${name}.png`);
