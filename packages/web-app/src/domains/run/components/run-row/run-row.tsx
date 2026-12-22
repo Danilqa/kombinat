@@ -1,11 +1,11 @@
 import { Link } from 'react-router';
-import { RelativeTime, StatusDot, cn, type StatusDotTone } from 'design-system';
-import { Box, Grid, HStack, Text } from 'design-system/primitives';
+import { StatusDot, cn, type StatusDotTone } from 'design-system';
+import { Box, Grid } from 'design-system/primitives';
 import { getRunSummary } from 'domains/run/outcome';
 import type { RunRecord } from 'domains/run/types';
 import { getRunPath } from '@web-app/paths';
-import { BlockedBadge } from '../blocked-badge';
-import { RunStatusBadge } from '../run-status-badge';
+import { RunRowSummary } from './run-row-summary';
+import { RunRowTitle } from './run-row-title';
 
 interface RunRowProps {
   run: RunRecord;
@@ -26,6 +26,7 @@ export function RunRow({
 }: RunRowProps) {
   const summary = getRunSummary(run);
   const blockedCount = hasBlockedBadge ? run.blockedActions.length : 0;
+  const hasDot = dotTone !== undefined;
   return (
     <Box as="li">
       <Grid
@@ -42,36 +43,20 @@ export function RunRow({
       >
         <Link to={getRunPath(run.routine, run.id)} onClick={onClick}>
           {dotTone && <StatusDot aria-hidden="true" tone={dotTone} isLowercaseAligned />}
-          <HStack as="span" align="center" gap="2" className="min-w-0">
-            <Text variant="body" weight="medium" tone="fg" className="truncate">
-              {run.routine}
-            </Text>
-            {hasStatusBadge && <RunStatusBadge run={run} isSubtle={dotTone !== undefined} />}
-            {blockedCount > 0 && !isNarrow && (
-              <BlockedBadge count={blockedCount} className="max-sm:hidden" />
-            )}
-            <Text variant="body-sm" tone="muted" className="ml-auto shrink-0 pl-2">
-              <RelativeTime iso={run.endedAt ?? run.startedAt} />
-            </Text>
-          </HStack>
+          <RunRowTitle
+            run={run}
+            hasStatusBadge={hasStatusBadge}
+            hasDot={hasDot}
+            blockedCount={blockedCount}
+            isNarrow={isNarrow}
+          />
           {/* A phone has no room for a second badge beside the routine and its status. */}
-          {(summary || blockedCount > 0) && (
-            <HStack
-              as="span"
-              align="center"
-              gap="2"
-              className={cn('min-w-0', dotTone && 'col-start-2')}
-            >
-              {blockedCount > 0 && (
-                <BlockedBadge count={blockedCount} className={cn(!isNarrow && 'sm:hidden')} />
-              )}
-              {summary && (
-                <Text variant="body-sm" tone="secondary" className="truncate" title={summary}>
-                  {summary}
-                </Text>
-              )}
-            </HStack>
-          )}
+          <RunRowSummary
+            summary={summary}
+            blockedCount={blockedCount}
+            hasDot={hasDot}
+            isNarrow={isNarrow}
+          />
         </Link>
       </Grid>
     </Box>
