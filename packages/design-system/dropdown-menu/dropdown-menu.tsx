@@ -227,6 +227,14 @@ function DropdownMenuRadioItem({ className, children, ...props }: DropdownMenuRa
 const ITEM_SELECTOR = '[role^="menuitem"]:not([data-disabled])';
 const SEARCH_KEYS = ['ArrowDown', 'ArrowUp', 'Escape', 'Tab'];
 
+function checkHasShortcutModifier(event: KeyboardEvent): boolean {
+  return event.ctrlKey || event.metaKey || event.altKey;
+}
+
+function checkIsTypingKey(key: string): boolean {
+  return (key.length === 1 && key !== ' ') || key === 'Backspace';
+}
+
 function useScrollEdges() {
   const [hasMoreAbove, setHasMoreAbove] = React.useState(false);
   const [hasMoreBelow, setHasMoreBelow] = React.useState(false);
@@ -292,8 +300,8 @@ function DropdownMenuSearch({ className, onKeyDown, ...props }: DropdownMenuSear
       ? requestAnimationFrame(() => input.focus())
       : null;
     const sendKeyToSearch = (event: KeyboardEvent) => {
-      if (event.target === input || event.ctrlKey || event.metaKey || event.altKey) return;
-      const isTyping = (event.key.length === 1 && event.key !== ' ') || event.key === 'Backspace';
+      if (event.target === input || checkHasShortcutModifier(event)) return;
+      const isTyping = checkIsTypingKey(event.key);
       const isUpFromFirstItem =
         event.key === 'ArrowUp' && event.target === content.querySelector(ITEM_SELECTOR);
       if (!isTyping && !isUpFromFirstItem) return;

@@ -25,6 +25,30 @@ const CONTROL_KEYS: Record<string, string> = {
   ' ': 'space',
 };
 
+interface EscapeSequence {
+  key: string | null;
+  length: number;
+}
+
+function readEscapeSequence(input: string): EscapeSequence {
+  const sequence = /^\x1b(?:\[([0-9;]*)([A-Za-z~])|O([A-Za-z]))/.exec(input);
+  if (sequence) {
+    const [whole, params = '', final, ss3] = sequence;
+    // Modified keys like ctrl+up ("1;5A") are ignored.
+    const code = ss3 ?? (final === '~' ? `${params}~` : params ? '' : (final ?? ''));
+    return { key: CSI_KEYS[code] ?? null, length: whole.length };
+  }
+  // Nothing is bound to alt, so ESC and a key in one chunk (fast typing over ssh) are two presses.
+  return { key: 'escape', length: 1 };
+}
+
+function getCharKey(char: string): string {
+  const control = CONTROL_KEYS[char];
+  if (control !== undefined) return control;
+  if (char < ' ') return `C-${String.fromCharCode(char.charCodeAt(0) + 96)}`;
+  return char;
+}
+
 // Escape sequences from a key press arrive in one chunk, so an ESC that starts none is the Escape key.
 export function parseKeys(chunk: string): string[] {
   const keys: string[] = [];
@@ -32,29 +56,12 @@ export function parseKeys(chunk: string): string[] {
   while (i < chunk.length) {
     const char = chunk.charAt(i);
     if (char === '\x1b') {
-      const sequence = /^\x1b(?:\[([0-9;]*)([A-Za-z~])|O([A-Za-z]))/.exec(chunk.slice(i));
-      if (sequence) {
-        const [whole, params = '', final, ss3] = sequence;
-        // Modified keys like ctrl+up ("1;5A") are ignored.
-        const code = ss3 ?? (final === '~' ? `${params}~` : params ? '' : (final ?? ''));
-        const name = CSI_KEYS[code];
-        if (name) keys.push(name);
-        i += whole.length;
-        continue;
-      }
-      // Nothing is bound to alt, so ESC and a key in one chunk (fast typing over ssh) are two presses.
-      keys.push('escape');
-      i += 1;
+      const { key, length } = readEscapeSequence(chunk.slice(i));
+      if (key) keys.push(key);
+      i += length;
       continue;
     }
-    const control = CONTROL_KEYS[char];
-    if (control !== undefined) {
-      keys.push(control);
-    } else if (char < ' ') {
-      keys.push(`C-${String.fromCharCode(char.charCodeAt(0) + 96)}`);
-    } else {
-      keys.push(char);
-    }
+    keys.push(getCharKey(char));
     i += 1;
   }
   return keys;

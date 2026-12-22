@@ -1,16 +1,14 @@
-import { FolderGit2, GitBranch, Trash2 } from 'lucide-react';
+import { FolderGit2, GitBranch } from 'lucide-react';
 import { useId } from 'react';
 import { isMatching, match } from 'ts-pattern';
-import { Button, Callout, Icon } from 'design-system';
+import { Callout, Icon } from 'design-system';
 import { Box, HStack, Text } from 'design-system/primitives';
 import { checkIsRunActive } from 'domains/run/status';
 import type { RunRecord, RunWorktree } from 'domains/run/types';
 import { useTransitionMutation } from '@web-app/hooks';
 import { useRemoveRunWorktree } from '../../queries';
 import { ChangedFiles } from './changed-files';
-import { CopyCommandButton } from './copy-command-button';
-
-const quoteForShell = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
+import { WorktreeActions } from './worktree-actions';
 
 interface WorktreeCardProps {
   run: RunRecord;
@@ -84,36 +82,14 @@ export function WorktreeCard({ run, worktree }: WorktreeCardProps) {
         className="mt-4 sm:pl-6"
       >
         {!isDiscarded && (
-          <HStack isWrapping align="center" gap="2">
-            {isPresent ? (
-              <CopyCommandButton
-                key="cd"
-                label="Copy cd"
-                command={`cd ${quoteForShell(worktree.cwd)}`}
-              />
-            ) : (
-              <CopyCommandButton
-                key="git-switch"
-                label="Copy git switch"
-                command={`git switch ${worktree.branch}`}
-              />
-            )}
-            {!isActive && (
-              <Button
-                variant="tertiary"
-                size="small"
-                phoneSize="large"
-                disabled={isRemoved}
-                aria-disabled={isPending || undefined}
-                isPending={isPending}
-                pendingLabel="Removing…"
-                onClick={remove}
-              >
-                <Icon icon={Trash2} size="sm" />
-                {isRemoved ? 'Worktree removed' : 'Remove worktree'}
-              </Button>
-            )}
-          </HStack>
+          <WorktreeActions
+            worktree={worktree}
+            isPresent={isPresent}
+            isRemoved={isRemoved}
+            isActive={isActive}
+            isPending={isPending}
+            onRemove={remove}
+          />
         )}
         <Text as="p" variant="caption" tone="muted">
           <Text as="code" font="mono" tone="secondary">

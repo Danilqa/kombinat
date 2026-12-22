@@ -44,19 +44,23 @@ function sendJson(res: http.ServerResponse, { status, body }: ApiResponse): void
   res.end(JSON.stringify(body));
 }
 
-function serveStatic(req: http.IncomingMessage, res: http.ServerResponse, url: URL): void {
-  if (!fs.existsSync(config.webAppDist)) {
-    res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
-    res.end('kombinat API is up. Run `pnpm build` to get the dashboard here.\n');
-    return;
-  }
+function findStaticFile(url: URL): string {
   const requested = path.normalize(decodeURIComponent(url.pathname));
   const candidate = path.join(config.webAppDist, requested);
   const isFile =
     candidate.startsWith(config.webAppDist) &&
     fs.existsSync(candidate) &&
     fs.statSync(candidate).isFile();
-  const file = isFile ? candidate : path.join(config.webAppDist, 'index.html');
+  return isFile ? candidate : path.join(config.webAppDist, 'index.html');
+}
+
+function serveStatic(req: http.IncomingMessage, res: http.ServerResponse, url: URL): void {
+  if (!fs.existsSync(config.webAppDist)) {
+    res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('kombinat API is up. Run `pnpm build` to get the dashboard here.\n');
+    return;
+  }
+  const file = findStaticFile(url);
   const extension = path.extname(file);
   const isHashed = path.dirname(file) === path.join(config.webAppDist, 'assets');
   const isGzipped =

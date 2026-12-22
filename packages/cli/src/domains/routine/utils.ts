@@ -243,12 +243,7 @@ export function parseRoutineDefaults(file: string, source: string): RoutineDefau
   return { after: readAfter(data, NO_ROUTINE_DEFAULTS) };
 }
 
-export function buildRoutine(
-  file: string,
-  source: string,
-  defaults: RoutineDefaults = NO_ROUTINE_DEFAULTS,
-): Routine {
-  const { data, body } = withFile(file, () => parseFrontmatter(source));
+function readRoutineName(file: string, data: Frontmatter): string {
   const fileName = path.basename(file, '.md');
   const name = readString(data, 'name') ?? fileName;
   if (name !== fileName) {
@@ -257,32 +252,77 @@ export function buildRoutine(
   if (!ROUTINE_NAME_PATTERN.test(name)) {
     throw new Error(`${file}: name must be lowercase kebab-case`);
   }
-  const schedule = readSchedule(data);
-  if (schedule !== null) withFile(file, () => parseCron(schedule));
+  return name;
+}
+
+function readCwd(file: string, data: Frontmatter): string {
   const cwd = readString(data, 'cwd');
   if (cwd === null) {
     throw new Error(`${file}: cwd is required, set it to the folder the agent works in`);
   }
-  if (!body) {
-    throw new Error(`${file}: prompt body is empty, write the prompt below the frontmatter`);
-  }
-  const agent = withFile(file, () => parseAgentName(readString(data, 'agent') ?? 'claude'));
+  return cwd;
+}
+
+interface WebhookSettings {
+  webhook: boolean;
+  webhookGate: string | null;
+}
+
+function readWebhook(file: string, data: Frontmatter): WebhookSettings {
   const webhook = withFile(file, () => readBoolean(data, 'webhook')) ?? false;
   const webhookGate = readString(data, 'webhookGate');
   if (webhookGate !== null && !webhook) throw new Error(`${file}: webhookGate needs webhook: true`);
+  return { webhook, webhookGate };
+}
+
+function readCheck(file: string, data: Frontmatter, schedule: string | null): string | null {
   const check = readString(data, 'check');
   if (check !== null && schedule === null) {
     throw new Error(`${file}: check runs only at scheduled times, add a schedule or remove check`);
   }
+  return check;
+}
+
+interface RunLimits {
+  runs: number;
+  maxParallel: number;
+}
+
+function readRunLimits(file: string, data: Frontmatter): RunLimits {
   const runs = withFile(file, () => readRunCount(data, 'runs'));
   const maxParallel = withFile(file, () => readRunCount(data, 'maxParallel'));
   if (maxParallel > runs) {
     throw new Error(`${file}: maxParallel must be at most runs, which is ${runs}`);
   }
+  return { runs, maxParallel };
+}
+
+function readMemory(file: string, data: Frontmatter, agent: AgentName): boolean | null {
   const memory = withFile(file, () => readBoolean(data, 'memory'));
   if (memory === true && !checkCanKeepMemory(agent)) {
     throw new Error(`${file}: agent command has no memory, use claude or codex`);
   }
+  return memory;
+}
+
+export function buildRoutine(
+  file: string,
+  source: string,
+  defaults: RoutineDefaults = NO_ROUTINE_DEFAULTS,
+): Routine {
+  const { data, body } = withFile(file, () => parseFrontmatter(source));
+  const name = readRoutineName(file, data);
+  const schedule = readSchedule(data);
+  if (schedule !== null) withFile(file, () => parseCron(schedule));
+  const cwd = readCwd(file, data);
+  if (!body) {
+    throw new Error(`${file}: prompt body is empty, write the prompt below the frontmatter`);
+  }
+  const agent = withFile(file, () => parseAgentName(readString(data, 'agent') ?? 'claude'));
+  const { webhook, webhookGate } = readWebhook(file, data);
+  const check = readCheck(file, data, schedule);
+  const { runs, maxParallel } = readRunLimits(file, data);
+  const memory = readMemory(file, data, agent);
   const enabled = readValue(data, 'enabled');
   return {
     name: routineNameSchema.parse(name),

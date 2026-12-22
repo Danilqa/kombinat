@@ -2,7 +2,7 @@
 
 The design system is the only place where Kombinat's UI gets its look. The apps, which are the dashboard and the website, arrange its components on the page. They never restyle them.
 
-Storybook shows every token and component: https://kombinat.tech/design-system/. Run it locally with `pnpm --filter design-system storybook`.
+Storybook shows every token and component: <https://kombinat.tech/design-system/>. Run it locally with `pnpm --filter design-system storybook`.
 
 ## The rules
 
@@ -139,13 +139,13 @@ The website's welcome banner and star bar are the exception. They are drawings, 
 
 ## For agents
 
-While Storybook runs, it serves an MCP server at http://localhost:6006/mcp. Connect an agent to it with `claude mcp add --transport http storybook http://localhost:6006/mcp`. The agent reads there what it would otherwise guess:
+While Storybook runs, it serves an MCP server at <http://localhost:6006/mcp>. Connect an agent to it with `claude mcp add --transport http storybook http://localhost:6006/mcp`. The agent reads there what it would otherwise guess:
 
 - `docs-list`, `docs-show` and `docs-show-story` give every component with its props and the code of its stories, with the imports from `design-system`.
 - `get-storybook-story-instructions` tells how to write a story here, and `stories-preview` returns a link to a story.
 - `test-run` runs the stories with their accessibility checks.
 
-An agent without a local Storybook reads the same component list at https://kombinat.tech/design-system/manifests/components.json.
+An agent without a local Storybook reads the same component list at <https://kombinat.tech/design-system/manifests/components.json>.
 
 ## Checks
 

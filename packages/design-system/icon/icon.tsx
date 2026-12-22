@@ -61,6 +61,13 @@ const iconVariants = tv({
       right: 'transition-transform duration-md ease-out-quint group-hover/button:translate-x-0.5',
     },
   },
+  defaultVariants: {
+    tone: 'current',
+    isLineAligned: false,
+    spin: 'none',
+    isFilled: false,
+    nudge: 'none',
+  },
 });
 
 const STROKE_WIDTHS: Record<IconSize, Record<IconWeight, number>> = {
@@ -90,15 +97,15 @@ interface IconProps {
 export function Icon({
   icon: Glyph,
   size,
-  tone = 'current',
+  tone,
   weight = 'regular',
   hoverTone,
   openTone,
-  isLineAligned = false,
-  spin = 'none',
-  isFilled = false,
-  nudge = 'none',
-  isPending = false,
+  isLineAligned,
+  spin,
+  isFilled,
+  nudge,
+  isPending,
   label,
   className,
 }: IconProps) {

@@ -226,6 +226,50 @@ function cellAfterColumns(cells: Cell[], from: number, columns: number): number 
   return index;
 }
 
+function findLineEnd(cells: Cell[], start: number, available: number, minBreak: number): number {
+  let end = start;
+  let used = 0;
+  for (
+    let cell = cells[end];
+    cell !== undefined && used + cell.width <= available;
+    cell = cells[end]
+  ) {
+    used += cell.width;
+    end++;
+  }
+  if (end === start && end < cells.length) end++;
+  if (end >= cells.length) return end;
+  for (let i = end; i >= minBreak; i--) {
+    if (cells[i]?.char === ' ') return i;
+  }
+  return end;
+}
+
+function trimTrailingSpaces(cells: Cell[], start: number, end: number): number {
+  let last = end;
+  while (last > start && cells[last - 1]?.char === ' ') last--;
+  return last;
+}
+
+interface WrappedRow {
+  line: Line;
+  end: number;
+}
+
+function wrapRow(
+  cells: Cell[],
+  start: number,
+  isFirst: boolean,
+  width: number,
+  hang: number,
+): WrappedRow {
+  const available = isFirst ? width : width - hang;
+  const minBreak = Math.max(start + 1, isFirst ? cellAfterColumns(cells, start, hang) : 0);
+  const end = findLineEnd(cells, start, available, minBreak);
+  const body = toLine(cells.slice(start, trimTrailingSpaces(cells, start, end)));
+  return { line: isFirst || hang === 0 ? body : [{ text: ' '.repeat(hang) }, ...body], end };
+}
+
 // Continuation lines get a hanging `indent`, and the first line never breaks inside those cells.
 export function wrapLine(line: Line, width: number, indent = 0): Line[] {
   const hang = indent < width ? indent : 0;
@@ -238,31 +282,9 @@ export function wrapLine(line: Line, width: number, indent = 0): Line[] {
     const isFirst = lines.length === 0;
     if (!isFirst) while (cells[start]?.char === ' ') start++;
     if (start >= cells.length && !isFirst) break;
-    const available = isFirst ? width : width - hang;
-    let end = start;
-    let used = 0;
-    for (
-      let cell = cells[end];
-      cell !== undefined && used + cell.width <= available;
-      cell = cells[end]
-    ) {
-      used += cell.width;
-      end++;
-    }
-    if (end === start && end < cells.length) end++;
-    if (end < cells.length) {
-      const minBreak = Math.max(start + 1, isFirst ? cellAfterColumns(cells, start, hang) : 0);
-      for (let i = end; i >= minBreak; i--) {
-        if (cells[i]?.char !== ' ') continue;
-        end = i;
-        break;
-      }
-    }
-    let last = end;
-    while (last > start && cells[last - 1]?.char === ' ') last--;
-    const body = toLine(cells.slice(start, last));
-    lines.push(isFirst || hang === 0 ? body : [{ text: ' '.repeat(hang) }, ...body]);
-    start = end;
+    const row = wrapRow(cells, start, isFirst, width, hang);
+    lines.push(row.line);
+    start = row.end;
   }
   return lines;
 }

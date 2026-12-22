@@ -69,17 +69,11 @@ function blockLines(
   return lines;
 }
 
-function toolLines(
-  tool: ToolItem,
-  toggle: Span,
-  isExpanded: boolean,
-  width: number,
-  isRunning: boolean,
-): Line[] {
+function toolHeader(tool: ToolItem, toggle: Span, width: number, isRunning: boolean): Line {
   const pending = tool.result === null && isRunning ? text(' … running', S.yellow) : null;
   const suffix = tool.result?.isError === true ? text(' ✗ error', S.red) : pending;
   const headerWidth = width - (suffix ? textWidth(suffix.text) : 0);
-  const header = [
+  return [
     ...fitLine(
       [
         toggle,
@@ -91,8 +85,10 @@ function toolLines(
     ),
     ...(suffix ? [suffix] : []),
   ];
-  if (!isExpanded) return [header];
-  const result = tool.result
+}
+
+function toolResultLines(tool: ToolItem, width: number, isRunning: boolean): Line[] {
+  return tool.result
     ? blockLines(
         tool.result.isError ? 'Error' : 'Result',
         (tool.result.content || '(empty)').split('\n'),
@@ -100,7 +96,22 @@ function toolLines(
         width,
       )
     : blockLines('Result', [isRunning ? 'waiting for the result…' : 'no result'], S.dim, width);
-  return [header, ...blockLines('Input', formatInput(tool.input), S.cyan, width), ...result];
+}
+
+function toolLines(
+  tool: ToolItem,
+  toggle: Span,
+  isExpanded: boolean,
+  width: number,
+  isRunning: boolean,
+): Line[] {
+  const header = toolHeader(tool, toggle, width, isRunning);
+  if (!isExpanded) return [header];
+  return [
+    header,
+    ...blockLines('Input', formatInput(tool.input), S.cyan, width),
+    ...toolResultLines(tool, width, isRunning),
+  ];
 }
 
 function itemLines(

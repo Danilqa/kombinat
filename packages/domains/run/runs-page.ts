@@ -2,6 +2,7 @@ import type { ApiError } from 'utils/response';
 import { checkMatchesSearch, getSearchExcerpt } from 'utils/search';
 
 import { routineNameSchema } from '../routine/ids';
+import type { RoutineName } from '../routine/ids';
 import {
   RUNS_CURSOR_ERROR,
   RUNS_FLOW_RUN_ERROR,
@@ -47,6 +48,23 @@ export function decodeRunsCursor(cursor: string): RunsCursorKey | null {
   }
 }
 
+function parseSearchParam(params: URLSearchParams): string | null {
+  const search = params.get('q')?.trim() ?? '';
+  return search === '' ? null : search;
+}
+
+function parseRoutineParam(routine: string | null): RoutineName | null {
+  return routine === null ? null : routineNameSchema.parse(routine);
+}
+
+function decodeCursorParam(cursor: string | null): RunsCursorKey | null {
+  return cursor === null ? null : decodeRunsCursor(cursor);
+}
+
+function parseFlowRunParam(flowRun: string | null): RunKey | null {
+  return flowRun === null ? null : parseRunKey(flowRun);
+}
+
 export function parseRunsPageQuery(params: URLSearchParams): RunsPageQuery | ApiError {
   const routine = params.get('routine');
   const cursor = params.get('cursor');
@@ -54,16 +72,16 @@ export function parseRunsPageQuery(params: URLSearchParams): RunsPageQuery | Api
   const status = params.get('status');
   const parsedStatus = runStatusSchema.safeParse(status);
   if (status !== null && !parsedStatus.success) return RUNS_STATUS_ERROR;
-  const search = params.get('q')?.trim() ?? '';
-  const cursorKey = cursor === null ? null : decodeRunsCursor(cursor);
+  const search = parseSearchParam(params);
+  const cursorKey = decodeCursorParam(cursor);
   if (cursor !== null && cursorKey === null) return RUNS_CURSOR_ERROR;
-  const flowRunKey = flowRun === null ? null : parseRunKey(flowRun);
+  const flowRunKey = parseFlowRunParam(flowRun);
   if (flowRun !== null && flowRunKey === null) return RUNS_FLOW_RUN_ERROR;
   return {
-    routine: routine === null ? null : routineNameSchema.parse(routine),
+    routine: parseRoutineParam(routine),
     status: parsedStatus.success ? parsedStatus.data : null,
     cursor: cursorKey,
-    search: search === '' ? null : search,
+    search,
     flowRun: flowRunKey,
   };
 }

@@ -135,6 +135,40 @@ export function useScrollSpy({ sectionSelector }: ScrollSpyOptions): ScrollSpy {
       stopFollowing();
       scheduleUpdate();
     };
+    const followLayoutDrift = (scrollY: number) => {
+      const drift = scrollY - lastSetY;
+      if (Math.abs(drift) <= ARRIVAL_DISTANCE) return true;
+      const previousLayoutKey = layoutKey;
+      const measuredLine = measure();
+      const isLayoutDrift = hasLayoutChanged || layoutKey !== previousLayoutKey;
+      if (!isLayoutDrift || measuredLine === null) return false;
+      glideStartY += drift;
+      return true;
+    };
+    const glideToSection = (
+      section: HTMLElement,
+      top: number,
+      targetLine: ReadingLine,
+      now: number,
+      scrollY: number,
+    ) => {
+      const target = toScrollTarget(top, targetLine);
+      if (glideStartedAt === null) {
+        focusHeading(section, pendingOrigin);
+        glideStartedAt = now;
+        glideStartY = scrollY;
+        glideDuration = checkPrefersReducedMotion()
+          ? 0
+          : toGlideDuration(Math.abs(target - scrollY));
+      }
+      const progress =
+        glideDuration === 0 ? 1 : Math.min(1, (now - glideStartedAt) / glideDuration);
+      const nextY = glideStartY + (target - glideStartY) * toEasedProgress(progress);
+      if (nextY !== scrollY) window.scrollTo({ top: nextY, behavior: 'instant' });
+      lastSetY = window.scrollY;
+      const isSettled = progress === 1 && performance.now() - lastLayoutAt >= REST_AFTER_LAYOUT_MS;
+      return isSettled;
+    };
     const followStep = (now: number) => {
       followFrame = 0;
       if (pendingIndex === null) return;
@@ -143,38 +177,16 @@ export function useScrollSpy({ sectionSelector }: ScrollSpyOptions): ScrollSpy {
         return;
       }
       const { scrollY } = window;
-      const drift = scrollY - lastSetY;
-      if (Math.abs(drift) > ARRIVAL_DISTANCE) {
-        const previousLayoutKey = layoutKey;
-        const measuredLine = measure();
-        const isLayoutDrift = hasLayoutChanged || layoutKey !== previousLayoutKey;
-        if (!isLayoutDrift || measuredLine === null) {
-          handOverToUser();
-          return;
-        }
-        glideStartY += drift;
+      if (!followLayoutDrift(scrollY)) {
+        handOverToUser();
+        return;
       }
       hasLayoutChanged = false;
       lastSetY = scrollY;
       const section = sections[pendingIndex];
       const top = tops[pendingIndex];
       if (section !== undefined && top !== undefined) {
-        const target = toScrollTarget(top, line);
-        if (glideStartedAt === null) {
-          focusHeading(section, pendingOrigin);
-          glideStartedAt = now;
-          glideStartY = scrollY;
-          glideDuration = checkPrefersReducedMotion()
-            ? 0
-            : toGlideDuration(Math.abs(target - scrollY));
-        }
-        const progress =
-          glideDuration === 0 ? 1 : Math.min(1, (now - glideStartedAt) / glideDuration);
-        const nextY = glideStartY + (target - glideStartY) * toEasedProgress(progress);
-        if (nextY !== scrollY) window.scrollTo({ top: nextY, behavior: 'instant' });
-        lastSetY = window.scrollY;
-        const isSettled =
-          progress === 1 && performance.now() - lastLayoutAt >= REST_AFTER_LAYOUT_MS;
+        const isSettled = glideToSection(section, top, line, now, scrollY);
         if (isSettled) {
           isResting = true;
           return;

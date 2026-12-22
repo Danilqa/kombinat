@@ -422,6 +422,86 @@ function checkIsAllowed(message: DemoMessage, now: Date): boolean {
   return message.isAllowing && message.sentAt.getTime() + REPLY_MS <= now.getTime();
 }
 
+interface DemoRunState {
+  isRunning: boolean;
+  isStopped: boolean;
+  isFinished: boolean;
+  hasSession: boolean;
+  hasResult: boolean;
+}
+
+function getRunState(run: DemoRun, pause: DemoPause | null, now: Date): DemoRunState {
+  const { routine, outcome } = run;
+  const isRunning = checkIsRunning(run, pause, now);
+  const isStopped = !isRunning && isMatching({ outcome: 'stopped' }, pause);
+  const hasSession =
+    !isMatching({ agent: 'command' }, routine) &&
+    buildSteps(run).some(isMatching({ kind: 'init' }));
+  const hasResult =
+    !isRunning &&
+    !isStopped &&
+    isMatching({ agent: 'claude' }, routine) &&
+    outcome.numTurns !== undefined;
+  const isFinished = !isRunning && !isStopped;
+  return { isRunning, isStopped, isFinished, hasSession, hasResult };
+}
+
+function getEndFields(
+  run: DemoRun,
+  pause: DemoPause | null,
+  { isRunning, isStopped }: DemoRunState,
+): Pick<RunRecord, 'endedAt' | 'exitCode'> {
+  return {
+    endedAt: isRunning ? null : new Date(getEndTime(run, pause)).toISOString(),
+    exitCode: isStopped ? 1 : isRunning ? null : getExitCode(run.outcome),
+  };
+}
+
+function getSessionFields(
+  run: DemoRun,
+  hasSession: boolean,
+): Pick<RunRecord, 'sessionId' | 'resumeCommand' | 'model'> {
+  const sessionId = hasSession ? run.sessionId : null;
+  return {
+    sessionId,
+    resumeCommand: sessionId === null ? null : getResumeCommand(run.routine.agent, sessionId),
+    model: hasSession ? (run.outcome.model ?? run.routine.runModel) : null,
+  };
+}
+
+function getFinishedFields(
+  run: DemoRun,
+  isFinished: boolean,
+): Pick<RunRecord, 'costUsd' | 'numTurns' | 'resultText' | 'tokens'> {
+  const { outcome } = run;
+  return {
+    costUsd: isFinished ? (outcome.costUsd ?? null) : null,
+    numTurns: isFinished ? (outcome.numTurns ?? null) : null,
+    resultText: isFinished ? (outcome.resultText ?? null) : null,
+    tokens: isFinished ? getTokens(run) : null,
+  };
+}
+
+function getRunError(run: DemoRun, pause: DemoPause | null, isRunning: boolean): string | null {
+  if (!isRunning && isMatching({ outcome: 'stopped' }, pause)) {
+    return match(pause.stop)
+      .with({ kind: 'retry' }, ({ error }) => error)
+      .otherwise(() => "You've hit your session limit");
+  }
+  return isRunning ? null : (run.outcome.error ?? null);
+}
+
+function getBlockedActions(
+  run: DemoRun,
+  replies: DemoMessage[],
+  now: Date,
+  isFinished: boolean,
+): RunRecord['blockedActions'] {
+  return isFinished && !replies.some(message => checkIsAllowed(message, now))
+    ? (run.outcome.blockedActions ?? [])
+    : [];
+}
+
 function toRunRecord(
   run: DemoRun,
   now: Date,
@@ -429,21 +509,13 @@ function toRunRecord(
   pause: DemoPause | null,
   isWorktreeRemoved = false,
 ): RunRecord {
-  const { routine, outcome } = run;
+  const { routine } = run;
   const replies = toReplies(run, pause, messages).filter(message => message.sentAt <= now);
   const durationMs = getDurationMs(run);
-  const isRunning = checkIsRunning(run, pause, now);
-  const isStopped = !isRunning && isMatching({ outcome: 'stopped' }, pause);
-  const hasSession =
-    !isMatching({ agent: 'command' }, routine) &&
-    buildSteps(run).some(isMatching({ kind: 'init' }));
-  const sessionId = hasSession ? run.sessionId : null;
-  const hasResult =
-    !isRunning &&
-    !isStopped &&
-    isMatching({ agent: 'claude' }, routine) &&
-    outcome.numTurns !== undefined;
-  const isFinished = !isRunning && !isStopped;
+  const state = getRunState(run, pause, now);
+  const { endedAt, exitCode } = getEndFields(run, pause, state);
+  const { sessionId, resumeCommand, model } = getSessionFields(run, state.hasSession);
+  const { costUsd, numTurns, resultText, tokens } = getFinishedFields(run, state.isFinished);
   return {
     id: run.id,
     routine: routine.name,
@@ -452,36 +524,28 @@ function toRunRecord(
     trigger: run.trigger,
     scheduledFor: run.scheduledFor?.toISOString() ?? null,
     startedAt: run.startedAt.toISOString(),
-    endedAt: isRunning ? null : new Date(getEndTime(run, pause)).toISOString(),
+    endedAt,
     status: getStatus(run, pause, now),
     pid: run.pid,
-    exitCode: isStopped ? 1 : isRunning ? null : getExitCode(outcome),
+    exitCode,
     sessionId,
-    resumeCommand: sessionId === null ? null : getResumeCommand(routine.agent, sessionId),
-    model: hasSession ? (outcome.model ?? routine.runModel) : null,
-    costUsd: isFinished ? (outcome.costUsd ?? null) : null,
-    numTurns: isFinished ? (outcome.numTurns ?? null) : null,
-    durationMs: hasResult ? durationMs : null,
-    resultText: isFinished ? (outcome.resultText ?? null) : null,
-    error: isStopped
-      ? match(pause.stop)
-          .with({ kind: 'retry' }, ({ error }) => error)
-          .otherwise(() => "You've hit your session limit")
-      : isFinished
-        ? (outcome.error ?? null)
-        : null,
+    resumeCommand,
+    model,
+    costUsd,
+    numTurns,
+    durationMs: state.hasResult ? durationMs : null,
+    resultText,
+    error: getRunError(run, pause, state.isRunning),
     logFile: `${STATE_DIR}/runs/${routine.name}/${run.id}.jsonl`,
     replyPid: checkIsReplying(replies, now) ? run.pid + 1 : null,
     conversation: null,
     usageLimit: getUsageLimit(pause, now),
     retry: getRetry(run, pause, now),
-    tokens: isFinished ? getTokens(run) : null,
-    blockedActions:
-      isFinished && !replies.some(message => checkIsAllowed(message, now))
-        ? (outcome.blockedActions ?? [])
-        : [],
+    tokens,
+    blockedActions: getBlockedActions(run, replies, now, state.isFinished),
     memorySentAt: null,
-    worktree: routine.worktree === true ? getWorktree(run, !isRunning, isWorktreeRemoved) : null,
+    worktree:
+      routine.worktree === true ? getWorktree(run, !state.isRunning, isWorktreeRemoved) : null,
     metrics: null,
     startedAfter: run.startedAfter,
     flowRun: run.flowRun,
@@ -764,47 +828,71 @@ function withCheck(routine: DemoRoutine, outcome: DemoOutcome): DemoOutcome {
   };
 }
 
+interface ScheduledStart {
+  trigger: RunTrigger;
+  startedAt: Date;
+}
+
+function getScheduledStart(slot: Date, pin: DemoPin | undefined, random: Random): ScheduledStart {
+  const delayMs =
+    pin?.lateMinutes === undefined ? randomInt(random, 2, 20) * 1000 : pin.lateMinutes * MINUTE_MS;
+  const trigger = pin?.lateMinutes === undefined ? 'schedule' : 'catch_up';
+  return { trigger, startedAt: new Date(slot.getTime() + delayMs) };
+}
+
+function addScheduledRun(
+  events: ScheduledEvents,
+  routine: DemoRoutine,
+  slot: Date,
+  pin: DemoPin | undefined,
+  random: Random,
+): void {
+  const outcome =
+    pin?.outcome === undefined ? pickOutcome(routine, random) : findOutcome(routine, pin.outcome);
+  if (outcome.id === routine.check?.skipsOutcome) {
+    events.skips.push(toSkip(slot, 'nothing_to_do', random, routine.check.skipOutput));
+    return;
+  }
+  const { trigger, startedAt } = getScheduledStart(slot, pin, random);
+  const run = createRun(routine, withCheck(routine, outcome), trigger, slot, startedAt, random);
+  events.runs.push(pin?.decision === undefined ? run : { ...run, decision: pin.decision });
+}
+
+function addPinnedSkip(
+  events: ScheduledEvents,
+  routine: DemoRoutine,
+  slot: Date,
+  skip: SkipReason,
+  random: Random,
+): void {
+  events.skips.push(toSkip(slot, skip, random));
+  if (isMatching('already_running', skip)) {
+    const startedAt = new Date(slot.getTime() - 5 * MINUTE_MS);
+    events.runs.push(
+      createRun(routine, pickOutcome(routine, random), 'manual', null, startedAt, random),
+    );
+  }
+}
+
 function buildScheduledEvents(
   routine: DemoRoutine,
   slots: Date[],
   pins: Map<number, DemoPin>,
   disabledAt: Date | null,
 ): ScheduledEvents {
-  const runs: DemoRun[] = [];
-  const skips: Skip[] = [];
+  const events: ScheduledEvents = { runs: [], skips: [] };
   for (const slot of slots) {
     const random = createRandom(`${routine.name}:${slot.toISOString()}`);
     const pin = pins.get(slot.getTime());
     if (disabledAt !== null && slot >= disabledAt) {
-      skips.push(toSkip(slot, 'disabled', random));
+      events.skips.push(toSkip(slot, 'disabled', random));
     } else if (pin?.skip === undefined) {
-      const outcome =
-        pin?.outcome === undefined
-          ? pickOutcome(routine, random)
-          : findOutcome(routine, pin.outcome);
-      if (outcome.id === routine.check?.skipsOutcome) {
-        skips.push(toSkip(slot, 'nothing_to_do', random, routine.check.skipOutput));
-        continue;
-      }
-      const delayMs =
-        pin?.lateMinutes === undefined
-          ? randomInt(random, 2, 20) * 1000
-          : pin.lateMinutes * MINUTE_MS;
-      const trigger = pin?.lateMinutes === undefined ? 'schedule' : 'catch_up';
-      const startedAt = new Date(slot.getTime() + delayMs);
-      const run = createRun(routine, withCheck(routine, outcome), trigger, slot, startedAt, random);
-      runs.push(pin?.decision === undefined ? run : { ...run, decision: pin.decision });
+      addScheduledRun(events, routine, slot, pin, random);
     } else {
-      skips.push(toSkip(slot, pin.skip, random));
-      if (isMatching({ skip: 'already_running' }, pin)) {
-        const startedAt = new Date(slot.getTime() - 5 * MINUTE_MS);
-        runs.push(
-          createRun(routine, pickOutcome(routine, random), 'manual', null, startedAt, random),
-        );
-      }
+      addPinnedSkip(events, routine, slot, pin.skip, random);
     }
   }
-  return { runs, skips };
+  return events;
 }
 
 export function createDemoHistory(initialRoutines: DemoRoutine[], loadedAt: Date): DemoHistory {

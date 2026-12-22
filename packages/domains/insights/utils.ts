@@ -12,6 +12,7 @@ import { INSIGHTS_PERIODS } from './constants';
 import { insightsPeriodSchema } from './schemas';
 import type {
   Insights,
+  InsightsDay,
   InsightsMetric,
   InsightsMetricDay,
   InsightsPeriod,
@@ -125,6 +126,19 @@ function shiftDays(date: Date, days: number): Date {
   return shifted;
 }
 
+function sumRunsByDay(runs: RunRecord[], dates: string[]): InsightsDay[] {
+  const daily = dates.map(date => ({ date, runs: 0, failed: 0, tokens: 0 }));
+  const dayIndexes = new Map(dates.map((date, index) => [date, index]));
+  for (const run of runs) {
+    const day = daily[dayIndexes.get(toLocalDate(new Date(run.startedAt))) ?? -1];
+    if (day === undefined) continue;
+    day.runs += 1;
+    if (checkHasRunFailed(run)) day.failed += 1;
+    if (run.tokens !== null) day.tokens += getTokenTotal(run.tokens);
+  }
+  return daily;
+}
+
 // The runs that started today and the days before it, by day in the local time zone. Today has not
 // ended yet, so the period before stops at this time of day too, to compare like with like.
 export function buildInsights(
@@ -144,15 +158,7 @@ export function buildInsights(
     else if (startedAt >= previousStart && startedAt < previousEnd) previous.push(run);
   }
   const dates = listDayWindowDates(now, days);
-  const daily = dates.map(date => ({ date, runs: 0, failed: 0, tokens: 0 }));
-  const dayIndexes = new Map(dates.map((date, index) => [date, index]));
-  for (const run of current) {
-    const day = daily[dayIndexes.get(toLocalDate(new Date(run.startedAt))) ?? -1];
-    if (day === undefined) continue;
-    day.runs += 1;
-    if (checkHasRunFailed(run)) day.failed += 1;
-    if (run.tokens !== null) day.tokens += getTokenTotal(run.tokens);
-  }
+  const daily = sumRunsByDay(current, dates);
   const currentTotals = sumRuns(current);
   const isPreviousDeleted = retentionDays !== null && retentionDays < days * 2;
   return {

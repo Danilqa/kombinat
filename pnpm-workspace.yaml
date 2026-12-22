@@ -11,12 +11,15 @@ catalog:
   lucide-react: 1.49.0
   react: 19.3.0
   react-dom: 19.3.0
-  react-router: 7.18.4
+  react-router: 7.18.5
   tailwindcss: 4.3.3
   ts-pattern: 5.9.2
   tsx: 4.23.15
-  vite: 8.3.1
+  vite: 8.3.7
   zod: 4.6.7
 allowBuilds:
   esbuild: false
 saveExact: true
+overrides:
+  '@tailwindcss/typography>postcss-selector-parser': 6.1.5
+  'css-what@<8.1.0': 8.1.0

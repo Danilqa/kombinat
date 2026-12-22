@@ -1,6 +1,5 @@
 import { useLayoutEffect } from 'react';
 import { Command } from 'design-system';
-import { Text } from 'design-system/primitives';
 import { checkRoutineMatchesSearch } from 'domains/routine/search';
 import type { RoutineSummary } from 'domains/routine/types';
 import type { RunRecord } from 'domains/run/types';
@@ -9,7 +8,9 @@ import { RoutineCommandItem, RunNowCommandItem } from '@web-app/domains/routine/
 import { getRoutinePath, getRunPath } from '@web-app/paths';
 import { navItems } from '../nav-items';
 import { toPageValue, toRoutineValue, toRunNowValue, toRunValue } from './command-values';
+import { PagesGroup } from './pages-group';
 import { RunsGroup } from './runs-group';
+import { SearchStatus } from './search-status';
 
 const RECENT_RUNS_COUNT = 5;
 const FOUND_RUNS_COUNT = 20;
@@ -49,7 +50,6 @@ export function SearchResults({
     : [];
   const foundRuns = runs.slice(0, isSearching ? FOUND_RUNS_COUNT : RECENT_RUNS_COUNT);
   const pages = navItems.filter(item => checkMatchesSearch(search, [item.label]));
-  const shownError = error ?? startError;
   const routineAndRunValues = isSearching
     ? [...foundRoutines.map(toRoutineValue), ...foundRuns.map(toRunValue)]
     : [...foundRuns.map(toRunValue), ...foundRoutines.map(toRoutineValue)];
@@ -60,16 +60,13 @@ export function SearchResults({
 
   return (
     <>
-      {shownError && (
-        <Text role="alert" as="p" variant="body" tone="negative" className="m-1.5 px-2.5 py-2">
-          {shownError.message}
-        </Text>
-      )}
-      {isLoadingRuns ? (
-        foundRuns.length === 0 && <Command.Loading>Searching runs…</Command.Loading>
-      ) : (
-        <Command.Empty>No results for “{search}”</Command.Empty>
-      )}
+      <SearchStatus
+        search={search}
+        error={error}
+        startError={startError}
+        isLoadingRuns={isLoadingRuns}
+        hasFoundRuns={foundRuns.length > 0}
+      />
       <Command.List>
         {!isSearching && (
           <RunsGroup
@@ -112,20 +109,7 @@ export function SearchResults({
             ))}
           </Command.Group>
         )}
-        {pages.length > 0 && (
-          <Command.Group heading="Pages">
-            {pages.map(item => (
-              <Command.Item
-                key={item.to}
-                value={toPageValue(item)}
-                onSelect={() => onOpen(item.to)}
-              >
-                <item.icon aria-hidden="true" />
-                <Text tone="fg">{item.label}</Text>
-              </Command.Item>
-            ))}
-          </Command.Group>
-        )}
+        <PagesGroup pages={pages} onOpen={onOpen} />
       </Command.List>
     </>
   );

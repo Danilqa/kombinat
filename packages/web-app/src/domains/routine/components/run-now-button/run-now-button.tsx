@@ -11,8 +11,17 @@ import { RunButton } from '../run-button';
 import { RunLaterForm } from './run-later-form';
 import { RunSeveralForm } from './run-several-form';
 import { RunNowMenu, type RunNowForm, type RunNowVariant } from './run-now-menu';
+import { RunNowStatus } from './run-now-status';
 
 const SCHEDULED_NOTE_MS = 4000;
+
+function getButtonError(
+  openForm: RunNowForm | null,
+  startError: Error | null,
+  scheduleError: Error | null,
+): Error | null {
+  return openForm === null ? (startError ?? scheduleError) : null;
+}
 
 interface RunNowButtonProps {
   routine: RoutineName;
@@ -41,8 +50,7 @@ export function RunNowButton({
   );
   // aria-disabled instead of disabled keeps keyboard focus on the button after it is pressed.
   const isUnavailable = isRunning || startRun.isPending;
-  const error = openForm === null ? (startRun.error ?? scheduleRun.error) : null;
-  const startedCount = startRun.isSuccess ? (startRun.variables?.runs ?? runs) : null;
+  const error = getButtonError(openForm, startRun.error, scheduleRun.error);
   const scheduledTime = scheduleRun.isSuccess
     ? formatDayTime(scheduleRun.variables.toISOString())
     : null;
@@ -81,13 +89,13 @@ export function RunNowButton({
 
   return (
     <HStack align="center" justify="end" gap="2" className="min-w-0">
-      <Text role="status" className="sr-only">
-        {startRun.isSuccess &&
-          (startedCount === 1
-            ? `Started a run of ${routine}`
-            : `Started ${startedCount} runs of ${routine}`)}
-        {scheduledTime !== null && `${routine} runs once at ${scheduledTime}`}
-      </Text>
+      <RunNowStatus
+        routine={routine}
+        runs={runs}
+        isStarted={startRun.isSuccess}
+        startedRuns={startRun.variables?.runs}
+        scheduledTime={scheduledTime}
+      />
       {error && <InlineError message={error.message} />}
       <Popover.Root
         open={openForm !== null}

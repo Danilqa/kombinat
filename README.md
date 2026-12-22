@@ -59,15 +59,15 @@ You need Node 24 and Claude Code or Codex, logged in. On Linux, see [the Linux s
    npx kombinat serve
    ```
 
-   Open http://localhost:7433. To keep it running in the background and after reboots, stop it and run `npx kombinat install`.
+   Open <http://localhost:7433>. To keep it running in the background and after reboots, stop it and run `npx kombinat install`.
 
-3. Add your own routines to `routines/`, see [Writing a routine](#-writing-a-routine). No restart needed.
+3. Add your own routines to `routines/`, see [Writing a routine](#%EF%B8%8F-writing-a-routine). No restart needed.
 
 ## 👀 Monitoring
 
 <img src=".github/assets/dashboard.gif" alt="A tour of the Kombinat dashboard: routines, calendar, runs, inbox, daemon status, search and a run transcript" width="100%" />
 
-The daemon serves a dashboard at http://localhost:7433.
+The daemon serves a dashboard at <http://localhost:7433>.
 
 - Routines
 - Flows

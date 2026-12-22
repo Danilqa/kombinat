@@ -74,6 +74,26 @@ interface TabsContentProps extends React.ComponentProps<typeof TabsPrimitive.Con
   isPrerendered?: boolean;
 }
 
+interface MountedChildrenOptions {
+  isKeptMounted: boolean;
+  hasOpened: boolean;
+  isSelected: boolean;
+  children: React.ReactNode;
+}
+
+function getMountedChildren({
+  isKeptMounted,
+  hasOpened,
+  isSelected,
+  children,
+}: MountedChildrenOptions): React.ReactNode {
+  return isKeptMounted
+    ? hasOpened && (
+        <React.Activity mode={isSelected ? 'visible' : 'hidden'}>{children}</React.Activity>
+      )
+    : isSelected && children;
+}
+
 function TabsContent({
   className,
   isKeptMounted = false,
@@ -92,11 +112,7 @@ function TabsContent({
       hidden={!isKeptMounted && !isSelected}
       {...props}
     >
-      {isKeptMounted
-        ? hasOpened && (
-            <React.Activity mode={isSelected ? 'visible' : 'hidden'}>{children}</React.Activity>
-          )
-        : isSelected && children}
+      {getMountedChildren({ isKeptMounted, hasOpened, isSelected, children })}
     </TabsPrimitive.Content>
   );
 }

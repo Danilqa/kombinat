@@ -8,6 +8,7 @@ import { describeScheduleValue } from 'domains/routine/utils';
 import type { RoutineTemplate } from 'domains/template/types';
 import { AgentFields } from './agent-fields';
 import { Field } from './field';
+import { NameField } from './name-field';
 import { PromptFooter } from './prompt-footer';
 import { Submit } from './submit';
 
@@ -46,6 +47,7 @@ export function AddRoutineForm({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const name = typedName ?? getFreeRoutineName(template.id, routines);
   const nameError = getRoutineNameError(name, routines);
+  const isNameChecked = typedName !== null || isSubmitted;
   const scheduleLabel = describeScheduleValue(schedule);
   const scheduleError =
     scheduleLabel === null ? 'Enter a cron schedule, such as 0 9 * * 1-5, or manual' : null;
@@ -82,24 +84,13 @@ export function AddRoutineForm({
         <Box as="section" className="min-w-0 lg:col-start-2 lg:row-start-1">
           <SectionHeader.Root>Add to your routines</SectionHeader.Root>
           <Card.Root padding="medium" className="gap-4">
-            <Field
+            <NameField
               id={nameId}
-              label="Name"
-              hint={`routines/${name}.md`}
-              error={typedName === null && !isSubmitted ? null : nameError}
-            >
-              <Input
-                id={nameId}
-                value={name}
-                onChange={event => setTypedName(event.target.value)}
-                autoCapitalize="none"
-                autoComplete="off"
-                spellCheck={false}
-                aria-invalid={(typedName !== null || isSubmitted) && nameError !== null}
-                aria-describedby={`${nameId}-hint`}
-                isMono
-              />
-            </Field>
+              name={name}
+              error={nameError}
+              isErrorShown={isNameChecked}
+              onChange={setTypedName}
+            />
             <Field id={cwdId} label="Working directory" hint={template.folderHint} error={cwdError}>
               <Input
                 id={cwdId}

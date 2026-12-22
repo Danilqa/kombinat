@@ -1,10 +1,10 @@
 import { useId, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
-import { isMatching } from 'ts-pattern';
-import { Button, Textarea, cn } from 'design-system';
-import { Box, HStack, Text, VStack } from 'design-system/primitives';
+import { Textarea, cn } from 'design-system';
+import { Box, Text, VStack } from 'design-system/primitives';
 import type { Approval, ApprovalDecision } from 'domains/approval/types';
 import { checkCanContinueRun } from 'domains/run/messages';
+import { ApprovalDecisionButtons } from './approval-decision-buttons';
 
 interface ApprovalDecisionFormProps {
   approval: Approval;
@@ -31,7 +31,6 @@ export function ApprovalDecisionForm({
   const noteRef = useRef<HTMLTextAreaElement>(null);
   const [isAskHintShown, setIsAskHintShown] = useState(false);
   const hasNote = note.trim() !== '';
-  const isPending = pendingDecision !== null;
   const canAskChanges = approval.run !== null && checkCanContinueRun(approval.run);
   const isAskHintVisible = isAskHintShown && !hasNote;
 
@@ -84,58 +83,17 @@ export function ApprovalDecisionForm({
           Write what to change first
         </Text>
       )}
-      <HStack isWrapping align="center" gapX="1.5" gapY="2">
-        <Button
-          type="submit"
-          size="small"
-          phoneSize="large"
-          aria-disabled={isPending || !isNextRoutineEnabled || undefined}
-          aria-describedby={isNextRoutineEnabled ? undefined : offNoteId}
-          isPending={isMatching('approve', pendingDecision)}
-          pendingLabel={
-            <>
-              Approving…<Text className="sr-only"> “{title}”</Text>
-            </>
-          }
-        >
-          Approve<Text className="sr-only"> “{title}”</Text>
-        </Button>
-        {canAskChanges && (
-          <Button
-            type="button"
-            variant="secondary"
-            size="small"
-            phoneSize="large"
-            aria-disabled={isPending || !hasNote || undefined}
-            aria-describedby={hasNote ? undefined : askHintId}
-            isPending={isMatching('ask_changes', pendingDecision)}
-            pendingLabel={
-              <>
-                Asking…<Text className="sr-only"> for changes to “{title}”</Text>
-              </>
-            }
-            onClick={askChanges}
-          >
-            Ask for changes<Text className="sr-only"> to “{title}”</Text>
-          </Button>
-        )}
-        <Button
-          type="button"
-          variant="tertiary"
-          size="small"
-          phoneSize="large"
-          aria-disabled={isPending || undefined}
-          isPending={isMatching('decline', pendingDecision)}
-          pendingLabel={
-            <>
-              Declining…<Text className="sr-only"> “{title}”</Text>
-            </>
-          }
-          onClick={() => onDecide('decline')}
-        >
-          Decline<Text className="sr-only"> “{title}”</Text>
-        </Button>
-      </HStack>
+      <ApprovalDecisionButtons
+        title={title}
+        isNextRoutineEnabled={isNextRoutineEnabled}
+        hasNote={hasNote}
+        canAskChanges={canAskChanges}
+        pendingDecision={pendingDecision}
+        askHintId={askHintId}
+        offNoteId={offNoteId}
+        onAskChanges={askChanges}
+        onDecide={onDecide}
+      />
       {!isNextRoutineEnabled && (
         <Text id={offNoteId} as="p" variant="body-sm" tone="muted">
           {approval.nextRoutine} is off. Turn it on to approve.
