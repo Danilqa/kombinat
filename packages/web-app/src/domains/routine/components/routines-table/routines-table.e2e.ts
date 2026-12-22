@@ -10,25 +10,17 @@ interface OutlineFrame {
 async function sampleOutline(row: Locator, move: () => Promise<void>): Promise<OutlineFrame[]> {
   const sampling = row.evaluate(
     element =>
-      new Promise<OutlineFrame[]>((resolve, reject) => {
-        const cell = element.querySelector('td');
-        if (!cell) {
-          reject(new Error('The row has no cells'));
-          return;
-        }
-        const checkIsShadowVisible = (shadow: string) =>
-          [...shadow.matchAll(/rgba\([^)]*, ([\d.]+)\)/g)].some(([, alpha]) => Number(alpha) > 0);
+      new Promise<OutlineFrame[]>(resolve => {
+        const checkIsColorVisible = (color: string) =>
+          Number(/^rgba\(.*, ([\d.]+)\)$/.exec(color)?.[1] ?? 1) > 0;
         const frames: OutlineFrame[] = [];
         const start = performance.now();
         const sample = () => {
-          // The outline may be drawn by the cell or by its ::before.
-          for (const pseudo of [null, '::before']) {
-            const style = getComputedStyle(cell, pseudo);
-            frames.push({
-              radius: style.borderTopLeftRadius,
-              isVisible: Number(style.opacity) > 0 && checkIsShadowVisible(style.boxShadow),
-            });
-          }
+          const style = getComputedStyle(element);
+          frames.push({
+            radius: style.borderTopLeftRadius,
+            isVisible: style.outlineStyle === 'solid' && checkIsColorVisible(style.outlineColor),
+          });
           if (performance.now() - start < 1000) requestAnimationFrame(sample);
           else resolve(frames);
         };
@@ -100,23 +92,30 @@ test('keeps the round corners of a row outline while it fades in and out', async
   }
 });
 
-test('draws the outline of a row once, as wide as the row', async ({ page, kombinat }) => {
+// Safari ignores position: relative on a <tr>, so an outline placed against the row wraps the table.
+test('draws the outline of a row on the row itself, not on its cells', async ({
+  page,
+  kombinat,
+}) => {
   kombinat.addRoutine({ name: 'triage-sentry' });
   await page.goto('/');
   const row = page.locator('tbody tr', { hasText: 'triage-sentry' });
   await expect(row).toBeVisible();
 
-  const outline = await row.evaluate(element => ({
-    rowWidth: element.getBoundingClientRect().width,
-    widths: [...element.querySelectorAll('td')].map(cell => {
-      const style = getComputedStyle(cell, '::before');
-      return style.content === 'none' ? null : Number.parseFloat(style.width);
-    }),
-  }));
+  await row.hover();
 
-  const [first, ...rest] = outline.widths;
-  expect(first).toBeCloseTo(outline.rowWidth, 0);
-  expect(rest).toEqual(rest.map(() => null));
+  await expect(row).toHaveCSS('outline', 'rgba(255, 255, 255, 0.12) solid 1px');
+  const drawnByCells = await row.locator('td').evaluateAll(
+    cells =>
+      cells.filter(cell =>
+        [null, '::before', '::after'].some(pseudo => {
+          const style = getComputedStyle(cell, pseudo);
+          const isDrawn = pseudo === null || style.content !== 'none';
+          return isDrawn && (style.boxShadow !== 'none' || style.outlineStyle !== 'none');
+        }),
+      ).length,
+  );
+  expect(drawnByCells).toBe(0);
 });
 
 test('keeps every column where it was when runs queue up behind a running one', async ({

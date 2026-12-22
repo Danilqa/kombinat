@@ -130,8 +130,8 @@ test('fades the grey text of a row with its outline', async ({ page, kombinat, t
   await page.goto('/runs');
 
   const timings = await page.getByRole('row', { name: run.id }).evaluate(row => {
-    const timing = (element: Element, pseudo?: string) => {
-      const style = getComputedStyle(element, pseudo);
+    const timing = (element: Element) => {
+      const style = getComputedStyle(element);
       const properties = style.transitionProperty.split(', ');
       const durations = style.transitionDuration.split(', ');
       return Object.fromEntries(
@@ -141,7 +141,7 @@ test('fades the grey text of a row with its outline', async ({ page, kombinat, t
     const cells = [...row.querySelectorAll('td')];
     const id = row.querySelector('a[href*="/runs/"]');
     return {
-      outline: timing(cells[0] ?? row, '::before')['opacity'],
+      outline: timing(row)['outline-color'],
       texts: [...cells.slice(1), ...(id ? [id] : [])]
         .filter(element => getComputedStyle(element).color !== 'rgb(236, 236, 238)')
         .map(element => timing(element)['color'] ?? 'none'),
