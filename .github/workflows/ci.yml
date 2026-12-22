@@ -98,10 +98,14 @@ jobs:
         run: pnpm --filter design-system test:stories
 
   screenshots:
-    name: 📸 Screenshots
+    name: 📸 Screenshots ${{ matrix.shard }}
     needs: changes
     if: needs.changes.outputs.website == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/2, 2/2]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -118,12 +122,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Compare every story and the main pages with their screenshots, in Playwright's Docker image
-        run: pnpm --filter e2e run visual:docker
+        run: pnpm --filter e2e run visual:docker --shard=${{ matrix.shard }}
       - name: Upload the screenshots that differ
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: screenshot-diffs
+          name: screenshot-diffs-${{ strategy.job-index }}
           path: packages/e2e/visual/test-results/
 
   website:
