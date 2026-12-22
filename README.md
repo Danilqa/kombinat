@@ -1,5 +1,7 @@
 <img src=".github/assets/banner.png" alt="Kombinat: routines in your repo, run by AI agents 24/7" width="100%" />
 
+[![Codacy Badge](https://app.codacy.com/project/badge/Grade/8d9fefe1e3c64b2c9e2e241e2d6f6b67)](https://app.codacy.com/gh/Danilqa/kombinat?utm_source=github.com&utm_medium=referral&utm_content=Danilqa/kombinat&utm_campaign=Badge_Grade)
+
 > 🏃‍♀️ Run AI agents on a schedule or webhook, from markdown files in your repo. On your Mac or Linux machine, with the plan you already pay for.
 
 [Live demo](https://kombinat.tech/) · [Docs](https://kombinat.tech/docs) · [80-second video](https://www.youtube.com/watch?v=P6f0QCEyr68) · [Quickstart](#-quickstart) · [Design system](https://kombinat.tech/design-system/) · ⭐ [Star on GitHub](https://github.com/Danilqa/kombinat)
