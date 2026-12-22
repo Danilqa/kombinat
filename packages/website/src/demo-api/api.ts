@@ -172,6 +172,39 @@ function toOneTimeRun(routine: DemoRoutine, minutesAhead: number, loadedAt: Date
   return { routine: routine.name, at: at.toISOString() };
 }
 
+type RunLimits = Pick<
+  RoutineSettings,
+  | 'timeoutMinutes'
+  | 'retries'
+  | 'runs'
+  | 'maxParallel'
+  | 'worktree'
+  | 'maxBudgetUsd'
+  | 'maxBudgetTokens'
+>;
+
+function toRunLimits(routine: DemoRoutine): RunLimits {
+  return {
+    timeoutMinutes: routine.timeoutMinutes,
+    retries: routine.retries ?? 0,
+    runs: routine.runs ?? 1,
+    maxParallel: routine.maxParallel ?? 1,
+    worktree: routine.worktree ?? false,
+    maxBudgetUsd: routine.maxBudgetUsd,
+    maxBudgetTokens: routine.maxBudgetTokens ?? null,
+  };
+}
+
+function toChainSettings(
+  routine: DemoRoutine,
+): Pick<RoutineSettings, 'startsAfter' | 'startsWhen' | 'approval'> {
+  return {
+    startsAfter: routine.startsAfter ?? null,
+    startsWhen: routine.startsAfter === undefined ? null : (routine.startsWhen ?? 'succeeds'),
+    approval: routine.approval ?? false,
+  };
+}
+
 function toRoutineSettings(routine: DemoRoutine): RoutineSettings {
   return {
     name: routine.name,
@@ -192,18 +225,10 @@ function toRoutineSettings(routine: DemoRoutine): RoutineSettings {
     permissionMode: routine.permissionMode,
     command: routine.command,
     cwd: routine.cwd,
-    timeoutMinutes: routine.timeoutMinutes,
-    retries: routine.retries ?? 0,
-    runs: routine.runs ?? 1,
-    maxParallel: routine.maxParallel ?? 1,
-    worktree: routine.worktree ?? false,
-    maxBudgetUsd: routine.maxBudgetUsd,
-    maxBudgetTokens: routine.maxBudgetTokens ?? null,
+    ...toRunLimits(routine),
     memory: checkHasMemory(routine),
     metrics: [],
-    startsAfter: routine.startsAfter ?? null,
-    startsWhen: routine.startsAfter === undefined ? null : (routine.startsWhen ?? 'succeeds'),
-    approval: routine.approval ?? false,
+    ...toChainSettings(routine),
   };
 }
 
