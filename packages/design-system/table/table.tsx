@@ -309,6 +309,11 @@ function VirtualTable<Item>({
       if (container.getBoundingClientRect().bottom <= reach && !isFocusBelow) onEndReached();
     });
   };
+  // Chrome can bring back the place of a page without a scroll event, which the rows wait for.
+  React.useLayoutEffect(() => {
+    const frame = requestAnimationFrame(() => window.dispatchEvent(new Event('scroll')));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const unmeasuredHeight = `calc(${data.length * VIRTUAL_TABLE_ROW_HEIGHT_PX}px + var(--table-header-height, 36px))`;
   // Rows mount and unmount while scrolling, so widths come from the header.
   const tableClassName = cn(TABLE_CLASS_NAME, 'table-fixed', className);
