@@ -8,6 +8,8 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/screenshots/{projectName}/{arg}{ext}',
   fullyParallel: true,
   forbidOnly: Boolean(process.env['CI']),
+  // Screenshots do not depend on timing, so on CI they take every core instead of half of them.
+  ...(process.env['CI'] ? { workers: '100%' } : {}),
   expect: {
     toHaveScreenshot: { animations: 'disabled', caret: 'hide', scale: 'css', maxDiffPixels: 0 },
   },

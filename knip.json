@@ -9,7 +9,7 @@
   },
   "workspaces": {
     ".": {
-      "entry": ["architecture.js", "architecture.test.js"],
+      "entry": ["affected.js", "affected.test.js", "architecture.js", "architecture.test.js"],
       "eslint": {
         "config": ["eslint.config.js"]
       }

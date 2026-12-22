@@ -45,7 +45,7 @@ The checkout scripts (`cli`, `serve`, `dev`, `tui` and their `:local` variants) 
 
 To release, bump `version` in `packages/cli/package.json` and the `kombinat` version in `example/package.json`, and run `npm publish` in `packages/cli`. npm copies `package.json` as it is, so the `dependencies` of `cli` keep exact versions instead of `catalog:`.
 
-`.github/workflows/ci.yml` runs each check of `pnpm validate`, with knip as a step of the lint job, the website and Storybook builds with the story and screenshot tests, the npm package check and the e2e tests as parallel jobs on every PR. The ruleset of `main` requires every job by its name, so a PR merges only once they all pass. When you add or rename a job, update the ruleset too.
+`.github/workflows/ci.yml` runs each check of `pnpm validate`, with knip as a step of the lint job, the website and Storybook builds with the story and screenshot tests, the npm package check and the e2e tests as parallel jobs on every PR and on every push to `main`. The slow ones, the e2e shards, the story tests and the screenshot tests, run on a PR only when `affected.js` finds a changed file that they can depend on, and always on `main`. A file that no rule there names runs them all. The ruleset of `main` requires `Format`, `Lint`, `Typecheck`, `Unit tests`, `Website build`, `npm package` and `E2E tests` by their names, so a PR merges only once they all pass. `Website build` and `E2E tests` only gather the results of the slow jobs, and fail when one of them failed or was skipped without a reason. When you add or rename a required job, update the ruleset too.
 
 ## Structure
 
@@ -53,6 +53,7 @@ Every kind of file has one home and one name. The only folders named `components
 
 ```
 architecture.js                   The map of the repo: the package order, the tooling packages, the domain folders with their orders, the most component folders of a web-app domain and the layers inside cli, web-app, tui and website.
+affected.js                       Which slow jobs of CI the changed files can affect, from the dependencies of the packages and the files that each job never reads. affected.test.js lists a case of each kind.
 architecture.test.js              Checks every import under packages/, resolved to the file it reaches, and the size of each web-app domain against that map.
 .codacy.yml                       The files that Codacy's review leaves out, for every tool or for one: tests, AGENTS.md, and files that are long by nature.
 .eslintrc.json                    The few rules Codacy's ESLint 8 checks, since it runs without types; the repo's own ESLint reads eslint.config.js only.
@@ -282,6 +283,6 @@ The domain map, definitions and invariants are in [packages/domains/README.md](p
 - An id is a branded zod type from the `ids.ts` of the domain it names, such as `RoutineName` from `domains/routine/ids` or `RunId` from `domains/run/ids`, never a plain `string`. A string becomes an id only through its schema's `parse`, where it comes in: a file, a URL, a CLI argument, an agent's output or a test.
 - React Compiler memoizes every component and hook of `web-app`, `website`, `design-system` and `promo`, so code does not call `memo`, `useMemo` or `useCallback`. The `react-hooks` rules of ESLint flag most code it cannot compile, but not all: no rule flags a conditional, `&&` or `?.` inside `try`, so compute such a value before the `try`. An effect reads a value it should not re-run on through `useEffectEvent`, and a page sets its title with `<DocumentTitle>` from `layout/`.
 - A component that sends a request from a click or a submit wraps its mutation in `useTransitionMutation` from `@web-app/hooks`. React Query tells a component that a request started a task later, so a second click that comes in between would see `isPending` still false and send the request again. The pending state of a transition changes before the next click, and `pendingVariables` says which request is on its way.
-- Unit tests sit next to their code as `*.test.ts` and run on node:test through tsx. `pnpm test` runs `architecture.test.js` first, then the tests of every package.
+- Unit tests sit next to their code as `*.test.ts` and run on node:test through tsx. `pnpm test` runs `architecture.test.js` and `affected.test.js` first, then the tests of every package.
 - `pnpm knip` fails on a file that nothing loads, an export that nothing imports and a dependency that no file of its package uses. Every package's entry files, tests and specs among them, are in `knip.json`, and a package export counts only through what another package or a test imports from it. An export used only in its own file loses its `export`, and code that nothing uses is deleted.
 - Do not write comments by default. Write one short line only for a "why" the code cannot say.

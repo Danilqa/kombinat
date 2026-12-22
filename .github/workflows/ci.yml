@@ -1,17 +1,41 @@
 name: CI
 
+# A pull request skips the slow jobs that its files cannot change, so main runs them all.
 on:
   pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
-# The ruleset of main requires every job by its name, so rename it there too.
+# The ruleset of main requires Format, Lint, Typecheck, Unit tests, Website build, npm package and
+# E2E tests by their names, so rename one there too.
 jobs:
+  changes:
+    name: 🔎 Changes
+    runs-on: ubuntu-latest
+    outputs:
+      e2e: ${{ steps.affected.outputs.e2e }}
+      website: ${{ steps.affected.outputs.website }}
+    steps:
+      - name: Check out the merge commit and its parents
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Install Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Find the slow jobs that the changed files can affect
+        id: affected
+        run: node affected.js ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }} | tee -a "$GITHUB_OUTPUT"
+
   format:
     name: 🎨 Format
     runs-on: ubuntu-latest
@@ -58,24 +82,41 @@ jobs:
       - name: Run the architecture test and the unit tests of every package
         run: pnpm test
 
-  website:
-    name: 🌐 Website build
+  stories:
+    name: 📚 Stories
+    needs: changes
+    if: needs.changes.outputs.website == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
       - name: Set up the workspace
         uses: ./.github/actions/setup
-      - name: Build the demo website
-        run: pnpm --filter website build
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-      - name: Build the Storybook of the design system
-        run: pnpm --filter design-system storybook:build
       - name: Install Chromium for the story tests
-        run: pnpm --filter design-system exec playwright install --with-deps chromium
+        run: pnpm --filter design-system exec playwright install --only-shell chromium
       - name: Test every story, with its accessibility checks
         run: pnpm --filter design-system test:stories
+
+  screenshots:
+    name: 📸 Screenshots
+    needs: changes
+    if: needs.changes.outputs.website == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up the workspace
+        uses: ./.github/actions/setup
+      - name: Build the demo website and the Storybook while Playwright's Docker image downloads
+        run: |
+          pnpm --filter e2e run visual:pull & pull=$!
+          pnpm --filter website build & website=$!
+          pnpm --filter design-system storybook:build & storybook=$!
+          wait "$website"
+          wait "$storybook"
+          wait "$pull"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Compare every story and the main pages with their screenshots, in Playwright's Docker image
         run: pnpm --filter e2e run visual:docker
       - name: Upload the screenshots that differ
@@ -84,6 +125,18 @@ jobs:
         with:
           name: screenshot-diffs
           path: packages/e2e/visual/test-results/
+
+  website:
+    name: 🌐 Website build
+    needs: [changes, stories, screenshots]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that the stories and the screenshots passed, or that nothing they show changed
+        run: '[[ "$RESULTS" == "success success success" || "$RESULTS $IS_NEEDED" == "success skipped skipped false" ]]'
+        env:
+          RESULTS: ${{ needs.changes.result }} ${{ needs.stories.result }} ${{ needs.screenshots.result }}
+          IS_NEEDED: ${{ needs.changes.outputs.website }}
 
   npm-package:
     name: 📦 npm package
@@ -157,21 +210,39 @@ jobs:
           grep -qF "\"version\":\"$version\"" <<< "$status"
           grep -qF '<div id="root"></div>' <<< "$page"
 
-  e2e:
-    name: 🎭 E2E tests
+  e2e-shards:
+    name: 🎭 E2E shard ${{ matrix.shard }}
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/2, 2/2]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
       - name: Set up the workspace
         uses: ./.github/actions/setup
       - name: Install Chromium for Playwright
-        run: pnpm --filter e2e exec playwright install --with-deps chromium
+        run: pnpm --filter e2e exec playwright install --only-shell chromium
       - name: Build the dashboard and run the Playwright tests against a real daemon
-        run: pnpm test:e2e
+        run: pnpm test:e2e --shard=${{ matrix.shard }}
       - name: Upload the Playwright traces
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-traces
+          name: playwright-traces-${{ strategy.job-index }}
           path: packages/e2e/web-app/test-results/
+
+  e2e:
+    name: 🎭 E2E tests
+    needs: [changes, e2e-shards]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that every shard passed, or that nothing the tests use changed
+        run: '[[ "$RESULTS" == "success success" || "$RESULTS $IS_NEEDED" == "success skipped false" ]]'
+        env:
+          RESULTS: ${{ needs.changes.result }} ${{ needs.e2e-shards.result }}
+          IS_NEEDED: ${{ needs.changes.outputs.e2e }}
