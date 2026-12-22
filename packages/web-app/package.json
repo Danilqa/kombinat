@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./app": "./src/app.tsx",
+    "./build-info": "./build-info.ts",
     "./layout": "./src/layout/index.ts",
     "./paths": "./src/paths.ts",
     "./index.css": "./src/index.css"

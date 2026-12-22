@@ -146,7 +146,9 @@ test('leaves the page, the header and the dock where they were while it is open,
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Calendar');
   // The open dialog hides the rest of the page from the accessibility tree.
   const parts = [
-    page.getByRole('link', { name: 'Kombinat', includeHidden: true }),
+    page
+      .getByRole('banner', { includeHidden: true })
+      .getByRole('link', { name: 'Kombinat', includeHidden: true }),
     page.getByRole('heading', { level: 1, includeHidden: true }),
     page.getByRole('navigation', { name: 'Main', includeHidden: true }),
   ];

@@ -2,8 +2,10 @@ import { ArrowUpRight } from 'lucide-react';
 import { Icon } from 'design-system';
 import { Box, Text, VStack } from 'design-system/primitives';
 import { Fragment, type ReactNode } from 'react';
-import { CHANGELOG_URL, GITHUB_REPO_URL } from 'domains/release/constants';
-import { useDaemonStatus } from '@web-app/domains/daemon/queries';
+import { CHANGELOG_URL, GITHUB_REPO_URL, WEBSITE_URL } from 'domains/release/constants';
+
+declare const __BUILD_VERSION__: string;
+declare const __BUILD_DATE__: string;
 
 interface FooterLinkItem {
   label: string;
@@ -41,26 +43,14 @@ function FooterLink({ href, children }: FooterLinkProps) {
   );
 }
 
-interface CopyrightProps {
-  owner: string;
-}
-
-function Copyright({ owner }: CopyrightProps) {
-  const { data } = useDaemonStatus();
-  return (
-    <>
-      {data?.version !== undefined && `v${data.version} · `}© {new Date().getFullYear()}{' '}
-      <Text tone="fg">{owner}</Text>
-    </>
-  );
-}
+const KOMBINAT_LINK = <FooterLink href={WEBSITE_URL}>Kombinat</FooterLink>;
 
 interface AppFooterProps {
-  owner?: string;
+  owner?: ReactNode;
   links?: FooterLinkItem[];
 }
 
-export function AppFooter({ owner = 'Kombinat', links = LINKS }: AppFooterProps) {
+export function AppFooter({ owner = KOMBINAT_LINK, links = LINKS }: AppFooterProps) {
   return (
     <VStack
       as="footer"
@@ -71,7 +61,7 @@ export function AppFooter({ owner = 'Kombinat', links = LINKS }: AppFooterProps)
       <Box aria-hidden="true" as="span" surface="line-fade" className="h-px w-full max-w-md" />
       <VStack align="center" gap="1">
         <Text as="p" variant="caption" weight="normal" tone="muted">
-          <Copyright owner={owner} />
+          © {new Date().getFullYear()} <Text tone="fg">{owner}</Text>
         </Text>
         <Text as="p" variant="caption" weight="normal" tone="muted">
           {links.map(({ label, href }, index) => (
@@ -80,6 +70,9 @@ export function AppFooter({ owner = 'Kombinat', links = LINKS }: AppFooterProps)
               <FooterLink href={href}>{label}</FooterLink>
             </Fragment>
           ))}
+        </Text>
+        <Text as="p" variant="caption" weight="normal" tone="muted">
+          {`v${__BUILD_VERSION__} · Built ${__BUILD_DATE__}`}
         </Text>
       </VStack>
     </VStack>

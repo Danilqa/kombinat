@@ -1,15 +1,20 @@
 import { expect, test } from 'e2e/web-app';
 
-test('the footer shows the version of the daemon and the copyright, and the links to the changelog and GitHub on a line below', async ({
+test('the footer shows the copyright, the links, and the version, commit and date of the build, a line each', async ({
   page,
 }) => {
   await page.goto('/');
 
   const footer = page.getByRole('contentinfo');
   await expect(footer.getByRole('paragraph')).toHaveText([
-    /^v\d+\.\d+\.\d+ · © \d{4} Kombinat$/,
+    /^© \d{4} Kombinat$/,
     'Changelog · GitHub',
+    /^v\d+\.\d+\.\d+\+sha-[\da-f]{7,} · Built \d{1,2} \w+ \d{4}$/,
   ]);
+  await expect(footer.getByRole('link', { name: 'Kombinat' })).toHaveAttribute(
+    'href',
+    'https://kombinat.tech/',
+  );
   await expect(footer.getByRole('link', { name: 'Changelog' })).toHaveAttribute(
     'href',
     'https://kombinat.tech/changelog',

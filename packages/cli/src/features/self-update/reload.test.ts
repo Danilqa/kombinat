@@ -76,6 +76,17 @@ test('the design system is a web app source', () => {
   assert.equal(checkIsWebAppStale(root), true);
 });
 
+test('a new version makes the web app stale, since its footer shows the version', () => {
+  const root = makeRepo();
+  const manifest = path.join(root, 'packages', 'cli', 'package.json');
+  touch(manifest, 1_000_000);
+  touch(path.join(root, 'packages', 'cli', 'dist', 'web-app', 'index.html'), 2_000_000);
+  fs.utimesSync(path.join(root, 'packages', 'web-app', 'src'), 1000, 1000);
+  assert.equal(checkIsWebAppStale(root), false);
+  touch(manifest, 3_000_000);
+  assert.equal(checkIsWebAppStale(root), true);
+});
+
 test('deps are stale when the lockfile is newer than the install marker', () => {
   const root = makeRepo();
   touch(path.join(root, 'pnpm-lock.yaml'), 1_000_000);

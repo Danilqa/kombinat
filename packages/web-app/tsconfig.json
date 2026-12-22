@@ -6,5 +6,5 @@
       "@web-app/*": ["./src/*"]
     }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "build-info.ts", "vite.config.ts"]
 }
