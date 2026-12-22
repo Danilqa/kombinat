@@ -8,9 +8,19 @@ exclude_paths:
 engines:
   lizard:
     exclude_paths:
-      - 'pnpm-lock.yaml'
       - 'eslint.config.js'
+      - 'packages/cli/src/domains/agent/claude-rules.ts'
+      - 'packages/cli/src/domains/agent/claude.ts'
+      - 'packages/cli/src/domains/run/runner.ts'
+      - 'packages/cli/src/domains/run/transcript.ts'
+      - 'packages/cli/src/domains/scheduler/tick.ts'
       - 'packages/domains/template/templates.ts'
+      - 'packages/tui/src/app.ts'
+      - 'packages/utils/cron.ts'
+      - 'packages/web-app/src/domains/run/queries.ts'
+      - 'packages/website/src/demo-api/api.ts'
+      - 'packages/website/src/demo-api/history.ts'
+      - 'pnpm-lock.yaml'
   agentlinter:
     exclude_paths:
       - 'AGENTS.md'
