@@ -65,31 +65,8 @@ function getChainEntries(routine: RoutineSummary, nextRoutines: ChainLink[]): De
   ];
 }
 
-function getStatEntries(
-  routine: RoutineSummary,
-  hasAccount: boolean,
-  nextRoutines: ChainLink[],
-): DetailEntry[] {
+function getLimitEntries(routine: RoutineSummary): DetailEntry[] {
   return [
-    ...(routine.group === null
-      ? []
-      : [
-          {
-            label: 'Group',
-            value: (
-              <Text asChild hasHoverUnderline>
-                <Link to={getGroupPath(routine.group)}>{routine.group}</Link>
-              </Text>
-            ),
-          },
-        ]),
-    ...(hasAccount ? [{ label: 'Account', value: getAccountLabel(routine.account) }] : []),
-    { label: 'Next run', value: <RelativeTime iso={routine.nextRunAt} isFocusable /> },
-    ...getChainEntries(routine, nextRoutines),
-    {
-      label: 'Last run',
-      value: <RelativeTime iso={routine.lastRun?.startedAt ?? null} isFocusable />,
-    },
     { label: 'Timeout', value: `${routine.timeoutMinutes} min` },
     ...(routine.retries === 0
       ? []
@@ -101,20 +78,11 @@ function getStatEntries(
       label: 'Budget',
       value: getBudgetLabel(routine.maxBudgetUsd, routine.maxBudgetTokens) ?? 'None',
     },
-    { label: 'Working directory', value: routine.cwd, isMono: true, span: 'wide' },
-    ...(routine.worktree
-      ? [
-          {
-            label: 'Worktree',
-            value: `Each run gets its own, on a kombinat/${routine.name}-<run> branch`,
-            span: 'wide' as const,
-          },
-        ]
-      : []),
-    { label: 'File', value: routine.file, isMono: true, span: 'wide' },
-    ...(routine.check === null
-      ? []
-      : [{ label: 'Check', value: routine.check, isMono: true, span: 'full' as const }]),
+  ];
+}
+
+function getWebhookEntries(routine: RoutineSummary): DetailEntry[] {
+  return [
     ...(routine.webhook
       ? [
           {
@@ -146,6 +114,50 @@ function getStatEntries(
           },
           { label: 'Polled', value: getPollIntervalLabel(routine.pollMinutes) },
         ]),
+  ];
+}
+
+function getStatEntries(
+  routine: RoutineSummary,
+  hasAccount: boolean,
+  nextRoutines: ChainLink[],
+): DetailEntry[] {
+  return [
+    ...(routine.group === null
+      ? []
+      : [
+          {
+            label: 'Group',
+            value: (
+              <Text asChild hasHoverUnderline>
+                <Link to={getGroupPath(routine.group)}>{routine.group}</Link>
+              </Text>
+            ),
+          },
+        ]),
+    ...(hasAccount ? [{ label: 'Account', value: getAccountLabel(routine.account) }] : []),
+    { label: 'Next run', value: <RelativeTime iso={routine.nextRunAt} isFocusable /> },
+    ...getChainEntries(routine, nextRoutines),
+    {
+      label: 'Last run',
+      value: <RelativeTime iso={routine.lastRun?.startedAt ?? null} isFocusable />,
+    },
+    ...getLimitEntries(routine),
+    { label: 'Working directory', value: routine.cwd, isMono: true, span: 'wide' },
+    ...(routine.worktree
+      ? [
+          {
+            label: 'Worktree',
+            value: `Each run gets its own, on a kombinat/${routine.name}-<run> branch`,
+            span: 'wide' as const,
+          },
+        ]
+      : []),
+    { label: 'File', value: routine.file, isMono: true, span: 'wide' },
+    ...(routine.check === null
+      ? []
+      : [{ label: 'Check', value: routine.check, isMono: true, span: 'full' as const }]),
+    ...getWebhookEntries(routine),
     ...(routine.command === null
       ? []
       : [{ label: 'Command', value: routine.command, isMono: true, span: 'full' as const }]),
