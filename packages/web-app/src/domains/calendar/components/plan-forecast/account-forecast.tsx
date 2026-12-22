@@ -5,10 +5,9 @@ import type { PlanForecast } from 'domains/calendar/types';
 import { formatRelativeCompact } from 'utils/date-time';
 import { formatAddedShare, formatCount, formatPercent } from 'utils/number-format';
 import { ForecastBar } from './forecast-bar';
+import { EstimateBreakdown } from './estimate-breakdown';
 import { EstimateNotes } from './estimate-notes';
 import { LimitStat } from './limit-stat';
-import { TopRoutines } from './top-routines';
-import { WaitingRuns } from './waiting-runs';
 import { formatWeekTime } from './week-time';
 
 interface AccountForecastProps {
@@ -62,12 +61,7 @@ export function AccountForecast({ forecast, label }: AccountForecastProps) {
       {estimate !== null && (
         <>
           <ForecastBar usedRatio={forecast.usedRatio} plannedRatio={estimate.plannedRatio} />
-          {(estimate.waitingRunCount > 0 || estimate.routines.length > 0) && (
-            <Grid gapX="8" gapY="5" className="md:grid-cols-2">
-              {estimate.waitingRunCount > 0 && <WaitingRuns estimate={estimate} />}
-              {estimate.routines.length > 0 && <TopRoutines routines={estimate.routines} />}
-            </Grid>
-          )}
+          <EstimateBreakdown estimate={estimate} />
           <EstimateNotes estimate={estimate} />
         </>
       )}
