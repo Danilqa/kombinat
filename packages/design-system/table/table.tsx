@@ -399,8 +399,8 @@ function TableRow({ className, ...props }: TableRowProps) {
 type TableAlign = 'start' | 'end';
 
 const tableRowVariants = tv({
-  // Relative for the first cell's outline, and so Chrome's scroll anchoring holds on to a row.
-  base: 'group group/row relative data-[state=selected]:bg-overlay hover:[&>td]:border-b-transparent has-aria-expanded:[&>td]:border-b-transparent above-hovered-row:[&>td]:border-b-transparent hover:[&>td:first-child]:before:opacity-100 has-aria-expanded:[&>td:first-child]:before:opacity-100',
+  // Relative only for Chrome's scroll anchoring: Safari ignores it on a <tr>, so nothing is placed by it.
+  base: 'group group/row relative rounded-lg -outline-offset-1 outline-transparent transition-[outline-color] duration-sm hover:outline-line-strong has-aria-expanded:outline-line-strong not-forced-colors:has-[>td]:outline data-[state=selected]:bg-overlay hover:[&>td]:border-b-transparent has-aria-expanded:[&>td]:border-b-transparent above-hovered-row:[&>td]:border-b-transparent',
   variants: {
     isClickable: {
       true: 'cursor-pointer',
@@ -484,7 +484,7 @@ function TableHead({
 }
 
 const tableCellVariants = tv({
-  base: 'h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[border-color,color] duration-sm first:pl-4 first:before:pointer-events-none first:before:absolute first:before:inset-0 first:before:rounded-lg first:before:opacity-0 first:before:shadow-row first:before:transition-opacity first:before:duration-sm last:pr-4 sm:first:pl-6 sm:last:pr-6',
+  base: 'h-11 border-b border-line-faint p-2 align-middle text-body whitespace-nowrap transition-[border-color,color] duration-sm first:pl-4 last:pr-4 sm:first:pl-6 sm:last:pr-6',
   variants: {
     align: {
       start: '',

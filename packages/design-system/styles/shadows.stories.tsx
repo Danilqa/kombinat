@@ -12,7 +12,6 @@ const SHADOWS: Shadow[] = [
   { name: 'shadow-dock', use: 'The dock, with a lit top edge', className: 'shadow-dock' },
   { name: 'shadow-focus', use: 'The focus ring of the base layer', className: 'shadow-focus' },
   { name: 'shadow-highlight', use: 'The top edge of a raised card', className: 'shadow-highlight' },
-  { name: 'shadow-row', use: 'The outline of a hovered table row', className: 'shadow-row' },
   {
     name: 'shadow-outline-negative',
     use: 'An invalid block',
