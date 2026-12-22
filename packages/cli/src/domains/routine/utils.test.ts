@@ -514,3 +514,98 @@ test('a chain is a problem when it names a missing routine or makes a loop', () 
   ]);
   assert.deepEqual(listChainProblems([chained('tidy', 'broken')], names), []);
 });
+
+test('a routine file is checked in order, and the first problem is the error', () => {
+  const cases: [string, string, string][] = [
+    ['/tmp/demo.md', '---\ncwd: /tmp\n---\nHello', ''],
+    [
+      '/tmp/Demo.md',
+      '---\ncwd: /tmp\n---\nHello',
+      '/tmp/Demo.md: name must be lowercase kebab-case',
+    ],
+    [
+      '/tmp/demo.md',
+      '---\nname: other\nschedule: 99 * * * *\n---\n',
+      '/tmp/demo.md: frontmatter name "other" must match the file name "demo"',
+    ],
+    [
+      '/tmp/demo.md',
+      '---\nname: demo\nschedule: manual\n---\n',
+      '/tmp/demo.md: cwd is required, set it to the folder the agent works in',
+    ],
+    [
+      '/tmp/demo.md',
+      '---\nname: demo\ncwd: /tmp\nwebhookGate: g.sh\n---\n',
+      '/tmp/demo.md: prompt body is empty, write the prompt below the frontmatter',
+    ],
+    [
+      '/tmp/demo.md',
+      routineFile('webhookGate: g.sh\ncheck: exit 0\nruns: 1\nmaxParallel: 2'),
+      '/tmp/demo.md: webhookGate needs webhook: true',
+    ],
+    [
+      '/tmp/demo.md',
+      routineFile('check: exit 0\nruns: 1\nmaxParallel: 2'),
+      '/tmp/demo.md: check runs only at scheduled times, add a schedule or remove check',
+    ],
+    [
+      '/tmp/demo.md',
+      routineFile('agent: command\ncommand: echo\nmemory: true\nruns: 1\nmaxParallel: 2'),
+      '/tmp/demo.md: maxParallel must be at most runs, which is 1',
+    ],
+    [
+      '/tmp/demo.md',
+      routineFile('agent: command\ncommand: echo\nmemory: true\ngroup: all'),
+      '/tmp/demo.md: agent command has no memory, use claude or codex',
+    ],
+  ];
+  for (const [file, source, message] of cases) {
+    if (message === '') {
+      assert.equal(buildRoutine(file, source).name, 'demo');
+    } else {
+      assert.throws(() => buildRoutine(file, source), { message });
+    }
+  }
+});
+
+test('a routine is enabled unless the frontmatter turns it off, and keeps every setting it reads', () => {
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile('enabled: false')).enabled, false);
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile('enabled: true')).enabled, true);
+  assert.equal(buildRoutine('/tmp/demo.md', routineFile('')).enabled, true);
+  const routine = buildRoutine(
+    '/tmp/demo.md',
+    '---\nname: demo\ndescription: Sorts things\nschedule: "0 9 * * *"\ncwd: /work\nwebhook: true\nwebhookGate: g.sh\ncheck: exit 0\nruns: 3\nmaxParallel: 2\nmemory: true\nworktree: true\ntimeoutMinutes: 7\n---\nDo it',
+  );
+  assert.deepEqual(
+    {
+      description: routine.description,
+      schedule: routine.schedule,
+      cwd: routine.cwd,
+      webhook: routine.webhook,
+      webhookGate: routine.webhookGate,
+      check: routine.check,
+      runs: routine.runs,
+      maxParallel: routine.maxParallel,
+      memory: routine.memory,
+      worktree: routine.worktree,
+      timeoutMinutes: routine.timeoutMinutes,
+      prompt: routine.prompt,
+      file: routine.file,
+    },
+    {
+      description: 'Sorts things',
+      schedule: '0 9 * * *',
+      cwd: '/work',
+      webhook: true,
+      webhookGate: 'g.sh',
+      check: 'exit 0',
+      runs: 3,
+      maxParallel: 2,
+      memory: true,
+      worktree: true,
+      timeoutMinutes: 7,
+      prompt: 'Do it',
+      file: '/tmp/demo.md',
+    },
+  );
+});
