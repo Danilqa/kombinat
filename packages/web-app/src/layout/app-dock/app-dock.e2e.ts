@@ -1,6 +1,19 @@
-import { expect, test } from 'e2e/web-app';
+import { expect, recordMoves, test, type Page } from 'e2e/web-app';
 
 const NAV_LABELS = ['Routines', 'Flows', 'Runs', 'Calendar', 'Insights'];
+
+async function expectPillOn(page: Page, label: string) {
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  const item = await nav.getByRole('link', { name: label }).boundingBox();
+  const parts = nav.locator('[data-slot="sliding-pill"] > *');
+  const start = await parts.first().boundingBox();
+  const end = await parts.last().boundingBox();
+  if (!item || !start || !end) throw new Error('The dock shows no pill');
+  expect(start.x).toBeCloseTo(item.x, 1);
+  expect(end.x + end.width).toBeCloseTo(item.x + item.width, 1);
+  expect(start.y).toBeCloseTo(item.y, 1);
+  expect(start.height).toBeCloseTo(item.height, 1);
+}
 
 test('lists the pages in the main navigation, marks the current one and opens another', async ({
   page,
@@ -52,4 +65,41 @@ test('keeps the title of the page where it was when another page opens', async (
     await expect(title).toHaveText(label);
     expect(await title.boundingBox(), label).toMatchObject({ x: titleBox?.x, y: titleBox?.y });
   }
+});
+
+test('stretches the pill of the navigation on its way and lands it on the page that opens', async ({
+  page,
+}) => {
+  await page.goto('/routines');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Routines');
+  await expectPillOn(page, 'Routines');
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  const middle = nav.locator('[data-slot="sliding-pill"] > *').nth(1);
+
+  const moves = recordMoves(middle, { edges: ['left', 'right'] });
+  await nav.getByRole('link', { name: 'Insights' }).click({ delay: 200 });
+
+  const widths = (await moves)[0]?.map(place => {
+    const [left = 0, right = 0] = place.split(' ').map(Number);
+    return right - left;
+  });
+  const itemBox = await nav.getByRole('link', { name: 'Insights' }).boundingBox();
+  expect(Math.max(...(widths ?? []))).toBeGreaterThan((itemBox?.width ?? Infinity) * 1.5);
+  await expectPillOn(page, 'Insights');
+});
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('moves the pill of the navigation at once', async ({ page }) => {
+    await page.goto('/routines');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Routines');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+
+    const moves = recordMoves(nav.locator('[data-slot="sliding-pill"] > *'), { edges: ['left'] });
+    await nav.getByRole('link', { name: 'Insights' }).click();
+
+    expect((await moves).map(places => places.length)).toEqual([2, 2, 2]);
+    await expectPillOn(page, 'Insights');
+  });
 });

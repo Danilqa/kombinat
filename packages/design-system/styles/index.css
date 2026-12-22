@@ -190,6 +190,26 @@
     }
   }
 
+  /* The spring of Rubber Dock's icons, 520 stiffness and 16 damping, by its peaks. */
+  @keyframes dock-pop {
+    0% {
+      scale: 1;
+      animation-timing-function: ease-out;
+    }
+    11% {
+      scale: 0.91;
+    }
+    41% {
+      scale: 1.03;
+    }
+    70% {
+      scale: 0.99;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+
   @keyframes conveyor-belt {
     100% {
       translate: -50% 0;
@@ -335,6 +355,7 @@
   --text-hero--letter-spacing: -0.035em;
 
   --animate-status-pop: status-pop 0.45s var(--ease-out-quint);
+  --animate-dock-pop: dock-pop 0.5s ease-in-out;
   --animate-conveyor-belt: conveyor-belt var(--conveyor-duration, 60s) linear infinite;
   --animate-conveyor-roller: conveyor-roller 1.22s linear infinite;
 }
