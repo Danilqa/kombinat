@@ -9,7 +9,10 @@
   },
   "workspaces": {
     ".": {
-      "entry": ["architecture.js", "architecture.test.js"]
+      "entry": ["architecture.js", "architecture.test.js"],
+      "eslint": {
+        "config": ["eslint.config.js"]
+      }
     },
     "packages/cli": {
       "entry": ["src/cli.ts", "src/**/*.test.ts"]

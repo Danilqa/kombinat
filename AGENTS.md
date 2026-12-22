@@ -54,7 +54,10 @@ Every kind of file has one home and one name. The only folders named `components
 ```
 architecture.js                   The map of the repo: the package order, the tooling packages, the domain folders with their orders, the most component folders of a web-app domain and the layers inside cli, web-app, tui and website.
 architecture.test.js              Checks every import under packages/, resolved to the file it reaches, and the size of each web-app domain against that map.
-.codacy.yml                       The test files that Codacy's review leaves out, since its lint runs without the repo's config.
+.codacy.yml                       The files that Codacy's review leaves out, for every tool or for one: tests, AGENTS.md, and files that are long by nature.
+.eslintrc.json                    The few rules Codacy's ESLint 8 checks, since it runs without types; the repo's own ESLint reads eslint.config.js only.
+.stylelintrc.json                 The rules Codacy's Stylelint checks: real mistakes only, with Tailwind's at-rules allowed.
+.markdownlint.json                The rules Codacy's markdownlint checks, without line length, inline HTML and bare URLs.
 knip.json                         The entry files of each package, from which `pnpm knip` finds the files, exports and dependencies that nothing uses.
 packages/
   utils/                          Pure TypeScript that knows no business: api.ts, route.ts, response.ts, error.ts, date-time.ts, number-format.ts, cron.ts, search.ts, json.ts, markdown.ts, scroll-spy.ts.
