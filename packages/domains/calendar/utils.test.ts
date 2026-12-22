@@ -13,6 +13,7 @@ import {
   buildCalendar,
   countOverlapPairs,
   estimatePlannedMinutes,
+  getCalendarEntryTitle,
   parseCalendarRange,
 } from './utils';
 
@@ -52,15 +53,174 @@ test('counts each overlapping pair once', () => {
   assert.equal(countOverlapPairs(entries), 2);
 });
 
-test('planned length uses the median of past runs, capped by the timeout', () => {
-  const r = routine('a', '0 9 * * *', 30);
+const day = (index: number) => `2026-09-${String(10 + index).padStart(2, '0')}`;
+
+const timed = (index: number, minutes: number, status: RunStatus = 'succeeded'): RunRecord =>
+  run(
+    'a',
+    `${day(index)}T09:00:00Z`,
+    new Date(Date.parse(`${day(index)}T09:00:00Z`) + minutes * 60_000).toISOString(),
+    status,
+  );
+
+test('planned length is the median of the last successful runs', () => {
+  const runs = [timed(9, 3), timed(8, 4), timed(7, 2)];
+  assert.deepEqual(estimatePlannedMinutes(routine('a', null), runs), {
+    minutes: 3,
+    estimated: true,
+  });
+});
+
+test('failures and timeouts do not count while there are successes', () => {
   const runs = [
-    run('a', '2026-09-28T09:00:00Z', '2026-09-28T09:12:00Z'),
-    run('a', '2026-09-27T09:00:00Z', '2026-09-27T09:40:00Z'),
-    run('a', '2026-09-26T09:00:00Z', '2026-09-26T09:15:00Z'),
+    timed(9, 0.2, 'failed'),
+    timed(8, 30, 'timed_out'),
+    timed(7, 6),
+    timed(6, 0.5, 'failed'),
+    timed(5, 30, 'timed_out'),
+    timed(4, 8),
+    timed(3, 7),
   ];
-  assert.deepEqual(estimatePlannedMinutes(r, runs), { minutes: 15, estimated: true });
-  assert.deepEqual(estimatePlannedMinutes(r, []), { minutes: 20, estimated: false });
+  assert.deepEqual(estimatePlannedMinutes(routine('a', null, 30), runs), {
+    minutes: 7,
+    estimated: true,
+  });
+});
+
+test('without successes, the last finished runs that were not aborted count', () => {
+  const runs = [
+    timed(9, 40, 'aborted'),
+    timed(8, 4, 'failed'),
+    timed(7, 12, 'timed_out'),
+    timed(6, 5, 'failed'),
+    run('a', `${day(5)}T09:00:00Z`, null, 'running'),
+  ];
+  assert.deepEqual(estimatePlannedMinutes(routine('a', null), runs), {
+    minutes: 5,
+    estimated: true,
+  });
+});
+
+test('without past runs, the length is the default and not an estimate', () => {
+  assert.deepEqual(estimatePlannedMinutes(routine('a', null), []), {
+    minutes: 20,
+    estimated: false,
+  });
+  assert.deepEqual(estimatePlannedMinutes(routine('a', null), [timed(9, 3, 'aborted')]), {
+    minutes: 20,
+    estimated: false,
+  });
+  assert.deepEqual(estimatePlannedMinutes(routine('a', null, 15), []), {
+    minutes: 15,
+    estimated: false,
+  });
+});
+
+test('only the newest five successes count', () => {
+  const runs = [timed(9, 2), timed(8, 2), timed(7, 3), timed(6, 9), timed(5, 9), timed(4, 9)];
+  assert.deepEqual(estimatePlannedMinutes(routine('a', null), runs), {
+    minutes: 3,
+    estimated: true,
+  });
+});
+
+test('planned length is capped by the timeout', () => {
+  const runs = [timed(9, 40), timed(8, 50), timed(7, 45)];
+  assert.deepEqual(estimatePlannedMinutes(routine('a', null, 30), runs), {
+    minutes: 30,
+    estimated: true,
+  });
+});
+
+test('a median under a minute plans one minute', () => {
+  assert.deepEqual(estimatePlannedMinutes(routine('a', null), [timed(9, 0.3), timed(8, 0.4)]), {
+    minutes: 1,
+    estimated: true,
+  });
+  assert.deepEqual(estimatePlannedMinutes(routine('a', null), [timed(9, 0)]), {
+    minutes: 1,
+    estimated: true,
+  });
+});
+
+test('the runs of other routines do not count', () => {
+  const other = run('b', `${day(9)}T09:00:00Z`, `${day(9)}T09:30:00Z`);
+  assert.deepEqual(estimatePlannedMinutes(routine('a', null), [other, timed(8, 4)]), {
+    minutes: 4,
+    estimated: true,
+  });
+});
+
+test('a finished run ends when it ended, however short', () => {
+  const now = new Date('2026-09-30T12:00:00Z');
+  const entries = buildCalendar(
+    [],
+    [run('a', '2026-09-30T09:00:00Z', '2026-09-30T09:00:40Z')],
+    [],
+    new Date('2026-09-30T00:00:00Z'),
+    new Date('2026-10-01T00:00:00Z'),
+    now,
+  );
+  assert.equal(entries[0]?.end, '2026-09-30T09:00:40.000Z');
+});
+
+test('a planned entry lasts as long as its estimate', () => {
+  const now = new Date('2026-09-30T00:00:00Z');
+  const entries = buildCalendar(
+    [routine('a', '0 9 * * *')],
+    [timed(9, 3)],
+    [],
+    now,
+    new Date('2026-10-01T00:00:00Z'),
+    now,
+  );
+  const planned = entries.find(isMatching({ kind: 'planned' }));
+  assert.ok(planned);
+  assert.equal(Date.parse(planned.end) - Date.parse(planned.start), 3 * 60_000);
+});
+
+test('the title of an entry names its length and whether it is an estimate', () => {
+  const now = new Date('2026-09-30T08:00:00Z');
+  const entries = buildCalendar(
+    [routine('a', '0 9 * * *'), routine('b', '30 9 * * *')],
+    [
+      timed(9, 3),
+      run('c', '2026-09-29T09:00:00Z', '2026-09-29T09:00:40Z', 'failed'),
+      run('d', '2026-09-30T07:50:00Z', null, 'running'),
+    ],
+    [],
+    new Date('2026-09-29T00:00:00Z'),
+    new Date('2026-10-02T00:00:00Z'),
+    now,
+  );
+  const titleOf = (name: string) => {
+    const entry = entries.find(e => e.routine === name);
+    assert.ok(entry);
+    return getCalendarEntryTitle(entry, null);
+  };
+  assert.match(titleOf('a'), /, planned \(est\. ~3 min\)$/);
+  assert.match(titleOf('b'), /, planned \(default 20 min, no past runs\)$/);
+  assert.match(titleOf('c'), /, failed, <1 min$/);
+  assert.match(titleOf('d'), /, running$/);
+});
+
+test('short runs back to back do not overlap', () => {
+  const now = new Date('2026-09-30T12:00:00Z');
+  const entries = buildCalendar(
+    [],
+    [
+      run('a', '2026-09-30T09:00:00Z', '2026-09-30T09:03:00Z'),
+      run('b', '2026-09-30T09:05:00Z', '2026-09-30T09:07:00Z'),
+    ],
+    [],
+    new Date('2026-09-30T00:00:00Z'),
+    new Date('2026-10-01T00:00:00Z'),
+    now,
+  );
+  assert.deepEqual(
+    entries.map(entry => entry.overlaps.length),
+    [0, 0],
+  );
 });
 
 test('calendar has past runs and future planned occurrences only after now', () => {

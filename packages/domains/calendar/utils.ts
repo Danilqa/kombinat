@@ -1,4 +1,4 @@
-import { isMatching, match } from 'ts-pattern';
+import { P, isMatching, match } from 'ts-pattern';
 
 import { DAY_MS, MINUTE_MS, formatClock, formatDayMonth, formatWeekday } from 'utils/date-time';
 
@@ -9,6 +9,7 @@ import type { OneTimeRun } from '../scheduler/types';
 import { listPlannedStarts } from '../scheduler/utils';
 import { ESTIMATE_RUNS, MAX_CALENDAR_DAYS } from './constants';
 import { calendarEntryIdSchema, type CalendarEntryId } from './ids';
+import { formatCalendarLength, formatEstimatedLength, getCalendarEntryMinutes } from './labels';
 import type {
   CalendarEntry,
   CalendarRange,
@@ -19,7 +20,7 @@ import type {
 } from './types';
 
 const DEFAULT_PLANNED_MINUTES = 20;
-const MIN_BLOCK_MINUTES = 10;
+const MIN_PLANNED_MINUTES = 1;
 
 export function parseCalendarRange(params: URLSearchParams): CalendarRange | null {
   const from = new Date(params.get('from') ?? '');
@@ -32,21 +33,21 @@ export function parseCalendarRange(params: URLSearchParams): CalendarRange | nul
   return isValid ? { from, to } : null;
 }
 
-function getDurationMinutes(entry: CalendarEntry): number {
-  return Math.round((new Date(entry.end).getTime() - new Date(entry.start).getTime()) / MINUTE_MS);
-}
-
 function getStateLabel(entry: CalendarEntry): string {
+  const minutes = getCalendarEntryMinutes(entry, new Date(entry.end));
   return match(entry)
-    .with(
-      { kind: 'planned', estimated: true },
-      planned => `planned (estimated ${getDurationMinutes(planned)} min)`,
-    )
+    .with({ kind: 'planned', estimated: true }, () => `planned (${formatEstimatedLength(minutes)})`)
     .with(
       { kind: 'planned', estimated: false },
-      planned => `planned (default ${getDurationMinutes(planned)} min, no past runs)`,
+      () => `planned (default ${formatCalendarLength(minutes)}, no past runs)`,
     )
-    .with({ kind: 'run' }, run => getRunStatusLabel(run.status).toLowerCase())
+    .with({ kind: 'run', status: P.union('running', 'waiting', 'retrying') }, run =>
+      getRunStatusLabel(run.status).toLowerCase(),
+    )
+    .with(
+      { kind: 'run' },
+      run => `${getRunStatusLabel(run.status).toLowerCase()}, ${formatCalendarLength(minutes)}`,
+    )
     .exhaustive();
 }
 
@@ -85,19 +86,24 @@ function checkCanEstimateFromRun(run: RunRecord, routine: RoutineName): boolean 
   return run.routine === routine && run.endedAt !== null && !isMatching({ status: 'aborted' }, run);
 }
 
+function getRunMinutes(run: RunRecord): number[] {
+  return run.endedAt === null
+    ? []
+    : [(new Date(run.endedAt).getTime() - new Date(run.startedAt).getTime()) / MINUTE_MS];
+}
+
+function listRecentMinutes(runs: RunRecord[]): number[] {
+  return runs.flatMap(getRunMinutes).slice(0, ESTIMATE_RUNS);
+}
+
 export function estimatePlannedMinutes(routine: CalendarRoutine, runs: RunRecord[]): PlannedLength {
-  const finished = runs
-    .flatMap(run =>
-      checkCanEstimateFromRun(run, routine.name) && run.endedAt !== null
-        ? [(new Date(run.endedAt).getTime() - new Date(run.startedAt).getTime()) / MINUTE_MS]
-        : [],
-    )
-    .slice(0, ESTIMATE_RUNS);
-  const typical = median(finished);
+  const finished = runs.filter(run => checkCanEstimateFromRun(run, routine.name));
+  const succeeded = finished.filter(isMatching({ status: 'succeeded' }));
+  const typical = median(listRecentMinutes(succeeded)) ?? median(listRecentMinutes(finished));
   if (typical === null)
     return { minutes: Math.min(DEFAULT_PLANNED_MINUTES, routine.timeoutMinutes), estimated: false };
   return {
-    minutes: Math.max(MIN_BLOCK_MINUTES, Math.min(Math.ceil(typical), routine.timeoutMinutes)),
+    minutes: Math.max(MIN_PLANNED_MINUTES, Math.min(Math.ceil(typical), routine.timeoutMinutes)),
     estimated: true,
   };
 }
@@ -113,8 +119,7 @@ export function estimateRunCost(routine: RoutineName, runs: RunRecord[]): number
 
 function toRunEntry(run: RunRecord, now: Date): RunCalendarEntry {
   const start = new Date(run.startedAt);
-  const rawEnd = run.endedAt ? new Date(run.endedAt) : now;
-  const end = new Date(Math.max(rawEnd.getTime(), start.getTime() + MIN_BLOCK_MINUTES * MINUTE_MS));
+  const end = run.endedAt ? new Date(run.endedAt) : now;
   return {
     id: calendarEntryIdSchema.parse(`run:${run.routine}:${run.id}`),
     routine: run.routine,
