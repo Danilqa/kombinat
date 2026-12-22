@@ -218,14 +218,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1/2, 2/2]
+        shard: [1/3, 2/3, 3/3]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
       - name: Set up the workspace
         uses: ./.github/actions/setup
       - name: Install Chromium for Playwright
-        run: pnpm --filter e2e exec playwright install --only-shell chromium
+        run: pnpm --filter e2e exec playwright install chromium
       - name: Build the dashboard and run the Playwright tests against a real daemon
         run: pnpm test:e2e --shard=${{ matrix.shard }}
       - name: Upload the Playwright traces
