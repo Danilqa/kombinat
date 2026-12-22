@@ -314,29 +314,26 @@ function TitleNote({ slots, note }: TitleNoteProps) {
   return note ? <span className={slots.note()}>{note}</span> : null;
 }
 
-interface WideFiguresProps {
+interface TitleFiguresProps {
   slots: TitleSlots;
+  variant: CascadeVariant;
   time: string;
   duration: string | null;
 }
 
-function WideFigures({ slots, time, duration }: WideFiguresProps) {
+function TitleFigures({ slots, variant, time, duration }: TitleFiguresProps) {
+  if (isMatching('touch', variant))
+    return (
+      <span className={slots.figures()}>
+        <span>{time}</span>
+        {duration && <span className={slots.duration()}>{duration}</span>}
+      </span>
+    );
   return (
     <>
       <span className={slots.figures({ className: slots.duration() })}>{duration}</span>
       <span className={slots.figures({ className: slots.time() })}>{time}</span>
     </>
-  );
-}
-
-interface TouchFiguresProps extends WideFiguresProps {}
-
-function TouchFigures({ slots, time, duration }: TouchFiguresProps) {
-  return (
-    <span className={slots.figures()}>
-      <span>{time}</span>
-      {duration && <span className={slots.duration()}>{duration}</span>}
-    </span>
   );
 }
 
@@ -377,13 +374,13 @@ function CascadeTitle({
       <span className={slots.title()}>
         {label}
         <TitleNote slots={slots} note={note} />
-        <WideFigures slots={slots} time={time} duration={duration} />
+        <TitleFigures slots={slots} variant={variant} time={time} duration={duration} />
       </span>
     ))
     .with('touch', () => (
       <span className={slots.title()}>
         {label}
-        <TouchFigures slots={slots} time={time} duration={duration} />
+        <TitleFigures slots={slots} variant={variant} time={time} duration={duration} />
         <TitleNote slots={slots} note={note} />
       </span>
     ))
