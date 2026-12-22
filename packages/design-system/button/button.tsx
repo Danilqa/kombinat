@@ -103,17 +103,44 @@ interface ButtonProps extends React.ComponentProps<'button'>, VariantProps<typeo
   pendingLabel?: React.ReactNode;
 }
 
+interface ButtonPendingLayersProps {
+  isPending: boolean;
+  pendingLabel: React.ReactNode;
+  children: React.ReactNode;
+}
+
+function ButtonPendingLayers({ isPending, pendingLabel, children }: ButtonPendingLayersProps) {
+  return (
+    <>
+      <span
+        className={cn(
+          'col-start-1 row-start-1 inline-flex items-center gap-[inherit]',
+          isPending && 'invisible',
+        )}
+      >
+        {children}
+      </span>
+      {isPending && (
+        <span className="col-start-1 row-start-1 inline-flex">
+          <Icon icon={Loader} size="sm" spin="regular" />
+          <span className="sr-only">{pendingLabel ?? children}</span>
+        </span>
+      )}
+    </>
+  );
+}
+
 function Button({
   className,
   variant = 'primary',
   size = 'medium',
-  phoneSize = 'same',
-  isIconOnPhone = false,
-  tapArea = 'none',
-  segment = 'alone',
-  isActive = false,
-  isGlass = false,
-  isTextFixed = false,
+  phoneSize,
+  isIconOnPhone,
+  tapArea,
+  segment,
+  isActive,
+  isGlass,
+  isTextFixed,
   asChild = false,
   isPending,
   pendingLabel,
@@ -149,20 +176,9 @@ function Button({
       ) : (
         // The label keeps its place while a spinner stands over it, so the button keeps its width.
         <span className="grid place-items-center gap-[inherit]">
-          <span
-            className={cn(
-              'col-start-1 row-start-1 inline-flex items-center gap-[inherit]',
-              isPending && 'invisible',
-            )}
-          >
+          <ButtonPendingLayers isPending={isPending} pendingLabel={pendingLabel}>
             {children}
-          </span>
-          {isPending && (
-            <span className="col-start-1 row-start-1 inline-flex">
-              <Icon icon={Loader} size="sm" spin="regular" />
-              <span className="sr-only">{pendingLabel ?? children}</span>
-            </span>
-          )}
+          </ButtonPendingLayers>
         </span>
       )}
     </Comp>
