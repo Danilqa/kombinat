@@ -397,7 +397,6 @@ for (const { name, isScrollSilent } of [
     name: 'comes back to the same row under the pointer on Back from a run',
     isScrollSilent: false,
   },
-  // Chrome sometimes brings back the place of a page without a scroll event.
   {
     name: 'comes back to the same row when the browser sends no scroll event',
     isScrollSilent: true,

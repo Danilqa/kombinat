@@ -44,7 +44,6 @@ export function checkIsProcessAlive(pid: number | null): boolean {
   }
 }
 
-// The runner outlives its agent: it still writes the log and the result once the agent has exited.
 function checkIsAbandoned(record: RunRecord): boolean {
   if (record.replyPid !== null) return !checkIsProcessAlive(record.replyPid);
   if (checkHasRunEnded(record)) return false;

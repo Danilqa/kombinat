@@ -108,7 +108,7 @@ export const runRecordSchema = z.object({
   endedAt: z.string().nullable(),
   status: runStatusSchema,
   pid: z.number().nullable(),
-  // The process that runs the agent and writes the record. Older records have none.
+  // Older records have none.
   runnerPid: z.number().nullable().default(null),
   exitCode: z.number().nullable(),
   sessionId: sessionIdSchema.nullable(),

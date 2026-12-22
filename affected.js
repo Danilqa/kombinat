@@ -4,7 +4,6 @@ import path from 'node:path';
 
 const PACKAGES_FOLDER = 'packages';
 
-// The slow jobs of CI, the package folders each one tests and the files in them it never reads.
 const SLOW_JOBS = [
   {
     name: 'e2e',
@@ -18,7 +17,6 @@ const SLOW_JOBS = [
   },
 ];
 
-// Files outside the packages that neither slow job reads. Any other one can change both.
 const UNREAD_ROOT_FILES = [
   /^[^/]+\.md$/,
   /^LICENSE$/,
@@ -38,7 +36,6 @@ export function readWorkspace(root) {
         const file = path.join(root, PACKAGES_FOLDER, folder, 'package.json');
         return [{ folder, manifest: JSON.parse(readFileSync(file, 'utf8')) }];
       } catch (error) {
-        // The skills package is a folder of Markdown without a manifest.
         if (error.code === 'ENOENT') return [];
         throw error;
       }

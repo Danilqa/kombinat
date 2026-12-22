@@ -1,6 +1,5 @@
 name: CI
 
-# A pull request skips the slow jobs that its files cannot change, so main runs them all.
 on:
   pull_request:
   push:

@@ -85,7 +85,6 @@ test('keeps the tabs still over a short information panel without a blank above 
     .poll(() => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight))
     .toBeGreaterThan(1500);
   await page.mouse.move(640, 600);
-  // A wheel that comes before the page can scroll is lost.
   await expect(async () => {
     await page.mouse.wheel(0, 1500);
     await expect

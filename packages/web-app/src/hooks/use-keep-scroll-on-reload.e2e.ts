@@ -62,7 +62,7 @@ test('shows a long list at its place from its first frame after a reload', async
   await expect(page.getByRole('row').nth(1)).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await page.mouse.move(640, 400);
-  // Past the first page of runs, so the place needs the rows of the next one, which end the page until they load.
+  // Past the first page of runs, so the place needs the rows of the next one.
   await expect(async () => {
     await page.mouse.wheel(0, 4000 - (await page.evaluate(() => window.scrollY)));
     await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 1000 }).toBe(4000);
