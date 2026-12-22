@@ -145,9 +145,12 @@ test('folds the cards that come and go and the share panel, so the tabs below gl
       events,
       ...change,
     });
+  // A change that comes before the page follows them shows only at the next poll.
+  const changes = page.waitForResponse('**/api/events');
   await page.goto(`/runs/fix-e2e-tests/${run.id}`);
   const tabs = page.getByRole('tablist');
   await expect(tabs).toBeVisible();
+  await changes;
 
   const steps: RunChange[] = [
     { status: 'waiting', ...active, usageLimit },

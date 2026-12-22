@@ -102,6 +102,13 @@ function listRunRecordFiles(runsDir: string): string[] {
     .map(file => path.join(runsDir, file));
 }
 
+// The daemon reads a folder again only once its time changes, which a write in place leaves as it is.
+function writeStateFile(file: string, value: unknown) {
+  const tmp = `${file}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(value));
+  fs.renameSync(tmp, file);
+}
+
 function readRunRecord(file: string): RunRecord | null {
   try {
     return runRecordSchema.parse(JSON.parse(fs.readFileSync(file, 'utf8')));
@@ -191,9 +198,9 @@ export function createKombinat(root: string, daemonUrl: string): Kombinat {
       });
       const recordFile = path.join(runsDir, `${id}.json`);
       fs.mkdirSync(runsDir, { recursive: true });
-      fs.writeFileSync(recordFile, JSON.stringify(record));
-      addedRunFiles.add(recordFile);
       fs.writeFileSync(record.logFile, events.map(event => `${JSON.stringify(event)}\n`).join(''));
+      writeStateFile(recordFile, record);
+      addedRunFiles.add(recordFile);
       return record;
     },
     addSkip: (routine, reason, checkOutput) => {
