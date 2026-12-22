@@ -1,17 +1,8 @@
-import { CheckCheck, Inbox } from 'lucide-react';
+import { Inbox } from 'lucide-react';
 import { useOptimistic, useRef, useState, useTransition } from 'react';
 import { useLocation } from 'react-router';
-import {
-  Badge,
-  Button,
-  Drawer,
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  useIsPhone,
-  Icon,
-} from 'design-system';
-import { Box, HStack, Text, VStack } from 'design-system/primitives';
+import { Button, Drawer, useIsPhone, Icon } from 'design-system';
+import { Text } from 'design-system/primitives';
 import { checkNeedsDecision } from 'domains/approval/labels';
 import { groupInboxRuns } from 'domains/inbox/groups';
 import { toInboxRunKey } from 'domains/inbox/unread-runs';
@@ -19,8 +10,10 @@ import { useApprovals } from '@web-app/domains/approval/queries';
 import { INBOX_PATH } from '@web-app/paths';
 import { useInbox, useMarkRunsRead } from '../../queries';
 import { ApprovalSection } from './approval-section';
+import { InboxDrawerHeader } from './inbox-drawer-header';
 import { InboxSection } from './inbox-section';
 import { formatInboxCount } from './inbox-count';
+import { InboxStates } from './inbox-states';
 import { UnreadBadge } from './unread-badge';
 
 export function InboxDrawer() {
@@ -63,43 +56,21 @@ export function InboxDrawer() {
         </Button>
       </Drawer.Trigger>
       <Drawer.Content ref={contentRef}>
-        <Drawer.Header>
-          <HStack align="center" gap="2" className="mr-auto min-w-0">
-            <Drawer.Title>Inbox</Drawer.Title>
-            {count > 0 && (
-              <Badge size="small">
-                <Text aria-hidden="true">{count}</Text>
-                <Text className="sr-only">{countLabel}</Text>
-              </Badge>
-            )}
-          </HStack>
-          {runs.length > 0 && (
-            <Button
-              variant="soft"
-              size="medium"
-              phoneSize="medium"
-              tapArea="around"
-              onClick={markAllRead}
-            >
-              <Icon icon={CheckCheck} size="sm" />
-              Mark as read
-            </Button>
-          )}
-          <Drawer.Close />
-        </Drawer.Header>
+        <InboxDrawerHeader
+          count={count}
+          countLabel={countLabel}
+          hasRuns={runs.length > 0}
+          onMarkAllRead={markAllRead}
+        />
         <Drawer.Body>
-          <Box className="px-4 pt-4 empty:hidden">
-            {error && <ErrorState message={error.message} />}
-            {markRead.error && <ErrorState message={markRead.error.message} />}
-          </Box>
-          <VStack justify="center" className="min-h-full px-8 empty:hidden">
-            {isPending && <LoadingState />}
-            {data && count === 0 && !approvals.isPending && (
-              <EmptyState>
-                You are all caught up. New runs show up here when they finish.
-              </EmptyState>
-            )}
-          </VStack>
+          <InboxStates
+            error={error}
+            markReadError={markRead.error}
+            isPending={isPending}
+            isLoaded={data !== undefined}
+            count={count}
+            isLoadingApprovals={approvals.isPending}
+          />
           {waitingApprovals.length > 0 && (
             <ApprovalSection approvals={waitingApprovals} onApprovalClick={closeOnPhone} />
           )}
